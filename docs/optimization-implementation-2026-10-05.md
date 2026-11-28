@@ -22,7 +22,7 @@
 | 元数据维护 | Skills 能力只从已审计 JSON 清单派生，保留通用 evidence/path/probe 约束；README 去掉手写易过期数量。 |
 | 本地化 | Agent 配置、启动字段、关键确认与校验使用显式 i18n，覆盖 Portal 弹窗。 |
 
-CLI 用法和同进程确认协议见 [命令行指南](../website/guide/cli.md)。普通 `--dry-run` 仍是一次性预览；需要绑定原计划时使用 `operation review`。
+CLI 用法和同进程确认协议见 [命令行指南](../apps/website/guide/cli.md)。普通 `--dry-run` 仍是一次性预览；需要绑定原计划时使用 `operation review`。
 
 这一轮保留 Rust Core 的统一业务入口，CLI 与 Tauri 只做适配。审阅采用同进程等待确认，是为了复用原计划与内存中的秘密草稿；没有为跨进程提交另建明文暂存机制。
 

@@ -3,7 +3,7 @@ import { dirname, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const assetDir = resolve(root, "desktop/src/assets/agents");
+const assetDir = resolve(root, "apps/desktop/src/assets/agents");
 // Match core::agents::builtin_agents: audited definitions override broad catalog entries.
 const agents = {
   ...JSON.parse(readFileSync(resolve(root, "data/agent-catalog.json"), "utf8")),

@@ -84,7 +84,7 @@ test("desktop workflow builds stable tags only from the reusable main cache scop
   assert.doesNotMatch(workflow, /PRERELEASE_TAG_REGEX|mode=prerelease|-build\./);
   assert.doesNotMatch(workflow, /\n  classify:/);
   assert.match(workflow, /node-version:\s*24/);
-  assert.match(workflow, /cache-dependency-path:\s*desktop\/package-lock\.json/);
+  assert.match(workflow, /cache-dependency-path:\s*\|\s*\$\{\{ steps\.layout\.outputs\.prefix \}\}desktop\/package-lock\.json/);
   assert.match(workflow, /npm ci --no-audit --no-fund/);
   assert.match(workflow, /\^v\[0-9\]\+\\\.\[0-9\]\+\\\.\[0-9\]\+\$/);
   assert.match(workflow, /\.target_commitish == \$sha/);
@@ -100,12 +100,13 @@ test("desktop workflow builds stable tags only from the reusable main cache scop
 
 test("desktop release packaging reuses the CLI already built for the sidecar", async () => {
   const workflow = await read(".github/workflows/build-desktop.yml");
-  const sidecar = await read("desktop/scripts/prepare-sidecar.sh");
+  const sidecar = await read("apps/desktop/scripts/prepare-sidecar.sh");
   const publisher = await read(".github/scripts/publish-release-assets.sh");
 
-  assert.match(sidecar, /cargo build --release --locked -p arca-cli/);
+  assert.match(sidecar, /PROFILE=\$\{1:-release\}/);
+  assert.match(sidecar, /cargo build --profile "\$PROFILE" --locked -p arca-cli/);
   assert.match(sidecar, /TARGET_DIR=\$\(cargo metadata --locked --no-deps/);
-  assert.match(sidecar, /cp "\$TARGET_DIR\/release\/arca"/);
+  assert.match(sidecar, /cp "\$TARGET_DIR\/\$ARTIFACT_PROFILE\/arca"/);
   assert.doesNotMatch(workflow, /cargo build --release -p arca-cli/);
   assert.match(workflow, /CLI=target\/release\/arca/);
   assert.match(workflow, /tar -C target\/release/);
@@ -119,7 +120,7 @@ test("desktop release packaging reuses the CLI already built for the sidecar", a
 
 test("CLI and desktop use the same fast release profile", async () => {
   const cliManifest = await read("Cargo.toml");
-  const desktopManifest = await read("desktop/src-tauri/Cargo.toml");
+  const desktopManifest = await read("apps/desktop/src-tauri/Cargo.toml");
 
   for (const manifest of [cliManifest, desktopManifest]) {
     assert.match(manifest, /\[profile\.release\]/);

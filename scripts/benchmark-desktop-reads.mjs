@@ -11,8 +11,13 @@ const baselineArgument = process.argv.indexOf("--baseline");
 const baseline = baselineArgument < 0 ? "HEAD" : process.argv[baselineArgument + 1];
 assert(baseline, "--baseline requires a Git revision");
 function source(path, revision) {
-  return revision ? execFileSync("git", ["show", `${revision}:${path}`], { cwd: root, encoding: "utf8" })
-    : readFileSync(new URL(path, root), "utf8");
+  if (!revision) return readFileSync(new URL(path, root), "utf8");
+  const files = execFileSync("git", ["ls-tree", "--name-only", revision, "apps/desktop", "desktop"], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  const historicalPath = files.includes("apps/desktop\n") ? path : path.replace(/^apps\//, "");
+  return execFileSync("git", ["show", `${revision}:${historicalPath}`], { cwd: root, encoding: "utf8" });
 }
 async function pureModule(path, revision) {
   const text = stripTypeScriptTypes(source(path, revision));
@@ -29,8 +34,8 @@ function measure(name, work) {
   samples.sort((a, b) => a - b);
   console.log(JSON.stringify({ scenario: name, median_ms: samples[10], p95_ms: samples[19] }));
 }
-const before = await pureModule("desktop/src/lib/consumption.ts", baseline);
-const after = await pureModule("desktop/src/lib/consumption.ts");
+const before = await pureModule("apps/desktop/src/lib/consumption.ts", baseline);
+const after = await pureModule("apps/desktop/src/lib/consumption.ts");
 const assets = Array.from({ length: 300 }, (_, i) => ({ domain: "mcp", key: `server-${i}::stdio` }));
 const rows = Array.from({ length: 6000 }, (_, i) => ({
   asset: assets[i % assets.length], agent_id: `agent-${Math.floor(i / assets.length)}`,
@@ -51,7 +56,7 @@ const catalog = { fixture: { models: Object.fromEntries(Array.from({ length: 20 
 const nativeTimeout = globalThis.setTimeout;
 globalThis.setTimeout = (...args) => { const handle = nativeTimeout(...args); handle.unref(); return handle; };
 for (const revision of [baseline, undefined]) {
-  const metadata = await pureModule("desktop/src/lib/modelsDev.ts", revision);
+  const metadata = await pureModule("apps/desktop/src/lib/modelsDev.ts", revision);
   let stored = null;
   let requests = 0;
   const storage = { getItem: () => stored, setItem: (_, value) => { stored = value; } };
@@ -81,7 +86,7 @@ const api = new vm.SyntheticModule(["listModelProfiles", "listModelProviders", "
   }
 });
 const clock = new vm.SyntheticModule(["modelObservationRevision"], function () { this.setExport("modelObservationRevision", () => revision); });
-const library = new vm.SourceTextModule(stripTypeScriptTypes(source("desktop/src/lib/modelLibrary.ts")));
+const library = new vm.SourceTextModule(stripTypeScriptTypes(source("apps/desktop/src/lib/modelLibrary.ts")));
 await library.link((name) => name === "./api" ? api : clock);
 await library.evaluate();
 const { loadModelLibrary, cachedModelLibrary } = library.namespace;

@@ -88,14 +88,14 @@ jobs:
             version.txt \
             CHANGELOG.md \
             core/Cargo.toml \
-            cli/Cargo.toml \
+            apps/cli/Cargo.toml \
             Cargo.lock \
-            desktop/package.json \
-            desktop/package-lock.json \
-            desktop/src-tauri/Cargo.toml \
-            desktop/src-tauri/Cargo.lock \
-            desktop/src-tauri/tauri.conf.json \
-            website/.vitepress/reference.json
+            apps/desktop/package.json \
+            apps/desktop/package-lock.json \
+            apps/desktop/src-tauri/Cargo.toml \
+            apps/desktop/src-tauri/Cargo.lock \
+            apps/desktop/src-tauri/tauri.conf.json \
+            apps/website/.vitepress/reference.json
           if git diff --cached --quiet; then
             echo "Direct stable preparation produced no changes." >&2
             exit 1

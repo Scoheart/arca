@@ -75,6 +75,19 @@ jobs:
           path: .delivery
           sparse-checkout: .github/scripts
 
+      - name: Locate release app directories
+        id: layout
+        shell: bash
+        run: |
+          app_prefix=
+          if [[ -f apps/desktop/src-tauri/tauri.conf.json ]]; then
+            app_prefix=apps/
+          fi
+          test -f "${app_prefix}desktop/package-lock.json"
+          test -f "${app_prefix}playground/package-lock.json"
+          printf 'prefix=%s\n' "$app_prefix" >> "$GITHUB_OUTPUT"
+          printf 'ARCA_DESKTOP_DIR=%sdesktop\n' "$app_prefix" >> "$GITHUB_ENV"
+
       - name: Setup Node
         # actions/setup-node v5.0.0
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -82,8 +95,8 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: |
-            desktop/package-lock.json
-            playground/package-lock.json
+            ${{ steps.layout.outputs.prefix }}desktop/package-lock.json
+            ${{ steps.layout.outputs.prefix }}playground/package-lock.json
 
       - name: Setup Rust
         # dtolnay/rust-toolchain stable at implementation time
@@ -102,11 +115,11 @@ jobs:
         run: node scripts/release-version.mjs check --tag "$RELEASE_TAG"
 
       - name: Install frontend dependencies
-        working-directory: desktop
+        working-directory: ${{ env.ARCA_DESKTOP_DIR }}
         run: npm ci --no-audit --no-fund
 
       - name: Build .dmg
-        working-directory: desktop
+        working-directory: ${{ env.ARCA_DESKTOP_DIR }}
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
@@ -123,7 +136,7 @@ jobs:
           test -n "$APP"
           test -n "$DMG"
 
-          EXPECTED=$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")
+          EXPECTED=$(jq -r .version "$ARCA_DESKTOP_DIR/src-tauri/tauri.conf.json")
           test "$RELEASE_TAG" = "v$EXPECTED"
 
           verify_app() {
@@ -198,7 +211,7 @@ jobs:
           test -n "$TAR"
           test -s "${TAR}.sig"
           SIG=$(cat "${TAR}.sig")
-          VER=$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")
+          VER=$(jq -r .version "$ARCA_DESKTOP_DIR/src-tauri/tauri.conf.json")
           ASSET="Arca-Desktop-AutoUpdate-${RELEASE_TAG}-macOS-${ARCH_LABEL}.app.tar.gz"
           cp "$TAR" "$ASSET"
           PUB_DATE=$(git show -s --format=%cI "${{ steps.source.outputs.sha }}")

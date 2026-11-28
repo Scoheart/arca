@@ -1,0 +1,694 @@
+{
+  "0g-private-computer": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "agnes-ai": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "agnes-ai-cn": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "aihubmix": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "akashml": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "alibaba": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "alibaba-coding-plan": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "alibaba-coding-plan-cn": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "alibaba-international": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "alibaba-token-plan": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "alibaba-token-plan-cn": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "amazon-bedrock-mantle": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "amd-token-factory": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "amd-token-lab": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "anthropic": {
+    "adapter": "anthropic",
+    "credential": "required"
+  },
+  "anyapi": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "anyrouter": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "apinex": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "asi-cloud": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "atria": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "baseten": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "beatapi": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "bilibili-index-translate": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "blazerail": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "blockrun": {
+    "adapter": "block-run",
+    "credential": "optional"
+  },
+  "bytez": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "cerebras": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "cheapllm-shop": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "chutes": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "clean-apis": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "cloudflare-workers-ai": {
+    "adapter": "cloudflare",
+    "credential": "required"
+  },
+  "coarena": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "codecraft": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "cohere": {
+    "adapter": "cohere",
+    "credential": "required"
+  },
+  "constellation-gate": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "coralbricks": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "custom": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "darkbloom": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "decuff": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "deepinfra": {
+    "adapter": "deep-infra",
+    "credential": "required"
+  },
+  "deepseek": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "digitalocean": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "dolphin": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "ecloud-moma": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "edenai": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "empero": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "esa-eve": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "exaone": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "experiential-labs": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "fikra": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "fireworks": {
+    "adapter": "fireworks",
+    "credential": "required"
+  },
+  "flock": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "flonno": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "fortytwo-engine": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "freeinference": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "friendli": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "fumolab": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "gmi-cloud": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "gonkarouter": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "google": {
+    "adapter": "gemini",
+    "credential": "required"
+  },
+  "groq": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "helmholtz-blablador": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "huggingface": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "hyperbolic": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "ifm": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "inception": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "indicstack": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "inference-net": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "inferx": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "infomaniak-ai-services": {
+    "adapter": "infomaniak",
+    "credential": "required"
+  },
+  "infron": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "intern-inkstone": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "io-net": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "iteracompute": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "itzi": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "kilo-gateway": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "kimi-for-coding": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "krafton-raon": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "larprouter": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "liquid-ai": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "llm7": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "llmtr": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "lm-studio": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "logfare": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "longcat": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "mango-inference": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "mara": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "maximo-ai": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "meta": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "minimax": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "minimax-cn": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "minimax-cn-coding-plan": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "minimax-coding-plan": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "mistral": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "modelscope": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "moonshotai": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "moonshotai-cn": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "munito": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "nanogpt": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "nararouter": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "nebius": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "nodecode": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "nomask": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "nous-portal": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "novita-ai": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "nvidia": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "ollama": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "ollama-cloud": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "openai": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "opencode-go": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "opencode-zen": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "openrouter": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "optracloud": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "orcarouter": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "ovhcloud": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "oxion-ai": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "plamo": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "poe": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "pojiaai": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "ppio": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "ppq": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "qiniu-ai": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "radium": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "requesty": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "river": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "routeway": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "runanywhere": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "runinfra": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "sailresearch": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "sambanova": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "sarashina": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "sarvam": {
+    "adapter": "sarvam",
+    "credential": "optional"
+  },
+  "scaledown": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "scaleway": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "scnet": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "sensenova": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "siliconflow": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "siliconflow-cn": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "stark-relay": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "stepfun-ai-step-plan": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "stepfun-step-plan": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "subq": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "swarms": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "synap": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "synthetic": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "telnyx": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "tencent-coding-plan": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "tencent-token-plan": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "tencent-token-plan-global": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "together": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "token360": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "tokenharbor": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "trustedrouter": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "ucloud-modelverse": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "unisound": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "unorouter": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "venice": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "vercel-ai-gateway": {
+    "adapter": "vercel",
+    "credential": "required"
+  },
+  "vllm": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "wandb": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "whatstoken": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "xai": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "xiaomi": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "xiaomi-token-plan-ams": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "xiaomi-token-plan-cn": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "xiaomi-token-plan-sgp": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "xkiro": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "yeta": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "zai": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "zai-coding-plan": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "zenmux": {
+    "adapter": "open-ai",
+    "credential": "optional"
+  },
+  "zhipuai-coding-plan": {
+    "adapter": "open-ai",
+    "credential": "required"
+  },
+  "zro": {
+    "adapter": "open-ai",
+    "credential": "required"
+  }
+}

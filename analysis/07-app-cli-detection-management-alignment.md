@@ -78,7 +78,7 @@ flowchart TD
 
 ### 4.1 Desktop
 
-启动仍把三类 migration scan 放在 deferred tasks 中，避免阻塞第一屏；它们与 Registry、Agent、Skills 等新鲜数据读取相互独立，见 [desktop/src/App.tsx](../desktop/src/App.tsx#L93-L147)。
+启动仍把三类 migration scan 放在 deferred tasks 中，避免阻塞第一屏；它们与 Registry、Agent、Skills 等新鲜数据读取相互独立，见 [desktop/src/App.tsx](../apps/desktop/src/App.tsx#L93-L147)。
 
 候选入口只显示“识别”语义，明确说明 MUX 不会自动导入，见 [desktop/src/components/MigrationBanner.tsx](../desktop/src/components/MigrationBanner.tsx#L22-L45)。列表已删除 checkbox、domain 全选和底部“导入 N 项”；每行只有独立按钮，见 [desktop/src/components/MigrationDialog.tsx](../desktop/src/components/MigrationDialog.tsx#L179-L259)。
 
@@ -95,15 +95,15 @@ CLI 顶层命令现在明确区分：
 - `discover [mcp|model|skill]`：三个领域的无副作用扫描；
 - `adopt {mcp|model|skill}`：指定一个精确候选。
 
-命令契约与路由集中在 [cli/src/command.rs](../cli/src/command.rs)，进程入口只负责输出模式和退出码，见 [cli/src/main.rs](../cli/src/main.rs)。
+命令契约与路由集中在 [cli/src/command.rs](../apps/cli/src/command.rs)，进程入口只负责输出模式和退出码，见 [cli/src/main.rs](../apps/cli/src/main.rs)。
 
 `discover` 分别读取 MCP、Model 和 Skill 候选；Skill 会过滤为 Agent target 的 `external` observation，避免把中央 Skill 错报为待接管项。
 
-`adopt` 会重新读取候选并用 candidate id / fingerprint 绑定当前观测，防止用户拿旧列表覆盖新配置；之后统一交给 [cli/src/review.rs](../cli/src/review.rs) 展示 Agent、目标文件、关系变化和 warning。`can_commit = false` 的计划会取消并阻断；可确认的冲突或风险计划则把 candidate/findings hash 带入 commit。交互终端要求显式确认，非交互写入要求 `--yes`，JSON 写入还必须显式提供 `--yes` 或 `--dry-run`。
+`adopt` 会重新读取候选并用 candidate id / fingerprint 绑定当前观测，防止用户拿旧列表覆盖新配置；之后统一交给 [cli/src/review.rs](../apps/cli/src/review.rs) 展示 Agent、目标文件、关系变化和 warning。`can_commit = false` 的计划会取消并阻断；可确认的冲突或风险计划则把 candidate/findings hash 带入 commit。交互终端要求显式确认，非交互写入要求 `--yes`，JSON 写入还必须显式提供 `--yes` 或 `--dry-run`。
 
 ### 4.3 TUI
 
-TUI 的 discovered source 刷新现在只返回 `LoadAll`，状态文案明确为“未自动导入”，见 [cli/src/tui/update.rs](../cli/src/tui/update.rs#L416-L430)。原 `ImportDiscovered` effect 和批量 adoption 函数已经删除。
+TUI 的 discovered source 刷新现在只返回 `LoadAll`，状态文案明确为“未自动导入”，见 [cli/src/tui/update.rs](../apps/cli/src/tui/update.rs#L416-L430)。原 `ImportDiscovered` effect 和批量 adoption 函数已经删除。
 
 ### 4.4 多语言呈现边界
 

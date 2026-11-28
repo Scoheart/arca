@@ -1,4 +1,4 @@
-<img src="desktop/src-tauri/icons/icon.png" width="72" align="right" alt="Arca icon">
+<img src="apps/desktop/src-tauri/icons/icon.png" width="72" align="right" alt="Arca icon">
 
 # Arca
 
@@ -20,16 +20,15 @@ The desktop app bundles the `arca` CLI. You can also download it separately from
 
 Use **Arca Web** to send a single model request or start a chat in your browser.
 
-[Models and credential stores](website/en/guide/models.md) · [Supported agents](website/en/guide/agents.md) · [CLI guide](website/en/guide/cli.md)
+[Models and credential stores](apps/website/en/guide/models.md) · [Supported agents](apps/website/en/guide/agents.md) · [CLI guide](apps/website/en/guide/cli.md)
 
 ## Development
 
 ```sh
-cd desktop
-npm ci
-npm run tauri dev
+npm --prefix apps/desktop ci
+npm run dev:desktop
 ```
 
-Build the standalone CLI from the repository root with `cargo build --release -p arca-cli`.
+[Repository structure and build commands](docs/architecture.md)
 
 [MIT License](LICENSE) · © Scoheart

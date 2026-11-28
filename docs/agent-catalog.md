@@ -78,7 +78,7 @@ ARCA_CATALOG_DATE=2026-07-14 node scripts/update-agent-catalog.mjs
 cargo test --workspace --locked
 bash desktop/scripts/prepare-sidecar.sh
 cargo test --manifest-path desktop/src-tauri/Cargo.toml --locked
-cd desktop && npm run build
+npm run build:desktop-ui
 ```
 
 ## September 2026 additions

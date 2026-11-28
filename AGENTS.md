@@ -7,6 +7,7 @@
 - 跨 Agent 行为使用共享 Core 机制；原生配置路径、字段和运行时能力通过声明或适配器接入。用户代理地址和端口来自运行上下文，验证覆盖多个客户端及可变参数，具体故障实例只作为复现场景。
 - Rust `core/` 是 Agent 发现、codec、MCP/Model/Skills 中央资产、消费关系与写入行为的唯一权威；CLI、TUI、Tauri command 和 React 只做薄适配。
 - `data/` 是 Agent 与精选资源的 source of truth。新增可写 Agent 时同步 codec、发现、fixture、round-trip、图标 alias 与完整性检查。
+- 产品入口在 `apps/`。Web 和 iOS 使用 `data/ArcaProviders.json`，修改 Core 的 Provider 模板或协议定义后，从仓库根目录运行 `npm run catalog:sync` 生成该文件。共享 Provider 图标放在 `packages/provider-icons/`。
 - 当前只管理全局 Agent 配置和用户级 Skills；不得重新暴露项目级写入或在多个前端复制 core 编排。
 - 顶层 `MCPs`、`Models`、`Skills` 是中央资产生命周期入口；Agent 页面只能选择和解除消费关系，不能创建、导入、编辑或安装资产。外部扫描结果保持只读，只有显式导入才进入中央资产库；唯一例外是 `native-registry` Model Agent 的专用 reviewed `clear_agent_models`，它可删除当前 Agent observer 已列出的全部原生 Model（含 external），但不得删除中央资产、Provider 或凭据，单个 external 卡片仍不可直接写入。
 - 用户明确授权的 `Instructions` 是 Agent 原生全局文件查看/编辑能力，不属于中央资产。只保存用户对原文件的修改；完整检查确认没有原生入口后才允许用户主动新建一个文件。不得增加删除、迁移、分配、托管标记、中央正文副本、自动补文件或规则集合 CRUD。
@@ -30,7 +31,7 @@
 - 资产操作不得以内嵌确认面板替换页面列表。普通添加/移除直接执行，失败使用全局通知；必要确认统一通过 `DialogShell` / `Modal` 挂到 `document.body`，覆盖整个应用，禁止局部弹窗或重复弹窗外壳。
 - 成功、失败、校验、恢复、启动同步和更新反馈统一使用 `ToastProvider` / `ToastNotice`：右上角通知条，从右向左进入，并位于所有 dialog 之上。禁止另建页面内提示框或底部横幅；持续进度使用稳定 noticeKey 更新同一条通知，普通操作反馈可打断后台进度。资源与请求自身的状态、操作计划和风险内容仍作为数据展示。
 - 顶层为 `MCPs`、`Models`、`Skills` 中央资产库；Agent 页面统一显示已添加资产与中央选择器，多模型 Agent 还需区分“已添加 / 已启用 / 当前模型”，三类状态由 core 的 desired/observed inventory 提供。UI 保持不透明、克制，并覆盖 `1200x820` 与 `900x600`。
-- 完成功能修改后先启动 `npm run tauri dev` 做本地开发预览，默认使用真实 `HOME` 与 `~/.arca`，从而验证同一套 MCP、Model、Skill 和 Agent 配置；不得用空白临时数据冒充本地启动。只有自动化测试继续隔离 `HOME`/`ARCA_HOME`，或用户明确要求隔离环境时才覆盖这些路径。
+- 完成功能修改后从仓库根目录运行 `npm run dev:desktop` 做本地开发预览，默认使用真实 `HOME` 与 `~/.arca`，从而验证同一套 MCP、Model、Skill 和 Agent 配置；不得用空白临时数据冒充本地启动。只有自动化测试继续隔离 `HOME`/`ARCA_HOME`，或用户明确要求隔离环境时才覆盖这些路径。
 - 当前使用极速交付模式：除非用户在当前任务中明确要求，不运行 `cargo test`、`npm test`、fmt、clippy、图标检查、changed-surface validator 或 push preflight。修改后默认停在本地开发预览；提交、推送和发布由用户明确指定，见父仓 Standing Authorization 与本文件 Git 节。
 - 自动 Quality workflow 暂停。测试代码继续保留，便于用户明确要求时按需手动运行；生产编译、版本生成、签名、打包与 Release 资产发布仍属于交付必需步骤。
 - 本地开发预览用于发布前检查当前源码，并明确标注为开发版；正式发布后的安装验收只使用 `/Applications/Arca.app`，不得用开发预览或 mock 冒充正式安装版。

@@ -78,7 +78,7 @@ TUI screen work begin.
 Inside the existing `cli` crate as a module tree — one `arca` binary, no new crate:
 
 ```
-cli/
+apps/cli/
   src/
     main.rs            # clap dispatch; no subcommand → tui::run()
     tui/

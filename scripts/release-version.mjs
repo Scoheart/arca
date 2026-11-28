@@ -12,15 +12,15 @@ const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 const SOURCE_FIELDS = [
   ["core/Cargo.toml", "cargo"],
-  ["cli/Cargo.toml", "cargo"],
-  ["desktop/package.json", "json", ["version"]],
-  ["desktop/src-tauri/Cargo.toml", "cargo"],
-  ["desktop/src-tauri/tauri.conf.json", "json", ["version"]],
+  ["apps/cli/Cargo.toml", "cargo"],
+  ["apps/desktop/package.json", "json", ["version"]],
+  ["apps/desktop/src-tauri/Cargo.toml", "cargo"],
+  ["apps/desktop/src-tauri/tauri.conf.json", "json", ["version"]],
 ];
 
 const GENERATED_FIELDS = [
-  ["desktop/package-lock.json", "json", ["version"]],
-  ["desktop/package-lock.json", "json", ["packages", "", "version"]],
+  ["apps/desktop/package-lock.json", "json", ["version"]],
+  ["apps/desktop/package-lock.json", "json", ["packages", "", "version"]],
 ];
 
 function displayPath(root, path) {
@@ -218,7 +218,7 @@ function npmLockClosureMismatches(lock, relativePath) {
 }
 
 async function inspectNpmLockClosure(root, mismatches) {
-  const relativePath = "desktop/package-lock.json";
+  const relativePath = "apps/desktop/package-lock.json";
   const path = join(root, relativePath);
 
   try {
@@ -311,7 +311,7 @@ export function updateCargoLockPackageVersions(
 async function refreshCargoLocks(root, version) {
   const locks = [
     ["Cargo.lock", ["arca-core", "arca-cli"]],
-    ["desktop/src-tauri/Cargo.lock", ["desktop", "arca-core"]],
+    ["apps/desktop/src-tauri/Cargo.lock", ["desktop", "arca-core"]],
   ];
 
   await Promise.all(
@@ -341,7 +341,7 @@ function cargoLockErrors(root) {
         "--format-version",
         "1",
         "--manifest-path",
-        "desktop/src-tauri/Cargo.toml",
+        "apps/desktop/src-tauri/Cargo.toml",
       ],
     ],
   ];
@@ -365,7 +365,7 @@ async function failOnMismatches(mismatches) {
 }
 
 async function refreshNpmLock(root) {
-  const desktop = join(root, "desktop");
+  const desktop = join(root, "apps", "desktop");
   const packageJson = join(desktop, "package.json");
   const packageLock = join(desktop, "package-lock.json");
   const temporary = await mkdtemp(join(tmpdir(), "arca-desktop-lock-"));
@@ -374,14 +374,14 @@ async function refreshNpmLock(root) {
     await copyFile(packageJson, join(temporary, "package.json"));
     const manifest = JSON.parse(await readFile(packageJson, "utf8"));
     if (!SEMVER_PATTERN.test(manifest.version)) {
-      throw new Error("desktop/package.json must contain a semantic version");
+      throw new Error("apps/desktop/package.json must contain a semantic version");
     }
     let rebuild = true;
     try {
       const current = JSON.parse(await readFile(packageLock, "utf8"));
       const closureErrors = npmLockClosureMismatches(
         current,
-        "desktop/package-lock.json",
+        "apps/desktop/package-lock.json",
       );
       if (closureErrors.length === 0) {
         await copyFile(packageLock, join(temporary, "package-lock.json"));
@@ -520,7 +520,7 @@ export async function prepareDirectRelease(root, sourceSha, releaseType) {
   }
   await writeFile(versionPath, `${version}\n`);
   // Keep published documentation metadata on the same generated release version.
-  const referencePath = join(root, "website/.vitepress/reference.json");
+  const referencePath = join(root, "apps/website/.vitepress/reference.json");
   try {
     const reference = await readFile(referencePath, "utf8");
     await writeFile(referencePath, updateJsonString(reference, ["version"], version, referencePath));

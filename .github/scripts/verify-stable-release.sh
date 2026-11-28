@@ -105,7 +105,7 @@ if [[ -z "$SOURCE_ROOT" ]]; then
   SOURCE_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || true)
 fi
 
-[[ -n "$SOURCE_ROOT" && -f "$SOURCE_ROOT/desktop/src-tauri/tauri.conf.json" ]] || {
+[[ -n "$SOURCE_ROOT" && -f "$SOURCE_ROOT/version.txt" && -f "$SOURCE_ROOT/.github/scripts/verify-updater-signature.mjs" ]] || {
   printf '%s\n' 'Provide --source-root pointing to the Arca repository.' >&2
   exit 1
 }
@@ -236,8 +236,12 @@ jq -e --arg version "$VERSION" --arg url "$EXPECTED_URL" '
 ' "$WORK/assets/$LATEST" >/dev/null
 
 # Read the signing key and product identity from the immutable released source.
-gh api "repos/$REPOSITORY/contents/desktop/src-tauri/tauri.conf.json?ref=$TARGET" --jq .content \
-  | base64 --decode >"$WORK/tauri.conf.json"
+tauri_config_path=desktop/src-tauri/tauri.conf.json
+if ! gh api "repos/$REPOSITORY/contents/apps/$tauri_config_path?ref=$TARGET" --jq .content 2>/dev/null \
+  | base64 --decode >"$WORK/tauri.conf.json"; then
+  gh api "repos/$REPOSITORY/contents/$tauri_config_path?ref=$TARGET" --jq .content \
+    | base64 --decode >"$WORK/tauri.conf.json"
+fi
 jq -e --arg version "$VERSION" '.version == $version and .identifier == "com.scoheart.arca"' "$WORK/tauri.conf.json" >/dev/null
 node "$SOURCE_ROOT/.github/scripts/verify-updater-signature.mjs" \
   "$WORK/assets/$LATEST" "$WORK/tauri.conf.json" "$WORK/assets/$UPDATER"

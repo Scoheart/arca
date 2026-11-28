@@ -18,8 +18,8 @@ async function writeJson(path, value) {
 async function createFixture(overrides = {}) {
   const root = await mkdtemp(join(tmpdir(), "arca-release-version-"));
   await mkdir(join(root, "core"), { recursive: true });
-  await mkdir(join(root, "cli"), { recursive: true });
-  await mkdir(join(root, "desktop", "src-tauri"), { recursive: true });
+  await mkdir(join(root, "apps", "cli"), { recursive: true });
+  await mkdir(join(root, "apps", "desktop", "src-tauri"), { recursive: true });
 
   const version = overrides.version ?? "1.2.18";
   await writeFile(join(root, "version.txt"), `${version}\n`);
@@ -28,14 +28,14 @@ async function createFixture(overrides = {}) {
     `[package]\nname = "arca-core"\nversion = "${overrides.core ?? version}"\n`,
   );
   await writeFile(
-    join(root, "cli", "Cargo.toml"),
+    join(root, "apps", "cli", "Cargo.toml"),
     `[package]\nname = "arca-cli"\nversion = "${overrides.cli ?? version}"\n`,
   );
-  await writeJson(join(root, "desktop", "package.json"), {
+  await writeJson(join(root, "apps", "desktop", "package.json"), {
     name: "desktop",
     version: overrides.packageJson ?? version,
   });
-  await writeJson(join(root, "desktop", "package-lock.json"), {
+  await writeJson(join(root, "apps", "desktop", "package-lock.json"), {
     name: "desktop",
     version: overrides.lockRoot ?? version,
     lockfileVersion: 3,
@@ -48,10 +48,10 @@ async function createFixture(overrides = {}) {
     },
   });
   await writeFile(
-    join(root, "desktop", "src-tauri", "Cargo.toml"),
+    join(root, "apps", "desktop", "src-tauri", "Cargo.toml"),
     `[package]\nname = "desktop"\nversion = "${overrides.tauriCargo ?? version}"\n`,
   );
-  await writeJson(join(root, "desktop", "src-tauri", "tauri.conf.json"), {
+  await writeJson(join(root, "apps", "desktop", "src-tauri", "tauri.conf.json"), {
     productName: "Arca",
     version: overrides.tauriConfig ?? version,
   });
@@ -135,12 +135,12 @@ test("reports both npm lockfile fields independently", async () => {
 
   assert.ok(
     mismatches.some((message) =>
-      message.includes("desktop/package-lock.json.version"),
+      message.includes("apps/desktop/package-lock.json.version"),
     ),
   );
   assert.ok(
     mismatches.some((message) =>
-      message.includes('desktop/package-lock.json.packages[""].version'),
+      message.includes('apps/desktop/package-lock.json.packages[""].version'),
     ),
   );
 });
@@ -181,7 +181,7 @@ test("reports the manifest path when a Cargo package differs", async () => {
   assert.ok(
     mismatches.some(
       (message) =>
-        message.includes("cli/Cargo.toml") && message.includes("1.2.17"),
+        message.includes("apps/cli/Cargo.toml") && message.includes("1.2.17"),
     ),
   );
 });

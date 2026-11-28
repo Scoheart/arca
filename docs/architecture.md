@@ -1,0 +1,27 @@
+# Repository structure
+
+Arca's applications, Rust Core, and public catalogs are maintained in one repository. Run the development commands below from the repository root.
+
+| Application | Directory | Command |
+| --- | --- | --- |
+| macOS desktop | [`apps/desktop/`](../apps/desktop) | `npm run dev:desktop` |
+| CLI and terminal UI | [`apps/cli/`](../apps/cli) | `npm run build:cli` |
+| Hosted model console | [`apps/web/`](../apps/web) | `npm run dev:web` or `npm run build:web` |
+| iPhone and iPad app | [`apps/ios/`](../apps/ios) | `npm run build:ios` |
+| Local model playground | [`apps/playground/`](../apps/playground) | `npm run build:playground` |
+| Documentation site | [`apps/website/`](../apps/website) | `npm run build:website` |
+
+For an app with a `package-lock.json`, install its dependencies with `npm --prefix apps/<app> ci` before running the app command. The desktop entry point also builds and stages the CLI sidecar. The iOS entry point uses Xcode 27, XcodeGen, and Node.js to generate the project and build for the simulator.
+
+## Shared code and data
+
+- [`core/`](../core) owns Agent discovery, asset management, credential backend access, and safe configuration writes. Desktop Tauri commands and the CLI call the Core through [`core/src/application/`](../core/src/application). Domain contracts live in [`core/src/domain/`](../core/src/domain).
+- The [Core Provider catalog](../core/src/resources/model/provider_catalog.rs) combines reviewed data and built-in templates. [Connection validation](../core/src/resources/model/endpoint.rs) and [live discovery](../core/src/resources/model/discovery.rs) are separate modules.
+- [`data/ArcaProviders.json`](../data/ArcaProviders.json) is the public template and protocol snapshot used by Web and iOS. Run `npm run catalog:sync` after changing the Core templates or protocol definitions, or `npm run catalog:sync -- --check` to compare the snapshot with Core. The command reads the public CLI export with an isolated home directory.
+- [`packages/provider-icons/`](../packages/provider-icons) holds the artwork and aliases used by desktop, Web, and iOS. XcodeGen converts the artwork into a native asset catalog. Web and desktop bundle it through Vite.
+
+## Build and release
+
+The Rust workspace builds Core and the CLI. The desktop app keeps its Tauri lockfile and packages the CLI binary with the macOS bundle. The local playground is built before the release CLI and is served by `arca model playground`.
+
+Use `apps/web` as the Vercel project root for the hosted model console and `apps/website` for the documentation site. The model console build needs access to shared files outside its app directory. [Vercel Root Directory settings](https://vercel.com/docs/builds/configure-a-build#root-directory)

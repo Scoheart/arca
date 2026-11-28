@@ -151,7 +151,7 @@ CLI 的 Rust import 只进入 `application` 或 `domain`。当前命令树以资
 - `mux agent {list,enable,disable}`
 - `mux discover`、`mux adopt`、`mux workspace`、`mux upgrade`
 
-启动统一调用 `MuxCore::bootstrap`（[`cli/src/main.rs`](../cli/src/main.rs)）。MCP、Model、Skill 的 Agent 消费关系都使用同一套 reviewed plan/commit/cancel；只有不可提交的硬冲突会阻断，需覆盖漂移或接受 Skill 风险时，确认值与当前计划 hash 绑定。
+启动统一调用 `MuxCore::bootstrap`（[`cli/src/main.rs`](../apps/cli/src/main.rs)）。MCP、Model、Skill 的 Agent 消费关系都使用同一套 reviewed plan/commit/cancel；只有不可提交的硬冲突会阻断，需覆盖漂移或接受 Skill 风险时，确认值与当前计划 hash 绑定。
 
 三个域都提供显式 `reapply`，但它不属于关系写入：`assign`、`unassign`、`enable`、`disable` 以及 Model 的 `use` 只改变 desired state，重复请求严格幂等，不会借观测漂移之机修复文件。`reapply` 才进入物理修复计划，并且三域默认都精确到一个 Agent/资产关系。MCP 额外提供显式 `--all` 批量形式，只纳入未同步的 desired consumers，不重写 clean Agent。Skill 只重建缺失或可证明受管的链接，外部目录、普通文件和异向链接不进入覆盖路径。
 
@@ -159,11 +159,11 @@ CLI 的 Rust import 只进入 `application` 或 `domain`。当前命令树以资
 
 ### Tauri / React
 
-Tauri 注册了 `get_workspace_snapshot`、`list_agent_capabilities`、`plan_operation`、`commit_operation`、`cancel_operation`，并从共享 bootstrap 启动（[`desktop/src-tauri/src/lib.rs`](../desktop/src-tauri/src/lib.rs)）。
+Tauri 注册了 `get_workspace_snapshot`、`list_agent_capabilities`、`plan_operation`、`commit_operation`、`cancel_operation`，并从共享 bootstrap 启动（[`desktop/src-tauri/src/lib.rs`](../apps/desktop/src-tauri/src/lib.rs)）。
 
 15 个已编译但未注册的 legacy mutation commands 已删除；其中直接覆盖 drifted config 的旧测试也已移除。TypeScript 已有与新 façade 对应的 typed DTO 和 API wrapper。
 
-消费关系主 hook 已实际切换到统一 façade：[`desktop/src/hooks/useConsumptionState.ts`](../desktop/src/hooks/useConsumptionState.ts) 从 `getWorkspaceSnapshot().relationships` 取只读事实，并只通过 `planOperation`、`commitOperation`、`cancelOperation` 执行资产操作。Model-only Agent 不再被 Agent 页面降级成“仅供参考”，而是进入完整资源工作区；Skill-only 自定义 Agent 也能从 capability graph 得到独立的 Skill capability。
+消费关系主 hook 已实际切换到统一 façade：[`desktop/src/hooks/useConsumptionState.ts`](../apps/desktop/src/hooks/useConsumptionState.ts) 从 `getWorkspaceSnapshot().relationships` 取只读事实，并只通过 `planOperation`、`commitOperation`、`cancelOperation` 执行资产操作。Model-only Agent 不再被 Agent 页面降级成“仅供参考”，而是进入完整资源工作区；Skill-only 自定义 Agent 也能从 capability graph 得到独立的 Skill capability。
 
 本轮没有把所有 React 状态强行合成一个 snapshot：例如 Skills 安装详情仍使用专用 Skills inventory/plan UI，Source 管理仍使用专用 Application command。它们必须委托 Core 判断状态，不能自行重新解释安全规则。
 

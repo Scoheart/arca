@@ -48,7 +48,7 @@ claude-user -> { claude-code, opencode }
 
 [`core/src/assets/planner.rs`](../core/src/assets/planner.rs) 把目标的 `affected_agent_ids` 合并进计划，并为这些 Agent 生成关系变化。因此选择 Claude Code 后，确认框会同时出现 `claude-code` 与 `opencode`。
 
-[`desktop/src/components/AssetOperationReviewDialog.tsx`](../desktop/src/components/AssetOperationReviewDialog.tsx) 只渲染核心计划，所以显示为“另影响 1 个 Agent”和“添加 opencode”。
+[`desktop/src/components/AssetOperationReviewDialog.tsx`](../apps/desktop/src/components/AssetOperationReviewDialog.tsx) 只渲染核心计划，所以显示为“另影响 1 个 Agent”和“添加 opencode”。
 
 ## OpenCode 官方行为
 

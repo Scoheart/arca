@@ -1,4 +1,5 @@
 use super::full_request_url;
+use super::provider_catalog::{audited, model_discovery_supported};
 use crate::domain::types::{ModelProtocol, ModelProviderConfig};
 #[cfg(test)]
 use crate::domain::types::AuthRequirement;
@@ -54,22 +55,6 @@ struct DiscoverySpec {
 struct DecodedPage {
     models: Vec<ProviderModelSummary>,
     next_token: Option<String>,
-}
-
-pub(super) fn model_discovery_supported(provider_type: &str) -> bool {
-    if let Some(entry) = super::audited_catalog::get(provider_type) {
-        return entry.live_models || !entry.models.is_empty();
-    }
-    // Chat API compatibility does not imply a Models API. Azure model names
-    // are deployment aliases, not entries in the public model catalog.
-    !matches!(provider_type,
-        "amazon-bedrock" | "github-models" | "azure-openai" | "perplexity" | "volcengine" | "volcengine-coding-plan"
-        | "baidu-qianfan" | "baidu-qianfan-coding-plan" | "zhipuai"
-        | "stepfun" | "stepfun-global"
-        | "featherless-ai" | "upstage" | "ai21" | "byteplus"
-        | "tencent-tokenhub-cn" | "tencent-tokenhub-global" | "iflytek-spark-x2" | "nscale" | "tinfoil-proxy"
-        | "infini-ai" | "302-ai" | "portkey" | "helicone" | "ant-ling" | "antdigital-dtmaas"
-        | "inworld")
 }
 
 pub(super) fn provider_model_discovery_supported(provider: &ModelProviderConfig) -> bool {
@@ -645,7 +630,7 @@ const ARENA_API_STATIC_MODELS: &[(&str, Option<&str>, Option<u64>)] = &[
 ];
 
 fn reviewed_static_catalog(provider_type: &str) -> Option<Vec<ProviderModelSummary>> {
-    if let Some(entry) = super::audited_catalog::get(provider_type) {
+    if let Some(entry) = audited::get(provider_type) {
         return audited_seed_models(entry);
     }
     let entries = match provider_type {
@@ -697,7 +682,7 @@ fn reviewed_static_catalog(provider_type: &str) -> Option<Vec<ProviderModelSumma
 /// provider does not publish a Models API. Names and context lengths stay
 /// empty unless the same page states them.
 fn static_seed_models(provider_type: &str) -> Option<Vec<ProviderModelSummary>> {
-    if let Some(entry) = super::audited_catalog::get(provider_type) {
+    if let Some(entry) = audited::get(provider_type) {
         return if entry.live_models { None } else { audited_seed_models(entry) };
     }
     let ids: &[&str] = match provider_type {
@@ -974,7 +959,7 @@ fn static_seed_models(provider_type: &str) -> Option<Vec<ProviderModelSummary>> 
     )
 }
 
-fn audited_seed_models(entry: &super::audited_catalog::AuditedProvider) -> Option<Vec<ProviderModelSummary>> {
+fn audited_seed_models(entry: &audited::AuditedProvider) -> Option<Vec<ProviderModelSummary>> {
     (!entry.models.is_empty()).then(|| entry.models.iter().map(|id| ProviderModelSummary {
         id: id.to_string(),
         name: None,

@@ -43,7 +43,7 @@ struct State {
 impl Playground {
     pub fn start() -> Result<Self, String> {
         if !WEB_ASSETS.iter().any(|asset| asset.mime.starts_with("text/javascript")) {
-            return Err("此构建未包含模型试验台。请先在仓库根目录运行 npm --prefix playground ci 和 npm --prefix playground run build，再重新构建 Arca。".into());
+            return Err("此构建未包含模型试验台。请先在仓库根目录运行 npm --prefix apps/playground ci 和 npm --prefix apps/playground run build，再重新构建 Arca。".into());
         }
         let address = SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0);
         let server = Arc::new(Server::http(address).map_err(|_| "无法启动本机模型试验台。".to_owned())?);

@@ -5,15 +5,15 @@ MODE="${1:-run}"
 APP_BUNDLE_ID="com.scoheart.arca.dev"
 DEV_LOG_FILE="/tmp/com.scoheart.arca-dev.log"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DESKTOP_DIR="$ROOT_DIR/desktop"
+DESKTOP_DIR="$ROOT_DIR/apps/desktop"
 
 stop_previous_run() {
   python3 "$DESKTOP_DIR/scripts/dev-processes.py" stop
 }
 
 run_tauri() {
-  cd "$DESKTOP_DIR"
-  npm run tauri dev
+  cd "$ROOT_DIR"
+  npm run dev:desktop
 }
 
 wait_for_app() {
@@ -24,14 +24,14 @@ stop_previous_run
 
 case "$MODE" in
   run)
-    cd "$DESKTOP_DIR"
-    exec npm run tauri dev
+    cd "$ROOT_DIR"
+    exec npm run dev:desktop
     ;;
   --debug|debug)
     export RUST_BACKTRACE=1
     export RUST_LOG=debug
-    cd "$DESKTOP_DIR"
-    exec npm run tauri dev
+    cd "$ROOT_DIR"
+    exec npm run dev:desktop
     ;;
   --logs|logs)
     run_tauri >"$DEV_LOG_FILE" 2>&1 &

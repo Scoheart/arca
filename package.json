@@ -1,0 +1,15 @@
+{
+  "name": "arca",
+  "private": true,
+  "scripts": {
+    "dev:desktop": "cd apps/desktop && bash scripts/prepare-sidecar.sh dev && npm run tauri dev --",
+    "dev:web": "npm --prefix apps/web run dev --",
+    "build:cli": "cargo build --locked -p arca-cli",
+    "build:desktop-ui": "npm --prefix apps/desktop run build",
+    "build:ios": "bash scripts/build-ios.sh",
+    "build:playground": "npm --prefix apps/playground run build",
+    "build:web": "npm --prefix apps/web run build",
+    "build:website": "npm --prefix apps/website run build",
+    "catalog:sync": "node scripts/sync-provider-catalog.mjs"
+  }
+}
