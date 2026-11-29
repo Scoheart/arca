@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.5.3](https://github.com/Scoheart/arca/compare/v4.5.2...v4.5.3) (2026-11-29)
+
+### Changes
+
+* refactor(repo): simplify the Arca monorepo layout ([afd8157](https://github.com/Scoheart/arca/commit/afd8157a84768522fa36bea46b94599e83e46948))
+* feat(models): refine the desktop provider setup ([f4573d4](https://github.com/Scoheart/arca/commit/f4573d45bc39959d10f277f518827e778f6899bb))
+
 ## [4.5.2](https://github.com/Scoheart/arca/compare/v4.5.1...v4.5.2) (2026-11-29)
 
 ### Changes
