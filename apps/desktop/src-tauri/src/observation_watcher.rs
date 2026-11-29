@@ -1,6 +1,8 @@
 use arca_core::assets::{ObservationDomain, ObservationWatchTarget};
 use notify::event::ModifyKind;
-use notify::{Config, Event, EventKind, RecommendedWatcher, RecursiveMode, Watcher};
+use notify::{
+    Config, Event, EventKind, PathOp, RecommendedWatcher, RecursiveMode, WatchPathConfig, Watcher,
+};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -40,9 +42,7 @@ pub fn start(app: AppHandle) -> Result<(), String> {
 
     let mut targets = arca_core::assets::observation_watch_targets();
     let mut desired = desired_roots(&targets);
-    let mut roots = BTreeMap::new();
-    sync_watches(&mut watcher, &mut roots, &desired)
-        .map_err(|error| error.to_string())?;
+    sync_watches(&mut watcher, &desired).map_err(|error| error.to_string())?;
 
     std::thread::Builder::new()
         .name("arca-observation-watcher".into())
@@ -79,7 +79,7 @@ pub fn start(app: AppHandle) -> Result<(), String> {
                 targets = arca_core::assets::observation_watch_targets();
                 let next = desired_roots(&targets);
                 if next != desired {
-                    if let Err(error) = sync_watches(&mut watcher, &mut roots, &next) {
+                    if let Err(error) = sync_watches(&mut watcher, &next) {
                         eprintln!("Arca observation watcher warning: {error}");
                     }
                     desired = next;
@@ -107,24 +107,33 @@ pub fn start(app: AppHandle) -> Result<(), String> {
 
 fn sync_watches(
     watcher: &mut RecommendedWatcher,
-    roots: &mut BTreeMap<PathBuf, RecursiveMode>,
     desired: &BTreeMap<PathBuf, RecursiveMode>,
 ) -> notify::Result<()> {
-    if &*roots == desired { return Ok(()); }
-    // macOS restarts one event stream after all path changes in this batch.
-    let mut changes = watcher.paths_mut();
-    roots.retain(|root, mode| {
-        if desired.get(root) == Some(mode) { return true; }
-        let _ = changes.remove(root);
-        false
-    });
-    // Keep every watch the host can establish even if one path is inaccessible.
+    let current: BTreeMap<_, _> = watcher
+        .watched_paths()?
+        .into_iter()
+        .map(|watch| (watch.path, watch.recursive_mode))
+        .collect();
+    let mut changes: Vec<_> = current
+        .keys()
+        .filter(|root| !desired.contains_key(*root))
+        .map(|root| PathOp::unwatch(root.clone()))
+        .collect();
     for (root, mode) in desired {
-        if !roots.contains_key(root) && changes.add(root, *mode).is_ok() {
-            roots.insert(root.clone(), *mode);
+        if current.get(root) != Some(mode) {
+            changes.push(PathOp::Watch(root.clone(), WatchPathConfig::new(*mode)));
         }
     }
-    changes.commit()
+    // Batch changes to avoid restarting the macOS stream for each path.
+    // Continue from the next operation if one path cannot be watched.
+    while !changes.is_empty() {
+        match watcher.update_paths(changes) {
+            Ok(()) => return Ok(()),
+            Err(error) if error.origin.is_some() => changes = error.remaining,
+            Err(error) => return Err(error.source),
+        }
+    }
+    Ok(())
 }
 
 fn affected_domains(
