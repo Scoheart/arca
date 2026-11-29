@@ -99,7 +99,7 @@ dependencies = [
 
 [[package]]
 name = "arca-cli"
-version = "4.5.1"
+version = "4.5.2"
 dependencies = [
  "arca-core",
  "clap",
@@ -111,7 +111,7 @@ dependencies = [
 
 [[package]]
 name = "arca-core"
-version = "4.5.1"
+version = "4.5.2"
 dependencies = [
  "base64 0.22.1",
  "blake2",

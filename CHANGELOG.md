@@ -1,5 +1,38 @@
 # Changelog
 
+## [4.5.2](https://github.com/Scoheart/arca/compare/v4.5.1...v4.5.2) (2026-11-29)
+
+### Changes
+
+* chore(deps-dev): bump @testing-library/jest-dom in /desktop ([f2f5018](https://github.com/Scoheart/arca/commit/f2f5018dda76aa4356e85b7f9a000cfd29459626))
+* chore(deps): bump i18next from 26.5.6 to 27.2.2 in /desktop ([b844c74](https://github.com/Scoheart/arca/commit/b844c74ecd386c0de9f6f30ba0c1bb718ac399a1))
+* \[ImgBot] Optimize images ([9fecfdf](https://github.com/Scoheart/arca/commit/9fecfdfb57cadae4d7f3234d16fb9e5396e768fe))
+* chore(deps): bump zip from 4.6.1 to 9.8.2 ([b9bbe75](https://github.com/Scoheart/arca/commit/b9bbe75f30b94c7fe82d78eb3c19d04645e1cd21))
+* chore(deps): bump the tauri-minor-patch group across 1 directory with 4 updates ([4d63c2e](https://github.com/Scoheart/arca/commit/4d63c2e961243c7530eb625b8f4e7b509c357bd3))
+* chore(deps): bump the desktop-minor-patch group across 1 directory with 9 updates ([d3a2eb7](https://github.com/Scoheart/arca/commit/d3a2eb7702472a342baf50728c787fc07bc8c398))
+* chore(deps): bump the tauri-minor-patch group ([9180b91](https://github.com/Scoheart/arca/commit/9180b91cb5b1409a7bc4647d52e24c3892973ca5))
+* chore(deps): bump notify from 8.2.1 to 9.0.0 in /apps/desktop/src-tauri ([486265a](https://github.com/Scoheart/arca/commit/486265a527d710c200de470feef7f3e657baaa20))
+* chore(deps): bump i18next from 26.5.6 to 27.2.9 in /apps/desktop ([147f115](https://github.com/Scoheart/arca/commit/147f115217a1e15626777fe71667921c696b4651))
+* chore(deps): bump react-i18next from 17.1.3 to 18.0.3 in /apps/desktop ([d5a0c4a](https://github.com/Scoheart/arca/commit/d5a0c4a0e27416e159835db5a85e11f08ca9ca48))
+* chore(deps): bump the workspace-minor-patch group across 1 directory with 12 updates ([83c8815](https://github.com/Scoheart/arca/commit/83c88156f76d8db3db8321a95bd1ba8b9483d51d))
+* chore(deps): bump the desktop-minor-patch group across 1 directory with 9 updates ([b95eb53](https://github.com/Scoheart/arca/commit/b95eb53ead6c2fa1502a56d8901c42ad15d62272))
+* perf(assets): merge optimized images across workspace apps ([d90c90d](https://github.com/Scoheart/arca/commit/d90c90d77b7afb8b907d5fb8584cef1d58ace3bc))
+* chore(deps): merge Cargo workspace patch and minor updates ([190c994](https://github.com/Scoheart/arca/commit/190c99474169fb394240ab28114065fa6dbf1841))
+* chore(deps): merge Zip 9.8.2 into the Cargo workspace ([b135fd6](https://github.com/Scoheart/arca/commit/b135fd6a7b896fbf89c56e1f99d8f526ad3bd5db))
+* chore(deps): merge the desktop Tauri dependency updates ([d0e3a28](https://github.com/Scoheart/arca/commit/d0e3a2832d85e2aa8570612fe2ec193426cb2f3c))
+* chore(deps): reconcile the Tauri update from the former desktop path ([a759f0d](https://github.com/Scoheart/arca/commit/a759f0d50db233808be12b1f466bf727ab0e678b))
+* chore(deps): merge notify 9 for desktop observation ([d13e86c](https://github.com/Scoheart/arca/commit/d13e86c6337b33afa10cd415a93fe3dc022d1787))
+* chore(deps): merge the desktop npm patch and minor updates ([232d167](https://github.com/Scoheart/arca/commit/232d167e8c11540b1791e3ae61ec1fee5671e01e))
+* chore(deps): reconcile npm updates from the former desktop path ([4007a1e](https://github.com/Scoheart/arca/commit/4007a1e6c73c4b1817ba2a250b2b9f7209be4ad8))
+* fix(build): lock the desktop side of the Core Zip upgrade ([a05776b](https://github.com/Scoheart/arca/commit/a05776b51a8cea063a9c9f733397a8d7af283b81))
+* chore(deps): merge i18next 27 for desktop ([9b1cc74](https://github.com/Scoheart/arca/commit/9b1cc749e46105c217dd9c12eef89789a162d0db))
+* chore(deps): reconcile i18next from the former desktop path ([93f16a5](https://github.com/Scoheart/arca/commit/93f16a5c19f894dce811f93c2a8bd2af6fb02b26))
+* fix(core): handle Zip 9 file name decoding errors ([00674a1](https://github.com/Scoheart/arca/commit/00674a18515d5ebaf34d7191eaaee98c621aa0f2))
+* chore(deps): merge the react-i18next upgrade ([7fa96dd](https://github.com/Scoheart/arca/commit/7fa96dddd89c6b5719f3563acd1055d36ef64035))
+* chore(deps): merge jest-dom 8 with its compatible Vitest release ([6fae1ea](https://github.com/Scoheart/arca/commit/6fae1ea8aad7c47361150237cd060dddaeb717ac))
+* chore(deps): integrate desktop npm branch updates ([286a5c6](https://github.com/Scoheart/arca/commit/286a5c68c0be01bd202d9ef0db9eaf28d7da05aa))
+* fix(desktop): preserve native watch and icon compatibility ([667466d](https://github.com/Scoheart/arca/commit/667466d27c8f51b6eab67d516585485969a8f674))
+
 ## [4.5.1](https://github.com/Scoheart/arca/compare/v4.5.0...v4.5.1) (2026-11-29)
 
 ### Changes
