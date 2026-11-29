@@ -25,7 +25,6 @@ import type {
   ResourceNavigationIntent,
 } from "../lib/types";
 import { formatError, formatErrorDetails } from "../lib/format";
-import { readLocalSetting, writeLocalSetting } from "../lib/localSettings";
 import { requiresAgentReview } from "../lib/agentOperation";
 import { ProviderModelCatalog } from "./ProviderModelCatalog";
 import {
@@ -39,9 +38,11 @@ import { DialogShell } from "./DialogShell";
 import { AssetOperationReviewDialog } from "./AssetOperationReviewDialog";
 import { CredentialStoresDialog } from "./CredentialStoresDialog";
 import { FormSelect } from "./FormSelect";
-import { ProviderGlyph } from "./providerIcons";
+import { ProviderGlyph, providerIconUrl } from "./providerIcons";
+import geminiProtocolIconUrl from "../assets/agents/gemini.svg";
 import {
   CalendarIcon,
+  CheckIcon,
   ChevronDownIcon,
   CopyIcon,
   EditIcon,
@@ -50,6 +51,7 @@ import {
   EyeOffIcon,
   GaugeIcon,
   KeyIcon,
+  KeyRoundIcon,
   LayersIcon,
   LinkIcon,
   NetworkIcon,
@@ -59,6 +61,7 @@ import {
   SparklesIcon,
   TerminalIcon,
   TrashIcon,
+  XIcon,
 } from "./icons";
 import { ToastNotice, useToast } from "./Toast";
 import {
@@ -848,7 +851,43 @@ export function ModelsView({
   );
 }
 
-function ProviderPortalButton({ portal }: { portal?: ModelProviderView["portal"] }) {
+function protocolBrand(protocol: ModelProtocol): "anthropic" | "openai" | "gemini" | "bedrock" {
+  if (protocol.startsWith("anthropic")) return "anthropic";
+  if (protocol.startsWith("gemini")) return "gemini";
+  if (protocol.startsWith("aws-bedrock")) return "bedrock";
+  return "openai";
+}
+
+function ProtocolBrandMark({ protocol }: { protocol: ModelProtocol }) {
+  const brand = protocolBrand(protocol);
+  if (brand === "anthropic") {
+    return (
+      <span className="arca-provider-protocol-brand" data-brand="anthropic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="#191919">
+          <path d="M13.823 3.5h3.303l6.374 17h-3.304l-6.373-17Zm-7.23 0H9.99l6.373 17h-3.395l-1.275-3.495H4.809L3.534 20.5H.5l6.093-17Zm-.72 9.884h4.791L8.282 6.692 5.873 13.384Z" />
+        </svg>
+      </span>
+    );
+  }
+  const src = brand === "gemini"
+    ? geminiProtocolIconUrl
+    : brand === "bedrock"
+      ? providerIconUrl("amazon-bedrock")
+      : providerIconUrl("openai");
+  return (
+    <span className="arca-provider-protocol-brand" data-brand={brand} aria-hidden="true">
+      {src ? <img src={src} alt="" draggable={false} /> : null}
+    </span>
+  );
+}
+
+function ProviderPortalButton({
+  portal,
+  variant = "ghost",
+}: {
+  portal?: ModelProviderView["portal"];
+  variant?: "ghost" | "addon";
+}) {
   const { t } = useTranslation();
   const toast = useToast();
   if (!portal || !portal.url.startsWith("https://")) return null;
@@ -857,14 +896,19 @@ function ProviderPortalButton({ portal }: { portal?: ModelProviderView["portal"]
     console: "models.openProviderConsole",
     setup: "models.providerSetupGuide",
   } as const)[portal.kind]);
+  const isAddon = variant === "addon";
   return (
-    <button type="button" className="btn-ghost shrink-0 whitespace-nowrap" title={portal.url}
+    <button
+      type="button"
+      className={isAddon ? "arca-provider-portal-addon" : "btn-ghost shrink-0 whitespace-nowrap"}
+      title={portal.url}
       aria-label={label}
       onClick={() => void openUrl(portal.url).catch((error) => {
         toast.show({ kind: "error", msg: t("models.openProviderLinkFailed", { error: formatError(error) }) });
-      })}>
-      <ExternalLinkIcon className="w-4 h-4" />
-      {label}
+      })}
+    >
+      {isAddon ? <KeyRoundIcon className="w-3.5 h-3.5 shrink-0" /> : <ExternalLinkIcon className="w-4 h-4" />}
+      <span>{label}</span>
     </button>
   );
 }
@@ -1170,8 +1214,15 @@ function ModelInspector({
   );
 }
 
-type ProviderCatalogSort = "default" | "name-asc" | "name-desc";
-const PROVIDER_CATALOG_SORT_KEY = "arca.providerCatalog.sort";
+function providerHostLabel(baseUrl: string | null | undefined) {
+  const raw = baseUrl?.trim();
+  if (!raw) return null;
+  try {
+    return new URL(raw).host || raw;
+  } catch {
+    return raw.replace(/^https?:\/\//i, "").split("/")[0] || raw;
+  }
+}
 
 function ProviderCatalogDialog({
   providers,
@@ -1182,31 +1233,24 @@ function ProviderCatalogDialog({
   onClose: () => void;
   onUse: (provider: ModelProviderView) => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<ProviderCatalogSort>(() => {
-    const saved = readLocalSetting(PROVIDER_CATALOG_SORT_KEY);
-    return saved === "name-asc" || saved === "name-desc" ? saved : "default";
-  });
-  const [selectedId, setSelectedId] = useState(
-    providers.find((provider) => provider.id === "custom")?.id ?? providers[0]?.id ?? "",
+  const gridRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const customProvider = useMemo(
+    () => providers.find((provider) => provider.id === "custom") ?? null,
+    [providers],
   );
-  const orderedProviders = useMemo(() => {
-    if (sort === "default") {
-      return [
-        ...providers.filter((provider) => provider.id === "custom"),
-        ...providers.filter((provider) => provider.id !== "custom"),
-      ];
-    }
-    const collator = new Intl.Collator(i18n.resolvedLanguage, { numeric: true, sensitivity: "base" });
-    const direction = sort === "name-asc" ? 1 : -1;
-    return [...providers].sort((left, right) => direction * (
-      collator.compare(left.name, right.name) || collator.compare(left.id, right.id)
-    ));
-  }, [providers, sort, i18n.resolvedLanguage]);
+  const catalogProviders = useMemo(
+    () => providers.filter((provider) => provider.id !== "custom"),
+    [providers],
+  );
+  const [selectedId, setSelectedId] = useState(
+    catalogProviders[0]?.id ?? customProvider?.id ?? "",
+  );
   const needle = query.trim().toLocaleLowerCase();
-  const visibleProviders = orderedProviders.filter((provider) => {
-    return !needle || [
+  const visibleProviders = useMemo(() => catalogProviders.filter((provider) => (
+    !needle || [
       provider.name,
       provider.id,
       provider.base_url ?? "",
@@ -1219,9 +1263,45 @@ function ProviderCatalogDialog({
     ]
       .join(" ")
       .toLocaleLowerCase()
-      .includes(needle);
-  });
-  const selected = visibleProviders.find((provider) => provider.id === selectedId) ?? null;
+      .includes(needle)
+  )), [catalogProviders, needle]);
+  const selected = visibleProviders.find((provider) => provider.id === selectedId)
+    ?? visibleProviders[0]
+    ?? null;
+  const activeSelectedId = selected?.id ?? "";
+
+  const moveSelection = useCallback((delta: number) => {
+    if (visibleProviders.length === 0) return;
+    const idx = visibleProviders.findIndex((provider) => provider.id === activeSelectedId);
+    const nextIdx = idx < 0
+      ? 0
+      : Math.max(0, Math.min(visibleProviders.length - 1, idx + delta));
+    const next = visibleProviders[nextIdx];
+    if (!next) return;
+    setSelectedId(next.id);
+    const target = gridRef.current?.querySelector<HTMLElement>(`[data-provider-id="${CSS.escape(next.id)}"]`);
+    target?.scrollIntoView({ block: "nearest" });
+  }, [visibleProviders, activeSelectedId]);
+
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    const cols = typeof window !== "undefined" && window.innerWidth <= 700 ? 1 : 2;
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      moveSelection(1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      moveSelection(-1);
+    } else if (event.key === "ArrowDown") {
+      event.preventDefault();
+      moveSelection(cols);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      moveSelection(-cols);
+    } else if (event.key === "Enter" && event.target === searchRef.current && selected) {
+      event.preventDefault();
+      onUse(selected);
+    }
+  };
 
   return (
     <DialogShell
@@ -1230,16 +1310,54 @@ function ProviderCatalogDialog({
       size="lg"
       title={t("models.providerCatalogTitle")}
       onClose={onClose}
-      footerStart={selected ? (
-        <span className="arca-provider-catalog-selection">
-          <span aria-hidden="true">✓</span>
-          <strong>{selected.name}</strong>
-          <ProviderPortalButton portal={selected.portal} />
-        </span>
+      headerContent={(
+        <div className="arca-provider-catalog-header-search">
+          <SearchIcon className="arca-provider-catalog-search-icon" />
+          <input
+            ref={searchRef}
+            autoFocus
+            type="search"
+            className="arca-provider-catalog-search-input"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder={t("models.searchProviders")}
+            aria-label={t("models.searchProviders")}
+            spellCheck={false}
+          />
+          {query && (
+            <button
+              type="button"
+              className="arca-provider-catalog-search-clear"
+              aria-label={t("models.clearSearch")}
+              title={t("models.clearSearch")}
+              onClick={() => {
+                setQuery("");
+                searchRef.current?.focus();
+              }}
+            >
+              <XIcon className="w-2.5 h-2.5" />
+            </button>
+          )}
+        </div>
+      )}
+      footerStart={customProvider ? (
+        <button
+          type="button"
+          className="arca-provider-catalog-custom-btn"
+          onClick={() => onUse(customProvider)}
+        >
+          <PlusIcon className="w-3.5 h-3.5 shrink-0" />
+          <span>{t("models.customProviderAction")}</span>
+        </button>
       ) : undefined}
       footerEnd={(
-        <>
-          <button type="button" className="btn-secondary" onClick={onClose}>{t("common.cancel")}</button>
+        <div className="arca-provider-catalog-footer-actions">
+          {selected && (
+            <span className="arca-provider-catalog-selection-label" title={selected.name}>
+              {t("models.selectedProvider", { name: selected.name })}
+            </span>
+          )}
           <button
             type="button"
             className="btn-primary"
@@ -1248,74 +1366,53 @@ function ProviderCatalogDialog({
           >
             {t("models.useProviderTemplate")}
           </button>
-        </>
+        </div>
       )}
     >
-      <div className="arca-provider-catalog">
-        <div className="arca-provider-catalog-toolbar">
-          <label className="arca-provider-catalog-search">
-            <SearchIcon className="w-4 h-4" />
-            <input
-              autoFocus
-              type="search"
-              className="arca-model-field"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t("models.searchProviders")}
-              aria-label={t("models.searchProviders")}
-            />
-          </label>
-          <div className="arca-provider-catalog-sort">
-            <span>{t("models.providerSort")}</span>
-            <FormSelect
-              ariaLabel={t("models.providerSort")}
-              value={sort}
-              options={[
-                { value: "default", label: t("models.providerSortDefault") },
-                { value: "name-asc", label: t("models.providerSortNameAsc") },
-                { value: "name-desc", label: t("models.providerSortNameDesc") },
-              ]}
-              onChange={(value) => {
-                if (value !== "default" && value !== "name-asc" && value !== "name-desc") return;
-                setSort(value);
-                writeLocalSetting(PROVIDER_CATALOG_SORT_KEY, value);
-              }}
-            />
+      <div className="arca-provider-catalog-wrap" onKeyDown={handleKeyDown}>
+        <div className="arca-provider-catalog">
+          <div
+            ref={gridRef}
+            className="arca-provider-catalog-grid"
+            role="radiogroup"
+            aria-label={t("models.providerCatalogTitle")}
+          >
+            {visibleProviders.map((provider) => {
+              const isSelected = provider.id === activeSelectedId;
+              const host = providerHostLabel(provider.base_url);
+              return (
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  data-provider-id={provider.id}
+                  data-selected={isSelected ? "true" : undefined}
+                  className="arca-provider-catalog-item"
+                  key={provider.id}
+                  onClick={() => setSelectedId(provider.id)}
+                  onDoubleClick={() => onUse(provider)}
+                >
+                  <span className="arca-provider-catalog-icon">
+                    <ProviderGlyph id={provider.id} name={provider.name} size={30} />
+                  </span>
+                  <span className="arca-provider-catalog-copy">
+                    <strong>{provider.name}</strong>
+                    <code title={provider.base_url ?? undefined}>
+                      {host ?? t("models.providerEndpointRequired")}
+                    </code>
+                  </span>
+                  <span className="arca-provider-catalog-check" aria-hidden="true">
+                    <CheckIcon className="w-2.5 h-2.5" />
+                  </span>
+                </button>
+              );
+            })}
           </div>
+          {visibleProviders.length === 0 && (
+            <div className="arca-provider-catalog-empty">{t("models.noProviderMatches")}</div>
+          )}
         </div>
-        <div className="arca-provider-catalog-grid" role="radiogroup" aria-label={t("models.providerCatalogTitle")}>
-          {visibleProviders.map((provider) => (
-            <button
-              type="button"
-              role="radio"
-              aria-checked={provider.id === selectedId}
-              data-selected={provider.id === selectedId ? "true" : undefined}
-              className="arca-provider-catalog-item"
-              key={provider.id}
-              onClick={() => setSelectedId(provider.id)}
-            >
-              <span className="arca-provider-catalog-icon">
-                <ProviderGlyph id={provider.id} name={provider.name} size={26} />
-              </span>
-              <span className="arca-provider-catalog-copy">
-                <strong>{provider.name}</strong>
-                <code>
-                  {provider.base_url
-                    ? fullRequestUrl(
-                        provider.base_url,
-                        provider.protocols[provider.default_protocol]?.endpoint_path
-                          ?? DEFAULT_ENDPOINT_PATHS[provider.default_protocol],
-                      )
-                    : t("models.providerEndpointRequired")}
-                </code>
-              </span>
-              <span className="arca-provider-catalog-check" aria-hidden="true">✓</span>
-            </button>
-          ))}
-        </div>
-        {visibleProviders.length === 0 && (
-          <div className="arca-provider-catalog-empty">{t("models.noProviderMatches")}</div>
-        )}
+        <div className="arca-provider-catalog-fade" aria-hidden="true" />
       </div>
     </DialogShell>
   );
@@ -1567,8 +1664,13 @@ function ModelProviderDialog({
   const [credentialReadError, setCredentialReadError] = useState<string | null>(null);
   const credentialReadGeneration = useRef(0);
   const [credentialVisible, setCredentialVisible] = useState(false);
+  const [routeCopied, setRouteCopied] = useState(false);
+  const routeCopyTimer = useRef<number | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => () => { credentialReadGeneration.current += 1; }, []);
+  useEffect(() => () => {
+    credentialReadGeneration.current += 1;
+    if (routeCopyTimer.current !== null) window.clearTimeout(routeCopyTimer.current);
+  }, []);
   const enabledProtocols = PROTOCOLS.filter(({ id }) => Boolean(draft.protocols[id]));
   const selectedProtocolInfo = PROTOCOLS.find(({ id }) => id === selectedProtocol) ?? PROTOCOLS[0];
   const selectedProtocolPath = protocolPaths[selectedProtocol];
@@ -1595,9 +1697,6 @@ function ModelProviderDialog({
   const changingStore = Boolean(savedCredential && savedCredential.store_id !== storeId);
   const enteredCredential = Boolean(credential.trim());
   const preserveCredential = Boolean(savedCredential && !enteredCredential && !clearCredential && !changingStore);
-  const credentialHint = clearCredential ? t("models.credentialClearPending")
-    : changingStore && !enteredCredential ? t("models.credentialMoveRequiresKey")
-      : preserveCredential ? t("models.savedCredentialPreserved") : null;
   const sourceValid = enteredCredential
     ? storeOptions.some(({ value }) => value === storeId)
     : !changingStore && (authRequirement !== "required" || preserveCredential);
@@ -1675,12 +1774,30 @@ function ModelProviderDialog({
   };
 
   const dialogName = initial?.name || providerTemplate?.name || draft.name || t("models.provider");
+  const displayBaseUrl = normalizedBaseUrl || draft.base_url.trim().replace(/\/+$/, "") || "https://...";
+  const activeCredentialNotice = clearCredential ? t("models.credentialClearPending")
+    : changingStore && !enteredCredential ? t("models.credentialMoveRequiresKey")
+      : null;
+
+  const copySelectedRoute = async () => {
+    if (!selectedProtocolPreview) return;
+    try {
+      await copyToClipboard(selectedProtocolPreview);
+      setRouteCopied(true);
+      if (routeCopyTimer.current !== null) window.clearTimeout(routeCopyTimer.current);
+      routeCopyTimer.current = window.setTimeout(() => setRouteCopied(false), 1200);
+      toast.show({ kind: "success", msg: t("models.copiedValue", { label: t("models.fullRequestUrl") }) });
+    } catch (error) {
+      toast.show({ kind: "error", msg: t("models.copyValueFailed", { error: formatError(error) }) });
+    }
+  };
 
   return (
     <DialogShell
       className="arca-dialog-provider-editor"
       kind="editor"
       size="wide"
+      leading={<ProviderGlyph id={draft.provider} name={dialogName} size={28} />}
       title={initial
         ? t("models.editProviderNamed", { name: dialogName })
         : t("models.addProviderNamed", { name: dialogName })}
@@ -1698,154 +1815,152 @@ function ModelProviderDialog({
       )}
     >
       <div className="arca-model-form arca-provider-form">
-        <div className="arca-provider-basic-grid">
-          <label>
-            <span>{t("models.providerNameShort")}</span>
-            <input
-              autoFocus
-              className="arca-model-field"
-              value={draft.name}
-              onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-            />
-          </label>
-          <label>
-            <span>{t("models.baseUrl")}</span>
-            <input
-              aria-label={t("models.baseUrl")}
-              className="arca-model-field"
-              value={draft.base_url}
-              onChange={(event) => setDraft({ ...draft, base_url: event.currentTarget.value })}
-              placeholder={template?.setup?.base_url_placeholder ?? "https://gateway.example.com/api/v2"}
-              spellCheck={false}
-            />
-            {draft.base_url && !normalizedBaseUrl && <ToastNotice kind="warning" delay={500} message={t("models.invalidBaseUrl")} />}
-            {template?.setup && <small>{t(`models.providerSetup.${template.setup.hint}`)}</small>}
-          </label>
-
-        </div>
-
-        {authRequirement !== "none" && (
-        <section className="arca-provider-form-section arca-provider-credential" aria-label={t("models.apiKey")}>
-          <div className="arca-provider-section-head">
-            <strong>{t("models.authentication")}</strong>
-            {credentialHint && <small>{credentialHint}</small>}
-          </div>
-
+        <section className="arca-provider-group" aria-label={t("models.provider")}>
           <div className="arca-provider-basic-grid">
-            <div className="arca-model-form-field">
-              <span>{t("credentialStores.title")}</span>
-              <FormSelect ariaLabel={t("credentialStores.title")} value={storeId} options={storeOptions}
-                disabled={busy || credentialLoading || clearCredential} placeholder={storeId}
-                onChange={(value) => {
-                  setStoreId(value);
-                  hideRevealedCredential();
-                }} />
-            </div>
-            <div className="arca-model-form-field arca-provider-credential-field">
-              <span>{t("models.apiKey")}</span>
-              <div className="arca-provider-credential-input">
-                <input
-                  type={!credentialVisible ? "password" : "text"}
-                  autoComplete="new-password"
-                  aria-label={t("models.apiKey")}
-                  value={revealedCredential || credential}
-                  disabled={busy || credentialLoading}
-                  onChange={(event) => {
-                    const value = event.target.value;
-                    setRevealedCredential("");
-                    setCredential(value);
-                    if (value.trim()) setClearCredential(false);
-                    setCredentialReadError(null);
-                  }}
-                  placeholder={preserveCredential
-                    ? "••••••••"
-                    : authRequirement === "required" || changingStore ? t("models.enterCredential") : t("models.optionalCredential")}
-                />
-                  <button
-                    type="button"
-                    className="arca-provider-icon-button"
-                    aria-label={credentialVisible ? t("models.hideApiKey") : t("models.showApiKey")}
-                    title={credentialVisible ? t("models.hideApiKey") : t("models.showApiKey")}
-                    disabled={busy || credentialLoading}
-                    aria-busy={credentialLoading}
-                    onClick={() => void toggleCredentialVisibility()}
-                  >
-                    {credentialVisible
-                      ? <EyeOffIcon className="w-4 h-4" />
-                      : <EyeIcon className="w-4 h-4" />}
-                  </button>
-                  {authRequirement === "optional" && savedCredential && <button
-                    type="button"
-                    className="arca-provider-icon-button"
-                    aria-label={t(clearCredential ? "models.keepSavedApiKey" : "models.deleteSavedApiKey")}
-                    title={t(clearCredential ? "models.keepSavedApiKey" : "models.deleteSavedApiKey")}
-                    disabled={busy || credentialLoading}
-                    onClick={() => {
-                      setCredential("");
-                      setClearCredential((clear) => !clear);
-                      setStoreId(savedCredential.store_id);
+            <label>
+              <span>{t("models.providerNameShort")}</span>
+              <input
+                autoFocus
+                className="arca-model-field"
+                value={draft.name}
+                onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+              />
+            </label>
+            <label>
+              <span>{t("models.baseUrl")}</span>
+              <input
+                aria-label={t("models.baseUrl")}
+                className="arca-model-field arca-provider-mono-field"
+                value={draft.base_url}
+                onChange={(event) => setDraft({ ...draft, base_url: event.currentTarget.value })}
+                placeholder={template?.setup?.base_url_placeholder ?? "https://gateway.example.com/api/v2"}
+                spellCheck={false}
+              />
+              {draft.base_url && !normalizedBaseUrl && <ToastNotice kind="warning" delay={500} message={t("models.invalidBaseUrl")} />}
+              {template?.setup && <small className="arca-provider-setup-hint">{t(`models.providerSetup.${template.setup.hint}`)}</small>}
+            </label>
+          </div>
+
+          {authRequirement !== "none" && (
+            <div className="arca-provider-credential" role="region" aria-label={t("models.apiKey")}>
+              <div className="arca-provider-basic-grid">
+                <div className="arca-model-form-field">
+                  <span>{t("credentialStores.title")}</span>
+                  <FormSelect ariaLabel={t("credentialStores.title")} value={storeId} options={storeOptions}
+                    disabled={busy || credentialLoading || clearCredential} placeholder={storeId}
+                    onChange={(value) => {
+                      setStoreId(value);
                       hideRevealedCredential();
-                    }}
-                  >{clearCredential ? <RefreshIcon className="w-4 h-4" /> : <TrashIcon className="w-4 h-4" />}</button>}
+                    }} />
+                </div>
+                <div className="arca-model-form-field arca-provider-credential-field">
+                  <span>{t("models.apiKey")}</span>
+                  <div className="arca-provider-credential-input">
+                    <input
+                      type={!credentialVisible ? "password" : "text"}
+                      autoComplete="new-password"
+                      aria-label={t("models.apiKey")}
+                      value={revealedCredential || credential}
+                      disabled={busy || credentialLoading}
+                      onChange={(event) => {
+                        const value = event.target.value;
+                        setRevealedCredential("");
+                        setCredential(value);
+                        if (value.trim()) setClearCredential(false);
+                        setCredentialReadError(null);
+                      }}
+                      placeholder={activeCredentialNotice
+                        ?? (preserveCredential
+                          ? "••••••••"
+                          : authRequirement === "required" ? t("models.enterCredential") : t("models.optionalCredential"))}
+                    />
+                    <button
+                      type="button"
+                      className="arca-provider-icon-button"
+                      aria-label={credentialVisible ? t("models.hideApiKey") : t("models.showApiKey")}
+                      title={credentialVisible ? t("models.hideApiKey") : t("models.showApiKey")}
+                      disabled={busy || credentialLoading}
+                      aria-busy={credentialLoading}
+                      onClick={() => void toggleCredentialVisibility()}
+                    >
+                      {credentialVisible
+                        ? <EyeOffIcon className="w-4 h-4" />
+                        : <EyeIcon className="w-4 h-4" />}
+                    </button>
+                    {authRequirement === "optional" && savedCredential && (
+                      <button
+                        type="button"
+                        className="arca-provider-icon-button"
+                        aria-label={t(clearCredential ? "models.keepSavedApiKey" : "models.deleteSavedApiKey")}
+                        title={t(clearCredential ? "models.keepSavedApiKey" : "models.deleteSavedApiKey")}
+                        disabled={busy || credentialLoading}
+                        onClick={() => {
+                          setCredential("");
+                          setClearCredential((clear) => !clear);
+                          setStoreId(savedCredential.store_id);
+                          hideRevealedCredential();
+                        }}
+                      >
+                        {clearCredential ? <RefreshIcon className="w-4 h-4" /> : <TrashIcon className="w-4 h-4" />}
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
+
+              {credentialReadError && (
+                <ToastNotice
+                  message={t("models.revealApiKeyFailed", { error: credentialReadError })}
+                  action={(
+                    <button type="button" className="btn-ghost" disabled={credentialLoading} onClick={() => void toggleCredentialVisibility()}>
+                      <RefreshIcon className="w-4 h-4" />{t("common.retry")}
+                    </button>
+                  )}
+                />
+              )}
             </div>
-          </div>
+          )}
 
-          {credentialReadError && <ToastNotice message={t("models.revealApiKeyFailed", { error: credentialReadError })}
-            action={<button type="button" className="btn-ghost" disabled={credentialLoading} onClick={() => void toggleCredentialVisibility()}>
-              <RefreshIcon className="w-4 h-4" />{t("common.retry")}
-            </button>} />}
-        </section>
-        )}
-
-        <section className="arca-provider-form-section arca-provider-portal" aria-label={t("models.providerPortalUrl")}>
-          <div className="arca-provider-section-head">
-            <strong>{t("models.providerPortalUrl")}</strong>
-            <small>{defaultPortal
-              ? portalCustomized ? t("models.providerPortalCustom") : t("models.providerPortalDefault")
-              : t("models.providerPortalOptional")}</small>
-          </div>
-          <div className="arca-provider-portal-row">
-            <textarea
-              aria-label={t("models.providerPortalUrl")}
-              className="arca-model-field arca-provider-portal-url"
-              rows={2}
-              value={portalUrlFocused ? portalUrl : readablePortalUrl(portalUrl)}
-              title={portalUrl}
-              onFocus={(event) => {
-                const field = event.currentTarget;
-                setPortalUrlFocused(true);
-                requestAnimationFrame(() => field.select());
-              }}
-              onBlur={() => setPortalUrlFocused(false)}
-              onChange={(event) => setPortalUrl(event.currentTarget.value)}
-              placeholder="https://provider.example.com/api-keys"
-              autoCapitalize="off"
-              autoCorrect="off"
-              spellCheck={false}
-            />
-            <ProviderPortalButton portal={portal} />
-          </div>
-          {((portalUrl.trim() && !normalizedPortalUrl) || (portalCustomized && defaultPortal)) && (
-          <div className="arca-provider-portal-note">
+          <div className="arca-model-form-field arca-provider-portal">
+            <div className="arca-provider-field-head">
+              <span>{t("models.providerPortalUrl")}</span>
+              {portalCustomized && defaultPortal && (
+                <button type="button" className="arca-provider-portal-reset" onClick={() => setPortalUrl(defaultPortal.url)}>
+                  {t("models.providerPortalReset")}
+                </button>
+              )}
+            </div>
+            <div className="arca-provider-portal-joined">
+              <input
+                type="text"
+                aria-label={t("models.providerPortalUrl")}
+                className="arca-provider-portal-input"
+                value={portalUrlFocused ? portalUrl : readablePortalUrl(portalUrl)}
+                title={portalUrl}
+                onFocus={(event) => {
+                  const field = event.currentTarget;
+                  setPortalUrlFocused(true);
+                  requestAnimationFrame(() => field.select());
+                }}
+                onBlur={() => setPortalUrlFocused(false)}
+                onChange={(event) => setPortalUrl(event.currentTarget.value)}
+                placeholder="https://provider.example.com/api-keys"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+              />
+              <ProviderPortalButton portal={portal} variant="addon" />
+            </div>
             {portalUrl.trim() && !normalizedPortalUrl && (
               <ToastNotice kind="warning" delay={500} message={t("models.invalidProviderPortalUrl")} />
             )}
-            {portalCustomized && defaultPortal && (
-              <button type="button" className="arca-provider-portal-reset" onClick={() => setPortalUrl(defaultPortal.url)}>
-                {t("models.providerPortalReset")}
-              </button>
-            )}
           </div>
-          )}
-        </section>
 
-        <section className="arca-provider-form-section">
           <label className="arca-provider-model-catalog-field">
             <span>{t("models.modelCatalogUrl")}</span>
             <input
               aria-label={t("models.modelCatalogUrl")}
-              className="arca-model-field"
+              className="arca-model-field arca-provider-mono-field"
               value={draft.model_catalog_url ?? ""}
               onChange={(event) => setDraft({
                 ...draft,
@@ -1859,7 +1974,8 @@ function ModelProviderDialog({
             )}
           </label>
         </section>
-        <section className="arca-provider-form-section arca-provider-protocols" aria-label={t("models.supportedProtocols")}>
+
+        <section className="arca-provider-group arca-provider-protocols" aria-label={t("models.supportedProtocols")}>
           <div className="arca-provider-section-head">
             <strong>{t("models.protocolsShort")}</strong>
             {enabledProtocols.length === 0 && (
@@ -1885,9 +2001,7 @@ function ModelProviderDialog({
                     aria-pressed={selected}
                     onClick={() => setSelectedProtocol(protocol.id)}
                   >
-                    <span className="arca-provider-protocol-signal">
-                      <span className="arca-model-protocol-dot" data-protocol={protocol.id} />
-                    </span>
+                    <ProtocolBrandMark protocol={protocol.id} />
                     <span className="arca-provider-protocol-copy">
                       <strong>{protocol.label}</strong>
                       <code className="arca-provider-protocol-path" title={pathSummary}>{pathSummary}</code>
@@ -1926,6 +2040,9 @@ function ModelProviderDialog({
               data-enabled={selectedProtocolEnabled ? "true" : undefined}
               data-invalid={selectedProtocolPath && !normalizeEndpointPath(selectedProtocolPath) ? "true" : undefined}
             >
+              <div className="arca-provider-route-prefix" title={displayBaseUrl}>
+                <span className="arca-provider-route-base">{displayBaseUrl}</span>
+              </div>
               <input
                 aria-label={`${selectedProtocolInfo.label} ${t("models.endpointPath")}`}
                 className="arca-provider-route-path"
@@ -1946,11 +2063,21 @@ function ModelProviderDialog({
                 placeholder={DEFAULT_ENDPOINT_PATHS[selectedProtocol]}
                 spellCheck={false}
               />
+              <button
+                type="button"
+                className="arca-provider-route-copy"
+                disabled={!selectedProtocolPreview}
+                aria-label={t("common.copy")}
+                title={selectedProtocolPreview || t("models.fullRequestUrl")}
+                onClick={() => void copySelectedRoute()}
+              >
+                {routeCopied
+                  ? <CheckIcon className="w-3.5 h-3.5 text-[var(--color-green)]" />
+                  : <CopyIcon className="w-3.5 h-3.5" />}
+              </button>
               <output
                 aria-label={t("models.fullRequestUrl")}
-                className="arca-provider-route-preview"
-                data-empty={!selectedProtocolPreview ? "true" : undefined}
-                title={selectedProtocolPreview || undefined}
+                className="sr-only"
               >
                 {selectedProtocolPreview || "—"}
               </output>

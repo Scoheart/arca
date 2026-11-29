@@ -183,8 +183,12 @@ async function openProviderTemplate(
   await user.click(screen.getByRole("button", { name: "添加 Provider" }));
   const catalog = screen.getByRole("dialog", { name: "添加 Provider" });
   expect(catalog).toBeVisible();
-  await user.click(within(catalog).getByRole("radio", { name: new RegExp(provider) }));
-  await user.click(within(catalog).getByRole("button", { name: "创建" }));
+  if (provider === "Custom Provider") {
+    await user.click(within(catalog).getByRole("button", { name: "自定义 Provider…" }));
+  } else {
+    await user.click(within(catalog).getByRole("radio", { name: new RegExp(provider) }));
+    await user.click(within(catalog).getByRole("button", { name: "下一步" }));
+  }
   await waitFor(() =>
     expect(screen.getByRole("heading", { name: new RegExp(`^添加 ${provider}`) })).toHaveFocus()
   );
@@ -579,15 +583,12 @@ it("keeps the built-in Provider Catalog unfiltered, searchable, and keyboard-sel
   await user.click(await screen.findByRole("button", { name: "添加 Provider" }));
   const catalog = screen.getByRole("dialog", { name: "添加 Provider" });
   expect(catalog).toBeVisible();
-  expect(within(catalog).getByRole("radio", { name: /Custom Provider/ })).toHaveAttribute("aria-checked", "true");
+  expect(within(catalog).getByRole("button", { name: "自定义 Provider…" })).toBeVisible();
+  expect(within(catalog).queryByRole("button", { name: "取消" })).not.toBeInTheDocument();
   expect(within(catalog).getByRole("radio", { name: /OpenAI/ })).toBeVisible();
   expect(within(catalog).getByRole("radio", { name: /Ollama/ })).toBeVisible();
-  expect(within(catalog).getByRole("radio", { name: /Custom Provider/ })).toBeVisible();
-  expect(within(catalog).getAllByRole("radio")[0]).toHaveAccessibleName(/Custom Provider/);
   expect(within(catalog).getByRole("radio", { name: /OpenAI/ })
     .querySelector('[data-provider-icon="openai"]')).toBeInTheDocument();
-  expect(within(catalog).getByRole("radio", { name: /Custom Provider/ })
-    .querySelector('[data-provider-icon="fallback"]')).toBeInTheDocument();
   expect(within(catalog).queryByText("Local endpoint")).not.toBeInTheDocument();
   for (const label of ["Official", "Gateway", "Local", "Custom"]) {
     expect(within(catalog).queryByText(label)).not.toBeInTheDocument();
@@ -595,7 +596,7 @@ it("keeps the built-in Provider Catalog unfiltered, searchable, and keyboard-sel
   expect(catalog.querySelector(".arca-provider-catalog-categories")).not.toBeInTheDocument();
   expect(within(catalog).queryByRole("button", { name: "全部" })).not.toBeInTheDocument();
 
-  const search = within(catalog).getByRole("searchbox", { name: "搜索 Provider" });
+  const search = within(catalog).getByRole("searchbox", { name: "搜索 Provider…" });
   await user.type(search, "apps/anthropic");
   expect(within(catalog).getAllByRole("radio")).toHaveLength(1);
   expect(within(catalog).getByRole("radio", { name: /Alibaba Coding Plan/ })).toBeVisible();
@@ -604,17 +605,17 @@ it("keeps the built-in Provider Catalog unfiltered, searchable, and keyboard-sel
   await user.type(search, "api.openai.com");
   expect(within(catalog).getAllByRole("radio")).toHaveLength(1);
   expect(within(catalog).getByRole("radio", { name: /OpenAI/ })).toBeVisible();
-  expect(within(catalog).getByRole("button", { name: "创建" })).toBeDisabled();
+  expect(within(catalog).getByRole("button", { name: "下一步" })).toBeEnabled();
 
   await user.clear(search);
-  expect(within(catalog).getAllByRole("radio")).toHaveLength(5);
+  expect(within(catalog).getAllByRole("radio")).toHaveLength(4);
   const openAi = within(catalog).getByRole("radio", { name: /OpenAI/ });
   openAi.focus();
   await user.keyboard("{Enter}");
   expect(openAi).toHaveAttribute("aria-checked", "true");
-  expect(catalog.querySelector(".arca-provider-catalog-selection")).toHaveTextContent("OpenAI");
+  expect(catalog.querySelector(".arca-provider-catalog-selection-label")).toHaveTextContent("OpenAI");
 
-  await user.click(within(catalog).getByRole("button", { name: "创建" }));
+  await user.click(within(catalog).getByRole("button", { name: "下一步" }));
   await waitFor(() => expect(screen.getByRole("heading", { name: "添加 OpenAI" })).toHaveFocus());
   expect(screen.getByLabelText("Base URL")).toHaveValue("https://api.openai.com/v1");
   expect(screen.getByText("API Key")).toBeVisible();

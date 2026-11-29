@@ -26,6 +26,7 @@ type DialogFrameProps = {
   size?: DialogShellSize;
   className?: string;
   leading?: ReactNode;
+  headerContent?: ReactNode;
   title: string;
   subtitle?: ReactNode;
   status?: ReactNode;
@@ -44,6 +45,7 @@ export function DialogFrame({
   size,
   className,
   leading,
+  headerContent,
   title,
   subtitle,
   status,
@@ -75,12 +77,22 @@ export function DialogFrame({
       aria-label={label}
       aria-busy={busy || undefined}
     >
-      <header className="arca-dialog-shell-header">
-        <div className="arca-dialog-shell-leading">{effectiveLeading}</div>
-        <div className="arca-dialog-shell-heading">
-          <h2 data-modal-title tabIndex={-1} title={title}>{title}</h2>
-          {subtitle != null && <div className="arca-dialog-shell-subtitle">{subtitle}</div>}
-        </div>
+      <header className={headerContent != null ? "arca-dialog-shell-header arca-dialog-shell-header-centered" : "arca-dialog-shell-header"}>
+        {headerContent != null ? (
+          <>
+            <h2 data-modal-title tabIndex={-1} className="sr-only">{title}</h2>
+            <span className="arca-dialog-shell-spacer" aria-hidden="true" />
+            <div className="arca-dialog-shell-header-center">{headerContent}</div>
+          </>
+        ) : (
+          <>
+            <div className="arca-dialog-shell-leading">{effectiveLeading}</div>
+            <div className="arca-dialog-shell-heading">
+              <h2 data-modal-title tabIndex={-1} title={title}>{title}</h2>
+              {subtitle != null && <div className="arca-dialog-shell-subtitle">{subtitle}</div>}
+            </div>
+          </>
+        )}
         <button
           type="button"
           className="arca-dialog-shell-close"
