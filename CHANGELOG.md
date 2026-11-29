@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.5.6](https://github.com/Scoheart/arca/compare/v4.5.5...v4.5.6) (2026-11-29)
+
+### Changes
+
+* feat(models): add the TeleAI Xingchen MaaS provider ([0c592ac](https://github.com/Scoheart/arca/commit/0c592ac04f37b26d745a1a36f61a7d0f358711cb))
+
 ## [4.5.5](https://github.com/Scoheart/arca/compare/v4.5.4...v4.5.5) (2026-11-29)
 
 ### Changes
