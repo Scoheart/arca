@@ -2516,6 +2516,7 @@ body {
 
 /* Models — Add Provider Catalog Picker (Spotlight centered header + floating cards) */
 .arca-dialog-provider-catalog {
+  height: min(696px, calc(100dvh - 48px));
   --provider-catalog-canvas: #F4F5F7;
   --provider-catalog-chrome: #F9FAFB;
   --provider-catalog-card: #FFFFFF;
@@ -2543,16 +2544,14 @@ body {
   background: var(--provider-catalog-chrome);
 }
 .arca-provider-catalog-header-search {
-  position: relative; width: 100%; max-width: 340px;
-  transition: max-width .18s cubic-bezier(.22, 1, .36, 1);
+  position: relative; width: 100%; max-width: 360px;
 }
-.arca-provider-catalog-header-search:focus-within { max-width: 380px; }
 .arca-provider-catalog-search-icon {
   position: absolute; z-index: 1; top: 50%; left: 11px; width: 14px; height: 14px;
   color: var(--text-tertiary); pointer-events: none; transform: translateY(-50%);
 }
 .arca-provider-catalog-search-input {
-  box-sizing: border-box; width: 100%; height: 32px; padding: 0 28px 0 32px;
+  box-sizing: border-box; width: 100%; height: 32px; padding: 0 32px 0 32px;
   border: 1px solid var(--border-hairline); border-radius: 999px; outline: 0; appearance: none;
   background: var(--provider-catalog-field); color: var(--text-primary); font: 12.5px/1 var(--font-sans);
   transition: border-color .14s ease, box-shadow .14s ease, background-color .14s ease;
@@ -2564,7 +2563,7 @@ body {
   box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--color-blue) 16%, transparent);
 }
 .arca-provider-catalog-search-clear {
-  position: absolute; top: 50%; right: 8px; display: inline-flex; width: 16px; height: 16px;
+  position: absolute; top: 50%; right: 6px; display: inline-flex; width: 20px; height: 20px;
   align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 999px;
   background: var(--surface-item); color: var(--text-tertiary); cursor: pointer; transform: translateY(-50%);
 }
@@ -2580,7 +2579,7 @@ body {
   background: linear-gradient(to bottom, transparent, var(--provider-catalog-canvas));
 }
 .arca-provider-catalog-grid {
-  display: grid; min-height: 128px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 8px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 8px;
 }
 .arca-provider-catalog-item {
   display: grid; min-width: 0; min-height: 54px;
@@ -2639,7 +2638,7 @@ body {
   max-width: 200px; overflow: hidden; color: var(--text-tertiary); font-size: 11.5px;
   text-overflow: ellipsis; white-space: nowrap;
 }
-.arca-provider-catalog-empty { display: grid; min-height: 220px; place-content: center; color: var(--text-secondary); font-size: 12px; }
+.arca-provider-catalog-empty { display: grid; height: 100%; min-height: 220px; place-content: center; color: var(--text-secondary); font-size: 12.5px; }
 @media (max-width: 700px) { .arca-provider-catalog-grid { grid-template-columns: minmax(0, 1fr); } }
 .arca-model-protocol-dot { width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%; background: #8E8E93; }
 .arca-model-protocol-dot[data-protocol="anthropic-messages"] { background: #D97757; }
@@ -3207,6 +3206,7 @@ body {
 .arca-model-check { display: inline-flex; align-items: center; gap: 7px; color: var(--text-secondary); font-size: 11px; }
 .arca-model-check input { accent-color: var(--color-blue); }
 .arca-dialog-provider-editor {
+  height: min(696px, calc(100dvh - 48px));
   --provider-dialog-canvas: #F4F5F7;
   --provider-dialog-chrome: #F9FAFB;
   --provider-card-bg: #FFFFFF;

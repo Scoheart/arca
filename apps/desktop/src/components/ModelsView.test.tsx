@@ -570,7 +570,7 @@ it("collapses long official Provider lists behind show more", async () => {
   expect(officialSection.getByRole("button", { name: /显示更多 · 2/ })).toBeVisible();
 });
 
-it("keeps the built-in Provider Catalog unfiltered, searchable, and keyboard-selectable", async () => {
+it("orders Provider templates by name and keeps them searchable and keyboard-selectable", async () => {
   const user = userEvent.setup();
   const consumptionState = { plan: null, planUpdate: vi.fn().mockResolvedValue(routinePlan()), commit: vi.fn().mockResolvedValue({}) } as unknown as ConsumptionState;
 
@@ -583,6 +583,11 @@ it("keeps the built-in Provider Catalog unfiltered, searchable, and keyboard-sel
   await user.click(await screen.findByRole("button", { name: "添加 Provider" }));
   const catalog = screen.getByRole("dialog", { name: "添加 Provider" });
   expect(catalog).toBeVisible();
+  const templates = within(catalog).getAllByRole("radio");
+  expect(templates.map((template) => template.dataset.providerId)).toEqual([
+    "alibaba-coding-plan", "ollama", "openai", "openrouter",
+  ]);
+  expect(templates[0]).toHaveAttribute("aria-checked", "true");
   expect(within(catalog).getByRole("button", { name: "自定义 Provider…" })).toBeVisible();
   expect(within(catalog).queryByRole("button", { name: "取消" })).not.toBeInTheDocument();
   expect(within(catalog).getByRole("radio", { name: /OpenAI/ })).toBeVisible();
@@ -619,6 +624,42 @@ it("keeps the built-in Provider Catalog unfiltered, searchable, and keyboard-sel
   await waitFor(() => expect(screen.getByRole("heading", { name: "添加 OpenAI" })).toHaveFocus());
   expect(screen.getByLabelText("Base URL")).toHaveValue("https://api.openai.com/v1");
   expect(screen.getByText("API Key")).toBeVisible();
+});
+
+it("puts an exact Provider match ahead of compatible gateways and opens it from search", async () => {
+  const user = userEvent.setup();
+  const [gateway, openai] = await api.listModelProviders();
+  vi.mocked(api.listModelProviders).mockResolvedValue([
+    {
+      ...gateway,
+      id: "a-gateway",
+      name: "A Gateway",
+      protocols: { "openai-responses": { endpoint_path: "/openai/v1/responses" } },
+    },
+    { ...gateway, id: "b-gateway", name: "B Gateway", base_url: "https://openai.example.test/v1" },
+    { ...gateway, id: "azure-openai", name: "Azure OpenAI" },
+    { ...gateway, id: "openai-proxy", name: "OpenAI Proxy" },
+    openai,
+  ]);
+  const consumptionState = { plan: null, planUpdate: vi.fn(), commit: vi.fn() } as unknown as ConsumptionState;
+  render(
+    <ToastProvider>
+      <ModelsView consumptionState={consumptionState} />
+    </ToastProvider>,
+  );
+
+  await user.click(await screen.findByRole("button", { name: "添加 Provider" }));
+  const catalog = within(screen.getByRole("dialog", { name: "添加 Provider" }));
+  expect(catalog.getByRole("radio", { name: /A Gateway/ })).toHaveAttribute("aria-checked", "true");
+  await user.type(catalog.getByRole("searchbox", { name: "搜索 Provider…" }), "OPENAI");
+
+  const matches = catalog.getAllByRole("radio");
+  expect(matches.map((match) => match.dataset.providerId)).toEqual([
+    "openai", "openai-proxy", "azure-openai", "b-gateway", "a-gateway",
+  ]);
+  expect(matches[0]).toHaveAttribute("aria-checked", "true");
+  await user.keyboard("{Enter}");
+  expect(await screen.findByRole("heading", { name: "添加 OpenAI" })).toBeVisible();
 });
 
 it("renders model details as one continuous field list without section cards", async () => {

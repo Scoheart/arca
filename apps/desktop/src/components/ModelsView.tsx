@@ -1,6 +1,6 @@
 import { ResourceIcon } from "./resourcePresentation";
 import protocolDefinitions from "../../../../packages/data/model-protocols.json";
-import { memo, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useModelObservationRevision } from "../lib/modelObservation";
 import { cachedModelLibrary, loadModelLibrary } from "../lib/modelLibrary";
 import { useTranslation } from "react-i18next";
@@ -35,6 +35,7 @@ import {
 import { Avatar, Badge } from "./ui";
 import { ResourceState } from "./ResourceState";
 import { DialogShell } from "./DialogShell";
+import { ImeInput, isImeKey } from "./ImeInput";
 import { AssetOperationReviewDialog } from "./AssetOperationReviewDialog";
 import { CredentialStoresDialog } from "./CredentialStoresDialog";
 import { FormSelect } from "./FormSelect";
@@ -1224,6 +1225,30 @@ function providerHostLabel(baseUrl: string | null | undefined) {
   }
 }
 
+function providerSearchRank(provider: ModelProviderView, needle: string): number | null {
+  const names = [provider.name, provider.id].map((name) => name.toLowerCase());
+  if (names.includes(needle)) return 0;
+  if (names.some((name) => name.startsWith(needle))) return 1;
+  if (names.some((name) => name.includes(needle))) return 2;
+
+  const urls = [
+    provider.base_url,
+    provider.default_base_url,
+    ...provider.additional_endpoints.map(({ base_url }) => base_url),
+  ].map((url) => url?.toLowerCase() ?? "");
+  const hosts = urls.map(providerHostLabel);
+  if (urls.includes(needle) || hosts.includes(needle)) return 3;
+  if (hosts.some((host) => host?.includes(needle))) return 4;
+
+  const matchesEndpoint = urls.some((url) => url.includes(needle))
+    || Object.values(provider.protocols).some((config) => {
+      const path = config?.endpoint_path ?? "";
+      return path.toLowerCase().includes(needle)
+        || fullRequestUrl(provider.base_url ?? "", path).toLowerCase().includes(needle);
+    });
+  return matchesEndpoint ? 5 : null;
+}
+
 function ProviderCatalogDialog({
   providers,
   onClose,
@@ -1235,40 +1260,45 @@ function ProviderCatalogDialog({
 }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
+  const [selectedId, setSelectedId] = useState("");
   const gridRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const customProvider = useMemo(
     () => providers.find((provider) => provider.id === "custom") ?? null,
     [providers],
   );
   const catalogProviders = useMemo(
-    () => providers.filter((provider) => provider.id !== "custom"),
+    () => providers
+      .filter((provider) => provider.id !== "custom")
+      .sort((left, right) => left.name.localeCompare(right.name, "en", { sensitivity: "base" })),
     [providers],
   );
-  const [selectedId, setSelectedId] = useState(
-    catalogProviders[0]?.id ?? customProvider?.id ?? "",
-  );
-  const needle = query.trim().toLocaleLowerCase();
-  const visibleProviders = useMemo(() => catalogProviders.filter((provider) => (
-    !needle || [
-      provider.name,
-      provider.id,
-      provider.base_url ?? "",
-      ...Object.values(provider.protocols).flatMap((config) => [
-        config?.endpoint_path ?? "",
-        fullRequestUrl(provider.base_url ?? "", config?.endpoint_path ?? ""),
-      ]),
-      provider.default_base_url ?? "",
-      ...provider.additional_endpoints.map(({ base_url }) => base_url),
-    ]
-      .join(" ")
-      .toLocaleLowerCase()
-      .includes(needle)
-  )), [catalogProviders, needle]);
+  const needle = query.trim().toLowerCase();
+  const visibleProviders = useMemo(() => {
+    if (!needle) return catalogProviders;
+
+    return catalogProviders
+      .flatMap((provider) => {
+        const rank = providerSearchRank(provider, needle);
+        return rank === null ? [] : [{ provider, rank }];
+      })
+      .sort((left, right) => left.rank - right.rank)
+      .map(({ provider }) => provider);
+  }, [catalogProviders, needle]);
   const selected = visibleProviders.find((provider) => provider.id === selectedId)
     ?? visibleProviders[0]
     ?? null;
   const activeSelectedId = selected?.id ?? "";
+
+  useLayoutEffect(() => {
+    if (listRef.current) listRef.current.scrollTop = 0;
+  }, [needle]);
+
+  const updateQuery = (value: string) => {
+    setQuery(value);
+    setSelectedId("");
+  };
 
   const moveSelection = useCallback((delta: number) => {
     if (visibleProviders.length === 0) return;
@@ -1284,6 +1314,7 @@ function ProviderCatalogDialog({
   }, [visibleProviders, activeSelectedId]);
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (isImeKey(event.nativeEvent)) return;
     const cols = typeof window !== "undefined" && window.innerWidth <= 700 ? 1 : 2;
     if (event.key === "ArrowRight") {
       event.preventDefault();
@@ -1307,19 +1338,20 @@ function ProviderCatalogDialog({
     <DialogShell
       className="arca-dialog-provider-catalog"
       kind="picker"
-      size="lg"
+      size="wide"
       title={t("models.providerCatalogTitle")}
       onClose={onClose}
       headerContent={(
         <div className="arca-provider-catalog-header-search">
           <SearchIcon className="arca-provider-catalog-search-icon" />
-          <input
+          <ImeInput
             ref={searchRef}
             autoFocus
+            data-modal-initial-focus
             type="search"
             className="arca-provider-catalog-search-input"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => updateQuery(event.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={t("models.searchProviders")}
             aria-label={t("models.searchProviders")}
@@ -1331,8 +1363,9 @@ function ProviderCatalogDialog({
               className="arca-provider-catalog-search-clear"
               aria-label={t("models.clearSearch")}
               title={t("models.clearSearch")}
+              onMouseDown={(event) => event.preventDefault()}
               onClick={() => {
-                setQuery("");
+                updateQuery("");
                 searchRef.current?.focus();
               }}
             >
@@ -1370,45 +1403,46 @@ function ProviderCatalogDialog({
       )}
     >
       <div className="arca-provider-catalog-wrap" onKeyDown={handleKeyDown}>
-        <div className="arca-provider-catalog">
-          <div
-            ref={gridRef}
-            className="arca-provider-catalog-grid"
-            role="radiogroup"
-            aria-label={t("models.providerCatalogTitle")}
-          >
-            {visibleProviders.map((provider) => {
-              const isSelected = provider.id === activeSelectedId;
-              const host = providerHostLabel(provider.base_url);
-              return (
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={isSelected}
-                  data-provider-id={provider.id}
-                  data-selected={isSelected ? "true" : undefined}
-                  className="arca-provider-catalog-item"
-                  key={provider.id}
-                  onClick={() => setSelectedId(provider.id)}
-                  onDoubleClick={() => onUse(provider)}
-                >
-                  <span className="arca-provider-catalog-icon">
-                    <ProviderGlyph id={provider.id} name={provider.name} size={30} />
-                  </span>
-                  <span className="arca-provider-catalog-copy">
-                    <strong>{provider.name}</strong>
-                    <code title={provider.base_url ?? undefined}>
-                      {host ?? t("models.providerEndpointRequired")}
-                    </code>
-                  </span>
-                  <span className="arca-provider-catalog-check" aria-hidden="true">
-                    <CheckIcon className="w-2.5 h-2.5" />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          {visibleProviders.length === 0 && (
+        <div ref={listRef} className="arca-provider-catalog">
+          {visibleProviders.length > 0 ? (
+            <div
+              ref={gridRef}
+              className="arca-provider-catalog-grid"
+              role="radiogroup"
+              aria-label={t("models.providerCatalogTitle")}
+            >
+              {visibleProviders.map((provider) => {
+                const isSelected = provider.id === activeSelectedId;
+                const host = providerHostLabel(provider.base_url);
+                return (
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    data-provider-id={provider.id}
+                    data-selected={isSelected ? "true" : undefined}
+                    className="arca-provider-catalog-item"
+                    key={provider.id}
+                    onClick={() => setSelectedId(provider.id)}
+                    onDoubleClick={() => onUse(provider)}
+                  >
+                    <span className="arca-provider-catalog-icon">
+                      <ProviderGlyph id={provider.id} name={provider.name} size={30} />
+                    </span>
+                    <span className="arca-provider-catalog-copy">
+                      <strong>{provider.name}</strong>
+                      <code title={provider.base_url ?? undefined}>
+                        {host ?? t("models.providerEndpointRequired")}
+                      </code>
+                    </span>
+                    <span className="arca-provider-catalog-check" aria-hidden="true">
+                      <CheckIcon className="w-2.5 h-2.5" />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
             <div className="arca-provider-catalog-empty">{t("models.noProviderMatches")}</div>
           )}
         </div>
