@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.5.5](https://github.com/Scoheart/arca/compare/v4.5.4...v4.5.5) (2026-11-29)
+
+### Changes
+
+* refactor(models): streamline the desktop model catalog ([0dc8120](https://github.com/Scoheart/arca/commit/0dc8120915d303cf5fe0be3a2ff70109f424c1f2))
+
 ## [4.5.4](https://github.com/Scoheart/arca/compare/v4.5.3...v4.5.4) (2026-11-29)
 
 ### Changes
