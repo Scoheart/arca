@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.5.1](https://github.com/Scoheart/arca/compare/v4.5.0...v4.5.1) (2026-11-29)
+
+### Changes
+
+* refactor(repo): organize Arca as a monorepo ([74b4252](https://github.com/Scoheart/arca/commit/74b42527f517741d1aa66592b816e24726076340))
+
 ## [4.5.0](https://github.com/Scoheart/arca/compare/v4.4.2...v4.5.0) (2026-11-28)
 
 ### Changes
