@@ -154,7 +154,8 @@ fn archive<'a>(path: &'a Path, resource: &Value, budget: &mut ScanBudget) -> Res
     let mut members=BTreeMap::new();let mut total=0u64;
     for i in 0..zip.len() {
         budget.visit()?;let entry=zip.by_index(i).map_err(|_|())?;
-        let name=entry.name();let plain=name.trim_end_matches('/');
+        let name = entry.name().map_err(|_| ())?;
+        let plain = name.trim_end_matches('/');
         if plain.is_empty() || name.contains('\\') || qoder::local_path(plain)?!=plain
             || entry.unix_mode().is_some_and(|m|![0,0o100000,0o040000].contains(&(m&0o170000))) {return Err(());}
         total=total.checked_add(entry.size()).filter(|n|*n<=max_bytes).ok_or(())?;

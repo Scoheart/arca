@@ -420,7 +420,8 @@ fn archive(host: &Host, path: &Path, result: &mut PluginScan) -> Result<(), ()> 
     for index in 0..zip.len() {
         result.budget.visit()?;
         let member = zip.by_index(index).map_err(|_| ())?;
-        let name = member.name().trim_end_matches('/');
+        let entry_name = member.name().map_err(|_| ())?;
+        let name = entry_name.trim_end_matches('/');
         if name == "computer-use" && member.is_dir() { continue; }
         let name = name.strip_prefix("computer-use/").ok_or(())?;
         let normalized = local_path(name)?;

@@ -202,7 +202,8 @@ fn sites(host: &Host, root: &Path, presence: PluginPresence, result: &mut Plugin
     let mut members = BTreeMap::new(); let mut total = 0u64;
     for i in 0..zip.len() {
         result.budget.visit()?; let entry = zip.by_index(i).map_err(|_| ())?;
-        let name = entry.name().trim_end_matches('/');
+        let entry_name = entry.name().map_err(|_| ())?;
+        let name = entry_name.trim_end_matches('/');
         let normalized = super::qoder::local_path(name)?;
         if name.is_empty() || name.contains('\\') || normalized != name
             || entry.unix_mode().is_some_and(|m| ![0,0o100000,0o040000].contains(&(m & 0o170000))) { return Err(()); }
