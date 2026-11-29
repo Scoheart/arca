@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.6.0](https://github.com/Scoheart/arca/compare/v4.5.6...v4.6.0) (2026-11-29)
+
+### Changes
+
+* feat(mcp): organize the catalog into built-in and custom MCPs ([76d9919](https://github.com/Scoheart/arca/commit/76d99195e292d13e311c643418853cbb033c7554))
+
 ## [4.5.6](https://github.com/Scoheart/arca/compare/v4.5.5...v4.5.6) (2026-11-29)
 
 ### Changes
