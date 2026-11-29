@@ -1,7 +1,7 @@
 import iconAliases from "../assets/agents/aliases.json";
 import agentSurfaces from "../assets/agents/surfaces.json";
-import builtinAgents from "../../../../data/agents.json";
-import catalogAgents from "../../../../data/agent-catalog.json";
+import builtinAgents from "../../../../packages/data/agents.json";
+import catalogAgents from "../../../../packages/data/agent-catalog.json";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AGENT_SURFACE_TYPES, AgentSurfaceBadge, type AgentSurface } from "./AgentSurfaceBadge";

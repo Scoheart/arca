@@ -32,7 +32,7 @@ targets:
       - package: SwiftDraw
     sources:
       - path: ArcaIOS
-      - path: ../../data/ArcaProviders.json
+      - path: ../../packages/data/ArcaProviders.json
         buildPhase: resources
       - path: Generated/ProviderIcons.xcassets
         buildPhase: resources

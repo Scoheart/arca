@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const target = join(root, "data", "ArcaProviders.json");
+const target = join(root, "packages", "data", "ArcaProviders.json");
 const arguments_ = process.argv.slice(2);
 const check = arguments_.length === 1 && arguments_[0] === "--check";
 if (arguments_.length && !check) throw new Error("Usage: npm run catalog:sync -- [--check]");
@@ -30,7 +30,7 @@ try {
   if (!Array.isArray(providers) || !providers.length) {
     throw new Error("Unrecognized Arca Provider catalog");
   }
-  const protocols = JSON.parse(readFileSync(join(root, "data", "model-protocols.json"), "utf8"));
+  const protocols = JSON.parse(readFileSync(join(root, "packages", "data", "model-protocols.json"), "utf8"));
   const templates = providers.map(({ id, name, base_url, default_base_url, default_protocol,
     default_auth_requirement, protocols: routes, setup }) => ({
     id, name, base_url, default_base_url, default_protocol, default_auth_requirement, protocols: routes, setup,
@@ -54,5 +54,5 @@ if (check) {
   } finally {
     rmSync(staging, { force: true, recursive: true });
   }
-  console.log("Updated data/ArcaProviders.json");
+  console.log("Updated packages/data/ArcaProviders.json");
 }

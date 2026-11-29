@@ -23,7 +23,7 @@ try {
   const version = readFileSync(resolve(root, "version.txt"), "utf8").trim();
   const cliVersion = execFileSync(cli, ["--version"], { env, encoding: "utf8" }).trim();
   if (!cliVersion.endsWith(version)) throw new Error(`CLI ${cliVersion} does not match ${version}`);
-  const registry = JSON.parse(readFileSync(resolve(root, "data/agents.json"), "utf8"));
+  const registry = JSON.parse(readFileSync(resolve(root, "packages/data/agents.json"), "utf8"));
   const models = new Map(query(["agent", "list"]).map((agent) => [agent.identity.id, agent.capabilities.model]));
   const agents = Object.entries(registry).map(([id, item]) => {
     const model = models.get(id);

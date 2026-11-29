@@ -5,8 +5,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const catalog = JSON.parse(await readFile(resolve(root, "data/agent-catalog.json"), "utf8"));
-const output = resolve(root, "analysis/agent-capability-audit/catalog-source-discovery.json");
+const catalog = JSON.parse(await readFile(resolve(root, "packages/data/agent-catalog.json"), "utf8"));
+const output = resolve(root, "docs/analysis/agent-capability-audit/catalog-source-discovery.json");
 const ignoredGithubOwners = new Set(["glama-ai", "punkpeye"]);
 const checkedAt = process.env.ARCA_AUDIT_DATE || new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Shanghai",

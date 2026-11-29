@@ -130,7 +130,7 @@ Arca 为每个凭据版本写入独立条目，在保存时检查并发改动，
 
 ```bash
 mkdir -p "$HOME/.local/bin"
-cd integrations/passbolt-helper
+cd packages/passbolt-helper
 go build -mod=readonly -trimpath -o "$HOME/.local/bin/arca-passbolt" .
 ```
 

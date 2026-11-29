@@ -1,11 +1,11 @@
 # Agent 安装入口维护
 
-核验日期：2026-10-22。权威数据为 `data/agent-install-links.json`，Core 向 CLI/Desktop 暴露同一地址；MCP、Skills 等配置文档继续使用各自的能力文档。
+核验日期：2026-10-22。权威数据为 `packages/data/agent-install-links.json`，Core 向 CLI/Desktop 暴露同一地址；MCP、Skills 等配置文档继续使用各自的能力文档。
 
 ## 选择标准
 
 - 「安装文档」必须直接落到官方安装步骤；长页使用已核验的安装章节锚点。可参照 [Pi 的安装章节](https://pi.dev/docs/latest/quickstart#1-install-pi)，其中给出平台、命令、依赖要求和版本验证。
-- 先按 `data/agent-launchers.json` 核对实际形态：CLI 指向 CLI 安装步骤，扩展指向其宿主编辑器的安装步骤，桌面应用指向官方下载或安装页。不要让同品牌的多个形态共用一个泛化首页。
+- 先按 `packages/data/agent-launchers.json` 核对实际形态：CLI 指向 CLI 安装步骤，扩展指向其宿主编辑器的安装步骤，桌面应用指向官方下载或安装页。不要让同品牌的多个形态共用一个泛化首页。
 - 优先官方专用安装页，其次有安装步骤的 quickstart/README 精确章节；不要根据 URL 猜锚点，不将版本固定的二进制下载 URL 作为长期入口。
 - 核验正文与跳转后的实际产品，HTTP 200 本身不代表入口正确。没有核验到替代步骤的入口保持原值，不宣称已经优化。
 

@@ -33,7 +33,7 @@ tauri-plugin-process = "2"
 reqwest = { version = "0.13", default-features = false, features = ["socks"] }
 ureq = "3"
 libc = "0.2"
-arca-core = { path = "../../../core" }
+arca-core = { path = "../../../packages/core" }
 notify = "9"
 
 [target.'cfg(target_os = "macos")'.dependencies]

@@ -56,7 +56,7 @@ CLI 同样可用：`arca mcp show 'docs::stdio' --agent cursor --json`。没有 
 
 - [Goose 扩展配置](https://github.com/aaif-goose/goose/blob/bfe8ccd23de1d2c47a4cb2970d522f093ae7f2ba/crates/goose/src/config/extensions.rs)：`ExtensionEntry.enabled` 必需，原生会过滤停用项；`extensions` 同时容纳内置和 MCP 扩展，不能整节删除。证据 commit 为 2026-11-04 main。
 - [VT Code MCP 指南](https://github.com/vinhnx/VTCode/blob/4c2a8f65d3fd0a8d3db1eff75d0f654ab562bd87/docs/guides/mcp-integration.md)与[配置类型](https://github.com/vinhnx/VTCode/blob/4c2a8f65d3fd0a8d3db1eff75d0f654ab562bd87/crates/codegen/vtcode-config/src/mcp.rs)：原生为 `[[mcp.providers]]`，Arca 已正确走 dotted-path list adapter；无需改成 TOML map。总开关和 provider 开关继续是独立边界。
-- 其他契约沿用 [逐 Agent 官方证据](../analysis/agent-capability-audit/verified-agents-evidence.md)、[格式与路径指南](../apps/website/guide/agents.md)、[Models 研究](agent-provider-research-2026-09-07.md)。既有核验不等同于今天重新验证每个厂商的最新发布。
+- 其他契约沿用 [逐 Agent 官方证据](analysis/agent-capability-audit/verified-agents-evidence.md)、[格式与路径指南](../apps/website/guide/agents.md)、[Models 研究](agent-provider-research-2026-09-07.md)。既有核验不等同于今天重新验证每个厂商的最新发布。
 
 ## 测试维护
 

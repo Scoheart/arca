@@ -21,9 +21,9 @@ MUX 下一阶段最有价值的工作是：补齐事务边界、减少读取和�
 | 发现目录 | 246 | 发现记录不自动获得写入能力 |
 | 两份 Agent 清单合并去重 | 271 | 不能把全部目录项宣传为完整可写集成 |
 
-来源：[agents.json](../data/agents.json)、[agent-catalog.json](../data/agent-catalog.json)、[Provider 定义](../core/src/resources/model/mod.rs:555)。
+来源：[agents.json](../../packages/data/agents.json)、[agent-catalog.json](../../packages/data/agent-catalog.json)、[Provider 定义](../core/src/resources/model/mod.rs:555)。
 
-已有的有效优化包括：内置定义缓存、RegistrySnapshot、共享 Skills/relationships 扫描、前端请求代次保护、Models 显示缓存、刷新合并、后台 worker、搜索索引与 `useDeferredValue`、卡片 `content-visibility`。历史基准见 [读取性能报告](../docs/performance-read-paths-20260922.md)。这些旧基准不能代替本版本实测。
+已有的有效优化包括：内置定义缓存、RegistrySnapshot、共享 Skills/relationships 扫描、前端请求代次保护、Models 显示缓存、刷新合并、后台 worker、搜索索引与 `useDeferredValue`、卡片 `content-visibility`。历史基准见 [读取性能报告](../performance-read-paths-20260922.md)。这些旧基准不能代替本版本实测。
 
 ## 优先级总表
 

@@ -25,11 +25,11 @@ The manifest declares product `traecli`, distribution/channel `public`, release 
 
 Both compressed artifacts matched the manifest's complete size and digest. System gzip decompression produced two arm64 Mach-O executables. Their original embedded linker ad-hoc signatures passed strict integrity verification; neither has a Team Identifier. This is not Developer ID publisher authentication, an independently verified release signature or a verified runtime dependency closure. No bytes were re-signed.
 
-The descriptor in [native-runtime-trae-cli.json](../data/native-runtime-trae-cli.json) is the source of truth for Arca's exact main-image identity. Its three fields are parsed through the shared strict Core contract; unknown fields cause a passive miss.
+The descriptor in [native-runtime-trae-cli.json](../packages/data/native-runtime-trae-cli.json) is the source of truth for Arca's exact main-image identity. Its three fields are parsed through the shared strict Core contract; unknown fields cause a passive miss.
 
 ## Passive version boundary
 
-[trae_cli.rs](../core/src/resources/plugin/trae_cli.rs) delegates to the shared `artifact_runtime` Core mechanism. That mechanism resolves only the explicitly selected path, verifies a confined regular file with its complete byte length and SHA-256, holds the opened descriptor, then rechecks both selected-path and physical-file identity. Explicit aliases are allowed only while their selection remains stable.
+[trae_cli.rs](../packages/core/src/resources/plugin/trae_cli.rs) delegates to the shared `artifact_runtime` Core mechanism. That mechanism resolves only the explicitly selected path, verifies a confined regular file with its complete byte length and SHA-256, holds the opened descriptor, then rechecks both selected-path and physical-file identity. Explicit aliases are allowed only while their selection remains stable.
 
 Each version lookup receives a fresh finite **512 MiB** digest allowance, separate from the private resource-metadata read allowance. The 362,201,088-byte main image fits within that bound. Unknown, truncated, enlarged, changed or substituted images return no version. A passive miss remains handled, so it cannot trigger an automatic CLI `--version` fallback.
 

@@ -29,13 +29,13 @@ flowchart TD
 
 | 层 | 职责 | 依据 |
 |---|---|---|
-| `application::MuxCore` | bootstrap / snapshot / plan / commit / cancel 的公共门面 | [`mod.rs`](../core/src/application/mod.rs#L25) |
-| `application::operations` | 将稳定的 typed request 分派给资产或 Skill 用例 | [`operations.rs`](../core/src/application/operations.rs#L21) |
-| `application::gate` | 区分共享只读恢复、能力域故障、独立偏好写入 | [`gate.rs`](../core/src/application/gate.rs#L123) |
-| `application::workspace` | 对 MUX 协作写进程加共享锁；外部 Agent 文件只作为某一时点的观测 | [`workspace.rs`](../core/src/application/workspace.rs#L100) |
-| `assets::planner / transaction` | 绑定候选、目标现场和消费关系；持久化、逐目标写入、恢复 | [`planner.rs`](../core/src/assets/planner.rs#L2094)、[`transaction.rs`](../core/src/assets/transaction.rs#L483) |
-| `resources::model / mcp / skill` | 各域格式、原生配置、来源解析、中央目录和链接 | [`resources/`](../core/src/resources/) |
-| CLI / Tauri | 参数与界面适配、脱敏、确认、结果呈现 | [`review.rs`](../apps/cli/src/review.rs#L52)、[`commands.rs`](../apps/desktop/src-tauri/src/commands.rs#L134) |
+| `application::MuxCore` | bootstrap / snapshot / plan / commit / cancel 的公共门面 | [`mod.rs`](../../packages/core/src/application/mod.rs#L25) |
+| `application::operations` | 将稳定的 typed request 分派给资产或 Skill 用例 | [`operations.rs`](../../packages/core/src/application/operations.rs#L21) |
+| `application::gate` | 区分共享只读恢复、能力域故障、独立偏好写入 | [`gate.rs`](../../packages/core/src/application/gate.rs#L123) |
+| `application::workspace` | 对 MUX 协作写进程加共享锁；外部 Agent 文件只作为某一时点的观测 | [`workspace.rs`](../../packages/core/src/application/workspace.rs#L100) |
+| `assets::planner / transaction` | 绑定候选、目标现场和消费关系；持久化、逐目标写入、恢复 | [`planner.rs`](../../packages/core/src/assets/planner.rs#L2094)、[`transaction.rs`](../../packages/core/src/assets/transaction.rs#L483) |
+| `resources::model / mcp / skill` | 各域格式、原生配置、来源解析、中央目录和链接 | [`resources/`](../../packages/core/src/resources/) |
+| CLI / Tauri | 参数与界面适配、脱敏、确认、结果呈现 | [`review.rs`](../../apps/cli/src/review.rs#L52)、[`commands.rs`](../../apps/desktop/src-tauri/src/commands.rs#L134) |
 
 共用 Core 的价值已经体现：本次 CLI 新增入口无需再写 Qoder、Codex 等 Agent 的配置文件逻辑，也无需复制 Skill 下载、风险扫描、链接和 CAS 实现。Provider 保存会沿用同一条中央事务和相关 Model 投影链路。
 
@@ -51,7 +51,7 @@ flowchart TD
 
 修复：两个写入口统一使用 Model scope；新增 `plan_credential_delivery`，让 CLI 可以先审阅再通过统一事务提交。共享恢复只读边界仍由 gate 执行。新增回归用例覆盖 MCP / Skill 故障下的三个 Model 凭据入口。
 
-依据：[`models.rs`](../core/src/application/models.rs#L49)、[`scope_is_blocked`](../core/src/application/gate.rs#L373)。
+依据：[`models.rs`](../../packages/core/src/application/models.rs#L49)、[`scope_is_blocked`](../../packages/core/src/application/gate.rs#L373)。
 
 ### P1：CLI 把普通提交确认提升成 Skill 风险授权
 
@@ -61,7 +61,7 @@ flowchart TD
 
 修复：新增独立 `--accept-risk`；`--dry-run` 可查看 findings，普通 `--yes` 不授予风险豁免。最终提交的确认哈希仍来自实际提交的同一个计划，不从用户输入随意拼接。新增回归用例覆盖有风险、明确接受和无风险三个分支。
 
-依据：[`risk_confirmation_error`](../apps/cli/src/review.rs#L233)、[`SkillCommitRequest`](../core/src/resources/skill/types.rs)。
+依据：[`risk_confirmation_error`](../../apps/cli/src/review.rs#L233)、[`SkillCommitRequest`](../../packages/core/src/resources/skill/types.rs)。
 
 ### P1：中央提交成功、目标部分失败时，CLI 丢失恢复上下文
 
@@ -71,7 +71,7 @@ flowchart TD
 
 修复：将“Core 提交调用失败”和“Core 已提交但未全部收敛”分开处理。后者保留退出码 1，输出 `pending_convergence`、`changed: true`、`operation_id` 和仅属于本次操作的脱敏 target incidents，且不再走取消分支。
 
-依据：[`execute_operation`](../apps/cli/src/review.rs#L52)、[`commit_output`](../apps/cli/src/review.rs#L270)、[`Core cancel`](../core/src/assets/transaction.rs#L1095)。
+依据：[`execute_operation`](../../apps/cli/src/review.rs#L52)、[`commit_output`](../../apps/cli/src/review.rs#L270)、[`Core cancel`](../../packages/core/src/assets/transaction.rs#L1095)。
 
 ### P1：自动管理 MCP 来源缺少 Core 保护
 
@@ -81,7 +81,7 @@ Desktop 和 TUI 隐藏或阻止了该操作，Core 原来没有同等 ownership 
 
 修复：在 Core 的来源删除和刷新入口明确拒绝自动管理来源。正常删除单个中央 MCP 仍走资产生命周期。Desktop 的“重新探索”调用独立扫描入口，TUI 同样只重新载入，不受此限制影响。新增回归用例检查两个来源的注册与文件在拒绝操作后保持原样。
 
-依据：[`sources.rs`](../core/src/resources/mcp/sources.rs#L623)、[`SourcesSidebar.tsx`](../apps/desktop/src/components/SourcesSidebar.tsx#L65)、[`TUI sources`](../apps/cli/src/tui/update.rs#L364)。
+依据：[`sources.rs`](../../packages/core/src/resources/mcp/sources.rs#L623)、[`SourcesSidebar.tsx`](../../apps/desktop/src/components/SourcesSidebar.tsx#L65)、[`TUI sources`](../../apps/cli/src/tui/update.rs#L364)。
 
 ### P2：计划、回执与能力投影中的遗漏
 
@@ -93,7 +93,7 @@ Desktop 和 TUI 隐藏或阻止了该操作，Core 原来没有同等 ownership 
 4. 聚合 Agent 能力缺少 `supports_global_selection`，CLI 还漏掉 `storage_authority`。现已传递这两个事实，避免把 Qoder Desktop 的会话级选择误当成 CLI 的全局选择。
 5. 五个仅测试使用的 helper 加入 `cfg(test)`，不再作为无调用生产函数参与构建；没有删除恢复逻辑或测试能力。
 
-依据：[`Core plan semantics`](../core/src/domain/assets.rs#L499)、[`review.rs`](../apps/cli/src/review.rs#L135)、[`CLI capability projection`](../apps/cli/src/projection.rs#L25)、[`Core capability projection`](../core/src/application/agents.rs#L135)。
+依据：[`Core plan semantics`](../../packages/core/src/domain/assets.rs#L499)、[`review.rs`](../../apps/cli/src/review.rs#L135)、[`CLI capability projection`](../../apps/cli/src/projection.rs#L25)、[`Core capability projection`](../../packages/core/src/application/agents.rs#L135)。
 
 ### 排除的疑点
 
@@ -180,4 +180,4 @@ Model 的 `discover_provider_models` 已有更清晰的范例：先在读锁内�
 
 未用真实用户密钥、原生模型配置或 Skill 库执行新增写命令。正常交付继续使用 main 自动 patch Stable，发行资产独立复验后安装正式 App；具体发布和安装结果以任务交付记录为准。
 
-使用示例见 [CLI 指南](../apps/website/guide/cli.md)。
+使用示例见 [CLI 指南](../../apps/website/guide/cli.md)。

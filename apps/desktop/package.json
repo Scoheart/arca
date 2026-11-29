@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "check:agent-icons": "node ../scripts/check-agent-icons.mjs",
+    "check:agent-icons": "node ../../scripts/check-agent-icons.mjs",
     "test": "vitest run",
     "test:unit": "vitest run",
     "preview": "vite preview",

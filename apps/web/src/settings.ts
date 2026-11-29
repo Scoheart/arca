@@ -1,4 +1,4 @@
-import catalog from "../../../data/ArcaProviders.json";
+import catalog from "../../../packages/data/ArcaProviders.json";
 import { providerIconUrl } from "../../../packages/provider-icons";
 import type { ParameterScopes } from "./parameters";
 

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["core", "apps/cli"]
+members = ["packages/core", "apps/cli"]
 exclude = ["apps/desktop/src-tauri"]
 
 # Match the desktop release profile. Arca is an I/O-bound configuration manager,

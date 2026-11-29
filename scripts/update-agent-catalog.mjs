@@ -183,12 +183,12 @@ async function fetchAcpManifests() {
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
-const reviewed = JSON.parse(await readFile(resolve(here, "../data/agent-catalog-supplements.json"), "utf8"));
+const reviewed = JSON.parse(await readFile(resolve(here, "../packages/data/agent-catalog-supplements.json"), "utf8"));
 // Refresh reviewed additions without fetching or replacing unrelated discovery
 // records. Full network refreshes apply this same layer before ACP discovery.
 const reviewedOnly = process.argv.includes("--reviewed-only");
 const catalog = reviewedOnly
-  ? JSON.parse(await readFile(resolve(here, "../data/agent-catalog.json"), "utf8"))
+  ? JSON.parse(await readFile(resolve(here, "../packages/data/agent-catalog.json"), "utf8"))
   : {};
 let html = "";
 let acpManifests = [];
@@ -232,13 +232,13 @@ if (Object.keys(catalog).length < 180) {
   throw new Error(`catalog unexpectedly small: ${Object.keys(catalog).length}`);
 }
 
-const audited = JSON.parse(await readFile(resolve(here, "../data/agents.json"), "utf8"));
+const audited = JSON.parse(await readFile(resolve(here, "../packages/data/agents.json"), "utf8"));
 for (const [id, definition] of Object.entries(audited)) {
   if (catalog[id] && definition.name) catalog[id].name = definition.name;
 }
 const sorted = reviewedOnly ? catalog
   : Object.fromEntries(Object.entries(catalog).sort(([a], [b]) => a.localeCompare(b)));
-await writeFile(resolve(here, "../data/agent-catalog.json"), `${JSON.stringify(sorted, null, 2)}\n`);
+await writeFile(resolve(here, "../packages/data/agent-catalog.json"), `${JSON.stringify(sorted, null, 2)}\n`);
 console.log(JSON.stringify({
   entries: Object.keys(sorted).length,
   glamaSource: SOURCE,

@@ -77,7 +77,7 @@ use uuid::Uuid;
 use zeroize::{Zeroize, Zeroizing};
 
 // Persisted credential and native ownership identifiers intentionally remain stable.
-// See analysis/18-arca-brand-transition.md; these strings must not be brand-replaced.
+// See docs/analysis/18-arca-brand-transition.md; these strings must not be brand-replaced.
 const KEYCHAIN_ACCOUNT: &str = "api-key";
 const PRIVATE_FILE_SNAPSHOT_SERVICE_PREFIX: &str = "com.scoheart.mux.private-file-snapshot";
 const PRIVATE_FILE_SNAPSHOT_VERSION: &str = "v1";

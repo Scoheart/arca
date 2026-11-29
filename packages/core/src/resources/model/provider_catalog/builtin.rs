@@ -1026,7 +1026,7 @@ pub(super) fn builtin_provider_additional_endpoints(id: &str) -> &'static [Model
 }
 
 // Plan-specific endpoints and their official references are audited in
-// `core/src/resources/model/PROVIDER_SOURCES.md`.
+// `packages/core/src/resources/model/PROVIDER_SOURCES.md`.
 pub(super) const MODEL_PROVIDERS: &[ModelProviderView] = &[
     ModelProviderView {
         id: "portkey",

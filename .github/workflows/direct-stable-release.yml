@@ -87,7 +87,7 @@ jobs:
           git add \
             version.txt \
             CHANGELOG.md \
-            core/Cargo.toml \
+            packages/core/Cargo.toml \
             apps/cli/Cargo.toml \
             Cargo.lock \
             apps/desktop/package.json \

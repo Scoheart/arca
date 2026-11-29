@@ -9,7 +9,7 @@ name = "arca"
 path = "src/main.rs"
 
 [dependencies]
-arca-core = { path = "../../core" }
+arca-core = { path = "../../packages/core" }
 clap = { version = "4", features = ["derive"] }
 ratatui = { version = "0.30.2", default-features = false, features = ["crossterm", "underline-color"] }
 crossterm = "0.29"

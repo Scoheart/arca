@@ -7,7 +7,7 @@ configuration writers.
 
 The audited host is VS Code **1.106.3**, product name `Code`, data folder `.vscode`.
 Native field meanings are bound to the complete shipped host files declared in
-[`native-plugin-vscode.json`](../data/native-plugin-vscode.json). Unknown host
+[`native-plugin-vscode.json`](../packages/data/native-plugin-vscode.json). Unknown host
 bytes preserve basic bundled package metadata while leaving native contribution
 interpretation unavailable. A changed environment/installation reader also
 prevents unverified user-registration discovery.

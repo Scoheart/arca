@@ -8,8 +8,8 @@ import { fileURLToPath } from "node:url";
 
 const execFileAsync = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const baseline = JSON.parse(await readFile(resolve(root, "analysis/agent-capability-audit/coverage-baseline.json"), "utf8"));
-const output = resolve(root, "analysis/agent-capability-audit/repository-tree-scans.json");
+const baseline = JSON.parse(await readFile(resolve(root, "docs/analysis/agent-capability-audit/coverage-baseline.json"), "utf8"));
+const output = resolve(root, "docs/analysis/agent-capability-audit/repository-tree-scans.json");
 
 function repoKey(url) {
   const match = url.match(/^https:\/\/github\.com\/([^/]+)\/([^/#?]+)/i);

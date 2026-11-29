@@ -5,13 +5,13 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const audited = JSON.parse(await readFile(resolve(root, "data/agents.json"), "utf8"));
-const catalog = JSON.parse(await readFile(resolve(root, "data/agent-catalog.json"), "utf8"));
-const discovery = JSON.parse(await readFile(resolve(root, "analysis/agent-capability-audit/catalog-source-discovery.json"), "utf8"));
-const acp = JSON.parse(await readFile(resolve(root, "analysis/agent-capability-audit/acp-registry-source-discovery.json"), "utf8"));
-const modelSource = await readFile(resolve(root, "core/src/resources/model/mod.rs"), "utf8");
-const outputJson = resolve(root, "analysis/agent-capability-audit/coverage-baseline.json");
-const outputMarkdown = resolve(root, "analysis/agent-capability-audit/coverage-baseline.md");
+const audited = JSON.parse(await readFile(resolve(root, "packages/data/agents.json"), "utf8"));
+const catalog = JSON.parse(await readFile(resolve(root, "packages/data/agent-catalog.json"), "utf8"));
+const discovery = JSON.parse(await readFile(resolve(root, "docs/analysis/agent-capability-audit/catalog-source-discovery.json"), "utf8"));
+const acp = JSON.parse(await readFile(resolve(root, "docs/analysis/agent-capability-audit/acp-registry-source-discovery.json"), "utf8"));
+const modelSource = await readFile(resolve(root, "packages/core/src/resources/model/mod.rs"), "utf8");
+const outputJson = resolve(root, "docs/analysis/agent-capability-audit/coverage-baseline.json");
+const outputMarkdown = resolve(root, "docs/analysis/agent-capability-audit/coverage-baseline.md");
 
 const sourceSnapshotDate = [
   ...Object.values(audited).flatMap((definition) => [

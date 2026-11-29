@@ -1,5 +1,5 @@
 import { ResourceIcon } from "./resourcePresentation";
-import protocolDefinitions from "../../../../data/model-protocols.json";
+import protocolDefinitions from "../../../../packages/data/model-protocols.json";
 import { memo, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useModelObservationRevision } from "../lib/modelObservation";
 import { cachedModelLibrary, loadModelLibrary } from "../lib/modelLibrary";

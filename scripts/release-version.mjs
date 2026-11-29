@@ -11,7 +11,7 @@ const STABLE_TAG_PATTERN = /^v(\d+\.\d+\.\d+)$/;
 const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 const SOURCE_FIELDS = [
-  ["core/Cargo.toml", "cargo"],
+  ["packages/core/Cargo.toml", "cargo"],
   ["apps/cli/Cargo.toml", "cargo"],
   ["apps/desktop/package.json", "json", ["version"]],
   ["apps/desktop/src-tauri/Cargo.toml", "cargo"],

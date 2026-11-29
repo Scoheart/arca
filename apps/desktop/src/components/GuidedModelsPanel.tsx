@@ -1,4 +1,4 @@
-import protocolDefinitions from "../../../../data/model-protocols.json";
+import protocolDefinitions from "../../../../packages/data/model-protocols.json";
 import type { ModelAgentView } from "../lib/types";
 import { AgentResourceActions } from "./AgentResourcePanel";
 import { ExternalLinkIcon } from "./icons";

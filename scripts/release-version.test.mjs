@@ -17,14 +17,14 @@ async function writeJson(path, value) {
 
 async function createFixture(overrides = {}) {
   const root = await mkdtemp(join(tmpdir(), "arca-release-version-"));
-  await mkdir(join(root, "core"), { recursive: true });
+  await mkdir(join(root, "packages", "core"), { recursive: true });
   await mkdir(join(root, "apps", "cli"), { recursive: true });
   await mkdir(join(root, "apps", "desktop", "src-tauri"), { recursive: true });
 
   const version = overrides.version ?? "1.2.18";
   await writeFile(join(root, "version.txt"), `${version}\n`);
   await writeFile(
-    join(root, "core", "Cargo.toml"),
+    join(root, "packages", "core", "Cargo.toml"),
     `[package]\nname = "arca-core"\nversion = "${overrides.core ?? version}"\n`,
   );
   await writeFile(

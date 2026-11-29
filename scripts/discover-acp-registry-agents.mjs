@@ -5,7 +5,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const output = resolve(root, "analysis/agent-capability-audit/acp-registry-source-discovery.json");
+const output = resolve(root, "docs/analysis/agent-capability-audit/acp-registry-source-discovery.json");
 const repository = "agentclientprotocol/registry";
 const checkedAt = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Shanghai",

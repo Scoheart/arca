@@ -16,7 +16,7 @@ installed, authenticated, enabled, or running Figma MCP connection.
 
 ## Passive identity and bounded caching
 
-[`native-plugin-warp.json`](../data/native-plugin-warp.json) is the source of truth
+[`native-plugin-warp.json`](../packages/data/native-plugin-warp.json) is the source of truth
 for this audited build, `0.2026.08.19.08.15.01`. Its complete 414,615,504-byte
 `Contents/MacOS/stable` SHA-256 is
 `273206011d55499a63d12dcd87bc6634f18e541e02a4a72a368e8a5200f31fec`.

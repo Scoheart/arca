@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import protocolDefinitions from "../../../../data/model-protocols.json";
+import protocolDefinitions from "../../../../packages/data/model-protocols.json";
 import * as api from "../lib/api";
 import { formatError } from "../lib/format";
 import type {

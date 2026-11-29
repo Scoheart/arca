@@ -5,12 +5,12 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const auditRoot = resolve(root, "analysis/agent-capability-audit");
+const auditRoot = resolve(root, "docs/analysis/agent-capability-audit");
 
 const readJson = async (path) => JSON.parse(await readFile(path, "utf8"));
 const [agents, catalog, acp, verifiedText, aToMText, nToZText] = await Promise.all([
-  readJson(resolve(root, "data/agents.json")),
-  readJson(resolve(root, "data/agent-catalog.json")),
+  readJson(resolve(root, "packages/data/agents.json")),
+  readJson(resolve(root, "packages/data/agent-catalog.json")),
   readJson(resolve(auditRoot, "acp-registry-source-discovery.json")),
   readFile(resolve(auditRoot, "verified-agents-evidence.md"), "utf8"),
   readFile(resolve(auditRoot, "catalog-a-m-evidence.md"), "utf8"),

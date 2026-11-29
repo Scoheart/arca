@@ -1,12 +1,12 @@
 # Model cURL templates
 
-Reviewed against official request references on **2026-10-27**. Desktop **Copy cURL** and `arca model curl <profile-id>` share Core's renderer and `data/model-curl-templates.json`.
+Reviewed against official request references on **2026-10-27**. Desktop **Copy cURL** and `arca model curl <profile-id>` share Core's renderer and `packages/data/model-curl-templates.json`.
 
 The exported text is **one cURL command** containing the URL, headers and an editable JSON request body. Line continuations and JSON indentation keep it readable. There are no comments, subshell wrappers, temporary variables, here-documents, preprocessing steps or response pipelines in the copied command. Only cURL is required. Export does not make an API request itself.
 
 ## Values and defaults
 
-The internal `data/model-curl-templates.json` catalog retains every reviewed top-level key. `null` is **Arca's unset marker**, not a claim that an API accepts JSON null or has a null default. Core removes those top-level keys before rendering the command, so they do not clutter copied text or get sent to the API. False, zero, empty strings/arrays/objects and nested nulls are preserved exactly. To enable an omitted option or deliberately send a literal top-level null, add it directly to the copied JSON body.
+The internal `packages/data/model-curl-templates.json` catalog retains every reviewed top-level key. `null` is **Arca's unset marker**, not a claim that an API accepts JSON null or has a null default. Core removes those top-level keys before rendering the command, so they do not clutter copied text or get sent to the API. False, zero, empty strings/arrays/objects and nested nulls are preserved exactly. To enable an omitted option or deliberately send a literal top-level null, add it directly to the copied JSON body.
 
 Required fields and basic text examples have concrete values. Output-token limits of 1024 and the instruction “You are a helpful assistant. Answer clearly and concisely. If you are unsure, say so.” are editable **Arca example choices**, not universal API defaults. Model-dependent sampling, reasoning, audio, caching and account resources remain unset. An empty safety-settings list leaves the API's safety policy in effect.
 

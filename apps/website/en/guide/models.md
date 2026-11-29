@@ -131,7 +131,7 @@ Build Arca's helper from the Arca checkout and enter its absolute path. See the 
 
 ```bash
 mkdir -p "$HOME/.local/bin"
-cd integrations/passbolt-helper
+cd packages/passbolt-helper
 go build -mod=readonly -trimpath -o "$HOME/.local/bin/arca-passbolt" .
 ```
 

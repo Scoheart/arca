@@ -6,8 +6,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const assetDir = resolve(root, "apps/desktop/src/assets/agents");
 // Match core::agents::builtin_agents: audited definitions override broad catalog entries.
 const agents = {
-  ...JSON.parse(readFileSync(resolve(root, "data/agent-catalog.json"), "utf8")),
-  ...JSON.parse(readFileSync(resolve(root, "data/agents.json"), "utf8")),
+  ...JSON.parse(readFileSync(resolve(root, "packages/data/agent-catalog.json"), "utf8")),
+  ...JSON.parse(readFileSync(resolve(root, "packages/data/agents.json"), "utf8")),
 };
 const aliases = JSON.parse(readFileSync(resolve(assetDir, "aliases.json"), "utf8"));
 const extensions = new Set([".png", ".svg", ".webp", ".ico"]);

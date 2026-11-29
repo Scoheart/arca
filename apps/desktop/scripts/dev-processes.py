@@ -11,9 +11,12 @@ import sys
 import time
 
 DESKTOP = Path(__file__).resolve().parents[1]
-ROOT = DESKTOP.parent
+ROOT = DESKTOP.parents[1]
 APP_NAME = json.loads((DESKTOP / "src-tauri/tauri.dev.conf.json").read_text())["productName"]
-APP_PATHS = {str(folder / suffix) for folder in [DESKTOP / "src-tauri/target/debug", ROOT / "target/debug"]
+TARGETS = {DESKTOP / "src-tauri/target", ROOT / "target"}
+if target_dir := os.environ.get("CARGO_TARGET_DIR"):
+    TARGETS.add(Path(target_dir).resolve())
+APP_PATHS = {str(folder / "debug" / suffix) for folder in TARGETS
              for suffix in ["desktop", f"{APP_NAME}.app/Contents/MacOS/desktop"]}
 LIBPROC = ctypes.CDLL("/usr/lib/libproc.dylib")
 

@@ -1,6 +1,6 @@
 # Curated MCP catalog provenance (2026-11-24)
 
-`data/registry.json` is the optional Arca 精选 subscription. Entries are templates, not running servers.
+`packages/data/registry.json` is the optional Arca 精选 subscription. Entries are templates, not running servers.
 
 Counts on this branch, after the expansion:
 
@@ -283,8 +283,8 @@ The last 50 names, checked against the fetched vendor pages, are `google-analyti
 
 ## Validation
 
-A Python check of `data/registry.json` confirmed 237 entries, 235 names, one transport each, HTTPS for remote URLs, and empty or `${...}` values for env and header fields whose names contain key, token, secret, or password.
+A Python check of `packages/data/registry.json` confirmed 237 entries, 235 names, one transport each, HTTPS for remote URLs, and empty or `${...}` values for env and header fields whose names contain key, token, secret, or password.
 
 `cargo test -p arca-core --lib resources::mcp::registry` passed on Linux with Rust 1.100: 9 tests, including the curated collection checks. `cargo test -p arca-cli` did not compile. `credential_service` is gated with `#[cfg(any(target_os = "macos", test))]`, and the Linux library build fails on that pre-existing model module. That failure is outside this MCP catalog change. Desktop tests were not run because `desktop/node_modules` is not installed in this environment.
 
-The previous clean `cargo test` failure was `create_revision` in `core/src/resources/model/discovery.rs` being called with four arguments. `credential_service::create_revision` requires `provider_name` between the provider id and the key. This change passes `&config.name`, the same value the other model tests pass. It does not change model discovery behavior.
+The previous clean `cargo test` failure was `create_revision` in `packages/core/src/resources/model/discovery.rs` being called with four arguments. `credential_service::create_revision` requires `provider_name` between the provider id and the key. This change passes `&config.name`, the same value the other model tests pass. It does not change model discovery behavior.

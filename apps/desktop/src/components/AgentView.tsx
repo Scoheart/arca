@@ -1,10 +1,10 @@
 import { RESOURCE_CATEGORIES, RESOURCE_PRESENTATION } from "./resourcePresentation";
-import capabilityGuides from "../../../../data/agent-capability-guides.json";
-import protocolDefinitions from "../../../../data/model-protocols.json";
+import capabilityGuides from "../../../../packages/data/agent-capability-guides.json";
+import protocolDefinitions from "../../../../packages/data/model-protocols.json";
 import { AgentLaunchAction } from "./AgentLaunchAction";
 import "./AgentOverview.css";
 import "./CaptureView.css";
-import agentDocsHome from "../../../../data/agent-docs-home.json";
+import agentDocsHome from "../../../../packages/data/agent-docs-home.json";
 import { useModelObservationRevision } from "../lib/modelObservation";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { homeDir } from "@tauri-apps/api/path";

@@ -22,11 +22,11 @@ node scripts/validate-agent-capability-audit.mjs
 
 | 报告 | 范围 | 内容 |
 |---|---|---|
-| [`verified-agents-evidence.md`](./verified-agents-evidence.md) | 原 45 个 audited Agent | 对现有 writer/read-only 定义重新核对官方路径、schema、凭据与 Skills |
-| [`catalog-a-m-evidence.md`](./catalog-a-m-evidence.md) | 审计开始时 A–M catalog-only / ACP 新身份 | 逐 Agent 官方 repo/docs 搜索、安装 probe、三类资产配置和实现判定；本版提升项仍留在原分片 |
-| [`catalog-n-z-evidence.md`](./catalog-n-z-evidence.md) | 审计开始时 N–Z catalog-only / ACP 新身份 | 同上，含路径优先级、桌面内部存储与平台限制；本版提升项仍留在原分片 |
-| [`implementation-gap.md`](./implementation-gap.md) | 跨 Agent 实现边界 | writer 门禁、已落地改造、明确延后项和架构缺口 |
-| [`coverage-baseline.md`](./coverage-baseline.md) | 机器基线 | 每个 identity 的 audited/catalog/ACP 与能力集成状态 |
+| [`verified-agents-evidence.md`](verified-agents-evidence.md) | 原 45 个 audited Agent | 对现有 writer/read-only 定义重新核对官方路径、schema、凭据与 Skills |
+| [`catalog-a-m-evidence.md`](catalog-a-m-evidence.md) | 审计开始时 A–M catalog-only / ACP 新身份 | 逐 Agent 官方 repo/docs 搜索、安装 probe、三类资产配置和实现判定；本版提升项仍留在原分片 |
+| [`catalog-n-z-evidence.md`](catalog-n-z-evidence.md) | 审计开始时 N–Z catalog-only / ACP 新身份 | 同上，含路径优先级、桌面内部存储与平台限制；本版提升项仍留在原分片 |
+| [`implementation-gap.md`](implementation-gap.md) | 跨 Agent 实现边界 | writer 门禁、已落地改造、明确延后项和架构缺口 |
+| [`coverage-baseline.md`](coverage-baseline.md) | 机器基线 | 每个 identity 的 audited/catalog/ACP 与能力集成状态 |
 
 机器证据包括固定 commit repository tree、按 blob SHA 提取的高信号源码片段、ACP manifest 与 catalog source discovery。它们用于定位和复核；最终语义结论仍由分片报告中的官方证据逐项确认。
 

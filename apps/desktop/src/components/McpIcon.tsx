@@ -1,4 +1,4 @@
-import iconCatalog from "../../../../data/mcp-icons.json";
+import iconCatalog from "../../../../packages/data/mcp-icons.json";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { McpIconPreference, RegistryEntry } from "../lib/types";

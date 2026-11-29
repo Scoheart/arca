@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const execFileAsync = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const output = resolve(root, "analysis/agent-capability-audit/repository-evidence-snippets.json");
+const output = resolve(root, "docs/analysis/agent-capability-audit/repository-evidence-snippets.json");
 const lineSignal = /(?:~\/|\$HOME|home_dir|config_dir|config\.toml|settings\.json|mcpServers|mcp_servers|mcp\.providers|model.?context.?protocol|custom_providers|default_model|default_text_model|active_model|provider\s*[=:]|model\s*[=:]|api_key_env|keyring|skills?[/_.-]|SKILL\.md)/i;
 const sensitiveName = String.raw`(?:api[_-]?key|access[_-]?key(?:[_-]?id)?|secret[_-]?access[_-]?key|(?:access|refresh|id)?[_-]?token|client[_-]?secret|password|passwd|authorization)`;
 const sensitiveIdentifier = String.raw`[A-Za-z0-9_-]*${sensitiveName}`;
@@ -139,7 +139,7 @@ async function blob(repository, sha) {
 }
 
 export async function main() {
-  const scans = JSON.parse(await readFile(resolve(root, "analysis/agent-capability-audit/repository-tree-scans.json"), "utf8"));
+  const scans = JSON.parse(await readFile(resolve(root, "docs/analysis/agent-capability-audit/repository-tree-scans.json"), "utf8"));
   const repositories = scans.records.sort((left, right) => left.repository.localeCompare(right.repository));
   const results = new Array(repositories.length);
   let cursor = 0;

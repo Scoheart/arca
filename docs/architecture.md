@@ -15,13 +15,16 @@ For an app with a `package-lock.json`, install its dependencies with `npm --pref
 
 ## Shared code and data
 
-- [`core/`](../core) owns Agent discovery, asset management, credential backend access, and safe configuration writes. Desktop Tauri commands and the CLI call the Core through [`core/src/application/`](../core/src/application). Domain contracts live in [`core/src/domain/`](../core/src/domain).
-- The [Core Provider catalog](../core/src/resources/model/provider_catalog.rs) combines reviewed data and built-in templates. [Connection validation](../core/src/resources/model/endpoint.rs) and [live discovery](../core/src/resources/model/discovery.rs) are separate modules.
-- [`data/ArcaProviders.json`](../data/ArcaProviders.json) is the public template and protocol snapshot used by Web and iOS. Run `npm run catalog:sync` after changing the Core templates or protocol definitions, or `npm run catalog:sync -- --check` to compare the snapshot with Core. The command reads the public CLI export with an isolated home directory.
+- [`packages/core/`](../packages/core) owns Agent discovery, asset management, credential backend access, and safe configuration writes. Desktop Tauri commands and the CLI call the [Core application API](../packages/core/src/application). Domain contracts live in [`packages/core/src/domain/`](../packages/core/src/domain).
+- The [Core Provider catalog](../packages/core/src/resources/model/provider_catalog.rs) combines reviewed data and built-in templates. [Connection validation](../packages/core/src/resources/model/endpoint.rs) and [live discovery](../packages/core/src/resources/model/discovery.rs) are separate modules.
+- [`packages/data/`](../packages/data) holds the Agent registry and the [public Provider catalog](../packages/data/ArcaProviders.json) used by Web and iOS. Run `npm run catalog:sync` after changing the Core templates or protocol definitions, or `npm run catalog:sync -- --check` to compare the snapshot with Core. The command reads the public CLI export with an isolated home directory.
 - [`packages/provider-icons/`](../packages/provider-icons) holds the artwork and aliases used by desktop, Web, and iOS. XcodeGen converts the artwork into a native asset catalog. Web and desktop bundle it through Vite.
+- [`packages/passbolt-helper/`](../packages/passbolt-helper) is the optional Go helper for Passbolt credential stores.
 
 ## Build and release
 
 The Rust workspace builds Core and the CLI. The desktop app keeps its Tauri lockfile and packages the CLI binary with the macOS bundle. The local playground is built before the release CLI and is served by `arca model playground`.
+
+Repository tooling lives in [`scripts/`](../scripts). Agent capability audits and historical reports live in [`docs/analysis/`](analysis). Installable Agent Skills live in [`skills/`](../skills).
 
 Use `apps/web` as the Vercel project root for the hosted model console and `apps/website` for the documentation site. The model console build needs access to shared files outside its app directory. [Vercel Root Directory settings](https://vercel.com/docs/builds/configure-a-build#root-directory)

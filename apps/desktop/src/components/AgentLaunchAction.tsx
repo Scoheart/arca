@@ -8,8 +8,8 @@ import { ChevronDownIcon, DownloadIcon, ExternalLinkIcon, FolderIcon, EditIcon, 
 import { useAgentLauncher } from "../lib/agentLauncherContext";
 import { useToast } from "./Toast";
 import { useModalPopupContainer } from "./ui";
-import installLinks from "../../../../data/agent-install-links.json";
-import agentDocsHome from "../../../../data/agent-docs-home.json";
+import installLinks from "../../../../packages/data/agent-install-links.json";
+import agentDocsHome from "../../../../packages/data/agent-docs-home.json";
 import { useTranslation } from "react-i18next";
 
 export function AgentLaunchAction({ agentId, contextMenu = false, showLabel = false, onChosen }: { agentId: string; contextMenu?: boolean; showLabel?: boolean; onChosen?(): void }) {

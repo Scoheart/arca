@@ -235,7 +235,7 @@ fn startup_degrades_before_showing_and_checks_skill_updates_only_when_allowed() 
     assert!(conditional_check < due_check);
     assert!(due_check < show);
 
-    let bootstrap_source = include_str!("../../../../core/src/application/bootstrap.rs");
+    let bootstrap_source = include_str!("../../../../packages/core/src/application/bootstrap.rs");
     let skill_recovery = bootstrap_source
         .find("classify_skill_recovery(crate::resources::skill::recover_pending()")
         .expect("bootstrap must classify Skills recovery without hiding other reads");

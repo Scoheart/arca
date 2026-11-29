@@ -1453,7 +1453,7 @@ Notable evidence and mapping decisions:
 
 ## Provider expansion — 2026-10-04
 
-Added 30 reviewed templates: Portkey, Helicone AI Gateway, PPIO, Infini AI GenStudio, AIHubMix, 302.AI, OpenCode Zen/Go, Kilo Gateway, NanoGPT, Synthetic, Chutes, Featherless AI, Venice, FriendliAI, Inference.net, OVHcloud AI Endpoints, Upstage, AI21 Labs, ZenMux, BytePlus ModelArk, Tencent TokenHub China/Global, LongCat, iFLYTEK Spark X2, Nscale, io.net, Inception, Ollama Cloud, and the official Tinfoil local proxy. The [research and endpoint matrix](../../../../docs/provider-gap-research-2026-10-04.md) records protocol references, public catalog observations, manual discovery boundaries, and excluded or retired candidates. Seventeen templates enable reviewed model discovery; the remaining thirteen require a model ID or an explicit catalog URL. No stored user connection or credential is rewritten.
+Added 30 reviewed templates: Portkey, Helicone AI Gateway, PPIO, Infini AI GenStudio, AIHubMix, 302.AI, OpenCode Zen/Go, Kilo Gateway, NanoGPT, Synthetic, Chutes, Featherless AI, Venice, FriendliAI, Inference.net, OVHcloud AI Endpoints, Upstage, AI21 Labs, ZenMux, BytePlus ModelArk, Tencent TokenHub China/Global, LongCat, iFLYTEK Spark X2, Nscale, io.net, Inception, Ollama Cloud, and the official Tinfoil local proxy. The [research and endpoint matrix](../../../../../docs/provider-gap-research-2026-10-04.md) records protocol references, public catalog observations, manual discovery boundaries, and excluded or retired candidates. Seventeen templates enable reviewed model discovery; the remaining thirteen require a model ID or an explicit catalog URL. No stored user connection or credential is rewritten.
 
 ## Documentation references — 2026-09-21
 
@@ -1490,7 +1490,7 @@ users remain responsible for the vendor's plan eligibility and usage policy.
 
 The China MiniMax template endpoints were reverified on 2026-09-07 against the current official Token Plan and OpenAI/Anthropic SDK guides (`api.minimax.cn`). Existing saved connections are not rewritten.
 
-The September 2026 expansion adds 19 templates and removes the retired GitHub Models new-connection template. See the [full endpoint/source matrix](../../../../docs/agent-provider-research-2026-09-07.md). Shared MiniMax PAYG/plan addresses do not identify billing mode; explicit plan selections are preserved.
+The September 2026 expansion adds 19 templates and removes the retired GitHub Models new-connection template. See the [full endpoint/source matrix](../../../../../docs/agent-provider-research-2026-09-07.md). Shared MiniMax PAYG/plan addresses do not identify billing mode; explicit plan selections are preserved.
 
 ## Gateway Provider templates
 

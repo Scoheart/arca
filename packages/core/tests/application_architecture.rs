@@ -239,9 +239,7 @@ fn settings_contract_depends_on_domain_dtos_not_resource_engines() {
 
 #[test]
 fn rust_frontends_depend_on_the_application_boundary() {
-    let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .expect("core has repository parent");
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let forbidden = [
         "arca_core::consumption",
         "arca_core::ops",
@@ -270,7 +268,7 @@ fn rust_frontends_depend_on_the_application_boundary() {
         "arca_core::effective",
         "arca_core::r#override",
     ];
-    for root in [repo.join("cli/src"), repo.join("desktop/src-tauri/src")] {
+    for root in [repo.join("apps/cli/src"), repo.join("apps/desktop/src-tauri/src")] {
         for path in rust_files(&root) {
             let source = fs::read_to_string(&path).unwrap();
             for dependency in forbidden {

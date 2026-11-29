@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import links from "../../../../data/agent-install-links.json";
+import links from "../../../../packages/data/agent-install-links.json";
 import { DownloadIcon } from "./icons";
 import { useToast } from "./Toast";
 import { formatError } from "../lib/format";

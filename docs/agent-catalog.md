@@ -6,9 +6,9 @@ Arca deliberately separates client discovery from writable configuration support
 
 | File | Purpose | Current size |
 |---|---|---:|
-| `data/agents.json` | Deep-audited definitions with product-specific capabilities and evidence | 89 |
-| `data/agent-catalog.json` | Discovery-only client records; unknown paths and formats always fail closed | 251 |
-| `data/agent-catalog-supplements.json` | Reviewed discovery entries, configuration guidance, and source evidence | 11 |
+| `packages/data/agents.json` | Deep-audited definitions with product-specific capabilities and evidence | 89 |
+| `packages/data/agent-catalog.json` | Discovery-only client records; unknown paths and formats always fail closed | 251 |
+| `packages/data/agent-catalog-supplements.json` | Reviewed discovery entries, configuration guidance, and source evidence | 11 |
 
 There are 64 overlapping IDs, producing 276 distinct retained identities as of 2026-10-16. Audited definitions override discovery entries. A retained identity is not necessarily visible: built-in entries require a bundled brand icon. Visibility never grants a writer.
 
@@ -24,7 +24,7 @@ See [MCP Apps client coverage](mcp-apps-clients.md) for the 2026-10-16 additions
 
 ## Promotion criteria
 
-A catalog client is promoted into `data/agents.json` only after all of these are known:
+A catalog client is promoted into `packages/data/agents.json` only after all of these are known:
 
 1. An official product page or official source confirms MCP client support.
 2. For an MCP writer, a user-level global config path is stable for the target platform; otherwise the MCP capability is explicitly read-only. A separately verified Skills-only definition does not gain an MCP writer.
@@ -38,7 +38,7 @@ Community extensions are not presented as native support. Pi 0.99.0 added built-
 
 ## Agent Skills capabilities
 
-Skills support is audited separately from MCP configuration. Only definitions from `data/agents.json` may carry a trusted nested `skills` capability, and only when official product documentation confirms a user-level Skills directory and read-only installation evidence. Any such field from the discovery-only `data/agent-catalog.json` is discarded before the data sets are merged. Custom Agent definitions cannot create or override this metadata, and upgrades refresh it from audited data.
+Skills support is audited separately from MCP configuration. Only definitions from `packages/data/agents.json` may carry a trusted nested `skills` capability, and only when official product documentation confirms a user-level Skills directory and read-only installation evidence. Any such field from the discovery-only `packages/data/agent-catalog.json` is discarded before the data sets are merged. Custom Agent definitions cannot create or override this metadata, and upgrades refresh it from audited data.
 
 | Field | Contract |
 |---|---|
