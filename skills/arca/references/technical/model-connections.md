@@ -93,7 +93,7 @@ arca agent model delivery env --agent "$AGENT" --profile "$PROFILE_ID" --dry-run
 ## 请求预览和故障定位
 
 - `arca model curl "$PROFILE_ID"` 生成基于实际 Provider、协议和 Model 的 cURL 文本。需鉴权时默认用 `$ARCA_API_KEY` 占位。生成文本与实际联网执行是两步。普通排查使用占位版本，包含真实 Key 的输出需专门授权和安全目的地。
-- GUI **试验台 → 请求预览** 可核对目标 URL、认证头名称与请求内容。用当前有效请求验证连接时，只发送用户授权的提示词，限制目标和成本。
+- 运行 `arca model playground` 后，在本地浏览器的 **请求预览** 核对目标 URL、认证头名称与请求内容。用当前有效请求验证连接时，只发送用户授权的提示词，限制目标和成本。
 - 可保存连接而远程调用失败时，依次查 endpoint、模型 ID、鉴权方式、存储读取以及网络路径。同一个 Key 能正常查模型列表，只能证明该目录路径的权限。
 - GUI 正常、Agent 401 时优先验证实际启动方式和读取者。被 CLI 写入计划拒绝时先查询 Agent 的自定义路由、原生格式与交付约束。[诊断手册](../workflows/diagnostics.md)
 

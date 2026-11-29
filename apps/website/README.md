@@ -4,23 +4,25 @@ VitePress documentation and product media for <https://mux.scoheart.com>. Chines
 
 ## Develop and build
 
+Run from the repository root.
+
 ```bash
-npm ci
-npm run dev -- --host 0.0.0.0
-npm run build
+npm --prefix apps/website ci
+npm --prefix apps/website run dev
+npm run build:website
 ```
 
 Check navigation, both languages, narrow screens, reference-table filters, media playback, captions, and chapter seeking before deployment. The player loads no video until requested (`preload="none"`) and has no autoplay.
 
 ## Update public references
 
-After an app release, use that exact version's verified bundled or standalone CLI:
+From the repository root, use a verified bundled or standalone CLI that matches `version.txt`.
 
 ```bash
-node scripts/update-reference.mjs --arca /absolute/path/to/arca
+node apps/website/scripts/update-reference.mjs --arca /absolute/path/to/arca
 ```
 
-The script checks CLI/source version agreement, reads audited Agent names and paths from `data/agents.json`, and obtains Model capabilities and Provider templates from Core. It creates a temporary `ARCA_HOME`, publishes only selected public contract fields, rejects private absolute paths, and writes `.vitepress/reference.json`. This generated snapshot keeps the site independently buildable on Vercel without a Rust toolchain. Do not hand-edit names, counts, or capability lists in pages.
+The script reads audited Agent names and paths from `packages/data/agents.json` and obtains Model capabilities and Provider templates through the CLI. It uses a temporary `ARCA_HOME` and writes the public fields to `apps/website/.vitepress/reference.json`. The site builds from that snapshot on Vercel without a Rust toolchain. Update the source registry or Core when a name, count, or capability needs correcting, then regenerate the snapshot.
 
 ## Product media
 

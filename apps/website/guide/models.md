@@ -4,13 +4,11 @@ Provider 定义一套 API 连接，Model 引用它并指定协议与 Model ID。
 
 ## 添加连接与模型
 
-1. 在 **Models → 添加 Provider** 中选择模板或自定义连接。
-2. 填写名称和 Base URL。需要 API Key 时选好 **凭据存储**，再输入 Key。
-3. **服务商入口 URL** 可修改；右侧按钮打开密钥页、控制台或配置指南。不同地区与 Coding Plan 使用对应入口。
-4. 根据需要填写 **Models 列表 URL**，启用协议并编辑 **Endpoint Path**。这些字段直接展示；完整请求 URL 随输入更新。
-5. 保存 Provider，再点击 **添加 Models**，选 Provider、协议与准确的 Model ID。上下文和最大输出等设置按实际模型填写。
-6. 进入 Agent 的 Models 页，添加中央模型并选择当前模型；需要时重启客户端或新建会话。
-
+1. 打开 **Models → 添加 Provider**，按服务商名称或接口域名搜索模板。选中后点 **下一步**。也可以用方向键选中模板，在搜索框内按 Enter 继续。自建接口可点 **自定义 Provider…**。
+2. 确认名称和 **Base URL**。接口需要鉴权时，选择[凭据存储](#凭据存储)并输入 API Key。**服务商入口 URL** 可填写对应地区或套餐的密钥页、控制台或配置指南。
+3. 在 **协议** 中启用服务支持的协议。需要自定义路由时，选中对应协议，编辑 **Endpoint Path** 并核对 **完整请求 URL**。使用服务商专用的模型目录时，在 **Models 列表 URL** 填写完整地址，然后保存。
+4. 从左侧打开已保存的 Provider。在 **可添加** 列表选模型并点 **添加**。可点 **刷新模型列表** 重新查询。服务商没有提供模型列表时，用 **手动添加 Model** 输入上游 Model ID，并按需设置上下文窗口和最大输出。
+5. 在 Agent 工作区的 **Models** 页添加中央 Model。支持全局选模的 Agent 可设为当前模型。按会话选模的 Agent 在客户端会话中选择模型。
 
 Provider 使用一个 Base URL。不同协议可以有不同的相对 Endpoint Path；不同域名或账号应创建独立 Provider。例如 `https://gateway.example.com/v1` 与 `/responses` 对应 `https://gateway.example.com/v1/responses`。
 
@@ -51,7 +49,9 @@ Provider 使用一个 Base URL。不同协议可以有不同的相对 Endpoint P
 | Anthropic Messages | `/v1/messages`，具体以 Provider 模板为准 |
 | OpenAI Responses | `/responses` |
 | OpenAI Chat Completions | `/chat/completions` |
+| Gemini Interactions | `/interactions` |
 | Gemini GenerateContent | `/models/{model}:generateContent` |
+| AWS Bedrock Converse | `/model/{model}/converse` |
 
 协议兼容并不代表任意模型都能运行。准确的 Model ID、模型能力、账号权限和客户端要求仍由服务商与 Agent 决定。
 
@@ -89,6 +89,8 @@ bw get folder Arca | jq -r '.id'
 ```
 
 表单需要 `bw` 绝对路径、服务器 URL、CLI 数据目录、账号 ID 和文件夹 ID。会话变量默认用 `BW_SESSION`。把会话传入实际运行 Arca 或其凭据命令的进程环境，保存后检查连接。Arca 在指定个人文件夹内用安全备注的隐藏字段保存 Key，轮换产生新条目。退役的条目移入回收站。[Bitwarden CLI 文档](https://bitwarden.com/help/cli/)
+
+遇到 `credential_store_bw_locked` 时，用同一个 CLI 数据目录重新解锁。带着更新后的会话重新启动 Arca，再点 **检查连接**。
 
 ### NordPass
 
@@ -163,7 +165,7 @@ Arca 用每个凭据的版本 ID 作为独立条目名，只创建新条目。�
 
 在 Provider 表单输入 API Key 并选择存储。留空编辑会保留现有凭据，切换存储需提供新的 Key。允许无鉴权访问的 Provider 可显式移除已保存的 Key。
 
-本次更新使用独立的 `~/.arca/assets/models/registry.json`。以前的中央 Model 目录数据和 Keychain 条目保留供手工处理。按需重新建立 Provider 和 Model，再检查 Agent 关联。已有 Agent 配置仍会作为原生观测呈现，可显式采用支持的候选。
+中央 Provider、凭据引用和 Model 保存在 `~/.arca/assets/models/registry.json`。API Key 正文由选择的凭据存储保管。已有 Agent 配置会作为原生观测呈现，可显式采用支持的候选。迁移前的中央库与 Keychain 条目可手工处理。
 
 ## Agent 凭据交付
 

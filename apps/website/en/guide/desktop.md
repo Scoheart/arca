@@ -17,9 +17,9 @@ This guide covers Arca: three central libraries, Agent launching and versions, l
 
 ## Models
 
-Add a Provider first: Base URL, credential source, account portal, and enabled protocol Endpoint Paths. Model-list URL and protocols appear directly in the form. The account portal is editable and opens through the adjacent button.
+In **Models → Add Provider**, find a template and click **Next**, or choose **Custom Provider…**. After saving the connection, choose a model under **Available to add** or enter its Model ID with **Add Model manually**.
 
-Then add a Model with its Provider, protocol, Model ID, and optional token settings. Select it in an Agent's Models tab. See [Models](/en/guide/models) for multi-model and per-conversation selection rules.
+Open the Agent workspace to choose the model it should use. [Provider setup, model discovery, and selection rules](/en/guide/models)
 
 ## MCPs
 

@@ -8,7 +8,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const website = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const root = resolve(website, "..");
+const root = resolve(website, "../..");
 const index = process.argv.indexOf("--arca");
 if (index < 0 || !process.argv[index + 1]) throw new Error("Pass --arca /absolute/path/to/arca");
 const cli = resolve(process.argv[index + 1]);

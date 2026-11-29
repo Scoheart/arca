@@ -4,7 +4,7 @@
 
 ## 建立 Provider
 
-1. GUI 进入 **Models → 添加 Provider**，从模板或自定义连接起步。CLI 可先看 `arca model provider templates --json` 及 `arca model provider docs ID --json`。
+1. GUI 进入 **Models → 添加 Provider**，搜索并选择模板后点 **下一步**，或使用 **自定义 Provider…**。CLI 可先看 `arca model provider templates --json` 及 `arca model provider docs ID --json`。
 2. 定好服务商、账号或套餐。填写完整 Base URL、鉴权要求、必要的模型列表 URL 和服务商入口。逐个启用实际协议并填相对 Endpoint Path。例如 `https://gateway.example.test/v1` 和 `/responses` 组成 `https://gateway.example.test/v1/responses`。检查完整 URL 避免重复路径段。
 3. 需要 Key 时选凭据存储并安全输入。已有 Provider 留空可保留当前 Key，换存储需提供新 Key。GUI 可以在 **Models → 凭据存储** 找连接和 **检查连接**。
 4. 保存后，在对应 Provider 详情核对名称、协议与 URL。本地保存和查询远程目录分别反映配置和联网能力。
@@ -41,7 +41,7 @@ arca model provider show "$PROVIDER_ID" --json
 
 ## 保存 Model Profile
 
-`arca model provider catalog "$PROVIDER_ID" --json` 会用该连接实际请求服务商目录。可从返回值选对应协议可用的 Model ID，也可依据服务商说明手动填。GUI 从 **Models → 添加 Models** 选择 Provider 和协议。
+`arca model provider catalog "$PROVIDER_ID" --json` 会用该连接实际请求服务商目录。可从返回值选对应协议可用的 Model ID，也可依据服务商说明手动填。在 GUI 打开已保存的 Provider，从 **可添加** 列表选择模型，或点 **手动添加 Model** 输入 Model ID。
 
 单个 `model.json` 示例。`PASTE_PROVIDER_ID` 使用 `provider list` 返回的准确 ID，模型 ID 使用上游原值。
 

@@ -8,13 +8,13 @@ Manage model providers, MCP servers, and skills for your AI agents from one plac
 
 ## What you can do
 
-- **Models** — Set up providers and reusable model profiles. Store API keys in macOS Keychain, 1Password, Bitwarden, or another supported store.
+- **Models** — Choose a provider template or configure a custom API. Add reusable model profiles from the provider's model list or by ID, and keep API keys in a credential store.
 - **MCPs and Skills** — Import them once. Choose which agents use them from each agent’s workspace.
 - **Agents** — Configure and launch Codex, Claude Code, Cursor, OpenCode, and other supported agents. Browse local sessions with Trace.
 
 ## Get started
 
-Download the Apple silicon installer and drag **Arca.app** to **Applications**. Open an agent in Arca, then choose the models, MCP servers, and skills you want it to use.
+Download the Apple silicon installer and drag **Arca.app** to **Applications**. Add a connection under **Models → Add Provider**, then add a model. Open an agent in Arca and choose the models, MCP servers, and skills you want it to use.
 
 The desktop app bundles the `arca` CLI. You can also download it separately from the release page. Run `arca --help` for commands or `arca` to open the interactive MCP workspace.
 

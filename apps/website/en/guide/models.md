@@ -4,13 +4,11 @@ A Provider defines an API connection. A Model references it with a protocol and 
 
 ## Add a connection and Model
 
-1. In **Models → Add Provider**, choose a template or a custom connection.
-2. Set a name and Base URL. For authenticated endpoints, choose a credential store and enter the API Key.
-3. Edit the **Provider portal URL** when needed; the adjacent button opens its key page, console, or setup guide. Use the correct region and Coding Plan portal.
-4. Optionally set the **Models list URL**, enable protocols, and edit **Endpoint Paths**. These fields are visible directly and update the full request URL preview.
-5. Save the Provider, then add a Model with the Provider, protocol, and exact Model ID. Set token limits according to the actual model.
-6. Select the central Model in an Agent workspace. Restart the client or create a new conversation when required.
-
+1. Open **Models → Add Provider** and search by provider name or API hostname. Select a template and click **Next**. You can also use the arrow keys to select a template and press Enter in the search field. For your own API, choose **Custom Provider…**.
+2. Check the name and **Base URL**. If the endpoint requires authentication, choose a [credential store](#credential-stores) and enter the API key. The **Provider portal URL** can point to the key page, console, or setup guide for your region or plan.
+3. Enable the protocols your provider supports. To customize a route, select its protocol, edit the **Endpoint Path**, and check the **Complete request URL**. If the provider uses a separate catalog endpoint, enter its full **Models list URL**. Save the Provider.
+4. Open the saved Provider from the sidebar. In **Available to add**, select a model and click **Add**. Use **Refresh model list** to query the catalog again. If the service has no listing endpoint, choose **Add Model manually** and enter its exact Model ID. Set the context window and maximum output when needed.
+5. Add the central Model in the Agent workspace. Agents with global selection can mark it as current. For Agents that select models per conversation, choose it in the client.
 
 Protocols share one Base URL but can have different relative paths. Separate origins or accounts belong in separate Providers. For example, `https://gateway.example.com/v1` plus `/responses` resolves to `https://gateway.example.com/v1/responses`.
 
@@ -52,7 +50,9 @@ Blank parameters use the service's defaults. Use **Advanced JSON** for protocol-
 | Anthropic Messages | `/v1/messages`, depending on the Provider template |
 | OpenAI Responses | `/responses` |
 | OpenAI Chat Completions | `/chat/completions` |
+| Gemini Interactions | `/interactions` |
 | Gemini GenerateContent | `/models/{model}:generateContent` |
+| AWS Bedrock Converse | `/model/{model}/converse` |
 
 Protocol compatibility does not guarantee that every model runs. Exact Model IDs, capabilities, account access, and client requirements still matter.
 
@@ -90,6 +90,8 @@ bw get folder Arca | jq -r '.id'
 ```
 
 Register the absolute CLI path, server URL, profile directory, account ID, and folder ID. Supply the unlocked session through the environment variable configured in Arca, which defaults to `BW_SESSION`. Use **Check connection** after saving. Arca stores each revision in a hidden field of a secure note and moves retired revisions to the trash. [Bitwarden CLI documentation](https://bitwarden.com/help/cli/)
+
+For `credential_store_bw_locked`, unlock the same CLI profile again. Restart Arca with the new session in its environment, then select **Check connection**.
 
 ### NordPass
 
@@ -164,7 +166,7 @@ Arca creates a separate record using the credential revision ID. Retirement soft
 
 Choose a store and enter the API Key in the Provider editor. Leave the key field blank to keep the existing credential. To switch stores, enter a new key. Providers that allow unauthenticated access can explicitly remove a saved key.
 
-This update starts a fresh Model library in `~/.arca/assets/models/registry.json`. The previous central Model catalog and Keychain items remain available for manual recovery. Recreate the Providers and Models you need, then review Agent assignments. Existing Agent configuration is still observed and supported candidates can be adopted explicitly.
+The central library stores Providers, credential references, and Models in `~/.arca/assets/models/registry.json`. API keys are held by the selected credential stores. Existing Agent configurations are observed and supported entries can be adopted explicitly. The legacy Model catalog and Keychain items remain available for manual recovery.
 
 ## Agent credential delivery
 

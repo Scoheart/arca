@@ -17,9 +17,9 @@
 
 ## Models
 
-先添加 Provider：填写 Base URL、凭据方式、服务商入口和各协议的 Endpoint Path。模型列表 URL 与协议直接显示，不藏在高级设置中。服务商入口可编辑，也能点击右侧按钮打开。
+在 **Models → 添加 Provider** 搜索模板，选中后点 **下一步**，也可以直接点 **自定义 Provider…**。保存连接后，可从该 Provider 的 **可添加** 列表选模型，或用 **手动添加 Model** 输入 Model ID。
 
-再添加 Model，选择 Provider、协议、Model ID 与可选 token 设置。创建后，进入 Agent 的 Models 页选择模型。多模型、当前模型和会话内选用的差别见 [Models](/guide/models)。
+进入 Agent 工作区选择要使用的模型。[Provider 配置、模型列表与选模规则](/guide/models)
 
 ## MCPs
 
