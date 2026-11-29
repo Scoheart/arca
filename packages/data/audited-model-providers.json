@@ -3222,6 +3222,30 @@
     ]
   },
   {
+    "id": "teleai",
+    "name": "TeleAI (中国电信星辰 MaaS)",
+    "category": "official",
+    "base_url": "https://api-maas.teleai.com.cn/v1",
+    "protocol": "openai-completions",
+    "docs_url": "https://www.teleai.com.cn/doc/gWIMlX7SG3URnprakWGF/zBu7z5IBYuEJwcDsFB8g",
+    "portal_url": "https://console.teleai.com.cn/model-service-web/system-management/api-key",
+    "additional_endpoints": [
+      {
+        "protocol": "openai-responses",
+        "base_url": "https://api-maas.teleai.com.cn/v1"
+      },
+      {
+        "protocol": "anthropic-messages",
+        "base_url": "https://api-maas.teleai.com.cn"
+      }
+    ],
+    "models": [
+      "Xing4.1-Preview",
+      "Xing4.0-29B-A4B",
+      "TeleChat3-438B-A24B"
+    ]
+  },
+  {
     "id": "tensormesh",
     "name": "Tensormesh",
     "category": "official",

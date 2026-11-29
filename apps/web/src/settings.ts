@@ -115,7 +115,7 @@ export function modelListPath(base: string, protocol: Protocol, provider?: strin
   if (provider === "cloudflare-workers-ai") return "/models/search";
   if (provider === "cucloud") return "";
   if (provider === "google" && protocol.startsWith("openai-")) return "/v1beta/openai/models";
-  if (protocol !== "anthropic-messages") return "/models";
+  if (protocol !== "anthropic-messages" && provider !== "teleai") return "/models";
   try {
     return new URL(base).pathname.replace(/\/+$/, "").endsWith("/v1") ? "/models" : "/v1/models";
   } catch {

@@ -7840,6 +7840,25 @@
       "setup": null
     },
     {
+      "id": "teleai",
+      "name": "TeleAI (中国电信星辰 MaaS)",
+      "base_url": "https://api-maas.teleai.com.cn",
+      "default_base_url": "https://api-maas.teleai.com.cn/v1",
+      "default_protocol": "openai-completions",
+      "protocols": {
+        "anthropic-messages": {
+          "endpoint_path": "/v1/messages"
+        },
+        "openai-completions": {
+          "endpoint_path": "/v1/chat/completions"
+        },
+        "openai-responses": {
+          "endpoint_path": "/v1/responses"
+        }
+      },
+      "setup": null
+    },
+    {
       "id": "tensormesh",
       "name": "Tensormesh",
       "base_url": "https://serverless.tensormesh.ai/v1",
