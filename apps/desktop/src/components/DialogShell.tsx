@@ -26,7 +26,9 @@ type DialogFrameProps = {
   size?: DialogShellSize;
   className?: string;
   leading?: ReactNode;
+  headerStart?: ReactNode;
   headerContent?: ReactNode;
+  headerEnd?: ReactNode;
   title: string;
   subtitle?: ReactNode;
   status?: ReactNode;
@@ -45,7 +47,9 @@ export function DialogFrame({
   size,
   className,
   leading,
+  headerStart,
   headerContent,
+  headerEnd,
   title,
   subtitle,
   status,
@@ -81,7 +85,11 @@ export function DialogFrame({
         {headerContent != null ? (
           <>
             <h2 data-modal-title tabIndex={-1} className="sr-only">{title}</h2>
-            <span className="arca-dialog-shell-spacer" aria-hidden="true" />
+            {headerStart != null ? (
+              <div className="arca-dialog-shell-header-start">{headerStart}</div>
+            ) : (
+              <span className="arca-dialog-shell-spacer" aria-hidden="true" />
+            )}
             <div className="arca-dialog-shell-header-center">{headerContent}</div>
           </>
         ) : (
@@ -93,16 +101,19 @@ export function DialogFrame({
             </div>
           </>
         )}
-        <button
-          type="button"
-          className="arca-dialog-shell-close"
-          onClick={onClose}
-          disabled={busy}
-          aria-label={closeName}
-          title={closeName}
-        >
-          <XIcon className="w-4 h-4" />
-        </button>
+        <div className="arca-dialog-shell-header-end">
+          {headerEnd}
+          <button
+            type="button"
+            className="arca-dialog-shell-close"
+            onClick={onClose}
+            disabled={busy}
+            aria-label={closeName}
+            title={closeName}
+          >
+            <XIcon className="w-4 h-4" />
+          </button>
+        </div>
       </header>
       {status != null && <div className="arca-dialog-shell-status">{status}</div>}
       <div className="arca-dialog-shell-body" inert={busy || undefined}>{children}</div>

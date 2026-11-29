@@ -1,6 +1,6 @@
 import { ResourceIcon } from "./resourcePresentation";
 import protocolDefinitions from "../../../../packages/data/model-protocols.json";
-import { memo, useCallback, useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useModelObservationRevision } from "../lib/modelObservation";
 import { cachedModelLibrary, loadModelLibrary } from "../lib/modelLibrary";
 import { useTranslation } from "react-i18next";
@@ -26,7 +26,7 @@ import type {
 } from "../lib/types";
 import { formatError, formatErrorDetails } from "../lib/format";
 import { requiresAgentReview } from "../lib/agentOperation";
-import { ProviderModelCatalog } from "./ProviderModelCatalog";
+import { ProviderModelCatalogDialog } from "./ProviderModelCatalog";
 import {
   getCachedModelsDevMetadata,
   loadModelsDevMetadata,
@@ -42,6 +42,7 @@ import { FormSelect } from "./FormSelect";
 import { ProviderGlyph, providerIconUrl } from "./providerIcons";
 import geminiProtocolIconUrl from "../assets/agents/gemini.svg";
 import {
+  ArrowLeftIcon,
   CalendarIcon,
   CheckIcon,
   ChevronDownIcon,
@@ -55,6 +56,7 @@ import {
   KeyRoundIcon,
   LayersIcon,
   LinkIcon,
+  MoreHorizontalIcon,
   NetworkIcon,
   PlusIcon,
   RefreshIcon,
@@ -369,6 +371,9 @@ export function ModelsView({
   const [providerInstances, setProviderInstances] = useState<ModelProviderInstanceView[]>(initialLibrary?.instances ?? []);
   const [providerFilter, setProviderFilter] = useState<string | null>(null);
   const [providerCatalogOpen, setProviderCatalogOpen] = useState(false);
+  const [modelCatalogOpen, setModelCatalogOpen] = useState(false);
+  const [manualModelPrefill, setManualModelPrefill] = useState("");
+  const [manualCameFromCatalog, setManualCameFromCatalog] = useState(false);
   const [credentialStores, setCredentialStores] = useState<CredentialStoreConfig[]>([]);
   const [credentialStoresOpen, setCredentialStoresOpen] = useState(false);
   const [creatingForProviderId, setCreatingForProviderId] = useState<string | null>(null);
@@ -479,8 +484,14 @@ export function ModelsView({
   const selectedProvider = providerInstances.find((provider) => provider.id === providerFilter) ?? null;
   const creationDisabled = !consumptionState || consumptionState.committing || Boolean(consumptionState.plan) || addingCatalogId !== null;
   const selectedProviderProtocols = selectedProvider
-    ? PROTOCOLS.filter(({ id }) => selectedProvider.protocols[id]).map(({ id, label }) => ({ value: id, label }))
+    ? PROTOCOLS.filter(({ id }) => selectedProvider.protocols[id]).map(({ id, label }) => ({ id, label }))
     : [];
+  const selectedProviderDefaultProtocol: ModelProtocol = selectedProvider
+    ? defaultProtocol(
+        selectedProvider.protocols,
+        providers.find((template) => template.id === selectedProvider.provider)?.default_protocol,
+      )
+    : PROTOCOLS[0].id;
   const { official: officialProviders, custom: customProviders } = useMemo(
     () => partitionProviderInstances(providerInstances, providers),
     [providerInstances, providers],
@@ -508,6 +519,9 @@ export function ModelsView({
     setEditing(undefined);
     setCreatingForProviderId(null);
     setCreatingProviderTemplate(null);
+    setModelCatalogOpen(false);
+    setManualModelPrefill("");
+    setManualCameFromCatalog(false);
   }, []);
   const selectProvider = (id: string | null) => {
     clearSelection();
@@ -521,9 +535,23 @@ export function ModelsView({
       toast.show({ kind: "error", msg: t("models.cannotDelete", { error: formatError(error) }) });
     }
   }, [consumptionState?.planDelete, toast.show, t]);
-  const createManualModel = () => {
+  const openAddModel = () => {
     if (!selectedProvider || creationDisabled) return;
     clearSelection();
+    if (selectedProvider.model_discovery_supported) {
+      setModelCatalogOpen(true);
+      return;
+    }
+    setManualModelPrefill("");
+    setManualCameFromCatalog(false);
+    setCreatingForProviderId(selectedProvider.id);
+    setEditing(null);
+  };
+  const openManualModelFromCatalog = (prefill?: string) => {
+    if (!selectedProvider || creationDisabled) return;
+    setModelCatalogOpen(false);
+    setManualModelPrefill(prefill ?? "");
+    setManualCameFromCatalog(true);
     setCreatingForProviderId(selectedProvider.id);
     setEditing(null);
   };
@@ -637,18 +665,18 @@ export function ModelsView({
         }
         query={query}
         onQueryChange={(value) => { clearSelection(); setQuery(value); }}
-        searchPlaceholder={t("models.search")}
-        listLabel={selectedProvider ? undefined : "Models"}
-        resultCount={selectedProvider ? undefined : filteredProfiles.length}
+        searchPlaceholder={selectedProvider ? t("models.searchProviderModels") : t("models.search")}
+        listLabel="Models"
+        resultCount={filteredProfiles.length}
         toolbarActions={selectedProvider ? (
           <button
             type="button"
-            className="arca-model-manual-trigger"
+            className="btn-primary arca-add-model-trigger"
             disabled={creationDisabled}
-            onClick={createManualModel}
+            onClick={openAddModel}
           >
             <PlusIcon className="w-3.5 h-3.5" />
-            <span>{t("models.manualAdd")}</span>
+            <span>{t("models.addModelAction")}</span>
           </button>
         ) : undefined}
         inspector={selectedProfile && editing?.id === selectedProfile.id ? (
@@ -725,34 +753,32 @@ export function ModelsView({
             }}>{t("common.retry")}</button>}
           />
         ) : selectedProvider ? (
-          <>
-            <section aria-label={t("models.addedModels")}>
-              <div className="arca-model-section-heading">
-                <h2>{t("models.addedModels")} <span>{filteredProfiles.length}</span></h2>
-              </div>
-              {filteredProfiles.length === 0 ? (
-                <p className="arca-model-empty-notice">
-                  {query.trim() ? t("models.noMatches") : t("models.emptyDetail")}
-                </p>
-              ) : (
-                <ModelList
-                  profiles={filteredProfiles}
-                  providerInstances={providerInstances}
-                  providers={providers}
-                  metadata={modelsDevByProfileId}
-                  selectedProfileId={selectedProfileId}
-                  hideProviderIcon
-                  onDelete={consumptionState && !creationDisabled ? planProfileDelete : undefined}
-                  onOpen={(profileId) => { setEditing(undefined); setSelectedProfileId(profileId); }}
-                />
+          filteredProfiles.length === 0 ? (
+            <div className="arca-provider-models-empty">
+              <p>{query.trim() ? t("models.noAddedMatches") : t("models.providerModelsEmpty")}</p>
+              {!query.trim() && !creationDisabled && (
+                <button
+                  type="button"
+                  className="btn-primary arca-add-model-trigger"
+                  onClick={openAddModel}
+                >
+                  <PlusIcon className="w-3.5 h-3.5" />
+                  <span>{t("models.addModelAction")}</span>
+                </button>
               )}
-            </section>
-            {selectedProvider.model_discovery_supported ? (
-              <ProviderModelCatalog key={selectedProvider.id} provider={selectedProvider} revision={modelRevision}
-                profiles={profiles} query={deferredQuery} protocols={selectedProviderProtocols}
-                disabled={creationDisabled} addingId={addingCatalogId} onAdd={addCatalogModel} />
-            ) : <p className="arca-model-catalog-notice">{t("models.discoveryUnsupported")}</p>}
-          </>
+            </div>
+          ) : (
+            <ModelList
+              profiles={filteredProfiles}
+              providerInstances={providerInstances}
+              providers={providers}
+              metadata={modelsDevByProfileId}
+              selectedProfileId={selectedProfileId}
+              hideProviderIcon
+              onDelete={consumptionState && !creationDisabled ? planProfileDelete : undefined}
+              onOpen={(profileId) => { setEditing(undefined); setSelectedProfileId(profileId); }}
+            />
+          )
         ) : filteredProfiles.length === 0 ? (
           <ResourceState
             kind={profiles.length === 0 ? "empty" : "no-match"}
@@ -799,15 +825,42 @@ export function ModelsView({
         />
       )}
 
+      {modelCatalogOpen && selectedProvider && (
+        <ProviderModelCatalogDialog
+          key={selectedProvider.id}
+          provider={selectedProvider}
+          revision={modelRevision}
+          profiles={profiles}
+          protocols={selectedProviderProtocols}
+          defaultProtocolId={selectedProviderDefaultProtocol}
+          disabled={creationDisabled}
+          addingId={addingCatalogId}
+          onAdd={addCatalogModel}
+          onManualAdd={openManualModelFromCatalog}
+          onClose={() => setModelCatalogOpen(false)}
+        />
+      )}
+
       {editing === null && (
         <ModelProfileDialog
           initial={editing}
+          initialModelId={manualModelPrefill}
           providerInstances={providerInstances}
           providerTemplates={providers}
           preferredProviderId={creatingForProviderId}
+          onBack={manualCameFromCatalog && selectedProvider ? () => {
+            setEditing(undefined);
+            setCreatingForProviderId(null);
+            setManualModelPrefill("");
+            setManualCameFromCatalog(false);
+            setModelCatalogOpen(true);
+          } : undefined}
           onClose={() => {
             setEditing(undefined);
+            setCreatingForProviderId(null);
             setCreatingProviderTemplate(null);
+            setManualModelPrefill("");
+            setManualCameFromCatalog(false);
           }}
           onReview={async (profile) => {
             if (!consumptionState) throw new Error(t("models.saveUnavailable"));
@@ -819,6 +872,8 @@ export function ModelsView({
             setEditing(undefined);
             setCreatingForProviderId(null);
             setCreatingProviderTemplate(null);
+            setManualModelPrefill("");
+            setManualCameFromCatalog(false);
           }}
         />
       )}
@@ -929,10 +984,48 @@ function ProviderOverview({
 }) {
   const { t } = useTranslation();
   const toast = useToast();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
   const storeId = provider.credential?.store_id;
   const store = credentialStores.find((candidate) => candidate.id === storeId);
   const storeName = store?.name ?? (storeId === KEYCHAIN_STORE_ID ? t("credentialStores.keychain") : storeId);
+  const enabledProtocols = PROTOCOLS.filter(({ id }) => provider.protocols[id]);
+  const protocolSummary = enabledProtocols.length === 1
+    ? enabledProtocols[0].label
+    : enabledProtocols.length > 1
+      ? t("models.protocolCount", { count: enabledProtocols.length })
+      : "";
+  const validPortal = portal && portal.url.startsWith("https://") ? portal : null;
+  const portalLabel = validPortal ? t(({
+    "api-key": "models.getApiKey",
+    console: "models.openProviderConsole",
+    setup: "models.providerSetupGuide",
+  } as const)[validPortal.kind]) : "";
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [provider.id]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
+
   const copyBaseUrl = async () => {
+    if (!provider.base_url) return;
     try {
       await copyToClipboard(provider.base_url);
       toast.show({ kind: "success", msg: t("models.copiedValue", { label: t("models.baseUrl") }) });
@@ -940,60 +1033,138 @@ function ProviderOverview({
       toast.show({ kind: "error", msg: t("models.copyValueFailed", { error: formatError(error) }) });
     }
   };
+
+  const openPortal = () => {
+    if (!validPortal) return;
+    setMenuOpen(false);
+    void openUrl(validPortal.url).catch((error) => {
+      toast.show({ kind: "error", msg: t("models.openProviderLinkFailed", { error: formatError(error) }) });
+    });
+  };
+
+  const hasMoreItems = Boolean(validPortal || provider.base_url || onDelete);
+
   return (
-    <ResourceOverview
-      title={provider.name}
-      icon={<ProviderGlyph id={provider.provider} name={provider.name} size={38} />}
-      actions={<>
-        <ProviderPortalButton portal={portal} />
-        <button className="btn-secondary" type="button" disabled={!onEdit} onClick={onEdit}>
-          <EditIcon className="w-4 h-4" />
-          {t("models.editProvider")}
-        </button>
-        <button className="btn-ghost" type="button" disabled={!onDelete} onClick={onDelete}
-          title={t("common.delete")} aria-label={`${t("common.delete")} ${provider.name}`}>
-          <TrashIcon className="w-4 h-4" />
-        </button>
-      </>}
-    >
-      <div className="arca-provider-spec-strip">
-        <div className="arca-provider-spec-cell arca-provider-spec-url">
-          <div className="arca-provider-spec-copy-wrap">
-            <span className="arca-provider-spec-label">Base URL</span>
-            <code title={provider.base_url}>{provider.base_url}</code>
-          </div>
-          <button
-            type="button"
-            className="arca-provider-spec-copy"
-            aria-label={t("models.copyValue", { label: t("models.baseUrl") })}
-            title={t("models.copyValue", { label: t("models.baseUrl") })}
-            onClick={() => void copyBaseUrl()}
-          >
-            <CopyIcon className="w-3.5 h-3.5" />
-          </button>
-        </div>
-        <div className="arca-provider-spec-cell arca-provider-spec-protocols">
-          <span className="arca-provider-spec-label">{t("models.protocolsShort")}</span>
-          <div className="arca-provider-spec-tags">
-            {PROTOCOLS.filter(({ id }) => provider.protocols[id]).map(({ id, label }) => (
-              <span className="arca-provider-spec-protocol" key={id} title={provider.protocols[id]?.endpoint_path}>
-                <span className="arca-model-protocol-dot" data-protocol={id} />
-                <span>{label}</span>
+    <header className="arca-provider-header">
+      <div className="arca-provider-header-main">
+        <ProviderGlyph id={provider.provider} name={provider.name} size={36} />
+        <div className="arca-provider-header-copy">
+          <div className="arca-provider-header-title-row">
+            <h1 title={provider.name}>{provider.name}</h1>
+            {provider.auth_requirement !== "none" && (
+              <span
+                className="arca-provider-auth-pill"
+                data-saved={Boolean(storeName) || undefined}
+                title={storeName ? t("models.credentialSavedIn", { store: storeName }) : t("models.credentialNotSaved")}
+              >
+                <span className="arca-provider-auth-dot" aria-hidden="true" />
+                <span>{storeName ?? t("models.credentialNotSaved")}</span>
               </span>
-            ))}
+            )}
+          </div>
+          <div className="arca-provider-header-meta">
+            {provider.base_url && (
+              <button
+                type="button"
+                className="arca-provider-url-chip"
+                title={t("models.copyValue", { label: t("models.baseUrl") })}
+                aria-label={t("models.copyValue", { label: t("models.baseUrl") })}
+                onClick={() => void copyBaseUrl()}
+              >
+                <code>{provider.base_url}</code>
+                <CopyIcon className="w-3 h-3 arca-provider-url-copy-icon" />
+              </button>
+            )}
+            {provider.base_url && protocolSummary && (
+              <span className="arca-provider-meta-dot" aria-hidden="true">·</span>
+            )}
+            {protocolSummary && (
+              <span
+                className="arca-provider-meta-proto"
+                title={enabledProtocols.map(({ label }) => label).join(" · ")}
+              >
+                {protocolSummary}
+              </span>
+            )}
           </div>
         </div>
-        {provider.auth_requirement !== "none" && (
-          <div className="arca-provider-spec-cell arca-provider-spec-credential">
-            <span className="arca-provider-spec-label">{t("models.authentication")}</span>
-            <span className="arca-provider-credential-pill" data-saved={Boolean(storeName) || undefined}>
-              <KeyIcon className="w-3 h-3" />
-              <span>{storeName ? t("models.credentialSavedIn", { store: storeName }) : t("models.credentialNotSaved")}</span>
-            </span>
+      </div>
+
+      <div className="arca-provider-header-actions">
+        <button
+          className="btn-secondary arca-provider-edit-btn"
+          type="button"
+          disabled={!onEdit}
+          title={t("models.editProvider")}
+          onClick={onEdit}
+        >
+          <EditIcon className="w-3.5 h-3.5" />
+          <span>{t("common.edit")}</span>
+        </button>
+        {hasMoreItems && (
+          <div className="arca-provider-more-wrap" ref={menuRef}>
+            <button
+              type="button"
+              className="btn-secondary arca-provider-more-btn"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              aria-label={t("models.moreActions")}
+              title={t("models.moreActions")}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <MoreHorizontalIcon className="w-4 h-4" />
+            </button>
+            {menuOpen && (
+              <div className="arca-provider-more-menu" role="menu">
+                {validPortal && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="arca-provider-more-item"
+                    onClick={openPortal}
+                  >
+                    <KeyRoundIcon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{portalLabel}</span>
+                  </button>
+                )}
+                {provider.base_url && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="arca-provider-more-item"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      void copyBaseUrl();
+                    }}
+                  >
+                    <CopyIcon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{t("models.copyBaseUrl")}</span>
+                  </button>
+                )}
+                {onDelete && (validPortal || provider.base_url) && (
+                  <div className="arca-provider-more-sep" role="separator" />
+                )}
+                {onDelete && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="arca-provider-more-item"
+                    data-danger="true"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onDelete();
+                    }}
+                  >
+                    <TrashIcon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{t("models.deleteProvider")}</span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>
-    </ResourceOverview>
+    </header>
   );
 }
 
@@ -1454,29 +1625,33 @@ function ProviderCatalogDialog({
 
 function ModelProfileDialog({
   initial,
+  initialModelId,
   providerInstances,
   providerTemplates,
   preferredProviderId,
+  onBack,
   onClose,
   onReview,
   presentation = "dialog",
 }: {
   initial: ModelProfileView | null;
+  initialModelId?: string;
   providerInstances: ModelProviderInstanceView[];
   providerTemplates: ModelProviderView[];
   preferredProviderId?: string | null;
+  onBack?: () => void;
   onClose: () => void;
   onReview: (profile: ModelProfile) => Promise<void>;
   presentation?: "dialog" | "inspector";
 }) {
   const { t } = useTranslation();
   const toast = useToast();
-  const reasoningGroupId = useId();
   const preferredProvider = providerInstances.find((provider) =>
     provider.id === (initial?.provider_id ?? preferredProviderId),
   ) ?? null;
   const [draft, setDraft] = useState<ModelProfile>(() => initial ?? {
     ...emptyProfile(),
+    model: initialModelId ?? "",
     provider_id: preferredProvider?.id ?? "",
     provider: preferredProvider?.provider ?? "",
     protocol: defaultProtocol(preferredProvider?.protocols,
@@ -1485,17 +1660,26 @@ function ModelProfileDialog({
   });
   const [busy, setBusy] = useState(false);
   const [protocolChosen, setProtocolChosen] = useState(Boolean(initial));
+  const [urlCopied, setUrlCopied] = useState(false);
   const providerInstance = providerInstances.find((provider) => provider.id === draft.provider_id) ?? null;
   const availableProtocols = PROTOCOLS.filter(({ id }) => providerInstance?.protocols[id]);
+  const endpointPath = providerInstance?.protocols[draft.protocol]?.endpoint_path ?? "";
   const requestUrl = providerInstance
-    ? fullRequestUrl(providerInstance.base_url, providerInstance.protocols[draft.protocol]?.endpoint_path ?? "")
+    ? fullRequestUrl(providerInstance.base_url, endpointPath)
     : "";
+  const displayBaseUrl = providerInstance?.base_url ? providerInstance.base_url.replace(/\/+$/, "") : "";
+  const displayEndpointPath = endpointPath ? (endpointPath.startsWith("/") ? endpointPath : `/${endpointPath}`) : "";
   const contextValid = draft.context_window == null
     || (Number.isSafeInteger(draft.context_window) && draft.context_window > 0);
   const outputValid = draft.max_output_tokens == null
     || (Number.isSafeInteger(draft.max_output_tokens) && draft.max_output_tokens > 0);
   const valid = Boolean(providerInstance && requestUrl && draft.model.trim() && contextValid && outputValid && !busy);
   const reasoningValue = draft.reasoning === undefined ? "auto" : draft.reasoning ? "on" : "off";
+  const reasoningOptions = [
+    { value: "auto", label: t("models.reasoningAuto") },
+    { value: "on", label: t("models.reasoningOn") },
+    { value: "off", label: t("models.reasoningOff") },
+  ];
 
   const selectProvider = (providerId: string) => {
     const provider = providerInstances.find((candidate) => candidate.id === providerId);
@@ -1526,6 +1710,8 @@ function ModelProfileDialog({
     if (!requestUrl) return;
     try {
       await copyToClipboard(requestUrl);
+      setUrlCopied(true);
+      window.setTimeout(() => setUrlCopied(false), 1400);
       toast.show({ kind: "success", msg: t("models.copiedValue", { label: t("models.fullRequestUrl") }) });
     } catch (error) {
       toast.show({ kind: "error", msg: t("models.copyValueFailed", { error: formatError(error) }) });
@@ -1539,15 +1725,32 @@ function ModelProfileDialog({
         onChange={selectProvider} disabled={busy} />
     </div>
   ) : <span className="arca-model-editor-provider-name" title={providerInstance?.name}>{providerInstance?.name ?? t("models.providerRequired")}</span>;
-  const providerAvatar = <span className="arca-model-editor-avatar">
-    <ProviderGlyph id={providerInstance?.provider ?? initial?.provider ?? "custom"}
-      name={providerInstance?.name ?? initial?.name ?? "Provider"} size={30} />
-  </span>;
+  const providerGlyph = (
+    <ProviderGlyph
+      id={providerInstance?.provider ?? initial?.provider ?? "custom"}
+      name={providerInstance?.name ?? initial?.name ?? "Provider"}
+      size={28}
+    />
+  );
+  const dialogLeading = onBack ? (
+    <div className="arca-model-editor-leading-with-back">
+      <button
+        type="button"
+        className="arca-model-editor-back"
+        aria-label={t("models.backToCatalog")}
+        title={t("models.backToCatalog")}
+        onClick={onBack}
+      >
+        <ArrowLeftIcon className="w-4 h-4" />
+      </button>
+      {providerGlyph}
+    </div>
+  ) : providerGlyph;
   const footer = <>
     <button type="button" className="btn-secondary" disabled={busy} onClick={onClose}>{t("common.cancel")}</button>
     <button type="button" className="btn-primary" disabled={!valid} onClick={() => void save()}>
       {initial ? busy ? t("common.saving") : t("common.save")
-        : busy ? t("models.addingAction") : t("models.addAction")}
+        : busy ? t("models.addingAction") : t("models.addModelAction")}
     </button>
   </>;
   const form = (
@@ -1577,7 +1780,7 @@ function ModelProfileDialog({
             }} />
         </div>
       </div>
-      <div className="arca-model-form-grid arca-model-editor-limits">
+      <div className="arca-model-editor-capabilities">
         <label>
           <span>{t("models.contextWindow")} <small>tokens</small></span>
           <input type="number" min={1} step={1} className="arca-model-field"
@@ -1596,41 +1799,56 @@ function ModelProfileDialog({
               max_output_tokens: event.currentTarget.value ? Number(event.currentTarget.value) : undefined })} />
           {!outputValid && <ToastNotice kind="warning" delay={500} message={t("models.positiveIntegerRequired")} />}
         </label>
-      </div>
-      <div className="arca-model-form-field">
-        <span>{t("models.reasoningMode")}</span>
-        <div className="arca-model-reasoning-options" role="radiogroup" aria-label={t("models.reasoningMode")}>
-          {[
-            { value: "auto", label: t("models.reasoningAuto") },
-            { value: "on", label: t("models.reasoningOn") },
-            { value: "off", label: t("models.reasoningOff") },
-          ].map(({ value, label }) => <label key={value}>
-            <input type="radio" name={reasoningGroupId} value={value} checked={reasoningValue === value}
-              onChange={() => setDraft({ ...draft, reasoning: value === "auto" ? undefined : value === "on" })} />
-            <span>{label}</span>
-          </label>)}
+        <div className="arca-model-form-field">
+          <span>{t("models.reasoningMode")}</span>
+          <FormSelect
+            ariaLabel={t("models.reasoningMode")}
+            value={reasoningValue}
+            options={reasoningOptions}
+            onChange={(value) => setDraft({
+              ...draft,
+              reasoning: value === "auto" ? undefined : value === "on",
+            })}
+          />
         </div>
       </div>
-      <div className="arca-model-editor-endpoint">
-        <div>
-          <span>{t("models.fullRequestUrl")}</span>
-          <button type="button" className="arca-model-card-action" disabled={!requestUrl}
+      <div className="arca-model-form-field arca-model-editor-endpoint-field">
+        <span>{t("models.fullRequestUrl")}</span>
+        <div className="arca-model-editor-endpoint-row" title={requestUrl || t("models.fullRequestUrlUnavailable")}>
+          <code className="arca-model-editor-endpoint-url">
+            {requestUrl ? (
+              <>
+                <span className="arca-model-editor-endpoint-base">{displayBaseUrl}</span>
+                <span className="arca-model-editor-endpoint-path">{displayEndpointPath}</span>
+              </>
+            ) : (
+              <span className="arca-model-editor-endpoint-empty">{t("models.fullRequestUrlUnavailable")}</span>
+            )}
+          </code>
+          <button
+            type="button"
+            className="arca-model-editor-endpoint-copy"
+            disabled={!requestUrl}
             title={t("models.copyValue", { label: t("models.fullRequestUrl") })}
             aria-label={t("models.copyValue", { label: t("models.fullRequestUrl") })}
-            onClick={() => void copyRequestUrl()}><CopyIcon className="w-3.5 h-3.5" /></button>
+            onClick={() => void copyRequestUrl()}
+          >
+            {urlCopied
+              ? <CheckIcon className="w-3.5 h-3.5 text-[var(--color-green)]" />
+              : <CopyIcon className="w-3.5 h-3.5" />}
+          </button>
         </div>
-        <code>{requestUrl || t("models.fullRequestUrlUnavailable")}</code>
       </div>
     </div>
   );
   if (presentation === "inspector" && initial) {
-    return <ResourceInspector title={t("models.editTitle")} avatar={providerAvatar}
+    return <ResourceInspector title={t("models.editTitle")} avatar={<span className="arca-model-editor-avatar">{providerGlyph}</span>}
       subtitle={providerIdentity} onClose={onClose} footer={footer}>
       {form}
     </ResourceInspector>;
   }
-  return <DialogShell className="arca-dialog-model-editor" kind="editor" size="md"
-    leading={providerAvatar} title={initial ? t("models.editTitle") : t("models.createTitle")}
+  return <DialogShell className="arca-dialog-model-editor" kind="editor" size="wide"
+    leading={dialogLeading} title={initial ? t("models.editTitle") : t("models.manualAdd")}
     subtitle={providerIdentity} busy={busy} onClose={onClose} footerEnd={footer}>
     {form}
   </DialogShell>;

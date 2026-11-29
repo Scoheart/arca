@@ -1168,102 +1168,115 @@ body {
 }
 .arca-mcp-card-dot { flex: 0 0 auto; color: var(--text-tertiary); font-size: 10px; }
 .arca-mcp-card-agents { display: inline-flex; flex: 0 0 auto; align-items: center; }
-.arca-models-workspace .arca-workspace-toolbar:not(:has(.arca-workspace-list-heading)) {
-  padding: 12px 24px;
+/* Provider detail header + unified Models body */
+.arca-provider-header {
+  display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 14px 24px; border-bottom: 1px solid var(--border-subtle); background: var(--surface-workspace);
 }
-.arca-models-workspace .arca-workspace-toolbar:not(:has(.arca-workspace-list-heading)) > .arca-search {
-  margin-left: 0; flex: 1 1 240px; max-width: 380px;
+.arca-provider-header-main {
+  display: flex; min-width: 0; flex: 1 1 auto; align-items: center; gap: 12px;
 }
-.arca-models-workspace .arca-workspace-toolbar:not(:has(.arca-workspace-list-heading)) > .arca-workspace-actions {
-  margin-left: auto;
+.arca-provider-header-main > .arca-provider-glyph {
+  flex: 0 0 auto; box-shadow: var(--shadow-card);
 }
-.arca-models-workspace .arca-resource-overview-icon:has(.arca-provider-glyph) {
-  width: auto; height: auto; border: 0; background: transparent; box-shadow: none;
+.arca-provider-header-copy {
+  display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: 3px;
 }
-.arca-models-workspace .arca-resource-overview-icon .arca-provider-glyph {
-  box-shadow: var(--shadow-card);
+.arca-provider-header-title-row {
+  display: flex; min-width: 0; align-items: center; gap: 8px;
 }
-.arca-models-workspace .arca-resource-overview-identity h1:first-child {
-  margin-top: 0;
+.arca-provider-header-title-row h1 {
+  margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--text-primary); font-size: 16px; font-weight: 660; letter-spacing: -.018em; line-height: 1.25;
 }
-.arca-models-workspace .arca-resource-overview-details:has(.arca-provider-spec-strip) {
-  margin-top: 12px; padding-top: 0; border-top: 0;
-}
-.arca-models-workspace .arca-resource-overview-actions .btn-ghost {
-  min-height: 30px; padding: 4px 8px; font-size: 11.5px;
-}
-.arca-provider-spec-strip {
-  display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.15fr) minmax(0, 1fr);
-  border: 1px solid var(--border-hairline); border-radius: 10px;
-  background: var(--surface-hover); overflow: hidden;
-}
-.arca-provider-spec-strip:not(:has(.arca-provider-spec-credential)) {
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-}
-.dark .arca-provider-spec-strip { background: var(--surface-section); }
-.arca-provider-spec-cell {
-  display: flex; min-width: 0; flex-direction: column; justify-content: center; gap: 4px;
-  padding: 9px 13px;
-}
-.arca-provider-spec-cell + .arca-provider-spec-cell { border-left: 1px solid var(--border-subtle); }
-.arca-provider-spec-url { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
-.arca-provider-spec-copy-wrap { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 4px; }
-.arca-provider-spec-label {
-  color: var(--text-tertiary); font-size: 10px; font-weight: 640; letter-spacing: .03em; text-transform: uppercase;
-}
-.arca-provider-spec-url code {
-  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  color: var(--text-primary); font: 11.5px/1.35 var(--font-mono); user-select: text;
-}
-.arca-provider-spec-copy {
-  display: inline-flex; width: 26px; height: 26px; flex: 0 0 26px; align-items: center; justify-content: center;
-  border: 1px solid transparent; border-radius: 7px; background: transparent;
-  color: var(--text-tertiary); cursor: pointer;
-  transition: color .12s ease, background-color .12s ease, border-color .12s ease;
-}
-.arca-provider-spec-copy:hover {
-  color: var(--text-primary); background: var(--surface-asset); border-color: var(--border-hairline);
-}
-.arca-provider-spec-copy:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 1px; }
-.arca-provider-spec-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
-.arca-provider-spec-protocol {
-  display: inline-flex; align-items: center; gap: 5px; min-width: 0;
-  color: var(--text-primary); font-size: 11.5px; font-weight: 540;
-}
-.arca-provider-spec-protocol .arca-model-protocol-dot { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; }
-.arca-provider-credential-pill {
-  display: inline-flex; width: fit-content; max-width: 100%; align-items: center; gap: 5px;
-  padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 560;
+.arca-provider-auth-pill {
+  display: inline-flex; flex: 0 1 auto; max-width: 200px; align-items: center; gap: 6px;
+  padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 560; line-height: 1.35;
   background: var(--surface-attention); color: var(--badge-warning-fg);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.arca-provider-credential-pill[data-saved] {
+.arca-provider-auth-pill[data-saved] {
   background: var(--surface-success); color: var(--badge-success-fg);
 }
-.arca-provider-credential-pill > span { overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 960px) {
-  .arca-provider-spec-strip,
-  .arca-provider-spec-strip:not(:has(.arca-provider-spec-credential)) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .arca-provider-spec-cell + .arca-provider-spec-cell {
-    border-left: 0; border-top: 1px solid var(--border-subtle);
-  }
+.arca-provider-auth-pill > span:last-child {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+.arca-provider-auth-dot {
+  width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: currentColor;
+}
+.arca-provider-header-meta {
+  display: flex; min-width: 0; align-items: center; gap: 6px;
+  color: var(--text-tertiary); font-size: 11.5px; line-height: 1.3;
+}
+.arca-provider-url-chip {
+  display: inline-flex; min-width: 0; max-width: 100%; align-items: center; gap: 5px;
+  padding: 2px 6px; margin-left: -6px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--text-secondary); cursor: pointer;
+  transition: background-color .12s ease, color .12s ease;
+}
+.arca-provider-url-chip:hover {
+  background: var(--surface-section); color: var(--text-primary);
+}
+.arca-provider-url-chip:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 1px; }
+.arca-provider-url-chip code {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 11.5px/1.3 var(--font-mono);
+}
+.arca-provider-url-copy-icon { flex: 0 0 auto; opacity: .45; transition: opacity .12s ease; }
+.arca-provider-url-chip:hover .arca-provider-url-copy-icon { opacity: 1; }
+.arca-provider-meta-dot { flex: 0 0 auto; opacity: .45; }
+.arca-provider-meta-proto {
+  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.arca-provider-header-actions {
+  display: flex; flex: 0 0 auto; align-items: center; gap: 6px;
+}
+.arca-provider-edit-btn {
+  height: 30px; min-height: 30px; padding: 0 10px; gap: 5px; border-radius: 7px; font-size: 12px;
+}
+.arca-provider-more-wrap { position: relative; }
+.arca-provider-more-btn {
+  width: 30px; height: 30px; min-height: 30px; padding: 0; border-radius: 7px; justify-content: center;
+}
+.arca-provider-more-menu {
+  position: absolute; top: calc(100% + 5px); right: 0; min-width: 158px; z-index: 40;
+  padding: 4px; border: 1px solid var(--border-hairline); border-radius: 10px;
+  background: var(--surface-popover); box-shadow: 0 12px 28px -6px rgba(15, 23, 42, .18), 0 0 0 1px rgba(15, 23, 42, .05);
+}
+.dark .arca-provider-more-menu {
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 255, 255, .07);
+}
+.arca-provider-more-item {
+  display: flex; width: 100%; height: 30px; align-items: center; gap: 8px; padding: 0 9px;
+  border: 0; border-radius: 6px; background: transparent; color: var(--text-primary);
+  font-size: 12px; font-weight: 480; text-align: left; white-space: nowrap; cursor: pointer;
+  transition: background-color .12s ease;
+}
+.arca-provider-more-item:hover { background: var(--surface-section); }
+.arca-provider-more-item[data-danger="true"] { color: var(--color-red); }
+.arca-provider-more-sep { height: 1px; margin: 4px 6px; background: var(--border-subtle); }
 
-.arca-model-manual-trigger {
-  display: inline-flex; height: 32px; align-items: center; gap: 6px; padding: 0 12px;
-  border: 1px solid #111827; border-radius: 8px; background: #111827; color: #FFFFFF;
-  font: 560 12px/1 var(--font-sans); white-space: nowrap; cursor: pointer;
-  transition: background-color .14s ease, border-color .14s ease, opacity .14s ease;
+/* Unite toolbar with Models grid directly beneath Provider header (no dividing line splitting them) */
+.arca-models-workspace:has(.arca-provider-header) .arca-workspace-toolbar {
+  padding: 16px 24px 8px; border-bottom: 0; min-height: 0;
 }
-.arca-model-manual-trigger:hover:not(:disabled) { background: #1F2937; border-color: #1F2937; }
-.arca-model-manual-trigger:disabled { opacity: .45; cursor: default; }
-.arca-model-manual-trigger:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 2px; }
-.dark .arca-model-manual-trigger {
-  background: #EDEDF0; border-color: #EDEDF0; color: #0A0B0E;
+.arca-models-workspace:has(.arca-provider-header) .arca-workspace-toolbar > .arca-search {
+  flex: 0 1 256px;
 }
-.dark .arca-model-manual-trigger:hover:not(:disabled) { background: #FFFFFF; border-color: #FFFFFF; }
+.arca-models-workspace:has(.arca-provider-header) .arca-workspace-scroll {
+  padding-top: 8px;
+}
+.arca-add-model-trigger {
+  height: 32px; min-height: 32px; padding: 0 12px; gap: 5px; border-radius: 8px;
+  font-size: 12px; font-weight: 560; white-space: nowrap;
+}
+.arca-provider-models-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  padding: 48px 24px; border: 1px dashed var(--border-hairline); border-radius: 12px;
+  background: var(--surface-hover); text-align: center;
+}
+.arca-provider-models-empty p {
+  margin: 0; color: var(--text-secondary); font-size: 12.5px;
+}
 
 .arca-models-workspace :is(.arca-model-list-header, .arca-model-list-row) {
   min-height: 86px;
@@ -1300,51 +1313,125 @@ body {
   margin: 0; padding: 14px 16px; border: 1px dashed var(--border-hairline); border-radius: 10px;
   background: var(--surface-hover); color: var(--text-secondary); font-size: 12px; line-height: 1.5;
 }
-.arca-model-catalog-section { margin-top: 20px; }
-
-.arca-model-catalog-list {
-  border: 1px solid var(--border-hairline); border-radius: 11px;
-  background: var(--surface-asset); overflow: hidden;
+/* Add Model Catalog Dialog (matches 640px Spotlight visual language of ProviderCatalogDialog) */
+.arca-dialog-model-catalog {
+  --model-catalog-chrome: #FFFFFF;
+  --model-catalog-canvas: #F4F5F7;
+  --model-catalog-card: #FFFFFF;
+  --model-catalog-card-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 0 0 1px rgba(15, 23, 42, .055);
+  height: min(520px, calc(100dvh - 48px));
 }
-.arca-model-catalog-row {
+.dark .arca-dialog-model-catalog {
+  --model-catalog-chrome: #0F1117;
+  --model-catalog-canvas: #0A0B0F;
+  --model-catalog-card: #151822;
+  --model-catalog-card-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .06);
+}
+.arca-dialog-model-catalog .arca-dialog-shell-header {
+  min-height: 52px; padding: 10px 16px; border-bottom-color: var(--border-subtle);
+  background: var(--model-catalog-chrome);
+}
+.arca-dialog-model-catalog .arca-dialog-shell-header-centered {
+  grid-template-columns: 116px minmax(0, 1fr) 116px;
+}
+.arca-model-catalog-provider-badge {
+  display: inline-flex; min-width: 0; max-width: 100%; align-items: center; gap: 7px;
+  color: var(--text-secondary); font-size: 12px; font-weight: 600;
+}
+.arca-model-catalog-provider-badge > span {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.arca-model-catalog-refresh-btn { width: 30px; height: 30px; }
+.arca-spin { animation: arca-spin-kf 700ms linear infinite; }
+@keyframes arca-spin-kf { to { transform: rotate(360deg); } }
+.arca-dialog-model-catalog .arca-dialog-shell-status {
+  margin: 0; padding: 8px 16px; border-radius: 0; border-bottom: 1px solid var(--border-subtle);
+  background: var(--model-catalog-chrome);
+}
+.arca-model-catalog-proto-bar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
-  min-height: 46px; padding: 8px 12px 8px 14px;
-  transition: background-color .12s ease;
 }
-.arca-model-catalog-row + .arca-model-catalog-row { border-top: 1px solid var(--border-subtle); }
-.arca-model-catalog-row:hover { background: var(--surface-hover); }
-.arca-model-catalog-row:focus-within { position: relative; z-index: 2; }
-.arca-model-catalog-row-main {
-  display: flex; min-width: 0; flex: 1 1 220px; align-items: center; gap: 8px;
+.arca-model-catalog-proto-bar > span {
+  color: var(--text-secondary); font-size: 11.5px; font-weight: 560;
 }
-.arca-model-catalog-row-identity {
-  display: flex; min-width: 0; align-items: baseline; gap: 8px; flex-wrap: wrap;
+.arca-model-catalog-proto-pills {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
 }
-.arca-model-catalog-row-identity strong {
-  color: var(--text-primary); font-size: 13px; font-weight: 630;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;
+.arca-model-catalog-proto-pill {
+  display: inline-flex; height: 24px; align-items: center; gap: 6px; padding: 0 9px;
+  border: 1px solid var(--border-hairline); border-radius: 999px; background: var(--model-catalog-card);
+  color: var(--text-secondary); font-size: 11px; font-weight: 540; cursor: pointer;
+  transition: border-color .12s ease, background-color .12s ease, color .12s ease;
 }
-.arca-model-catalog-row-id {
+.arca-model-catalog-proto-pill:hover { color: var(--text-primary); border-color: var(--text-tertiary); }
+.arca-model-catalog-proto-pill[data-active="true"] {
+  border-color: var(--color-blue); background: var(--surface-selected); color: var(--color-blue);
+}
+.arca-model-catalog-proto-pill .arca-model-protocol-dot {
+  width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%;
+}
+.arca-dialog-model-catalog .arca-dialog-shell-body {
+  display: flex; flex-direction: column; min-height: 0; padding: 14px 16px;
+  background: var(--model-catalog-canvas);
+}
+.arca-dialog-model-catalog .arca-dialog-shell-footer {
+  min-height: 54px; padding: 10px 16px; border-top-color: var(--border-subtle);
+  background: var(--model-catalog-chrome);
+}
+.arca-model-catalog-dialog-body {
+  display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; gap: 10px;
+}
+.arca-model-catalog-cards {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.arca-model-catalog-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px; border-radius: 10px; background: var(--model-catalog-card);
+  box-shadow: var(--model-catalog-card-shadow);
+  transition: box-shadow .12s ease, background-color .12s ease;
+}
+.arca-model-catalog-card:hover {
+  box-shadow: 0 2px 6px rgba(15, 23, 42, .07), 0 0 0 1px var(--border-hairline);
+}
+.arca-model-catalog-card-main {
+  display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: 2px;
+}
+.arca-model-catalog-card-idline {
+  display: flex; min-width: 0; align-items: center; gap: 8px;
+}
+.arca-model-catalog-card-id {
   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  color: var(--text-secondary); font: 11.5px/1.3 var(--font-mono);
+  color: var(--text-primary); font: 560 12.5px/1.35 var(--font-mono);
 }
-.arca-model-catalog-row-id-only { color: var(--text-primary); font-size: 12.5px; font-weight: 560; }
+.arca-model-catalog-card-name {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--text-tertiary); font-size: 11px;
+}
 .arca-model-catalog-context {
-  display: inline-flex; flex: 0 0 auto; align-items: center; height: 20px; padding: 0 6px;
-  border-radius: 5px; background: var(--surface-section); color: var(--text-secondary);
-  font: 600 10px/1 var(--font-mono);
+  display: inline-flex; flex: 0 0 auto; align-items: center; height: 19px; padding: 0 6px;
+  border-radius: 5px; background: var(--surface-section); color: var(--text-tertiary);
+  font: 560 10.5px/1 var(--font-sans); font-variant-numeric: tabular-nums;
 }
-.arca-model-catalog-row-controls {
-  display: flex; align-items: center; gap: 10px; margin-left: auto; flex-shrink: 0;
+.arca-model-catalog-card-action { flex: 0 0 auto; }
+.arca-model-catalog-add {
+  height: 28px; min-height: 28px; padding: 0 10px; gap: 4px; border-radius: 7px; font-size: 11.5px;
 }
-.arca-model-catalog-protocol {
-  color: var(--text-secondary); font-size: 11px; white-space: nowrap;
+.arca-model-catalog-added-pill {
+  display: inline-flex; height: 28px; align-items: center; gap: 4px; padding: 0 10px;
+  border-radius: 7px; background: var(--surface-success); color: var(--badge-success-fg);
+  font-size: 11.5px; font-weight: 560;
 }
-.arca-model-catalog-row-controls .arca-form-select { min-width: 170px; max-width: 220px; }
-.arca-model-catalog-row-controls .arca-model-field { min-height: 28px; height: 28px; padding: 4px 8px; font-size: 11px; }
-.arca-model-catalog-add { min-height: 28px; padding: 4px 10px; font-size: 11.5px; }
-.arca-model-catalog-notice { margin: 8px 4px; color: var(--text-secondary); font-size: 11.5px; line-height: 1.6; overflow-wrap: anywhere; }
-.arca-model-catalog-more { display: flex; margin: 12px auto 0; font-size: 11.5px; }
+.arca-model-catalog-empty {
+  display: flex; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  min-height: 220px; text-align: center; color: var(--text-tertiary); font-size: 12.5px;
+}
+.arca-model-catalog-empty p { margin: 0; }
+.arca-model-catalog-empty-manual {
+  padding: 4px 8px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--color-blue); font-size: 12px; font-weight: 540; cursor: pointer;
+}
+.arca-model-catalog-empty-manual:hover { text-decoration: underline; }
+.arca-model-catalog-more { display: flex; margin: 4px auto 0; font-size: 11.5px; }
 
 .arca-model-card-actions {
   position: absolute; top: 11px; right: 11px; display: flex; gap: 4px; z-index: 2;
@@ -1493,7 +1580,9 @@ body {
   display: grid; grid-template-columns: 32px minmax(0, 1fr) 32px; align-items: center; gap: 12px;
 }
 .arca-dialog-shell-spacer { display: block; width: 32px; height: 32px; }
+.arca-dialog-shell-header-start { min-width: 0; display: flex; align-items: center; }
 .arca-dialog-shell-header-center { min-width: 0; display: flex; align-items: center; justify-content: center; }
+.arca-dialog-shell-header-end { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 4px; }
 .arca-dialog-shell-heading { min-width: 0; flex: 1; }
 .arca-dialog-shell-leading { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; }
 .arca-dialog-shell-leading > * { max-width: 100%; max-height: 100%; }
@@ -3140,34 +3229,114 @@ body {
 .arca-config-review li > code { overflow-wrap: anywhere; }
 .arca-asset-review-warnings { padding: 10px !important; border: 0 !important; border-radius: 7px !important; background: var(--surface-attention) !important; }
 
-/* Model editor: fixed Provider context, all fields visible. */
-.arca-model-editor-avatar { display: flex; align-items: center; justify-content: center; flex: 0 0 42px; width: 42px; height: 42px; border: 1px solid var(--border-hairline); border-radius: 12px; background: var(--surface-control); }
-.arca-model-editor-provider-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); }
+/* Model editor: unified single flat surface (no sub-cards), matching 640×520 height with Add Model catalog. */
+.arca-dialog-model-editor {
+  --model-editor-chrome: #FFFFFF;
+  --model-editor-field: #F4F5F7;
+  height: min(520px, calc(100dvh - 48px));
+}
+.dark .arca-dialog-model-editor {
+  --model-editor-chrome: #0F1117;
+  --model-editor-field: #171A24;
+}
+.arca-dialog-model-editor .arca-dialog-shell-header {
+  min-height: 52px; padding: 10px 20px; border-bottom-color: var(--border-subtle);
+  background: var(--model-editor-chrome);
+}
+.arca-dialog-model-editor .arca-dialog-shell-leading {
+  width: auto; min-width: 28px; height: 28px; flex: 0 0 auto;
+}
+.arca-dialog-model-editor .arca-dialog-shell-heading h2 { font-size: 14.5px; font-weight: 650; }
+.arca-dialog-model-editor .arca-dialog-shell-subtitle { margin-top: 1px; font-size: 11px; }
+.arca-dialog-model-editor .arca-dialog-shell-body {
+  padding: 20px 22px; background: var(--model-editor-chrome);
+}
+.arca-dialog-model-editor .arca-dialog-shell-footer {
+  min-height: 54px; padding: 10px 20px; border-top-color: var(--border-subtle);
+  background: var(--model-editor-chrome);
+}
+.arca-model-editor-leading-with-back {
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.arca-model-editor-back {
+  display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center;
+  padding: 0; border: 0; border-radius: 7px; background: transparent;
+  color: var(--text-secondary); cursor: pointer;
+  transition: background-color .12s ease, color .12s ease;
+}
+.arca-model-editor-back:hover { background: var(--surface-section); color: var(--text-primary); }
+.arca-model-editor-back:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 2px; }
+.arca-model-editor-avatar { display: flex; align-items: center; justify-content: center; flex: 0 0 38px; width: 38px; height: 38px; border: 1px solid var(--border-hairline); border-radius: 10px; background: var(--surface-control); }
+.arca-model-editor-provider-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-tertiary); }
 .arca-model-editor-provider-select { width: min(240px, 100%); }
 .arca-model-editor-provider-select .arca-model-field { height: 26px; padding: 0 7px; font-size: 11px; }
 .arca-model-form.arca-model-editor-form { gap: 16px; overflow: visible; }
+.arca-model-editor-form :where(label, .arca-model-form-field) > span {
+  display: flex; align-items: baseline; gap: 5px; margin-bottom: 6px;
+  color: var(--text-secondary); font-size: 12px; font-weight: 560;
+}
+.arca-model-editor-form :where(label, .arca-model-form-field) > span > small {
+  color: var(--text-tertiary); font-size: 10.5px; font-weight: 400;
+}
 .arca-model-editor-form .arca-model-form-grid { gap: 14px; }
-.arca-model-editor-form .arca-model-field { height: 38px; padding-inline: 12px; border-radius: 9px; }
-.arca-model-editor-form .arca-model-editor-id > input { height: 42px; font: 13px/1 var(--font-mono); }
-.arca-model-editor-limits { padding-top: 14px; border-top: 1px solid var(--border-hairline); }
-.arca-model-editor-limits label > span { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.arca-model-editor-limits label > span > small { color: var(--text-tertiary); font-size: 9px; font-weight: 400; }
+.arca-model-editor-form .arca-model-field,
+.arca-model-editor-form .arca-form-select-trigger {
+  height: 36px; padding-inline: 11px; border-radius: 8px; font-size: 12.5px;
+  border-color: var(--border-hairline);
+}
+.arca-dialog-model-editor .arca-model-editor-form .arca-model-field,
+.arca-dialog-model-editor .arca-model-editor-form .arca-form-select-trigger {
+  background: var(--model-editor-field);
+}
+.arca-dialog-model-editor .arca-model-editor-form .arca-model-field:focus,
+.arca-dialog-model-editor .arca-model-editor-form .arca-form-select-trigger[aria-expanded="true"] {
+  border-color: var(--color-blue); background: var(--model-editor-chrome);
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--color-blue) 16%, transparent);
+}
+.arca-model-editor-form .arca-model-editor-id > input { font: 12.5px/1 var(--font-mono); }
+.arca-model-editor-capabilities {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+}
+.arca-model-editor-capabilities > * { min-width: 0; }
+.arca-inspector .arca-model-editor-capabilities {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.arca-inspector .arca-model-editor-capabilities > .arca-model-form-field {
+  grid-column: 1 / -1;
+}
 .arca-model-editor-form small[data-error] { color: var(--color-red); font-size: 10px; }
 .arca-model-editor-form input[aria-invalid="true"] { border-color: var(--color-red); }
-.arca-model-reasoning-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; border: 1px solid var(--border-hairline); border-radius: 9px; background: var(--surface-section); }
-.arca-model-reasoning-options > label { position: relative; min-width: 0; cursor: pointer; }
-.arca-model-reasoning-options > label > input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.arca-model-reasoning-options > label > span { display: flex; align-items: center; justify-content: center; height: 28px; margin: 0; border-radius: 6px; color: var(--text-secondary); font-size: 11px; font-weight: 500; }
-.arca-model-reasoning-options > label:hover > span { color: var(--text-primary); }
-.arca-model-reasoning-options input:checked + span { background: var(--surface-control); color: var(--color-blue); box-shadow: var(--shadow-card); }
-.arca-model-reasoning-options input:focus-visible + span { outline: 2px solid var(--color-blue); outline-offset: 1px; }
-.arca-model-editor-endpoint { padding: 10px 12px 12px; border-radius: 10px; background: var(--surface-section); }
-.arca-model-editor-endpoint > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--text-secondary); font-size: 10px; }
-.arca-model-editor-endpoint .arca-model-card-action { width: 24px; height: 24px; }
-.arca-model-editor-endpoint > code { display: block; margin-top: 3px; color: var(--text-primary); font: 11px/1.6 var(--font-mono); overflow-wrap: anywhere; user-select: text; }
+.arca-model-editor-endpoint-row {
+  display: flex; height: 36px; min-width: 0; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 0 6px 0 11px; border: 1px solid var(--border-hairline); border-radius: 8px;
+  background: var(--surface-section);
+}
+.arca-dialog-model-editor .arca-model-editor-endpoint-row { background: var(--model-editor-field); }
+.arca-model-editor-endpoint-url {
+  min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 12px/1.3 var(--font-mono); user-select: text;
+}
+.arca-model-editor-endpoint-base { color: var(--text-primary); }
+.arca-model-editor-endpoint-path { color: var(--color-blue); font-weight: 500; }
+.arca-model-editor-endpoint-empty { color: var(--text-tertiary); font-family: var(--font-sans); }
+.arca-model-editor-endpoint-copy {
+  display: inline-flex; width: 26px; height: 26px; flex: 0 0 26px; align-items: center; justify-content: center;
+  padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--text-tertiary); cursor: pointer;
+  transition: color .12s ease, background-color .12s ease;
+}
+.arca-model-editor-endpoint-copy:hover:not(:disabled) {
+  background: var(--surface-item); color: var(--text-primary);
+}
+.arca-model-editor-endpoint-copy:disabled { opacity: .38; cursor: default; }
+@media (max-width: 620px) {
+  .arca-model-editor-capabilities { grid-template-columns: minmax(0, 1fr); }
+  .arca-dialog-model-catalog .arca-dialog-shell-header-centered {
+    grid-template-columns: 32px minmax(0, 1fr) 64px;
+  }
+  .arca-model-catalog-provider-badge > span { display: none; }
+}
 @media (max-height: 640px) {
   .arca-model-form.arca-model-editor-form { gap: 12px; }
-  .arca-model-editor-limits { padding-top: 12px; }
 }
 
 /* Shared MCP / Model forms */
