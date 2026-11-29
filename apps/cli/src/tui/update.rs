@@ -3,6 +3,7 @@
 
 use std::collections::HashSet;
 
+use arca_core::application::mcp::catalog::McpCatalogCategory;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use super::effect::Effect;
@@ -12,18 +13,19 @@ use super::model::{
     InstallWizard, LocalForm, Modal, Model, PasteState, Screen, SubscribeForm, AGENT_FIELDS,
     EDITOR_FIELDS,
 };
-/// The GitHub raw URL of the curated collection, offered as a remote subscribe.
-const OFFICIAL_URL: &str = "https://raw.githubusercontent.com/Scoheart/arca/main/data/registry.json";
-
 pub fn update(model: &mut Model, msg: Msg) -> Vec<Effect> {
     match msg {
         Msg::Init => return vec![Effect::LoadAll],
         Msg::Tick => model.tick = model.tick.wrapping_add(1),
         Msg::Redraw => {}
         Msg::Loaded(d) => {
+            if model.loading && d.registry.len() == d.builtin_keys.len() {
+                model.registry_ui.category = McpCatalogCategory::Builtin;
+            }
             model.loading = false;
             model.data = Data {
                 registry: d.registry,
+                builtin_keys: d.builtin_keys.into_iter().collect(),
                 custom_keys: d.custom_keys.into_iter().collect::<HashSet<_>>(),
                 sources: d.sources,
                 agents: d.agents,
@@ -113,12 +115,11 @@ fn registry_key(model: &mut Model, k: KeyEvent) -> Vec<Effect> {
             model.registry_ui.cursor = clamp(model.registry_ui.cursor + 1, len);
         }
         KeyCode::Char('/') => model.registry_ui.searching = true,
-        KeyCode::Left | KeyCode::Char('[') => {
-            model.registry_ui.filter = model.registry_ui.filter.prev();
-            model.registry_ui.cursor = 0;
-        }
-        KeyCode::Right | KeyCode::Char(']') => {
-            model.registry_ui.filter = model.registry_ui.filter.next();
+        KeyCode::Left | KeyCode::Right | KeyCode::Char('[') | KeyCode::Char(']') => {
+            model.registry_ui.category = match model.registry_ui.category {
+                McpCatalogCategory::Builtin => McpCatalogCategory::Custom,
+                McpCatalogCategory::Custom => McpCatalogCategory::Builtin,
+            };
             model.registry_ui.cursor = 0;
         }
         KeyCode::Enter => {
@@ -334,11 +335,12 @@ fn sources_key(model: &mut Model, k: KeyEvent) -> Vec<Effect> {
         KeyCode::Char('s') => model.modal = Some(Modal::Subscribe(SubscribeForm::default())),
         KeyCode::Char('l') => model.modal = Some(Modal::AddLocal(LocalForm::default())),
         KeyCode::Char('o') => {
-            model.modal = Some(Modal::Subscribe(SubscribeForm {
-                url: OFFICIAL_URL.into(),
-                name: "Arca 精选".into(),
-                field: 0,
-            }))
+            if model.data.sources.iter().any(|source| source.category == McpCatalogCategory::Builtin) {
+                model.status = Some("内置来源已添加，可在此页管理。".into());
+            } else {
+                model.registry_ui.category = McpCatalogCategory::Builtin;
+                return vec![Effect::AddBuiltinSource];
+            }
         }
         _ => {}
     }
@@ -863,6 +865,7 @@ mod tests {
     fn loaded(entries: Vec<RegistryEntry>) -> Msg {
         Msg::Loaded(Box::new(LoadedData {
             registry: entries,
+            builtin_keys: vec![],
             custom_keys: vec![],
             sources: vec![],
             agents: vec![],
@@ -914,13 +917,14 @@ mod tests {
     }
 
     #[test]
-    fn origin_filter_narrows_registry() {
+    fn category_filter_narrows_registry() {
         let mut m = Model::new();
         update(
             &mut m,
             loaded(vec![entry("git", "manual"), entry("fs", "remote")]),
         );
-        // filter → 订阅 (remote) shows only fs
+        m.data.builtin_keys.insert("fs::stdio".into());
+        assert_eq!(m.filtered_registry()[0].name, "git");
         update(&mut m, code(KeyCode::Right));
         assert_eq!(m.filtered_registry().len(), 1);
         assert_eq!(m.filtered_registry()[0].name, "fs");
@@ -990,6 +994,7 @@ mod tests {
     ) -> Msg {
         Msg::Loaded(Box::new(LoadedData {
             registry: entries,
+            builtin_keys: vec![],
             custom_keys: vec![],
             sources: vec![],
             agents,
@@ -1281,6 +1286,7 @@ mod tests {
         arca_core::application::mcp::sources::SourceView {
             id: id.into(),
             kind: "remote".into(),
+            category: McpCatalogCategory::Custom,
             name: id.into(),
             url: Some("http://x".into()),
             path: None,
@@ -1297,6 +1303,7 @@ mod tests {
     fn loaded_sources(srcs: Vec<arca_core::application::mcp::sources::SourceView>) -> Msg {
         Msg::Loaded(Box::new(LoadedData {
             registry: vec![],
+            builtin_keys: vec![],
             custom_keys: vec![],
             sources: srcs,
             agents: vec![],

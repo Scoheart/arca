@@ -125,12 +125,12 @@ function partitionProviderInstances(
   instances: ModelProviderInstanceView[],
   templates: ModelProviderView[],
 ) {
-  const official: ModelProviderInstanceView[] = [];
+  const builtin: ModelProviderInstanceView[] = [];
   const custom: ModelProviderInstanceView[] = [];
   for (const instance of instances) {
-    (isCustomProviderInstance(instance, templates) ? custom : official).push(instance);
+    (isCustomProviderInstance(instance, templates) ? custom : builtin).push(instance);
   }
-  return { official, custom };
+  return { builtin, custom };
 }
 
 const SIDEBAR_PROVIDER_PREVIEW = 5;
@@ -492,7 +492,7 @@ export function ModelsView({
         providers.find((template) => template.id === selectedProvider.provider)?.default_protocol,
       )
     : PROTOCOLS[0].id;
-  const { official: officialProviders, custom: customProviders } = useMemo(
+  const { builtin: builtinProviders, custom: customProviders } = useMemo(
     () => partitionProviderInstances(providerInstances, providers),
     [providerInstances, providers],
   );
@@ -656,8 +656,8 @@ export function ModelsView({
               onSelect={selectProvider}
             />
             <ProviderSidebarGroup
-              title={t("models.officialProviders")}
-              items={officialProviders}
+              title={t("models.builtinProviders")}
+              items={builtinProviders}
               selectedId={providerFilter}
               onSelect={selectProvider}
             />

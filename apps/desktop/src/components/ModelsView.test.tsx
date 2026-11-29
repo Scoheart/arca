@@ -360,7 +360,7 @@ it("keeps credential store management separate from the Provider filters", async
 
   expect(sidebarElement?.querySelectorAll(".arca-sidebar-section")).toHaveLength(2);
   expect(sidebar.getByText("模型库")).toBeVisible();
-  expect(sidebar.getByText("官方 Provider")).toBeVisible();
+  expect(sidebar.getByText("内置 Provider")).toBeVisible();
   expect(sidebar.queryByText("自定义 Provider")).not.toBeInTheDocument();
   expect(sidebar.getByText("全部 Models")).toBeVisible();
   expect(sidebar.queryByText("协议")).not.toBeInTheDocument();
@@ -489,7 +489,7 @@ it("splits configured Providers into custom then official sidebar groups", async
   expect(within(sections[0] as HTMLElement).getByText("模型库")).toBeVisible();
   expect(within(sections[1] as HTMLElement).getByText("自定义 Provider")).toBeVisible();
   expect(within(sections[1] as HTMLElement).getByRole("button", { name: /Idealab/ })).toBeVisible();
-  expect(within(sections[2] as HTMLElement).getByText("官方 Provider")).toBeVisible();
+  expect(within(sections[2] as HTMLElement).getByText("内置 Provider")).toBeVisible();
   expect(within(sections[2] as HTMLElement).getByRole("button", { name: /OpenAI Personal/ })).toBeVisible();
 
   await user.click(sidebar.getByRole("button", { name: /Idealab/ }));

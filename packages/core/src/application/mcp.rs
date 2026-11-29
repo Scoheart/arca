@@ -8,6 +8,7 @@ pub fn inspect_configuration(request: McpInspectionRequest) -> crate::domain::er
 }
 
 pub mod catalog {
+    pub use crate::domain::mcp::McpCatalogCategory;
     pub use crate::resources::mcp::registry::{CatalogItem, RegistrySnapshot};
 
     pub fn read_registry_snapshot() -> RegistrySnapshot {

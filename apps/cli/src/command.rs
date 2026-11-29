@@ -14,7 +14,7 @@ use arca_core::application::assets::{
     PlanSetMcpEnabledRequest, PlanSetModelEnabledRequest, PlanSetSkillEnabledRequest,
     PlanUpdateCentralAssetRequest,
 };
-use arca_core::application::mcp::catalog::read_registry;
+use arca_core::application::mcp::catalog::{read_registry, read_registry_all, McpCatalogCategory};
 use arca_core::application::mcp::operations as mcp_operations;
 use arca_core::application::operations::{OperationPlan, PlanOperationRequest};
 use arca_core::application::skills::{InventoryState, SkillLocation};
@@ -918,17 +918,31 @@ fn agent_status(cli: &Cli, agent: &str) -> Result<CommandOutput, CliError> {
 }
 
 fn mcp_list(palette: Palette) -> Result<CommandOutput, CliError> {
-    let mut entries = read_registry();
-    entries.sort_by_key(RegistryEntry::key);
-    let data = entries.iter().map(redacted_mcp_entry).collect::<Vec<_>>();
+    let mut entries: Vec<_> = read_registry_all().into_iter().filter(|item| item.in_effect).collect();
+    entries.sort_by_cached_key(|item| item.entry.key());
+    let data = entries.iter().map(|item| {
+        let mut entry = redacted_mcp_entry(&item.entry);
+        entry["category"] = json!(item.category);
+        entry
+    }).collect::<Vec<_>>();
     let human = if entries.is_empty() {
         palette.dim("No central MCP assets.")
     } else {
         let mut lines = vec![palette.bold(&format!("{} central MCP assets", entries.len()))];
-        for entry in &entries {
-            lines.push(format!("  {}", palette.green(&entry.key())));
-            if !entry.description.is_empty() {
-                lines.push(format!("    {}", palette.dim(&entry.description)));
+        for (category, label) in [
+            (McpCatalogCategory::Builtin, "Built-in"),
+            (McpCatalogCategory::Custom, "Custom"),
+        ] {
+            let mut group = entries.iter().filter(|item| item.category == category).peekable();
+            if group.peek().is_some() {
+                lines.push(palette.bold(label));
+            }
+            for item in group {
+                let entry = &item.entry;
+                lines.push(format!("  {}", palette.green(&entry.key())));
+                if !entry.description.is_empty() {
+                    lines.push(format!("    {}", palette.dim(&entry.description)));
+                }
             }
         }
         lines.join("\n")

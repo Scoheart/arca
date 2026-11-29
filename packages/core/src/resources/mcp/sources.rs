@@ -1,10 +1,11 @@
-//! MCP catalog **sources**: subscribed remote URLs and added local files.
+//! MCP catalog sources and their cached definitions.
 //!
 //! A source's servers are parsed from a cached copy on disk under
 //! `~/.arca/assets/mcps/sources/<kind>/<id>.<ext>`. This module owns the parse / fetch /
 //! store primitives; the Tauri commands in `commands.rs` orchestrate them.
-//! There is no "builtin" source — the catalog is entirely user-driven.
+//! The built-in collection is opt-in, backed by a local cache or an existing Arca subscription.
 
+use crate::domain::mcp::McpCatalogCategory;
 use crate::domain::types::{McpConfig, RegistryEntry, RegistryOrigin, SourceDef};
 use crate::paths::{local_sources_dir, remote_sources_dir, settings_file};
 use crate::resources::mcp::adapter::get_adapter;
@@ -331,6 +332,27 @@ fn is_curated_source(def: &SourceDef) -> bool {
         )
 }
 
+/// Resolve ownership from the source registration, not from editable names or
+/// provenance fields supplied in a catalog payload.
+pub(super) fn catalog_category(def: &SourceDef) -> McpCatalogCategory {
+    if matches!(def.id.as_str(), MANUAL_ID | DISCOVERED_ID) {
+        return McpCatalogCategory::Custom;
+    }
+    let is_arca_subscription = def.kind == "remote" && matches!(
+        def.url.as_deref(),
+        Some(
+            "https://raw.githubusercontent.com/Scoheart/arca/main/packages/data/registry.json"
+            | "https://raw.githubusercontent.com/Scoheart/arca/main/data/registry.json"
+            | "https://raw.githubusercontent.com/Scoheart/mux/main/data/registry.json"
+        )
+    );
+    if is_curated_source(def) || is_arca_subscription {
+        McpCatalogCategory::Builtin
+    } else {
+        McpCatalogCategory::Custom
+    }
+}
+
 fn curated_collection_content() -> Result<String, String> {
     serde_json::to_string_pretty(&builtin_registry()).map_err(|error| error.to_string())
 }
@@ -340,6 +362,7 @@ fn curated_collection_content() -> Result<String, String> {
 pub struct SourceView {
     pub id: String,
     pub kind: String,
+    pub category: McpCatalogCategory,
     pub name: String,
     pub url: Option<String>,
     pub path: Option<String>,
@@ -356,6 +379,7 @@ pub struct SourceView {
 
 pub(crate) fn to_view(def: SourceDef, count: u32) -> SourceView {
     let managed = def.id == MANUAL_ID || def.id == DISCOVERED_ID;
+    let category = catalog_category(&def);
     let name = if def.name == LEGACY_CURATED_SOURCE_NAME {
         CURATED_SOURCE_NAME.to_string()
     } else {
@@ -364,6 +388,7 @@ pub(crate) fn to_view(def: SourceDef, count: u32) -> SourceView {
     SourceView {
         id: def.id,
         kind: def.kind,
+        category,
         name,
         url: def.url,
         path: def.path,
@@ -620,6 +645,13 @@ pub fn add_local(path: String, name: Option<String>) -> Result<SourceView, Strin
 /// Add the bundled curated collection as an opt-in *local* source (not part of
 /// the default catalog). Serializes the embedded `data/registry.json`.
 pub fn add_official() -> Result<SourceView, String> {
+    let _settings_guard = acquire_settings_lock(&settings_file())?;
+    if let Some(existing) = load_settings_strict().map_err(|error| error.to_string())?
+        .sources.unwrap_or_default().into_iter().find(is_curated_source)
+    {
+        let count = source_count(&existing);
+        return Ok(to_view(existing, count));
+    }
     let content = curated_collection_content()?;
     let now = now_iso();
     let mut def = SourceDef::new_local(
@@ -1074,11 +1106,11 @@ args = ["-y", "github-mcp"]
 
     #[test]
     fn legacy_curated_source_name_is_normalized() {
-        let def = SourceDef {
+        let mut def = SourceDef {
             id: "curated".into(),
             kind: "remote".into(),
             name: LEGACY_CURATED_SOURCE_NAME.into(),
-            url: None,
+            url: Some("https://raw.githubusercontent.com/Scoheart/mux/main/data/registry.json".into()),
             path: None,
             format: "json".into(),
             key: "mcpServers".into(),
@@ -1089,13 +1121,19 @@ args = ["-y", "github-mcp"]
             error: None,
         };
 
-        assert_eq!(to_view(def, 0).name, CURATED_SOURCE_NAME);
+        let view = to_view(def.clone(), 0);
+        assert_eq!(view.name, CURATED_SOURCE_NAME);
+        assert_eq!(view.category, McpCatalogCategory::Builtin);
+        def.url = Some("https://example.test/registry.json".into());
+        assert_eq!(to_view(def, 0).category, McpCatalogCategory::Custom);
     }
 
     #[test]
     fn curated_source_refreshes_from_the_current_embedded_collection() {
         let _home = TestHome::new("curated-refresh");
         let view = add_official().unwrap();
+        assert_eq!(view.category, McpCatalogCategory::Builtin);
+        assert_eq!(add_official().unwrap().id, view.id);
         let source = load_settings()
             .sources
             .unwrap()

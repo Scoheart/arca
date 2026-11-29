@@ -31,7 +31,7 @@ it("supports assigning user tags on manual MCP creation and preserves remote ass
     entries: [],
     catalog: [],
     customKeys: new Set<string>(),
-    subscribe: vi.fn().mockResolvedValue({ name: "Arca 精选", server_count: 3 }),
+    subscribe: vi.fn().mockResolvedValue({ name: "Team catalog", server_count: 3 }),
     pickLocalSource: vi.fn().mockResolvedValue({ name: "team-mcp.json", server_count: 2 }),
   } as unknown as InstallState;
   const consumptionState = { planUpdate } as unknown as ConsumptionState;
@@ -69,11 +69,12 @@ it("supports assigning user tags on manual MCP creation and preserves remote ass
   }), { reviewOnlyWhenNeeded: true });
 
   await user.click(screen.getByRole("button", { name: "添加订阅" }));
-  await user.click(screen.getByRole("button", { name: "使用 Arca 精选" }));
+  await user.type(screen.getByPlaceholderText("https://example.com/mcp.json"), "https://catalog.example.test/mcps.json");
+  await user.type(screen.getByPlaceholderText("留空则用 URL 主机名"), "Team catalog");
   await user.click(screen.getByRole("button", { name: "订阅" }));
   await waitFor(() => expect(state.subscribe).toHaveBeenCalledWith(
-    "https://raw.githubusercontent.com/Scoheart/arca/main/data/registry.json",
-    "Arca 精选",
+    "https://catalog.example.test/mcps.json",
+    "Team catalog",
   ));
 
   await user.click(screen.getByRole("button", { name: "导入配置" }));

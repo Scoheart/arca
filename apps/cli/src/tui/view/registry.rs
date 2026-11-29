@@ -1,4 +1,4 @@
-//! Registry screen: search field, origin filter chips, and the catalog table.
+//! Registry screen: search field, MCP categories, and the catalog table.
 
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::text::{Line, Span};
@@ -7,8 +7,8 @@ use ratatui::Frame;
 
 use super::theme::{self, glyph, Tone};
 use super::widgets::{self, fit, width};
-use crate::tui::model::{bucket_of, Model, OriginFilter};
-use arca_core::domain::types::RegistryEntry;
+use crate::tui::model::Model;
+use arca_core::application::mcp::catalog::McpCatalogCategory;
 
 /// Name column bounds (cells): wide enough for typical server names without
 /// starving the description on an 80-column terminal.
@@ -50,20 +50,20 @@ fn render_search(model: &Model, f: &mut Frame, area: Rect) {
 
 fn render_filter(model: &Model, f: &mut Frame, area: Rect) {
     let mut spans: Vec<Span> = vec![Span::raw(" ")];
-    for filt in OriginFilter::ALL {
+    for (category, label) in [(McpCatalogCategory::Builtin, "内置"), (McpCatalogCategory::Custom, "自定义")] {
         let n = model
             .data
             .registry
             .iter()
-            .filter(|e| filter_matches(filt, e))
+            .filter(|entry| model.data.mcp_category(entry) == category)
             .count();
-        if filt == model.registry_ui.filter {
+        if category == model.registry_ui.category {
             spans.push(Span::styled(
-                format!(" {} {n} ", filt.label()),
+                format!(" {label} {n} "),
                 theme::chip(Tone::Accent),
             ));
         } else {
-            spans.push(Span::styled(format!(" {}", filt.label()), theme::text()));
+            spans.push(Span::styled(format!(" {label}"), theme::text()));
             spans.push(Span::styled(format!(" {n} "), theme::muted()));
         }
         spans.push(Span::raw(" "));
@@ -71,10 +71,6 @@ fn render_filter(model: &Model, f: &mut Frame, area: Rect) {
     spans.push(Span::raw(" "));
     spans.extend(widgets::hints(&[("←→", "切换")]));
     f.render_widget(Paragraph::new(Line::from(spans)), area);
-}
-
-fn filter_matches(filt: OriginFilter, e: &RegistryEntry) -> bool {
-    filt.bucket().is_none_or(|b| bucket_of(e) == b)
 }
 
 fn render_catalog(model: &Model, f: &mut Frame, area: Rect) {
@@ -91,12 +87,12 @@ fn render_catalog(model: &Model, f: &mut Frame, area: Rect) {
                 inner,
                 "目录为空。",
                 &[
-                    "到「来源」订阅或导入；",
+                    "到「来源」加载内置 MCP、订阅或导入配置。",
                     "用 arca discover mcp 查看外部配置。",
                 ],
             );
         } else {
-            widgets::empty_state(f, inner, "没有匹配的条目。", &["换个关键词或切换来源过滤"]);
+            widgets::empty_state(f, inner, "没有匹配的条目。", &["换个关键词或切换分类"]);
         }
         return;
     }
@@ -153,11 +149,11 @@ fn render_catalog(model: &Model, f: &mut Frame, area: Rect) {
                 spans.push(Span::raw(theme::GAP));
                 spans.push(if custom[i] {
                     Span::styled(
-                        format!("{} 自定义", glyph::EDITED),
+                        format!("{} 手动配置", glyph::EDITED),
                         theme::fg(Tone::Warning),
                     )
                 } else {
-                    Span::raw(fit("", width("✎ 自定义")))
+                    Span::raw(fit("", width("✎ 手动配置")))
                 });
             }
             if let Some(w) = usage_w {

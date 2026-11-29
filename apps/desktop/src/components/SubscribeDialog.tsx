@@ -4,13 +4,7 @@ import type { InstallState } from "../hooks/useInstallState";
 import { useToast } from "./Toast";
 import { DialogShell } from "./DialogShell";
 import { formatError } from "../lib/format";
-import { LinkIcon, SparklesIcon } from "./icons";
-
-/** Official curated collection preset for the shared subscription flow. */
-const OFFICIAL_SOURCE = {
-  url: "https://raw.githubusercontent.com/Scoheart/arca/main/data/registry.json",
-  name: "Arca 精选",
-};
+import { LinkIcon } from "./icons";
 
 /** Shared subscription form fields reused across the standalone dialog and Add MCP editor. */
 export function SubscriptionFields({
@@ -21,10 +15,8 @@ export function SubscriptionFields({
   urlLabel,
   nameLabel,
   namePlaceholder,
-  presetLabel = "使用 Arca 精选",
   onUrlChange,
   onNameChange,
-  onUsePreset,
   onSubmit,
 }: {
   url: string;
@@ -34,30 +26,12 @@ export function SubscriptionFields({
   urlLabel?: string;
   nameLabel?: string;
   namePlaceholder?: string;
-  presetLabel?: string;
   onUrlChange: (url: string) => void;
   onNameChange: (name: string) => void;
-  onUsePreset?: () => void;
   onSubmit?: () => void;
 }) {
   return (
     <div className="arca-subscription-form">
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={() => {
-          if (onUsePreset) onUsePreset();
-          else {
-            onUrlChange(OFFICIAL_SOURCE.url);
-            onNameChange(OFFICIAL_SOURCE.name);
-          }
-        }}
-        className="arca-subscription-preset"
-        title={presetLabel}
-      >
-        <SparklesIcon className="w-4 h-4" />
-        <span>{presetLabel}</span>
-      </button>
       <label className="arca-dialog-field">
         <span><LinkIcon className="w-4 h-4" />{urlLabel ?? "配置 URL"} <i>*</i></span>
         <ImeInput
@@ -89,7 +63,7 @@ export function SubscriptionFields({
   );
 }
 
-/** Add a remote MCP config source, optionally using the Arca curated preset. */
+/** Add a remote MCP configuration source. */
 export function SubscribeDialog({
   state,
   onClose,
@@ -124,7 +98,6 @@ export function SubscribeDialog({
       kind="editor"
       size="md"
       title="添加订阅"
-      subtitle="输入 MCP 配置 URL，或使用 Arca 精选。"
       busy={busy}
       onClose={onClose}
       footerEnd={

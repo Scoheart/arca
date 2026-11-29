@@ -55,17 +55,15 @@ it("maps MCP assets to the compact central index", () => {
   const row = source.slice(source.indexOf("function RegistryCard"), source.indexOf("function RegistryDetail"));
   expect(row).toMatch(/className="arca-asset-list-row arca-mcp-list-row"/);
   expect(row).toMatch(/arca-asset-list-identity/);
-  expect(row).toMatch(/arca-asset-list-transport/);
+  expect(row).toMatch(/arca-(mcp-card|asset-list)-transport/);
   expect(row).toMatch(/arca-asset-list-source/);
-  expect(row).toMatch(/arca-asset-list-status/);
   expect(row).toMatch(/transportOf\(entry\)\.toUpperCase\(\)/);
   expect(row).toMatch(/<McpAvatar[\s\S]*?assetKey=\{keyOf\(entry\)\}/);
-  expect(row).toMatch(/centralAssets\.effective/);
   expect(row).toMatch(/centralAssets\.shadowed/);
   expect(row).not.toMatch(/<IconButton|<ResourceCard/);
 });
 
-it("renders effective and shadowed MCP rows and opens the existing Inspector", async () => {
+it("renders only the selected category and keeps source management separate", async () => {
   const effective: RegistryEntry = {
     name: "brave-search",
     description: "Web search",
@@ -80,19 +78,20 @@ it("renders effective and shadowed MCP rows and opens the existing Inspector", a
     description: "Older subscribed copy",
     tags: [],
     config: { stdio: { command: "npx", args: ["filesystem"] } },
-    origin: { kind: "remote", source: "team-catalog" },
+    origin: { kind: "remote", source: "arca-picks" },
   };
   const state = registryState({
     entries: [effective],
     catalog: [
-      { entry: effective, in_effect: true },
-      { entry: shadowed, in_effect: false },
+      { entry: effective, category: "custom", in_effect: true },
+      { entry: shadowed, category: "builtin", in_effect: false },
     ],
     sources: [{
-      id: "team-catalog",
+      id: "arca-picks",
       kind: "remote",
-      name: "Team catalog",
-      url: "https://mcp.example.test/catalog.json",
+      category: "builtin",
+      name: "Arca 精选",
+      url: "https://raw.githubusercontent.com/Scoheart/mux/main/data/registry.json",
       path: null,
       format: "json",
       enabled: true,
@@ -113,11 +112,8 @@ it("renders effective and shadowed MCP rows and opens the existing Inspector", a
 
   const list = screen.getByRole("list", { name: "MCP 资产" });
   expect(list).toHaveClass("arca-asset-list", "arca-mcp-list");
-  expect(within(list).getAllByRole("listitem")).toHaveLength(2);
+  expect(within(list).getAllByRole("listitem")).toHaveLength(1);
   expect(within(list).getByText("HTTP")).toBeVisible();
-  expect(within(list).getByText("STDIO")).toBeVisible();
-  expect(within(list).getByText("生效")).toBeVisible();
-  expect(within(list).getByText("被覆盖")).toBeVisible();
   expect(screen.queryByRole("button", { name: "粘贴配置" })).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "导出生效配置" })).toBeVisible();
   expect(screen.getByRole("button", { name: "添加 MCPs" })).toBeVisible();
@@ -125,32 +121,37 @@ it("renders effective and shadowed MCP rows and opens the existing Inspector", a
   expect(screen.getByRole("separator", { name: "调整侧边栏宽度" })).toBeVisible();
   expect(screen.queryByRole("button", { name: "添加订阅" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "导入配置" })).not.toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /全部来源.*2/ })).toBeVisible();
-  await user.click(screen.getByRole("button", { name: /Team catalog.*1/ }));
+  expect(screen.getByRole("button", { name: /自定义.*1/ })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.queryByRole("button", { name: /^Arca 精选/ })).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "管理来源" }));
+  const sources = screen.getByRole("dialog", { name: "管理来源" });
+  expect(within(sources).getByText("Arca 精选")).toBeVisible();
+  await user.click(within(sources).getByRole("button", { name: "关闭" }));
+  await user.click(screen.getByRole("button", { name: /内置.*1/ }));
   expect(screen.getByRole("button", { name: /^打开 MCP filesystem-old 详情 ·/ })).toBeVisible();
+  expect(within(list).getByText("STDIO")).toBeVisible();
+  expect(within(list).getByText("被覆盖")).toBeVisible();
   expect(screen.queryByRole("button", { name: /^打开 MCP brave-search 详情 ·/ })).not.toBeInTheDocument();
-  await user.click(screen.getByRole("button", { name: /全部来源.*2/ }));
+  await user.click(screen.getByRole("button", { name: /自定义.*1/ }));
 
   await user.type(screen.getByPlaceholderText("搜索 MCPs"), "not-present");
   expect(screen.getByText("没有匹配项")).toBeVisible();
-  expect(screen.getByText("调整搜索或来源筛选后重试。")).toBeVisible();
+  expect(screen.getByText("调整搜索或标签筛选后重试。")).toBeVisible();
   await user.click(screen.getByRole("button", { name: "清除筛选" }));
   expect(screen.getByRole("button", { name: /^打开 MCP brave-search 详情 ·/ })).toBeVisible();
-  expect(screen.getByRole("button", { name: /^打开 MCP filesystem-old 详情 ·/ })).toBeVisible();
+  expect(screen.queryByRole("button", { name: /^打开 MCP filesystem-old 详情 ·/ })).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: /^打开 MCP brave-search 详情 ·/ }));
-  const inspector = await screen.findByRole("complementary", { name: "brave-search 详情" });
+  const inspector = await screen.findByRole("dialog", { name: "资源详情" });
   expect(within(inspector).getByText("Web search")).toBeVisible();
   expect(within(inspector).getByText("https://mcp.example.test/search")).toBeVisible();
   expect(within(inspector).getByText("官方文档")).toBeVisible();
-  expect(within(inspector).getByText("https://example.com/docs/brave-search")).toBeVisible();
-  expect(within(inspector).getByText("主页")).toBeVisible();
-  expect(within(inspector).getByText("https://github.com/example/brave-search")).toBeVisible();
-  expect(within(inspector).getByRole("button", { name: "图标" })).toBeVisible();
+  expect(within(inspector).getByRole("button", { name: /官方文档|example\.com\/docs\/brave-search/ })).toBeVisible();
+  expect(within(inspector).getByRole("button", { name: /GitHub|github\.com\/example\/brave-search/ })).toBeVisible();
 
   apiMocks.setMcpBuiltinIcon.mockResolvedValue({
     "brave-search::http": { kind: "builtin", value: "database" },
   });
-  await user.click(within(inspector).getByRole("button", { name: "图标" }));
+  await user.click(within(inspector).getByRole("button", { name: /图标/ }));
   expect(screen.getByRole("dialog", { name: "选择 MCP 图标" })).toBeVisible();
   await user.click(screen.getByRole("button", { name: "选择内置图标：数据库" }));
   await waitFor(() => expect(apiMocks.setMcpBuiltinIcon).toHaveBeenCalledWith(
@@ -195,14 +196,17 @@ it("keeps MCP workspace actions visible through loading, error retry, and empty 
       <RegistryView state={registryState()} onCreate={vi.fn()} />
     </ToastProvider>,
   );
-  expect(screen.getByText("暂无 MCPs")).toBeVisible();
+  expect(screen.getByText("暂无内置 MCP")).toBeVisible();
+  expect(screen.getByRole("button", { name: "加载内置 MCP" })).toBeVisible();
+  await user.click(screen.getByRole("button", { name: /自定义.*0/ }));
+  expect(screen.getByText("暂无自定义 MCP")).toBeVisible();
   expect(screen.getByText("添加订阅、导入配置或新建 MCP")).toBeVisible();
 });
 
 it("keeps mutations and redacted configuration in the Inspector", () => {
   const inspector = source.slice(source.indexOf("function RegistryDetail"));
-  expect(inspector).toMatch(/redactSensitiveConfig\(entry\.config\)/);
-  expect(inspector).toMatch(/onCopy/);
+  expect(source).toMatch(/redactSensitiveConfig\(entry\.config\)/);
+  expect(inspector).toMatch(/navigator\.clipboard\.writeText/);
   expect(inspector).toMatch(/onEdit/);
   expect(inspector).toMatch(/onDelete/);
 });
@@ -218,11 +222,10 @@ it("routes deletion through the central lifecycle planner", () => {
   expect(source).not.toMatch(/forgetEntry|deleteMcp|uninstall/);
 });
 
-it("keeps the source filter while removing MCP status tabs", () => {
-  expect(source).toMatch(/<SourcesSidebar[\s\S]*selectedId=\{selectedSource\}/);
-  expect(source).toMatch(/selectedSource|sourceScoped/);
+it("uses catalog categories for filtering the MCP list", () => {
+  expect(source).toMatch(/<McpSidebar[\s\S]*category=\{category\}/);
+  expect(source).toMatch(/next\[item.category\].push\(item\)/);
   expect(source).not.toMatch(/<ResourceTabs|statusFilter|statusCounts|MCP 状态/);
-  expect(source).toMatch(/调整搜索或来源筛选|清除筛选/);
 });
 
 it("offers editing for source-owned MCPs while keeping deletion user-owned", () => {
@@ -232,7 +235,7 @@ it("offers editing for source-owned MCPs while keeping deletion user-owned", () 
   expect(source).not.toMatch(/const editable = useCallback/);
 });
 
-it("hides managed sources in the sidebar, renders tag classification tabs, and updates MCP tags", async () => {
+it("filters the selected category by tag and updates MCP tags", async () => {
   const manualEntry: RegistryEntry = {
     name: "exa",
     description: "Exa search",
@@ -262,13 +265,14 @@ it("hides managed sources in the sidebar, renders tag classification tabs, and u
   const state = registryState({
     entries: [manualEntry, discoveredEntry],
     catalog: [
-      { entry: manualEntry, in_effect: true },
-      { entry: discoveredEntry, in_effect: true },
+      { entry: manualEntry, category: "custom", in_effect: true },
+      { entry: discoveredEntry, category: "custom", in_effect: true },
     ],
     sources: [
       {
         id: "manual",
         kind: "local",
+        category: "custom",
         name: "手动添加",
         url: null,
         path: null,
@@ -283,6 +287,7 @@ it("hides managed sources in the sidebar, renders tag classification tabs, and u
       {
         id: "discovered",
         kind: "local",
+        category: "custom",
         name: "自动探索",
         url: null,
         path: null,
@@ -304,9 +309,10 @@ it("hides managed sources in the sidebar, renders tag classification tabs, and u
     </ToastProvider>,
   );
 
-  // Managed sources are hidden from the sidebar filter list, while 全部来源 remains.
+  // Only the two asset categories are used for primary navigation.
   const sidebar = document.querySelector(".arca-workspace-sidebar") as HTMLElement;
-  expect(within(sidebar).getByRole("button", { name: /全部来源.*2/ })).toBeVisible();
+  expect(within(sidebar).getByRole("button", { name: /内置.*0/ })).toBeVisible();
+  expect(within(sidebar).getByRole("button", { name: /自定义.*2/ })).toBeVisible();
   expect(within(sidebar).queryByRole("button", { name: /手动添加/ })).not.toBeInTheDocument();
   expect(within(sidebar).queryByRole("button", { name: /自动探索/ })).not.toBeInTheDocument();
 
@@ -322,7 +328,7 @@ it("hides managed sources in the sidebar, renders tag classification tabs, and u
   expect(screen.getByRole("button", { name: /^打开 MCP exa 详情/ })).toBeVisible();
   expect(screen.queryByRole("button", { name: /^打开 MCP context7 详情/ })).not.toBeInTheDocument();
 
-  await user.click(screen.getByRole("button", { name: /全部来源.*2/ }));
+  await user.click(screen.getByRole("button", { name: /自定义.*2/ }));
   expect(screen.getByRole("button", { name: /^打开 MCP context7 详情/ })).toBeVisible();
 
   // Quick-tag button on a card opens McpTagPickerDialog and saves custom tags.

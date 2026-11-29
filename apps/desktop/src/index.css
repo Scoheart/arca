@@ -1660,12 +1660,6 @@ body {
 .arca-proxy-help span:first-child { color: var(--color-blue); font: 650 8px/1 var(--font-mono); letter-spacing: .05em; }
 .arca-proxy-error { color: var(--color-red); font-size: 10px; line-height: 1.45; }
 .arca-subscription-form { display: grid; min-width: 0; gap: 14px; }
-.arca-subscription-preset {
-  display: inline-flex; width: fit-content; height: 30px; align-items: center; gap: 7px; padding: 0 9px;
-  border: 0; border-radius: 7px; background: color-mix(in srgb, var(--color-blue) 9%, transparent);
-  color: var(--color-blue); font: 650 10px/1 var(--font-sans); cursor: pointer;
-}
-.arca-subscription-preset:hover { background: color-mix(in srgb, var(--color-blue) 14%, transparent); }
 .arca-dialog-field { display: grid; min-width: 0; gap: 6px; }
 .arca-dialog-field > span { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 10px; font-weight: 650; }
 .arca-dialog-field > span svg { width: 13px; height: 13px; color: var(--text-tertiary); }

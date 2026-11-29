@@ -31,6 +31,7 @@ pub enum Msg {
 /// The four caches plus the set of user-overridden keys, loaded together.
 pub struct LoadedData {
     pub registry: Vec<RegistryEntry>,
+    pub builtin_keys: Vec<String>,
     pub custom_keys: Vec<String>,
     pub sources: Vec<SourceView>,
     pub agents: Vec<AgentInfo>,

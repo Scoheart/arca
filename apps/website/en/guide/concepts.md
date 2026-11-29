@@ -15,7 +15,7 @@ An Agent can use several MCPs and Skills. Native multi-model Agents can retain m
 
 ## MCP sources and precedence
 
-The central catalog is the union of enabled remote subscriptions, imported local configurations, and manual or pasted entries. The optional curated collection is a remote subscription.
+The central MCP catalog has two categories. Built-in includes the configurations shipped with Arca and existing Arca Picks subscriptions. Custom includes manually created or pasted entries, local imports, and other subscriptions. Load the bundled configurations from Built-in and use Manage Sources for subscriptions and imports.
 
 Manual entries take precedence when the same `name::transport` occurs in several sources. Supported legacy managed discovered entries still participate. Shadowed copies remain visible with their source. Transport identity is `stdio` or `http`, with SSE grouped under HTTP; same-named stdio and HTTP entries are distinct assets.
 

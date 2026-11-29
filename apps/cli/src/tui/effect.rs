@@ -12,7 +12,9 @@ use arca_core::application::assets::{
     PlanDeleteCentralAssetRequest, PlanSetMcpEnabledRequest, PlanUpdateAssetConsumersRequest,
     PlanUpdateCentralAssetRequest,
 };
-use arca_core::application::mcp::catalog::{read_registry, read_registry_all, user_override_keys};
+use arca_core::application::mcp::catalog::{
+    read_registry, read_registry_all, read_registry_snapshot, McpCatalogCategory,
+};
 use arca_core::application::mcp::operations::{parse_pasted_entries, scan_installed};
 use arca_core::application::mcp::sources;
 use arca_core::application::operations::{
@@ -29,6 +31,7 @@ use super::message::{LoadedData, Msg};
 pub enum Effect {
     /// Read all caches from core.
     LoadAll,
+    AddBuiltinSource,
     /// Install a catalog entry into the given agents (global scope).
     Install {
         server: String,
@@ -214,13 +217,24 @@ fn forget_entry(name: &str, transport: &str) -> Result<(), String> {
 
 fn run_effect(eff: Effect) -> Msg {
     match eff {
-        Effect::LoadAll => Msg::Loaded(Box::new(LoadedData {
-            registry: read_registry(),
-            custom_keys: user_override_keys(),
-            sources: sources::list_views(),
-            agents: list_infos(),
-            installed: scan_installed(None),
-        })),
+        Effect::LoadAll => {
+            let snapshot = read_registry_snapshot();
+            Msg::Loaded(Box::new(LoadedData {
+                registry: snapshot.entries,
+                builtin_keys: snapshot.catalog.iter()
+                    .filter(|item| item.in_effect && item.category == McpCatalogCategory::Builtin)
+                    .map(|item| item.entry.key())
+                    .collect(),
+                custom_keys: snapshot.custom_keys,
+                sources: snapshot.sources,
+                agents: list_infos(),
+                installed: scan_installed(None),
+            }))
+        }
+        Effect::AddBuiltinSource => Msg::Mutated {
+            label: "加载内置 MCP".into(),
+            result: sources::add_official().map(|_| ()),
+        },
         Effect::Install {
             server,
             transport,

@@ -687,15 +687,11 @@ pub async fn cancel_skill_operation(operation_id: String) -> Result<(), SkillCom
 #[tauri::command]
 pub async fn list_registry() -> Result<Vec<RegistryEntry>, String> {
     blocking_command(move || {
-        // Read user overrides from settings.registry merged over builtin — same source
-        // scan_installed / apply_install resolve against, so the UI stays consistent.
         read_registry()
     }).await
 }
 
-/// Every entry copy from all enabled sources (not deduped), each flagged with
-/// whether it's the in-effect (winning) copy. Drives the Registry's "全部" /
-/// per-source views that must show shadowed copies too.
+/// Every entry copy from all enabled sources with its category and precedence.
 #[tauri::command]
 pub async fn list_registry_all() -> Result<Vec<CatalogItem>, String> {
     blocking_command(move || {

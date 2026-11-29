@@ -326,6 +326,7 @@ export const importPastedConfig = (text: string) =>
 
 // ── Catalog sources (subscribe remote / add local) ────────────────────────
 export const listSources = () => invoke<SourceView[]>("list_sources");
+export const addBuiltinCollection = () => invoke<SourceView>("add_builtin_collection");
 /** Subscribe to a remote config URL: fetch + cache + register as a source. */
 export const subscribeSource = (url: string, name?: string) =>
   invoke<SourceView>("subscribe_source", { url, name: name ?? null });

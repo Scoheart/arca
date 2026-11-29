@@ -7,6 +7,7 @@ use std::time::Duration;
 use fuzzy_matcher::skim::SkimMatcherV2;
 use fuzzy_matcher::FuzzyMatcher;
 use arca_core::application::agents::AgentInfo;
+use arca_core::application::mcp::catalog::McpCatalogCategory;
 use arca_core::application::mcp::operations::InstalledMcp;
 use arca_core::application::mcp::sources::SourceView;
 use arca_core::domain::types::{HttpConfig, RegistryConfig, RegistryEntry, StdioConfig};
@@ -51,64 +52,24 @@ impl Screen {
 #[derive(Default)]
 pub struct Data {
     pub registry: Vec<RegistryEntry>,
+    pub builtin_keys: HashSet<String>,
     pub custom_keys: HashSet<String>,
     pub sources: Vec<SourceView>,
     pub agents: Vec<AgentInfo>,
     pub installed: Vec<InstalledMcp>,
 }
 
-/// Origin/provenance filter on the Registry screen.
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub enum OriginFilter {
-    All,
-    Remote,
-    Local,
-    Manual,
-    Discovered,
-}
-
-impl OriginFilter {
-    pub const ALL: [OriginFilter; 5] = [
-        OriginFilter::All,
-        OriginFilter::Remote,
-        OriginFilter::Local,
-        OriginFilter::Manual,
-        OriginFilter::Discovered,
-    ];
-
-    pub fn label(self) -> &'static str {
-        match self {
-            OriginFilter::All => "全部",
-            OriginFilter::Remote => "订阅",
-            OriginFilter::Local => "本地",
-            OriginFilter::Manual => "手动",
-            OriginFilter::Discovered => "探索",
+impl Data {
+    pub fn mcp_category(&self, entry: &RegistryEntry) -> McpCatalogCategory {
+        if self.builtin_keys.contains(&entry.key()) {
+            McpCatalogCategory::Builtin
+        } else {
+            McpCatalogCategory::Custom
         }
-    }
-
-    /// The `bucket` value this filter matches (None = All, matches everything).
-    pub fn bucket(self) -> Option<&'static str> {
-        match self {
-            OriginFilter::All => None,
-            OriginFilter::Remote => Some("remote"),
-            OriginFilter::Local => Some("local"),
-            OriginFilter::Manual => Some("manual"),
-            OriginFilter::Discovered => Some("discovered"),
-        }
-    }
-
-    pub fn next(self) -> OriginFilter {
-        let i = Self::ALL.iter().position(|f| *f == self).unwrap_or(0);
-        Self::ALL[(i + 1) % Self::ALL.len()]
-    }
-
-    pub fn prev(self) -> OriginFilter {
-        let i = Self::ALL.iter().position(|f| *f == self).unwrap_or(0);
-        Self::ALL[(i + Self::ALL.len() - 1) % Self::ALL.len()]
     }
 }
 
-/// The provenance bucket of a catalog entry (drives the filter + the origin tag).
+/// The provenance of a catalog entry for source labels and ownership actions.
 pub fn bucket_of(entry: &RegistryEntry) -> &'static str {
     match entry.origin.as_ref().map(|o| o.kind.as_str()) {
         Some("remote") => "remote",
@@ -120,7 +81,7 @@ pub fn bucket_of(entry: &RegistryEntry) -> &'static str {
 
 pub struct RegistryUi {
     pub query: String,
-    pub filter: OriginFilter,
+    pub category: McpCatalogCategory,
     pub cursor: usize,
     /// True while the search box has focus (keys type into `query`).
     pub searching: bool,
@@ -130,7 +91,7 @@ impl Default for RegistryUi {
     fn default() -> Self {
         Self {
             query: String::new(),
-            filter: OriginFilter::All,
+            category: McpCatalogCategory::Custom,
             cursor: 0,
             searching: false,
         }
@@ -659,18 +620,18 @@ impl Model {
         Duration::from_secs(3600)
     }
 
-    /// The registry entries visible under the current origin filter + fuzzy
+    /// The registry entries visible under the current category + fuzzy
     /// query, sorted by name. Rendering and cursor math both go through this so
     /// they never disagree.
     pub fn filtered_registry(&self) -> Vec<&RegistryEntry> {
         let matcher = SkimMatcherV2::default();
         let q = self.registry_ui.query.trim();
-        let want = self.registry_ui.filter.bucket();
+        let category = self.registry_ui.category;
         let mut out: Vec<&RegistryEntry> = self
             .data
             .registry
             .iter()
-            .filter(|e| want.is_none_or(|b| bucket_of(e) == b))
+            .filter(|e| self.data.mcp_category(e) == category)
             .filter(|e| {
                 if q.is_empty() {
                     return true;

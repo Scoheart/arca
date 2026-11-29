@@ -546,7 +546,6 @@ export function RegistryEditPage({
           urlLabel={t("desktop.subscribeDialog.configurationURL")}
           nameLabel={t("desktop.subscribeDialog.name")}
           namePlaceholder={t("desktop.subscribeDialog.leaveBlankToUseTheURLHostname")}
-          presetLabel={t("desktop.subscribeDialog.useArcaPicks")}
           onUrlChange={setSubUrl}
           onNameChange={setSubName}
           onSubmit={() => void handleSubscribe()}

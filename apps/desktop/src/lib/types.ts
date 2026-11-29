@@ -27,11 +27,13 @@ export interface McpIconPreference {
 }
 export type McpIconPreferences = Record<string, McpIconPreference>;
 export type McpTagPreferences = Record<string, string[]>;
+export type McpCatalogCategory = "builtin" | "custom";
 /** One entry copy from a source, plus whether it's the in-effect (winning) copy
  *  for its composite key. Copies with `in_effect === false` are shadowed by a
  *  higher-precedence source but still shown so nothing is hidden. */
 export interface CatalogItem {
   entry: RegistryEntry;
+  category: McpCatalogCategory;
   in_effect: boolean;
 }
 export interface AgentInfo {
@@ -441,6 +443,7 @@ export type SourceKind = "remote" | "local";
 export interface SourceView {
   id: string;
   kind: SourceKind;
+  category: McpCatalogCategory;
   name: string;
   url: string | null;
   path: string | null;
