@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.5.4](https://github.com/Scoheart/arca/compare/v4.5.3...v4.5.4) (2026-11-29)
+
+### Changes
+
+* fix(models): prioritize exact provider searches ([c734918](https://github.com/Scoheart/arca/commit/c734918e5ba7fbac083a30bb7131bf1601febe70))
+* docs(arca): refresh provider guides and reference catalogs ([9d536bc](https://github.com/Scoheart/arca/commit/9d536bc6fabd600fca01dbe97930ced82293f594))
+
 ## [4.5.3](https://github.com/Scoheart/arca/compare/v4.5.2...v4.5.3) (2026-11-29)
 
 ### Changes
