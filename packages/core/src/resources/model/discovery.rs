@@ -401,6 +401,15 @@ const MARA_STATIC_MODELS: &[(&str, Option<&str>, Option<u64>)] = &[
     ("gpt-oss-120b", None, None),
 ];
 
+/// Chat ids from https://docs.infercom.ai/en/models/infercomcloud-models on
+/// 2026-11-30. The previous id `MiniMax-M3` is an alias and is not seeded.
+/// Embedding and audio ids on the same page are not seeded.
+const INFERCOM_STATIC_MODELS: &[(&str, Option<&str>, Option<u64>)] = &[
+    ("gpt-oss-120b", None, None),
+    ("gemma-4-31B-it", None, None),
+    ("MiniMax-M3.1-Flash", None, None),
+];
+
 /// Documented model ids used when anonymous GET /v1/models is not a catalog.
 /// Ids and names are the current models page. Context values are the decimal
 /// token counts of the labels that page publishes (1M, 256K, 262K, 16K).
@@ -655,6 +664,7 @@ fn reviewed_static_catalog(provider_type: &str) -> Option<Vec<ProviderModelSumma
         "telnyx" => TELNYX_STATIC_MODELS,
         "ecloud-moma" => ECLOUD_MOMA_STATIC_MODELS,
         "mara" => MARA_STATIC_MODELS,
+        "infercom" => INFERCOM_STATIC_MODELS,
         "kyrune" => KYRUNE_STATIC_MODELS,
         "merkium" => MERKIUM_STATIC_MODELS,
         "packetai" => PACKETAI_STATIC_MODELS,
@@ -1068,6 +1078,7 @@ fn reviewed_discovery_spec(provider_type: &str) -> Option<DiscoverySpec> {
         | "telnyx"
         | "ecloud-moma"
         | "mara"
+        | "infercom"
         | "kyrune"
         | "merkium"
         | "packetai"
@@ -1201,6 +1212,7 @@ fn reviewed_discovery_spec(provider_type: &str) -> Option<DiscoverySpec> {
             | "synap"
             | "ecloud-moma"
             | "mara"
+            | "infercom"
             | "kyrune"
             | "openference"
             | "ai-horde"
@@ -3030,6 +3042,7 @@ mod tests {
         "synap",
         "ecloud-moma",
         "mara",
+        "infercom",
         "kyrune",
         "openference",
         "ai-horde",
@@ -3187,6 +3200,7 @@ mod tests {
             "synap",
             "ecloud-moma",
             "mara",
+            "infercom",
             "kyrune",
             "openference",
             "ai-horde",
@@ -4950,6 +4964,61 @@ mod tests {
         assert_eq!(seeded.len(), 3);
         assert_eq!(seeded[0].id, "MiniMax-M3");
         assert_eq!(seeded[2].id, "gpt-oss-120b");
+    }
+
+    #[test]
+    fn infercom_seeds_documented_chat_ids_without_a_key_and_discovers_with_one() {
+        let models = reviewed_static_catalog("infercom").expect("infercom seed");
+        assert_eq!(
+            models.iter().map(|model| model.id.as_str()).collect::<Vec<_>>(),
+            ["gpt-oss-120b", "gemma-4-31B-it", "MiniMax-M3.1-Flash"]
+        );
+        assert!(models
+            .iter()
+            .all(|model| model.name.is_none() && model.context_length.is_none()));
+        for omitted in [
+            "MiniMax-M3",
+            "E5-Mistral-7B-Instruct",
+            "Whisper-Large-v3",
+            "whisper-large-v3",
+        ] {
+            assert!(!models.iter().any(|model| model.id == omitted), "{omitted}");
+        }
+        assert!(static_seed_models("infercom").is_none());
+        assert!(EXPECTED_OPENAI_COMPATIBLE.contains(&"infercom"));
+        let mut config = provider(
+            "infercom",
+            "https://api.infercom.ai",
+            ModelProtocol::OpenaiCompletions,
+            "/v1/chat/completions",
+        );
+        config.protocols.insert(
+            ModelProtocol::OpenaiResponses,
+            crate::domain::types::ModelProviderProtocolConfig {
+                endpoint_path: "/v1/responses".into(),
+            },
+        );
+        config.protocols.insert(
+            ModelProtocol::AnthropicMessages,
+            crate::domain::types::ModelProviderProtocolConfig {
+                endpoint_path: "/v1/messages".into(),
+            },
+        );
+        let spec = discovery_spec_for_provider(&config).unwrap();
+        assert_eq!(spec.adapter, DiscoveryAdapter::OpenAi);
+        assert_eq!(spec.credential, CredentialPolicy::Optional);
+        assert_eq!(
+            discovery_url(&config, spec.adapter).unwrap().as_str(),
+            "https://api.infercom.ai/v1/models"
+        );
+        let _home = TestHome::new("infercom-static-catalog");
+        config.auth_requirement = AuthRequirement::Required;
+        config.id = "infercom-instance".into();
+        config.name = "Infercom".into();
+        let seeded = execute_provider_discovery(ModelDiscoveryInput { provider: config }).unwrap();
+        assert_eq!(seeded.len(), 3);
+        assert_eq!(seeded[0].id, "gpt-oss-120b");
+        assert_eq!(seeded[2].id, "MiniMax-M3.1-Flash");
     }
 
     #[test]

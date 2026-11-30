@@ -1021,6 +1021,18 @@ pub(super) fn builtin_provider_additional_endpoints(id: &str) -> &'static [Model
                 base_url: "https://api.arena.ai",
             },
         ],
+        // Chat Completions and Responses share the /v1 base. The Anthropic
+        // client appends /v1/messages, so Messages stays on the origin.
+        "infercom" => &[
+            ModelProviderEndpointView {
+                protocol: OpenaiResponses,
+                base_url: "https://api.infercom.ai/v1",
+            },
+            ModelProviderEndpointView {
+                protocol: AnthropicMessages,
+                base_url: "https://api.infercom.ai",
+            },
+        ],
         _ => &[],
     }
 }
@@ -2266,6 +2278,13 @@ pub(super) const MODEL_PROVIDERS: &[ModelProviderView] = &[
         default_base_url: Some("https://eve-chat.chat/api/v1"),
         default_protocol: ModelProtocol::OpenaiCompletions,
         category: "official",
+    },
+    ModelProviderView {
+        id: "infercom",
+        name: "Infercom",
+        default_base_url: Some("https://api.infercom.ai/v1"),
+        default_protocol: ModelProtocol::OpenaiCompletions,
+        category: "gateway",
     },
     ModelProviderView {
         id: "azure-openai",

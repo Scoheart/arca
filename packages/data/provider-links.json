@@ -1748,5 +1748,12 @@
       "url": "https://eve.philab.esa.int/chat/",
       "kind": "console"
     }
+  },
+  "infercom": {
+    "docs_url": "https://docs.infercom.ai/en/get-started/api-keys-urls",
+    "portal": {
+      "url": "https://cloud.infercom.ai/apis",
+      "kind": "api-key"
+    }
   }
 }
