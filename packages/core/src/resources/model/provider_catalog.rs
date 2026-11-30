@@ -621,6 +621,9 @@ pub fn infer_provider(base_url: &str) -> String {
         "api.ai.sakura.ad.jp" => "sakura-ai-engine",
         // Arena API. platform.arena.ai and arena.ai are the console and chat site.
         "api.arena.ai" => "arena-api",
+        // Hanzo chat and Responses. docs.hanzo.ai, hanzo.ai, chat.hanzo.ai,
+        // and platform.hanzo.ai are the docs, site, chat app, and console.
+        "api.hanzo.ai" => "hanzo",
         "api.sambanova.ai" => "sambanova",
         "api.gmi-serving.com" => "gmi-cloud",
         "api.perplexity.ai" => "perplexity",

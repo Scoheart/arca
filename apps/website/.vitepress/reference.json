@@ -4967,6 +4967,21 @@
       }
     },
     {
+      "id": "hanzo",
+      "name": "Hanzo AI",
+      "category": "official",
+      "baseUrl": "https://api.hanzo.ai/v1",
+      "protocols": [
+        "openai-completions",
+        "openai-responses"
+      ],
+      "docs": "https://docs.hanzo.ai/docs/agents/",
+      "portal": {
+        "kind": "api-key",
+        "url": "https://platform.hanzo.ai/api-keys"
+      }
+    },
+    {
       "id": "azure-openai",
       "name": "Azure OpenAI",
       "category": "official",

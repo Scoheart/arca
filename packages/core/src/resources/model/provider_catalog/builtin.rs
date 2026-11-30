@@ -1021,6 +1021,12 @@ pub(super) fn builtin_provider_additional_endpoints(id: &str) -> &'static [Model
                 base_url: "https://api.arena.ai",
             },
         ],
+        // Chat Completions and Responses share this base. Messages is Bearer-only
+        // in the Hanzo OpenAPI page, and Arca sends x-api-key, so it is not stored.
+        "hanzo" => &[ModelProviderEndpointView {
+            protocol: OpenaiResponses,
+            base_url: "https://api.hanzo.ai/v1",
+        }],
         _ => &[],
     }
 }
@@ -2264,6 +2270,13 @@ pub(super) const MODEL_PROVIDERS: &[ModelProviderView] = &[
         id: "esa-eve",
         name: "ESA EVE",
         default_base_url: Some("https://eve-chat.chat/api/v1"),
+        default_protocol: ModelProtocol::OpenaiCompletions,
+        category: "official",
+    },
+    ModelProviderView {
+        id: "hanzo",
+        name: "Hanzo AI",
+        default_base_url: Some("https://api.hanzo.ai/v1"),
         default_protocol: ModelProtocol::OpenaiCompletions,
         category: "official",
     },

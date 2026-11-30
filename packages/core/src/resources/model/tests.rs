@@ -1846,6 +1846,24 @@ fn infers_regions_full_requests_and_distinct_coding_plans_without_guessing_auth(
         ("https://platform.arena.ai/dashboard/keys", "custom"),
         ("https://arena.ai/", "custom"),
         ("https://api.arena.ai.evil.test/v1", "custom"),
+        ("https://api.hanzo.ai/v1", "hanzo"),
+        ("https://api.hanzo.ai/v1/", "hanzo"),
+        ("https://api.hanzo.ai/v1/chat/completions", "hanzo"),
+        ("https://api.hanzo.ai/v1/responses", "hanzo"),
+        ("https://api.hanzo.ai/v1/messages", "hanzo"),
+        ("https://api.hanzo.ai/v1/models", "hanzo"),
+        ("https://api.hanzo.ai/v1/decisions", "hanzo"),
+        ("https://api.hanzo.ai", "hanzo"),
+        ("https://api.hanzo.ai/", "hanzo"),
+        ("https://docs.hanzo.ai/docs/agents/", "custom"),
+        ("https://hanzo.ai/pricing", "custom"),
+        ("https://hanzo.ai/press", "custom"),
+        ("https://www.hanzo.ai/", "custom"),
+        ("https://chat.hanzo.ai/", "custom"),
+        ("https://platform.hanzo.ai/api-keys", "custom"),
+        ("https://console.hanzo.ai/", "custom"),
+        ("https://api.hanzo.com/v1", "custom"),
+        ("https://api.hanzo.ai.evil.test/v1", "custom"),
     ] {
         assert_eq!(infer_provider(url), expected, "{url}");
     }
@@ -6571,4 +6589,83 @@ fn openference_horde_sakura_and_arena_templates_match_reviewed_connections() {
             (AnthropicMessages, "https://api.arena.ai"),
         ]
     );
+}
+
+#[test]
+fn hanzo_template_matches_the_official_api() {
+    use ModelProtocol::{OpenaiCompletions, OpenaiResponses};
+
+    let provider = list_providers()
+        .iter()
+        .find(|provider| provider.id == "hanzo")
+        .unwrap();
+    let serialized = serde_json::to_value(provider).unwrap();
+    assert_eq!(provider.name, "Hanzo AI");
+    assert_eq!(provider.default_protocol, OpenaiCompletions);
+    assert_eq!(provider.category, "official");
+    assert_eq!(provider.default_base_url, Some("https://api.hanzo.ai/v1"));
+    assert_eq!(serialized["base_url"], "https://api.hanzo.ai/v1");
+    assert_eq!(
+        serialized["protocols"]["openai-completions"]["endpoint_path"],
+        "/chat/completions"
+    );
+    assert_eq!(
+        serialized["protocols"]["openai-responses"]["endpoint_path"],
+        "/responses"
+    );
+    assert_eq!(
+        full_request_url(
+            serialized["base_url"].as_str().unwrap(),
+            serialized["protocols"]["openai-completions"]["endpoint_path"]
+                .as_str()
+                .unwrap(),
+        )
+        .unwrap(),
+        "https://api.hanzo.ai/v1/chat/completions"
+    );
+    assert_eq!(
+        full_request_url(
+            serialized["base_url"].as_str().unwrap(),
+            serialized["protocols"]["openai-responses"]["endpoint_path"]
+                .as_str()
+                .unwrap(),
+        )
+        .unwrap(),
+        "https://api.hanzo.ai/v1/responses"
+    );
+    assert!(serialized["protocols"].get("anthropic-messages").is_none());
+    assert!(serialized["protocols"].get("gemini-generate-content").is_none());
+    let extras = provider_additional_endpoints("hanzo");
+    assert_eq!(
+        extras
+            .iter()
+            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url))
+            .collect::<Vec<_>>(),
+        vec![(OpenaiResponses, "https://api.hanzo.ai/v1")]
+    );
+    assert_eq!(serialized["model_discovery_supported"], true);
+    assert_eq!(serialized["docs_url"], "https://docs.hanzo.ai/docs/agents/");
+    assert_eq!(serialized["portal"]["url"], "https://platform.hanzo.ai/api-keys");
+    assert_eq!(serialized["portal"]["kind"], "api-key");
+    for (url, expected) in [
+        ("https://api.hanzo.ai/v1", "hanzo"),
+        ("https://api.hanzo.ai/v1/", "hanzo"),
+        ("https://api.hanzo.ai/v1/chat/completions", "hanzo"),
+        ("https://api.hanzo.ai/v1/responses", "hanzo"),
+        ("https://api.hanzo.ai/v1/messages", "hanzo"),
+        ("https://api.hanzo.ai/v1/models", "hanzo"),
+        ("https://api.hanzo.ai/v1/decisions", "hanzo"),
+        ("https://api.hanzo.ai", "hanzo"),
+        ("https://api.hanzo.ai/", "hanzo"),
+        ("https://docs.hanzo.ai/docs/agents/", "custom"),
+        ("https://hanzo.ai/", "custom"),
+        ("https://www.hanzo.ai/", "custom"),
+        ("https://chat.hanzo.ai/", "custom"),
+        ("https://platform.hanzo.ai/api-keys", "custom"),
+        ("https://console.hanzo.ai/", "custom"),
+        ("https://api.hanzo.com/v1", "custom"),
+        ("https://api.hanzo.ai.evil.test/v1", "custom"),
+    ] {
+        assert_eq!(infer_provider(url), expected, "{url}");
+    }
 }
