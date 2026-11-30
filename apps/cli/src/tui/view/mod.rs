@@ -160,7 +160,6 @@ fn footer_hints(model: &Model) -> &'static [(&'static str, &'static str)] {
             ("d", "删除"),
             ("s", "订阅"),
             ("l", "导入"),
-            ("o", "加载内置"),
             ("?", "帮助"),
             ("q", "退出"),
         ],

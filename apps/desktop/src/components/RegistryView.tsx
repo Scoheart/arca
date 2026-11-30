@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { InstallState } from "../hooks/useInstallState";
 import type { ConsumptionState } from "../hooks/useConsumptionState";
 import type { McpCatalogCategory, McpIconPreference, RegistryEntry, RegistryOrigin, CatalogItem, ResourceNavigationIntent } from "../lib/types";
-import { keyOf, resolveMcpTags, transportOf } from "../lib/mcp";
+import { catalogCopyId, keyOf, resolveMcpTags, transportOf } from "../lib/mcp";
 import { assetIdentity, observedAgentIndex } from "../lib/consumption";
 import { exportEffectiveDialog } from "../lib/api";
 import { useMcpIconPreferences } from "../hooks/useMcpIconPreferences";
@@ -12,7 +12,8 @@ import { useMcpTags } from "../hooks/useMcpTags";
 import { formatError } from "../lib/format";
 import { redactSensitiveConfig } from "../lib/resourceWorkspace";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { McpCategoryIcon, McpSidebar, McpSourcesDialog, type McpTagSummary } from "./McpSidebar";
+import { McpCategoryIcon, McpSidebar, McpSourcesDialog } from "./McpSidebar";
+import { FormSelect } from "./FormSelect";
 import { AgentGlyph, agentName } from "./brandIcons";
 import {
   CopyIcon,
@@ -153,7 +154,6 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
   const [selectedCategory, setSelectedCategory] = useState<McpCatalogCategory | null>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [managingSources, setManagingSources] = useState(false);
-  const [loadingBuiltin, setLoadingBuiltin] = useState(false);
   const [detail, setDetail] = useState<CatalogItem | null>(null);
   const [editingDetail, setEditingDetail] = useState(false);
   const [iconPickerEntry, setIconPickerEntry] = useState<RegistryEntry | null>(null);
@@ -171,8 +171,8 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
     observedAgents.get(assetIdentity({ domain: "mcp", key })) ?? [], [observedAgents]);
 
   const sourceName = useCallback(
-    (id: string) => sources.find((s) => s.id === id)?.name ?? id,
-    [sources]
+    (id: string) => id === "builtin" ? t("mcpLibrary.builtin") : sources.find((s) => s.id === id)?.name ?? id,
+    [sources, t]
   );
 
   // For each composite key, the origin of the in-effect (winning) copy — used to
@@ -185,23 +185,29 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
     return m;
   }, [catalog]);
 
-  const groups = useMemo(() => {
-    const next: Record<McpCatalogCategory, CatalogItem[]> = { builtin: [], custom: [] };
-    for (const item of catalog) next[item.category].push(item);
-    return next;
+  const sortedCatalog = useMemo(() => {
+    const collator = new Intl.Collator(undefined, { sensitivity: "base" });
+    return [...catalog].sort((a, b) =>
+      collator.compare(a.entry.name, b.entry.name) ||
+      transportOf(a.entry).localeCompare(transportOf(b.entry)) ||
+      Number(b.in_effect) - Number(a.in_effect),
+    );
   }, [catalog]);
-  const category = selectedCategory ?? (groups.custom.length ? "custom" : "builtin");
-  const categoryItems = groups[category];
-  const hasBuiltinSource = sources.some((source) => source.category === "builtin");
+  const groups = useMemo(() => {
+    const grouped: Record<McpCatalogCategory, CatalogItem[]> = { builtin: [], custom: [] };
+    for (const item of sortedCatalog) grouped[item.category].push(item);
+    return grouped;
+  }, [sortedCatalog]);
+  const categoryItems = selectedCategory === null ? sortedCatalog : groups[selectedCategory];
 
   const { tagSummary, availableTags } = useMemo(() => {
-    const categoryTags = new Map<string, McpTagSummary>();
+    const categoryTags = new Map<string, { name: string; count: number }>();
     const allTags = new Map<string, string>();
     for (const item of catalog) {
       for (const tag of resolveMcpTags(item.entry, mcpTags.tagsByKey)) {
         const folded = tag.toLowerCase();
         if (!allTags.has(folded)) allTags.set(folded, tag);
-        if (item.category !== category) continue;
+        if (selectedCategory !== null && item.category !== selectedCategory) continue;
         const existing = categoryTags.get(folded);
         if (existing) existing.count += 1;
         else categoryTags.set(folded, { name: tag, count: 1 });
@@ -212,33 +218,23 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
       tagSummary: [...categoryTags.values()].sort((a, b) => collator.compare(a.name, b.name)),
       availableTags: [...allTags.values()].sort(collator.compare),
     };
-  }, [catalog, category, mcpTags.tagsByKey]);
+  }, [catalog, selectedCategory, mcpTags.tagsByKey]);
 
   const activeTagSummary = useMemo(
-    () => selectedTag === null
-      ? undefined
-      : tagSummary.find((item) => item.name.toLowerCase() === selectedTag.toLowerCase()),
+    () => tagSummary.find((item) => item.name.toLowerCase() === selectedTag),
     [tagSummary, selectedTag],
   );
 
   const searchIndex = useMemo(() => {
-    const collator = new Intl.Collator(undefined, { sensitivity: "base" });
-    const tagNeedle = selectedTag?.toLowerCase();
-    // Alphabetical by name, then transport; in-effect copy first within a group.
-    return [...categoryItems].sort(
-      (a, b) =>
-        collator.compare(a.entry.name, b.entry.name) ||
-        transportOf(a.entry).localeCompare(transportOf(b.entry)) ||
-        Number(b.in_effect) - Number(a.in_effect)
-    ).map((item) => {
+    return categoryItems.map((item) => {
       const tags = resolveMcpTags(item.entry, mcpTags.tagsByKey);
       return {
         item,
-        matchesTag: tagNeedle === undefined || tags.some((tag) => tag.toLowerCase() === tagNeedle),
+        tags: tags.map((tag) => tag.toLowerCase()),
         text: `${item.entry.name}\n${item.entry.description}\n${tags.join("\n")}`.toLowerCase(),
       };
     });
-  }, [categoryItems, mcpTags.tagsByKey, selectedTag]);
+  }, [categoryItems, mcpTags.tagsByKey]);
 
   // Every catalog copy can be edited. Source-owned edits are materialized as a
   // manual override by the central lifecycle planner; deletion remains limited
@@ -263,17 +259,19 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
 
   const filtered = useMemo(() => {
     const needle = deferredQuery.trim().toLowerCase();
-    return searchIndex.filter((row) => row.matchesTag && (!needle || row.text.includes(needle))).map((row) => row.item);
-  }, [deferredQuery, searchIndex]);
+    return searchIndex.filter((row) => (selectedTag === null || row.tags.includes(selectedTag)) &&
+      (!needle || row.text.includes(needle))).map((row) => row.item);
+  }, [deferredQuery, searchIndex, selectedTag]);
+  const selectedId = detail ? catalogCopyId(detail.entry) : null;
   const cards = useMemo(() => filtered.map((item) => {
     const assetKey = keyOf(item.entry);
     return (
-      <div role="listitem" key={`${assetKey}@${item.entry.origin?.source ?? item.entry.origin?.kind ?? ""}`} className="arca-model-card arca-mcp-card">
+      <div role="listitem" key={catalogCopyId(item.entry)} className="arca-model-card arca-mcp-card">
         <RegistryCard
           item={item}
           tags={resolveMcpTags(item.entry, mcpTags.tagsByKey)}
           iconPreference={mcpIcons.preferences[assetKey]}
-          selected={detail === item}
+          selected={selectedId === catalogCopyId(item.entry)}
           installedAgents={agentsForServer(assetKey)}
           sourceName={sourceName}
           onOpen={() => { setEditingDetail(false); setDetail(item); }}
@@ -282,7 +280,7 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
         />
       </div>
     );
-  }), [filtered, mcpTags.tagsByKey, mcpIcons.preferences, detail, agentsForServer, sourceName, consumptionState, deletable, deleteEntry]);
+  }), [filtered, mcpTags.tagsByKey, mcpIcons.preferences, selectedId, agentsForServer, sourceName, consumptionState, deletable, deleteEntry]);
 
   useEffect(() => {
     if (!intent || state.loading || lastConsumedIntentId.current === intent.id) return;
@@ -314,11 +312,8 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
   }, [catalog, intent, onCreate, onIntentConsumed, state.loading, toast]);
 
   useEffect(() => {
-    if (!selectedTag || state.loading) return;
-    if (!tagSummary.some((item) => item.name.toLowerCase() === selectedTag.toLowerCase())) {
-      setSelectedTag(null);
-    }
-  }, [selectedTag, state.loading, tagSummary]);
+    if (selectedTag !== null && !activeTagSummary && !state.loading) setSelectedTag(null);
+  }, [selectedTag, state.loading, activeTagSummary]);
 
   const changeQuery = (value: string) => {
     setDetail(null);
@@ -326,17 +321,17 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
     setQ(value);
   };
 
-  const changeCategory = (next: McpCatalogCategory) => {
+  const changeCategory = (next: McpCatalogCategory | null) => {
     setDetail(null);
     setEditingDetail(false);
     setSelectedTag(null);
     setSelectedCategory(next);
   };
 
-  const changeTag = (tag: string | null) => {
+  const changeTag = (tag: string) => {
     setDetail(null);
     setEditingDetail(false);
-    setSelectedTag(tag);
+    setSelectedTag(tag || null);
   };
 
   const closeDetail = useCallback(() => {
@@ -346,11 +341,9 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
 
   useEffect(() => {
     if (!detail || state.loading || state.registryError) return;
-    const stillExists = catalog.some((item) => keyOf(item.entry) === keyOf(detail.entry)
-      && item.entry.origin?.kind === detail.entry.origin?.kind
-      && item.entry.origin?.source === detail.entry.origin?.source);
+    const stillExists = catalog.some((item) => catalogCopyId(item.entry) === selectedId);
     if (!stillExists) closeDetail();
-  }, [catalog, detail, state.loading, state.registryError, closeDetail]);
+  }, [catalog, detail, selectedId, state.loading, state.registryError, closeDetail]);
 
   const copyConfig = useCallback(
     (entry: RegistryEntry) => {
@@ -373,18 +366,6 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
     }
   }, [entries.length, toast]);
 
-  const loadBuiltin = async () => {
-    setLoadingBuiltin(true);
-    try {
-      const source = await state.addBuiltinSource();
-      toast.show({ kind: "success", msg: t("mcpLibrary.builtinLoaded", { count: source.server_count }) });
-    } catch (error) {
-      toast.show({ kind: "error", msg: t("mcpLibrary.builtinLoadFailed"), details: error });
-    } finally {
-      setLoadingBuiltin(false);
-    }
-  };
-
   const reviewingMcpDeletion = !editingDetail && !suppressOperationReview
     && consumptionState?.plan?.kind === "delete-asset"
     && consumptionState.plan.domain_plan.domain === "mcp";
@@ -394,28 +375,26 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
       <ResourceWorkspace
       overview={
         <ResourceOverview
-          title={activeTagSummary?.name ?? t(`mcpLibrary.${category}`)}
+          title={t(selectedCategory === null ? "mcpLibrary.allMCPs" : `mcpLibrary.${selectedCategory}MCPs`)}
           description={
-            selectedTag !== null
-              ? t("mcpTags.filterDescription", { tag: activeTagSummary?.name ?? selectedTag })
-              : t(category === "builtin" ? "mcpLibrary.builtinDescription" : "mcpLibrary.customDescription")
+            t(selectedCategory === null ? "mcpLibrary.description"
+              : selectedCategory === "builtin" ? "mcpLibrary.builtinDescription" : "mcpLibrary.customDescription")
           }
-          icon={
-            selectedTag !== null
-              ? <TagIcon className="w-6 h-6" />
-              : <McpCategoryIcon category={category} className="w-6 h-6" />
-          }
+          icon={<McpCategoryIcon category={selectedCategory} className="w-6 h-6" />}
         />
       }
       sidebar={
         <McpSidebar
-          category={category}
-          counts={{ builtin: groups.builtin.length, custom: groups.custom.length }}
-          selectedTag={selectedTag}
-          tags={tagSummary}
+          category={selectedCategory}
+          groups={groups}
+          selectedId={selectedId}
+          iconPreferences={mcpIcons.preferences}
           onSelectCategory={changeCategory}
-          onSelectTag={changeTag}
-          onManageTags={(initialTag) => setTagManagerState({ open: true, initialTag: initialTag ?? null })}
+          onSelectEntry={(item) => {
+            changeCategory(item.category);
+            setQ("");
+            setDetail(item);
+          }}
           onCreate={() => {
             changeCategory("custom");
             onCreate();
@@ -436,10 +415,25 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
       }
       query={q}
       onQueryChange={changeQuery}
-      searchPlaceholder={
-        selectedTag !== null
-          ? t("mcpTags.searchInTag", { tag: activeTagSummary?.name ?? selectedTag })
-          : t("mcpLibrary.search")
+      searchPlaceholder={t("mcpLibrary.search")}
+      searchControls={
+        <div className="arca-mcp-tag-filter">
+          <FormSelect
+            ariaLabel={t("mcpLibrary.filterByTag")}
+            title={activeTagSummary?.name ?? t("mcpLibrary.allTags")}
+            value={activeTagSummary ? selectedTag ?? "" : ""}
+            disabled={tagSummary.length === 0}
+            options={[
+              { value: "", label: t("mcpLibrary.allTags") },
+              ...tagSummary.map(({ name, count }) => ({ value: name.toLowerCase(), label: `${name} · ${count}` })),
+            ]}
+            onChange={changeTag}
+          />
+          <IconButton title={t("desktop.sourcesSidebar.manageTags")}
+            onClick={() => setTagManagerState({ open: true, initialTag: activeTagSummary?.name ?? null })}>
+            <TagIcon className="w-4 h-4" />
+          </IconButton>
+        </div>
       }
       listLabel="MCPs"
       resultCount={filtered.length}
@@ -557,24 +551,15 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
       ) : categoryItems.length === 0 ? (
         <ResourceState
           kind="empty"
-          icon={<McpCategoryIcon category={category} className="w-6 h-6" />}
-          title={t(category === "builtin" ? "mcpLibrary.emptyBuiltin" : "mcpLibrary.emptyCustom")}
-          detail={category === "custom" ? t("mcpLibrary.customEmptyHint") : undefined}
-          action={category === "builtin" && (
-            hasBuiltinSource ? (
-              <button type="button" className="btn-secondary" onClick={() => setManagingSources(true)}>
-                {t("mcpLibrary.manageSources")}
-              </button>
-            ) : (
-              <button type="button" className="btn-primary" disabled={loadingBuiltin}
-                onClick={() => void loadBuiltin()}>{t("mcpLibrary.loadBuiltin")}</button>
-            )
-          )}
+          icon={<McpCategoryIcon category={selectedCategory} className="w-6 h-6" />}
+          title={t(selectedCategory === null ? "mcpLibrary.empty"
+            : selectedCategory === "builtin" ? "mcpLibrary.emptyBuiltin" : "mcpLibrary.emptyCustom")}
+          detail={selectedCategory === "custom" ? t("mcpLibrary.customEmptyHint") : undefined}
         />
       ) : filtered.length === 0 ? (
         <ResourceState
           kind="no-match"
-          icon={<McpCategoryIcon category={category} className="w-6 h-6" />}
+          icon={<McpCategoryIcon category={selectedCategory} className="w-6 h-6" />}
           title={t("mcpLibrary.noMatches")}
           detail={t("mcpLibrary.noMatchesHint")}
           action={

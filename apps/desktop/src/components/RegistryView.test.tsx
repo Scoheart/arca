@@ -112,7 +112,7 @@ it("renders only the selected category and keeps source management separate", as
 
   const list = screen.getByRole("list", { name: "MCP 资产" });
   expect(list).toHaveClass("arca-asset-list", "arca-mcp-list");
-  expect(within(list).getAllByRole("listitem")).toHaveLength(1);
+  expect(within(list).getAllByRole("listitem")).toHaveLength(2);
   expect(within(list).getByText("HTTP")).toBeVisible();
   expect(screen.queryByRole("button", { name: "粘贴配置" })).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "导出生效配置" })).toBeVisible();
@@ -121,7 +121,10 @@ it("renders only the selected category and keeps source management separate", as
   expect(screen.getByRole("separator", { name: "调整侧边栏宽度" })).toBeVisible();
   expect(screen.queryByRole("button", { name: "添加订阅" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "导入配置" })).not.toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /自定义.*1/ })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: /全部 MCPs.*2/ })).toHaveAttribute("aria-pressed", "true");
+  const sidebar = screen.getByRole("complementary");
+  expect(within(sidebar).getByRole("button", { name: "brave-search" })).toBeVisible();
+  expect(within(sidebar).getByRole("button", { name: "filesystem-old" })).toBeVisible();
   expect(screen.queryByRole("button", { name: /^Arca 精选/ })).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "管理来源" }));
   const sources = screen.getByRole("dialog", { name: "管理来源" });
@@ -140,7 +143,7 @@ it("renders only the selected category and keeps source management separate", as
   await user.click(screen.getByRole("button", { name: "清除筛选" }));
   expect(screen.getByRole("button", { name: /^打开 MCP brave-search 详情 ·/ })).toBeVisible();
   expect(screen.queryByRole("button", { name: /^打开 MCP filesystem-old 详情 ·/ })).not.toBeInTheDocument();
-  await user.click(screen.getByRole("button", { name: /^打开 MCP brave-search 详情 ·/ }));
+  await user.click(within(sidebar).getByRole("button", { name: "brave-search" }));
   const inspector = await screen.findByRole("dialog", { name: "资源详情" });
   expect(within(inspector).getByText("Web search")).toBeVisible();
   expect(within(inspector).getByText("https://mcp.example.test/search")).toBeVisible();
@@ -196,8 +199,8 @@ it("keeps MCP workspace actions visible through loading, error retry, and empty 
       <RegistryView state={registryState()} onCreate={vi.fn()} />
     </ToastProvider>,
   );
-  expect(screen.getByText("暂无内置 MCP")).toBeVisible();
-  expect(screen.getByRole("button", { name: "加载内置 MCP" })).toBeVisible();
+  expect(screen.getByText("暂无 MCP")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "加载内置 MCP" })).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: /自定义.*0/ }));
   expect(screen.getByText("暂无自定义 MCP")).toBeVisible();
   expect(screen.getByText("添加订阅、导入配置或新建 MCP")).toBeVisible();
@@ -223,8 +226,8 @@ it("routes deletion through the central lifecycle planner", () => {
 });
 
 it("uses catalog categories for filtering the MCP list", () => {
-  expect(source).toMatch(/<McpSidebar[\s\S]*category=\{category\}/);
-  expect(source).toMatch(/next\[item.category\].push\(item\)/);
+  expect(source).toMatch(/<McpSidebar[\s\S]*category=\{selectedCategory\}/);
+  expect(source).toMatch(/grouped\[item.category\].push\(item\)/);
   expect(source).not.toMatch(/<ResourceTabs|statusFilter|statusCounts|MCP 状态/);
 });
 
@@ -309,25 +312,25 @@ it("filters the selected category by tag and updates MCP tags", async () => {
     </ToastProvider>,
   );
 
-  // Only the two asset categories are used for primary navigation.
+  // The two groups list assets. Tags live next to the search field.
   const sidebar = document.querySelector(".arca-workspace-sidebar") as HTMLElement;
   expect(within(sidebar).getByRole("button", { name: /内置.*0/ })).toBeVisible();
   expect(within(sidebar).getByRole("button", { name: /自定义.*2/ })).toBeVisible();
   expect(within(sidebar).queryByRole("button", { name: /手动添加/ })).not.toBeInTheDocument();
   expect(within(sidebar).queryByRole("button", { name: /自动探索/ })).not.toBeInTheDocument();
 
-  // Sidebar renders each tag as its own clickable classification tab.
-  const searchTab = await screen.findByRole("button", { name: /搜索.*1/ });
-  expect(searchTab).toBeVisible();
-  expect(screen.getByRole("button", { name: /常用.*1/ })).toBeVisible();
-  expect(screen.getByRole("button", { name: /docs.*1/ })).toBeVisible();
-
-  // Clicking a tag tab filters the workspace to matching MCP cards.
-  await user.click(searchTab);
-  expect(screen.getByRole("heading", { name: "搜索" })).toBeVisible();
+  const tagFilter = await screen.findByRole("combobox", { name: "按标签筛选" });
+  expect(within(sidebar).queryByRole("combobox")).not.toBeInTheDocument();
+  await user.click(tagFilter);
+  expect(screen.getByRole("option", { name: "常用 · 1" })).toBeVisible();
+  expect(screen.getByRole("option", { name: "docs · 1" })).toBeVisible();
+  await user.click(screen.getByRole("option", { name: "搜索 · 1" }));
   expect(screen.getByRole("button", { name: /^打开 MCP exa 详情/ })).toBeVisible();
   expect(screen.queryByRole("button", { name: /^打开 MCP context7 详情/ })).not.toBeInTheDocument();
 
+  await user.type(screen.getByPlaceholderText("搜索 MCPs"), "context7");
+  expect(await screen.findByText("没有匹配项")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "清除筛选" }));
   await user.click(screen.getByRole("button", { name: /自定义.*2/ }));
   expect(screen.getByRole("button", { name: /^打开 MCP context7 详情/ })).toBeVisible();
 
@@ -345,7 +348,7 @@ it("filters the selected category by tag and updates MCP tags", async () => {
   ));
 
   // Tag manager modal supports creating a new tag and batch-assigning MCPs.
-  await user.click(screen.getByRole("button", { name: "新建或管理标签" }));
+  await user.click(screen.getByRole("button", { name: "管理标签" }));
   const manager = screen.getByRole("dialog", { name: "标签分类管理" });
   await user.type(within(manager).getByPlaceholderText("例如 工作、搜索、本地工具"), "工具");
   await user.click(within(manager).getByRole("button", { name: "全选当前" }));

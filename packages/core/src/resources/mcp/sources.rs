@@ -3,7 +3,7 @@
 //! A source's servers are parsed from a cached copy on disk under
 //! `~/.arca/assets/mcps/sources/<kind>/<id>.<ext>`. This module owns the parse / fetch /
 //! store primitives; the Tauri commands in `commands.rs` orchestrate them.
-//! The built-in collection is opt-in, backed by a local cache or an existing Arca subscription.
+//! Legacy Arca Picks sources can supplement the bundled catalog.
 
 use crate::domain::mcp::McpCatalogCategory;
 use crate::domain::types::{McpConfig, RegistryEntry, RegistryOrigin, SourceDef};
@@ -315,7 +315,7 @@ pub fn host_of(url: &str) -> String {
 // by both front-ends. The desktop's native file-picker command stays desktop-side
 // and calls `add_local` with the chosen path.
 
-use crate::resources::mcp::registry::{builtin_registry, DISCOVERED_ID, MANUAL_ID};
+use crate::resources::mcp::registry::{builtin_registry, project_catalog, DISCOVERED_ID, MANUAL_ID};
 use crate::resources::mcp::scanner::{collapse_home, expand_tilde};
 use crate::settings::{load_settings, load_settings_strict, mutate_settings_checked, Settings};
 use serde::Serialize;
@@ -416,33 +416,19 @@ fn entries_for(
         .unwrap_or_else(|| source_entries(def))
 }
 
-/// Project the effective catalog from an explicit settings/source snapshot.
-/// This mirrors `registry::read_registry` precedence while letting a caller
-/// substitute staged entries for one source.
+/// Project the effective catalog with staged entries substituted for one source.
 fn effective_catalog(
     sources: &[SourceDef],
     replacements: &BTreeMap<String, Vec<RegistryEntry>>,
 ) -> BTreeMap<String, RegistryEntry> {
-    let mut by_key = BTreeMap::new();
-    for def in sources
+    project_catalog(sources
         .iter()
-        .filter(|def| def.enabled && def.id != MANUAL_ID && def.id != DISCOVERED_ID)
-    {
-        for entry in entries_for(def, replacements) {
-            by_key.insert(entry.key(), entry);
-        }
-    }
-    for managed_id in [DISCOVERED_ID, MANUAL_ID] {
-        if let Some(def) = sources
-            .iter()
-            .find(|def| def.enabled && def.id == managed_id)
-        {
-            for entry in entries_for(def, replacements) {
-                by_key.insert(entry.key(), entry);
-            }
-        }
-    }
-    by_key
+        .filter(|def| def.enabled)
+        .map(|def| (def, entries_for(def, replacements))))
+        .into_iter()
+        .filter(|item| item.in_effect)
+        .map(|item| (item.entry.key(), item.entry))
+        .collect()
 }
 
 /// Source administration is not itself a reviewed asset operation. It may
@@ -642,8 +628,7 @@ pub fn add_local(path: String, name: Option<String>) -> Result<SourceView, Strin
     Ok(to_view(def, count))
 }
 
-/// Add the bundled curated collection as an opt-in *local* source (not part of
-/// the default catalog). Serializes the embedded `data/registry.json`.
+/// Register a local snapshot of the bundled catalog for explicit source users.
 pub fn add_official() -> Result<SourceView, String> {
     let _settings_guard = acquire_settings_lock(&settings_file())?;
     if let Some(existing) = load_settings_strict().map_err(|error| error.to_string())?

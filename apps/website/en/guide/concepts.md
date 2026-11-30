@@ -15,7 +15,7 @@ An Agent can use several MCPs and Skills. Native multi-model Agents can retain m
 
 ## MCP sources and precedence
 
-The central MCP catalog has two categories. Built-in includes the configurations shipped with Arca and existing Arca Picks subscriptions. Custom includes manually created or pasted entries, local imports, and other subscriptions. Load the bundled configurations from Built-in and use Manage Sources for subscriptions and imports.
+The central MCP catalog has two categories. Configurations shipped with Arca appear under Built-in by default. Existing Arca Picks sources retain precedence for matching entries. Custom includes manually created or pasted entries, local imports, and other subscriptions. Use Manage Sources for subscriptions and imports, or filter by tag next to the search field.
 
 Manual entries take precedence when the same `name::transport` occurs in several sources. Supported legacy managed discovered entries still participate. Shadowed copies remain visible with their source. Transport identity is `stdio` or `http`, with SSE grouped under HTTP; same-named stdio and HTTP entries are distinct assets.
 

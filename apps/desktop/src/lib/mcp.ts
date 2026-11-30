@@ -47,6 +47,11 @@ export function keyOf(entry: RegistryEntry): string {
   return `${entry.name}::${transportOf(entry)}`;
 }
 
+/** UI identity of one source's copy of a catalog asset. */
+export function catalogCopyId(entry: RegistryEntry): string {
+  return JSON.stringify([keyOf(entry), entry.origin?.kind, entry.origin?.source]);
+}
+
 /** Composite key of an installed (scanned) server. */
 export function installedKey(item: InstalledMcp): string {
   return `${item.name}::${item.transport}`;

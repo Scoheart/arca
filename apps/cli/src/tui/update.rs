@@ -334,14 +334,6 @@ fn sources_key(model: &mut Model, k: KeyEvent) -> Vec<Effect> {
         KeyCode::Char('d') => open_remove_source_confirm(model),
         KeyCode::Char('s') => model.modal = Some(Modal::Subscribe(SubscribeForm::default())),
         KeyCode::Char('l') => model.modal = Some(Modal::AddLocal(LocalForm::default())),
-        KeyCode::Char('o') => {
-            if model.data.sources.iter().any(|source| source.category == McpCatalogCategory::Builtin) {
-                model.status = Some("内置来源已添加，可在此页管理。".into());
-            } else {
-                model.registry_ui.category = McpCatalogCategory::Builtin;
-                return vec![Effect::AddBuiltinSource];
-            }
-        }
         _ => {}
     }
     vec![]

@@ -87,7 +87,7 @@ fn render_catalog(model: &Model, f: &mut Frame, area: Rect) {
                 inner,
                 "目录为空。",
                 &[
-                    "到「来源」加载内置 MCP、订阅或导入配置。",
+                    "到「来源」订阅或导入配置。",
                     "用 arca discover mcp 查看外部配置。",
                 ],
             );

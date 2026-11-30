@@ -31,7 +31,6 @@ use super::message::{LoadedData, Msg};
 pub enum Effect {
     /// Read all caches from core.
     LoadAll,
-    AddBuiltinSource,
     /// Install a catalog entry into the given agents (global scope).
     Install {
         server: String,
@@ -231,10 +230,6 @@ fn run_effect(eff: Effect) -> Msg {
                 installed: scan_installed(None),
             }))
         }
-        Effect::AddBuiltinSource => Msg::Mutated {
-            label: "加载内置 MCP".into(),
-            result: sources::add_official().map(|_| ()),
-        },
         Effect::Install {
             server,
             transport,

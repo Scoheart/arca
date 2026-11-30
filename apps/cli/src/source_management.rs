@@ -27,7 +27,7 @@ pub enum SourceCommand {
         #[arg(long)]
         name: Option<String>,
     },
-    /// Add Arca's built-in curated catalog.
+    /// Register a refreshable local snapshot of Arca's bundled catalog.
     AddBuiltin,
     /// Refresh one subscribed or local source.
     Refresh {

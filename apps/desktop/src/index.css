@@ -830,6 +830,14 @@ body {
   color: var(--text-tertiary); font-size: 10.5px; font-weight: 680; letter-spacing: .04em; text-transform: uppercase;
 }
 .arca-sidebar-section-head > span { flex: 1; }
+.arca-mcp-sidebar-group {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+  padding: 2px 4px; border: 0; border-radius: 5px; background: transparent; color: inherit;
+  font: inherit; letter-spacing: inherit; text-align: left; text-transform: inherit; cursor: pointer;
+}
+.arca-mcp-sidebar-group:hover { background: var(--surface-hover); color: var(--text-primary); }
+.arca-mcp-sidebar-group[aria-pressed="true"],
+.arca-mcp-sidebar-group[aria-pressed="true"] .arca-sidebar-item-count { color: var(--color-blue); }
 .arca-sidebar-section-actions { display: flex; align-items: center; gap: 1px; }
 .arca-sidebar-section-actions .arca-icon-btn { width: 25px; height: 25px; border-radius: 5px; }
 .arca-sidebar-section-list { display: flex; flex-direction: column; gap: 3px; }
@@ -900,7 +908,15 @@ body {
   font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums;
 }
 .arca-workspace-toolbar > .arca-search { flex: 0 1 320px; min-width: 0; height: 32px; margin-left: auto; }
-.arca-workspace-toolbar > .arca-search input { height: 32px; border-radius: 8px; }
+.arca-workspace-search-group {
+  display: flex; flex: 0 1 500px; min-width: 0; align-items: center; gap: 8px; margin-left: auto;
+}
+.arca-workspace-search-group > .arca-search { flex: 1; min-width: 0; height: 32px; }
+.arca-workspace-toolbar .arca-search input { height: 32px; border-radius: 8px; }
+.arca-mcp-tag-filter { display: flex; flex: 0 1 172px; min-width: 112px; align-items: center; gap: 6px; }
+.arca-mcp-tag-filter > .arca-form-select { flex: 1; min-width: 0; }
+.arca-mcp-tag-filter .arca-form-select-trigger { height: 32px; min-height: 32px; padding: 0 9px; border-radius: 8px; }
+.arca-mcp-tag-filter > .arca-icon-btn { flex-shrink: 0; }
 .arca-workspace-toolbar .arca-search-clear { top: 3px; }
 .arca-resource-overview { flex-shrink: 0; min-width: 0; padding: 18px 24px 12px; }
 .arca-resource-overview-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 13px; }

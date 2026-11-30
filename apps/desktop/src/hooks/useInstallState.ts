@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  addBuiltinCollection,
   addLocalSourceDialog,
   subscribeSource,
   importPastedConfig,
@@ -42,7 +41,6 @@ export interface InstallState {
   refreshAgents(): Promise<AgentInfo[]>;
   sources: SourceView[];
   refreshSources(): Promise<SourceView[]>;
-  addBuiltinSource(): Promise<SourceView>;
   subscribe(url: string, name?: string): Promise<SourceView>;
   pickLocalSource(): Promise<SourceView | null>;
   rescanDiscovered(): Promise<void>;
@@ -146,12 +144,6 @@ export function useInstallState({ autoLoad = true }: { autoLoad?: boolean } = {}
     await refreshRegistry();
   }, [refreshRegistry]);
 
-  const addBuiltinSource = useCallback(async () => {
-    const source = await addBuiltinCollection();
-    await afterSourceChange();
-    return source;
-  }, [afterSourceChange]);
-
   const subscribe = useCallback(async (url: string, name?: string) => {
     const source = await subscribeSource(url, name);
     await afterSourceChange();
@@ -208,7 +200,6 @@ export function useInstallState({ autoLoad = true }: { autoLoad?: boolean } = {}
     refreshAgents,
     sources,
     refreshSources,
-    addBuiltinSource,
     subscribe,
     pickLocalSource,
     rescanDiscovered,

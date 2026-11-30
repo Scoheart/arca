@@ -1,53 +1,106 @@
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { InstallState } from "../hooks/useInstallState";
-import type { McpCatalogCategory, SourceView } from "../lib/types";
+import { catalogCopyId, keyOf, transportOf } from "../lib/mcp";
+import type { CatalogItem, McpCatalogCategory, McpIconPreferences, SourceView } from "../lib/types";
 import { DialogShell } from "./DialogShell";
-import { EditIcon, FolderIcon, LayersIcon, PlusIcon, RefreshIcon, TagIcon, TrashIcon } from "./icons";
+import { ChevronDownIcon, FolderIcon, LayersIcon, PlusIcon, RefreshIcon, TrashIcon } from "./icons";
+import { McpAvatar } from "./McpIcon";
+import { ResourceIcon } from "./resourcePresentation";
 import { SidebarItem, SidebarSection, WorkspaceSidebar } from "./ResourceWorkspace";
 import { ReviewDialog } from "./ReviewDialog";
 import { useToast } from "./Toast";
 import { IconButton } from "./ui";
 
-export interface McpTagSummary {
-  name: string;
-  count: number;
+export function McpCategoryIcon({ category, className }: { category: McpCatalogCategory | null; className: string }) {
+  if (category === "builtin") return <LayersIcon className={className} />;
+  if (category === "custom") return <FolderIcon className={className} />;
+  return <ResourceIcon domain="mcp" className={className} />;
 }
 
-export function McpCategoryIcon({ category, className }: { category: McpCatalogCategory; className: string }) {
-  const Icon = category === "builtin" ? LayersIcon : FolderIcon;
-  return <Icon className={className} />;
-}
+const MCP_PREVIEW_SIZE = 5;
+const CATEGORIES = ["custom", "builtin"] as const;
 
-const CATEGORIES = ["builtin", "custom"] as const;
+function McpSidebarGroup({
+  category, items, active, selectedId, iconPreferences, onSelectCategory, onSelectEntry,
+}: {
+  category: McpCatalogCategory;
+  items: CatalogItem[];
+  active: boolean;
+  selectedId: string | null;
+  iconPreferences: McpIconPreferences;
+  onSelectCategory: (category: McpCatalogCategory) => void;
+  onSelectEntry: (item: CatalogItem) => void;
+}) {
+  const { t } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
+  const selected = items.find((item) => catalogCopyId(item.entry) === selectedId);
+  const visible = expanded ? items : items.slice(0, MCP_PREVIEW_SIZE);
+  if (!expanded && selected && !visible.includes(selected)) visible.push(selected);
+  const hiddenCount = items.length - (expanded ? MCP_PREVIEW_SIZE : visible.length);
+  const names = new Map<string, number>();
+  for (const { entry } of items) {
+    const name = entry.name.toLowerCase();
+    names.set(name, (names.get(name) ?? 0) + 1);
+  }
+  const title = t(category === "builtin" ? "mcpLibrary.builtinMCPs" : "mcpLibrary.customMCPs");
+
+  return (
+    <SidebarSection title={(
+      <button type="button" className="arca-mcp-sidebar-group" aria-pressed={active}
+        onClick={() => onSelectCategory(category)}>
+        <span>{title}</span><span className="arca-sidebar-item-count">{items.length}</span>
+      </button>
+    )}>
+      {visible.map((item) => {
+        const { entry } = item;
+        const id = catalogCopyId(entry);
+        const assetKey = keyOf(entry);
+        const label = (names.get(entry.name.toLowerCase()) ?? 0) > 1
+          ? `${entry.name} · ${transportOf(entry).toUpperCase()}`
+          : entry.name;
+        return <SidebarItem key={id} active={selectedId === id} label={label}
+          icon={<McpAvatar assetKey={assetKey} entry={entry} preference={iconPreferences[assetKey]} size={18} />}
+          onClick={() => onSelectEntry(item)} />;
+      })}
+      {hiddenCount > 0 && (
+        <button type="button" className="arca-sidebar-more" aria-expanded={expanded}
+          aria-label={t(expanded ? "mcpLibrary.collapseGroup" : "mcpLibrary.expandGroup", { group: title })}
+          onClick={() => setExpanded((value) => !value)}>
+          <ChevronDownIcon className="arca-sidebar-more-icon" />
+          {expanded ? t("mcpLibrary.showLess") : t("mcpLibrary.showMore", { count: hiddenCount })}
+        </button>
+      )}
+    </SidebarSection>
+  );
+}
 
 export function McpSidebar({
   category,
-  counts,
-  selectedTag,
-  tags,
+  groups,
+  selectedId,
+  iconPreferences,
   onSelectCategory,
-  onSelectTag,
-  onManageTags,
+  onSelectEntry,
   onCreate,
   footer,
 }: {
-  category: McpCatalogCategory;
-  counts: Record<McpCatalogCategory, number>;
-  selectedTag: string | null;
-  tags: McpTagSummary[];
-  onSelectCategory: (category: McpCatalogCategory) => void;
-  onSelectTag: (tag: string | null) => void;
-  onManageTags: (tag: string | null) => void;
+  category: McpCatalogCategory | null;
+  groups: Record<McpCatalogCategory, CatalogItem[]>;
+  selectedId: string | null;
+  iconPreferences: McpIconPreferences;
+  onSelectCategory: (category: McpCatalogCategory | null) => void;
+  onSelectEntry: (item: CatalogItem) => void;
   onCreate: () => void;
   footer: ReactNode;
 }) {
   const { t } = useTranslation();
+  const count = groups.builtin.length + groups.custom.length;
 
   return (
     <WorkspaceSidebar
       title="MCPs"
-      count={counts.builtin + counts.custom}
+      count={count}
       footer={footer}
       actions={
         <button className="btn-primary" type="button" onClick={onCreate}>
@@ -56,50 +109,16 @@ export function McpSidebar({
         </button>
       }
     >
-      <SidebarSection title={t("mcpLibrary.categories")}>
-        {CATEGORIES.map((item) => (
-          <SidebarItem
-            key={item}
-            active={item === category}
-            icon={<McpCategoryIcon category={item} className="w-3.5 h-3.5" />}
-            label={t(`mcpLibrary.${item}`)}
-            count={counts[item]}
-            onClick={() => onSelectCategory(item)}
-          />
-        ))}
+      <SidebarSection title={t("mcpLibrary.library")}>
+        <SidebarItem active={category === null && !selectedId}
+          icon={<McpCategoryIcon category={null} className="w-3.5 h-3.5" />}
+          label={t("mcpLibrary.allMCPs")} count={count} onClick={() => onSelectCategory(null)} />
       </SidebarSection>
-      <SidebarSection
-        title={t("desktop.sourcesSidebar.tags")}
-        actions={
-          <IconButton title={t("desktop.sourcesSidebar.createTag")} onClick={() => onManageTags(null)}>
-            <PlusIcon className="w-3.5 h-3.5" />
-          </IconButton>
-        }
-      >
-        {tags.length === 0 ? (
-          <div className="arca-sidebar-empty">{t("desktop.sourcesSidebar.noTags")}</div>
-        ) : tags.map((tag) => {
-          const active = selectedTag?.toLowerCase() === tag.name.toLowerCase();
-          return (
-            <SidebarItem
-              key={tag.name}
-              active={active}
-              icon={<TagIcon className="w-3.5 h-3.5" />}
-              label={tag.name}
-              count={tag.count}
-              onClick={() => onSelectTag(active ? null : tag.name)}
-              actions={
-                <IconButton
-                  title={t("desktop.sourcesSidebar.editTag", { value0: tag.name })}
-                  onClick={() => onManageTags(tag.name)}
-                >
-                  <EditIcon className="w-3.5 h-3.5" />
-                </IconButton>
-              }
-            />
-          );
-        })}
-      </SidebarSection>
+      {CATEGORIES.map((group) => (
+        <McpSidebarGroup key={group} category={group} items={groups[group]} active={category === group}
+          selectedId={selectedId} iconPreferences={iconPreferences}
+          onSelectCategory={onSelectCategory} onSelectEntry={onSelectEntry} />
+      ))}
     </WorkspaceSidebar>
   );
 }

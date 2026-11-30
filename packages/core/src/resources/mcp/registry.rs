@@ -9,9 +9,9 @@ use crate::settings::{load_settings, load_settings_strict, mutate_settings, Sett
 use serde::Serialize;
 use std::fs;
 use std::path::Path;
+use std::sync::OnceLock;
 
-/// Arca's bundled MCP collection. The source becomes active through an
-/// explicit `sources::add_official` operation.
+/// Arca's bundled MCP collection, available directly from the executable.
 const BUILTIN_JSON: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../data/registry.json"
@@ -22,7 +22,10 @@ fn mutation_lock() -> std::io::Result<SettingsLock> {
 }
 
 pub fn builtin_registry() -> Vec<RegistryEntry> {
-    serde_json::from_str(BUILTIN_JSON).expect("registry.json must be valid")
+    static ENTRIES: OnceLock<Vec<RegistryEntry>> = OnceLock::new();
+    ENTRIES
+        .get_or_init(|| serde_json::from_str(BUILTIN_JSON).expect("registry.json must be valid"))
+        .clone()
 }
 
 /// Ids of the two **managed** local sources. Manually-created and auto-discovered
@@ -138,49 +141,51 @@ fn categorized(
     entries.into_iter().map(move |entry| (entry, category))
 }
 
-/// Every copy of every entry from all enabled sources, concatenated in
-/// precedence order (low→high), **without** deduping:
-///   external sources (subscribed remote + added local, in list order)
-///     < discovered (auto-detected)
-///     < manual (the user's own edits win over everything).
-/// The last copy of a given composite key in this order is the one that "wins"
-/// in `read_registry`. Each entry carries its own `origin`.
-fn enabled_source_entries_in_order_for(defs: &[SourceDef]) -> Vec<SourceEntry> {
-    let mut out = Vec::new();
-    // 1. external sources (everything that isn't a managed source), in order.
-    for def in defs
-        .iter()
-        .filter(|d| d.enabled && d.id != MANUAL_ID && d.id != DISCOVERED_ID)
-    {
-        out.extend(categorized(source_entries(def), catalog_category(def)));
+/// Assemble the same catalog for read and mutation planning. The bundled
+/// catalog is the lowest layer, followed by enabled sources in registration
+/// order, then discoveries and manual entries.
+pub(super) fn project_catalog<'a>(
+    sources: impl IntoIterator<Item = (&'a SourceDef, Vec<RegistryEntry>)>,
+) -> Vec<CatalogItem> {
+    let mut bundled = builtin_registry();
+    for entry in &mut bundled {
+        entry.origin = Some(RegistryOrigin {
+            kind: "local".into(),
+            agent: None,
+            scope: None,
+            source: Some("builtin".into()),
+        });
     }
-    // 2. discovered layer.
-    if let Some(def) = defs.iter().find(|d| d.id == DISCOVERED_ID && d.enabled) {
-        out.extend(categorized(source_entries(def), McpCatalogCategory::Custom));
+    let mut ordered: Vec<_> = categorized(bundled, McpCatalogCategory::Builtin).collect();
+    let mut discovered = None;
+    let mut manual = None;
+    for (source, entries) in sources {
+        if !source.enabled {
+            continue;
+        }
+        match source.id.as_str() {
+            DISCOVERED_ID => { discovered.get_or_insert(entries); }
+            MANUAL_ID => { manual.get_or_insert(entries); }
+            _ => ordered.extend(categorized(entries, catalog_category(source))),
+        }
     }
-    // 3. manual layer (highest precedence).
-    if let Some(def) = defs.iter().find(|d| d.id == MANUAL_ID && d.enabled) {
-        out.extend(categorized(source_entries(def), McpCatalogCategory::Custom));
-    }
-    out
+    ordered.extend(categorized(discovered.unwrap_or_default(), McpCatalogCategory::Custom));
+    ordered.extend(categorized(manual.unwrap_or_default(), McpCatalogCategory::Custom));
+    flag_in_effect(ordered)
 }
 
-fn enabled_source_entries_in_order() -> Vec<SourceEntry> {
-    let defs = load_settings().sources.unwrap_or_default();
-    enabled_source_entries_in_order_for(&defs)
+fn read_catalog(defs: &[SourceDef]) -> Vec<CatalogItem> {
+    project_catalog(defs.iter().filter(|def| def.enabled).map(|def| (def, source_entries(def))))
 }
 
-/// All catalog entries, assembled from every enabled source and deduped by
-/// composite key (`name::transport`) with the precedence order above (manual
-/// wins). This is the **effective** catalog used by install / scan / edit
-/// propagation — its dedup semantics are load-bearing, do not change them.
+/// The effective catalog used by assignment, scanning, and edit propagation.
 pub fn read_registry() -> Vec<RegistryEntry> {
-    use std::collections::BTreeMap;
-    let mut by_key: BTreeMap<String, RegistryEntry> = BTreeMap::new();
-    for (e, _) in enabled_source_entries_in_order() {
-        by_key.insert(e.key(), e);
-    }
-    by_key.into_values().collect()
+    let mut entries: Vec<_> = read_registry_all().into_iter()
+        .filter(|item| item.in_effect)
+        .map(|item| item.entry)
+        .collect();
+    entries.sort_by_cached_key(RegistryEntry::key);
+    entries
 }
 
 /// One entry copy plus whether it's the one that wins precedence (in effect).
@@ -208,41 +213,25 @@ pub fn read_registry_snapshot() -> RegistrySnapshot {
     let manual = managed_entries(MANUAL_ID);
     let custom_keys = manual.iter().map(RegistryEntry::key).collect();
     let mut sources = Vec::new();
-    let mut ordered = Vec::new();
-    let mut discovered = None;
-    let mut enabled_manual = None;
-    for def in defs {
+    let catalog = project_catalog(defs.iter().map(|def| {
         let entries = if def.id == MANUAL_ID && def.kind == "local"
             && def.format == "json" && def.key == "mcpServers" {
             manual.clone()
         } else {
-            source_entries(&def)
+            source_entries(def)
         };
-        let count = entries.len() as u32;
-        if def.enabled {
-            match def.id.as_str() {
-                DISCOVERED_ID => { discovered.get_or_insert(entries); }
-                MANUAL_ID => { enabled_manual.get_or_insert(entries); }
-                _ => ordered.extend(categorized(entries, catalog_category(&def))),
-            }
-        }
-        sources.push(super::sources::to_view(def, count));
-    }
-    ordered.extend(categorized(discovered.unwrap_or_default(), McpCatalogCategory::Custom));
-    ordered.extend(categorized(enabled_manual.unwrap_or_default(), McpCatalogCategory::Custom));
-    let catalog = flag_in_effect(ordered);
+        sources.push(super::sources::to_view(def.clone(), entries.len() as u32));
+        (def, entries)
+    }));
     let mut entries: Vec<_> = catalog.iter().filter(|item| item.in_effect)
         .map(|item| item.entry.clone()).collect();
     entries.sort_by_cached_key(RegistryEntry::key);
     RegistrySnapshot { entries, catalog, custom_keys, sources }
 }
 
-/// Every copy of every entry from all enabled sources (**not** deduped), each
-/// flagged with whether it's the in-effect (winning) copy for its composite key.
-/// For display only — lets the Registry show shadowed copies that `read_registry`
-/// would drop, and mark which source's copy actually takes effect.
+/// Catalog copies with their precedence, including shadowed custom copies.
 pub fn read_registry_all() -> Vec<CatalogItem> {
-    flag_in_effect(enabled_source_entries_in_order())
+    read_catalog(load_settings().sources.as_deref().unwrap_or_default())
 }
 
 /// Project every source copy from one already-loaded settings snapshot.
@@ -251,9 +240,7 @@ pub fn read_registry_all() -> Vec<CatalogItem> {
 /// settings read instead of silently reloading a different source definition
 /// list halfway through the projection.
 pub(crate) fn read_registry_all_for_settings(settings: &Settings) -> Vec<CatalogItem> {
-    flag_in_effect(enabled_source_entries_in_order_for(
-        settings.sources.as_deref().unwrap_or_default(),
-    ))
+    read_catalog(settings.sources.as_deref().unwrap_or_default())
 }
 
 /// Flag each entry with whether it's the last (highest-precedence) copy of its
@@ -261,16 +248,27 @@ pub(crate) fn read_registry_all_for_settings(settings: &Settings) -> Vec<Catalog
 /// Pure over its input, so it's unit-testable without touching `~/.arca`.
 fn flag_in_effect(ordered: Vec<SourceEntry>) -> Vec<CatalogItem> {
     use std::collections::HashMap;
-    let mut last_idx: HashMap<String, usize> = HashMap::new();
-    for (i, (e, _)) in ordered.iter().enumerate() {
-        last_idx.insert(e.key(), i);
+    let mut last_idx = HashMap::new();
+    let mut last_builtin_idx = HashMap::new();
+    for (i, (entry, category)) in ordered.iter().enumerate() {
+        let key = entry.key();
+        if *category == McpCatalogCategory::Builtin {
+            last_builtin_idx.insert(key.clone(), i);
+        }
+        last_idx.insert(key, i);
     }
     ordered
         .into_iter()
         .enumerate()
-        .map(|(i, (entry, category))| {
-            let in_effect = last_idx.get(&entry.key()) == Some(&i);
-            CatalogItem { entry, category, in_effect }
+        .filter_map(|(i, (entry, category))| {
+            let key = entry.key();
+            // A legacy Arca catalog replaces the matching bundled template in
+            // this group. Its precedence relative to custom sources is retained.
+            if category == McpCatalogCategory::Builtin && last_builtin_idx.get(&key) != Some(&i) {
+                return None;
+            }
+            let in_effect = last_idx.get(&key) == Some(&i);
+            Some(CatalogItem { entry, category, in_effect })
         })
         .collect()
 }
@@ -1361,10 +1359,12 @@ mod tests {
     }
 
     #[test]
-    fn flag_in_effect_keeps_all_copies_marks_last_winner() {
-        // Same composite key (context7::stdio) from a remote source then the
-        // manual source — mirrors read_registry's ordering (manual last/wins).
+    fn flag_in_effect_prefers_the_current_builtin_copy_and_keeps_custom_override() {
         let ordered = vec![
+            (
+                stdio_entry("context7", "local", "builtin"),
+                McpCatalogCategory::Builtin,
+            ),
             (
                 stdio_entry("context7", "remote", "arca-picks"),
                 McpCatalogCategory::Builtin,
@@ -1376,7 +1376,7 @@ mod tests {
             ),
         ];
         let items = flag_in_effect(ordered);
-        // Nothing is deduped away — all three copies survive.
+        // Only the superseded bundled template is hidden.
         assert_eq!(items.len(), 3);
         // The two context7 copies: only the later (manual) one is in effect.
         let ctx: Vec<&CatalogItem> = items

@@ -47,6 +47,7 @@ export function ResourceWorkspace({
   query,
   onQueryChange,
   searchPlaceholder,
+  searchControls,
   listLabel,
   resultCount,
   toolbarActions,
@@ -61,6 +62,7 @@ export function ResourceWorkspace({
   query: string;
   onQueryChange: (value: string) => void;
   searchPlaceholder: string;
+  searchControls?: ReactNode;
   listLabel?: string;
   resultCount?: number;
   toolbarActions?: ReactNode;
@@ -194,7 +196,14 @@ export function ResourceWorkspace({
               {listLabel}
               {typeof resultCount === "number" && <span>{resultCount}</span>}
             </h2>}
-            <SearchBar value={query} onChange={onQueryChange} placeholder={searchPlaceholder} />
+            {searchControls ? (
+              <div className="arca-workspace-search-group">
+                <SearchBar value={query} onChange={onQueryChange} placeholder={searchPlaceholder} />
+                {searchControls}
+              </div>
+            ) : (
+              <SearchBar value={query} onChange={onQueryChange} placeholder={searchPlaceholder} />
+            )}
             {toolbarActions && <div className="arca-workspace-actions">{toolbarActions}</div>}
           </div>
           <div className="arca-workspace-content">
@@ -303,7 +312,7 @@ export function SidebarSection({
   actions,
   children,
 }: {
-  title: string;
+  title: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
 }) {

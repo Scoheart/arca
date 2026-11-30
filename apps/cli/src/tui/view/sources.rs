@@ -33,7 +33,7 @@ pub fn render(model: &Model, f: &mut Frame, area: Rect) {
             f,
             inner,
             "还没有来源。",
-            &["加载内置 MCP、订阅远程配置或导入本地文件。"],
+            &["订阅远程配置或导入本地文件。"],
         );
         return;
     }
