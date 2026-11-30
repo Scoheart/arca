@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.6.1](https://github.com/Scoheart/arca/compare/v4.6.0...v4.6.1) (2026-11-30)
+
+### Changes
+
+* fix(mcp): show bundled entries and streamline catalog navigation ([6ea4148](https://github.com/Scoheart/arca/commit/6ea414891edf9d0fed724898848c515c6ae6f5d5))
+
 ## [4.6.0](https://github.com/Scoheart/arca/compare/v4.5.6...v4.6.0) (2026-11-29)
 
 ### Changes
