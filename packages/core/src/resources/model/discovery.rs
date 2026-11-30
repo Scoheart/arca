@@ -1830,6 +1830,21 @@ mod tests {
     }
 
     #[test]
+    fn teleai_seeds_the_documented_chat_ids() {
+        let models = static_seed_models("teleai").expect("teleai seed");
+        assert_eq!(
+            models.iter().map(|model| model.id.as_str()).collect::<Vec<_>>(),
+            [
+                "Xing4.1-Preview",
+                "Xing4.0-29B-A4B",
+                "Xing4.0-29B-Intent",
+                "TeleChat3-438B-A24B",
+            ]
+        );
+        assert!(models.iter().all(|model| model.name.is_none() && model.context_length.is_none()));
+    }
+
+    #[test]
     fn workers_ai_uses_account_catalog_marketplace_ids_and_bearer_auth() {
         let _home = TestHome::new("cloudflare-model-catalog");
         let mut config = provider("cloudflare-workers-ai", "https://api.cloudflare.com/client/v4/accounts/tenant/ai/v1",

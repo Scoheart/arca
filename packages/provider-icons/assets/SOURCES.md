@@ -640,6 +640,6 @@ These PNGs use first-party brand artwork. Regional and specialized templates reu
 - `jzstoken` — The site publishes a wordmark and a generic header symbol. A standalone brand icon could not be confirmed.
 - `proxystacks` — The linked favicon is the default framework mark. A standalone Relay brand icon could not be confirmed.
 
-## TeleAI — 2026-11-29
+## 天翼AI开放平台 — 2026-11-29
 
-- `teleai.png` uses the 48×48 image from the [TeleAI console favicon](https://console.teleai.com.cn/favicon.ico), converted to PNG.
+- `teleai.png` uses the 48×48 image from the [天翼AI开放平台 console favicon](https://console.teleai.com.cn/favicon.ico), converted to PNG. The catalog name is `天翼AI开放平台`.
