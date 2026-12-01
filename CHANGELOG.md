@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.6.2](https://github.com/Scoheart/arca/compare/v4.6.1...v4.6.2) (2026-12-01)
+
+### Changes
+
+* fix(hooks): group Agent hooks by trigger event ([4431d40](https://github.com/Scoheart/arca/commit/4431d409e4e7a986c3aa94e43bca6f0bdfc6abef))
+
 ## [4.6.1](https://github.com/Scoheart/arca/compare/v4.6.0...v4.6.1) (2026-11-30)
 
 ### Changes
