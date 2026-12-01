@@ -1748,5 +1748,12 @@
       "url": "https://eve.philab.esa.int/chat/",
       "kind": "console"
     }
+  },
+  "neura-compute": {
+    "docs_url": "https://app.neuracomputes.com/docs",
+    "portal": {
+      "url": "https://app.neuracomputes.com/console/api-keys",
+      "kind": "api-key"
+    }
   }
 }

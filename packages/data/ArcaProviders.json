@@ -2847,6 +2847,19 @@
       "setup": null
     },
     {
+      "id": "neura-compute",
+      "name": "Neura Compute",
+      "base_url": "https://app.neuracomputes.com/v1",
+      "default_base_url": "https://app.neuracomputes.com/v1",
+      "default_protocol": "openai-completions",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "setup": null
+    },
+    {
       "id": "azure-openai",
       "name": "Azure OpenAI",
       "base_url": null,

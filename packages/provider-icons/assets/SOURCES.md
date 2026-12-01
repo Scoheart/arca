@@ -643,3 +643,7 @@ These PNGs use first-party brand artwork. Regional and specialized templates reu
 ## TeleAI — 2026-11-29
 
 - `teleai.png` uses the 48×48 image from the [TeleAI console favicon](https://console.teleai.com.cn/favicon.ico), converted to PNG.
+
+## Neura Compute — 2026-12-01
+
+- `neura-compute.png` is the 311×330 PNG from <https://app.neuracomputes.com/favicon.png>, the `rel="icon"` linked by <https://app.neuracomputes.com/>. Original bytes, 143502 bytes, retrieved 2026-12-01. The wide marketing logo at <https://app.neuracomputes.com/marketing/neura-logo.png> is not this icon.
