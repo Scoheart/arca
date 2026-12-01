@@ -53,6 +53,7 @@ import { ToastNotice, useToast } from "./Toast";
 import { AgentResourceActions, AgentResourcePanel, type AgentResourceTab } from "./AgentResourcePanel";
 import { ResourceState } from "./ResourceState";
 import { AgentConsumptionPanel } from "./AgentConsumptionPanel";
+import { AgentHooksPanel } from "./AgentHooksPanel";
 import { AgentStartupAgentsPanel } from "./AgentStartupAgentsPanel";
 import { GuidedModelsPanel } from "./GuidedModelsPanel";
 import {
@@ -157,7 +158,7 @@ export function AgentView({
   const [modelsError, setModelsError] = useState<string | null>(null);
   const [resourceTab, setResourceTab] = useState<AgentResourceTab>(initialTab);
   const [mcpInspection, setMcpInspection] = useState<{ name: string; request: McpInspectionRequest } | null>(null);
-  const [inspectedAsset, setInspectedAsset] = useState<ConsumptionView | null>(null);
+  const [inspectedAsset, setInspectedAsset] = useState<(ConsumptionView & { nativeHook?: HookDefinition }) | null>(null);
   useEffect(() => {
     setMcpInspection(null);
     setInspectedAsset(null);
@@ -323,22 +324,22 @@ export function AgentView({
     () => new Map(centralHooks.map((h) => [h.name, h])),
     [centralHooks],
   );
-  const hookRows: ConsumptionView[] = useMemo(() => {
-    return agentHooks.map((h) => ({
+  const inspectHook = (hook: HookDefinition) => {
+    setInspectedAsset({
       agent_id: agentId,
-      asset: { domain: "hook" as const, name: h.name },
-      status: "synced" as const,
+      asset: { domain: "hook", name: hook.name },
+      status: "synced",
       desired: true,
       observed: true,
       reason: null,
-      ownership: "managed" as const,
-      observation_id: h.name,
+      ownership: "managed",
+      observation_id: hook.name,
       available_actions: [],
       affected_agent_ids: [agentId],
       target: { target_id: `${agentId}-hooks`, global_dir: "" },
-      convergence_actions: [],
-    }));
-  }, [agentHooks, agentId]);
+      nativeHook: hook,
+    });
+  };
   const { mcpRows, modelRows, skillRows, subagentRows, mcpExternal, skillExternal, modelExternal, subagentExternal } = useMemo(() => ({
     mcpRows: consumptionsForAgent(inventory, agentId, "mcp"),
     modelRows: consumptionsForAgent(inventory, agentId, "model"),
@@ -873,13 +874,12 @@ export function AgentView({
       };
     }
     if (asset.domain === "hook") {
-      const agentHook = agentHooks.find((item) => item.name === asset.name);
       const centralHook = centralHooksByName.get(asset.name);
       return {
         kind: "hook",
         agentName: agent.name,
         consumption: inspectedAsset,
-        hook: agentHook ?? centralHook,
+        hook: inspectedAsset.nativeHook ?? centralHook,
         centralExists: Boolean(centralHook),
       };
     }
@@ -892,7 +892,6 @@ export function AgentView({
     centralSkillsByName,
     externalSkillsByName,
     subagentsByName,
-    agentHooks,
     centralHooksByName,
   ]);
 
@@ -1211,39 +1210,14 @@ export function AgentView({
               }}
             />
           ) : resourceTab === "hooks" ? (
-            <AgentConsumptionPanel
-              domain="hook"
-              title={RESOURCE_PRESENTATION.hook.label}
-              description={`${agentHooks.length} 项`}
-              manageLabel="添加 Hooks"
-              rows={hookRows}
-              external={[]}
-              onManage={() => setPickerDomain("hook")}
-              onInspect={setInspectedAsset}
-              onRemove={(asset) => void planRemoval(asset)}
-              removeLabel={(name) => `从 ${agent.name} 移除 ${name}`}
-              removeDisabled={preparingChange}
-              emptyTitle="暂无 Hooks"
-              emptyDescription={`从 Hooks 资产库添加到 ${agent.name}。`}
-              emptyAction={
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  onClick={() => navigateResource({ domain: "hook", kind: "create" })}
-                >
-                  <PlusIcon className="w-4 h-4" />新建 Hooks
-                </button>
-              }
-              present={(asset) => {
-                const name = asset.domain === "hook" ? asset.name : "";
-                const hook = agentHooks.find((h) => h.name === name) ?? centralHooksByName.get(name);
-                return {
-                  name: hook?.display_name || name,
-                  description: hook ? `${hook.event} · ${hook.command}` : "Hook 资产",
-                  icon: <HookMarkIcon className="w-5 h-5 text-blue-500" />,
-                  meta: hook ? <Badge tone={hook.enabled ? "success" : "neutral"}>{hook.event}</Badge> : null,
-                };
-              }}
+            <AgentHooksPanel
+              agentName={agent.name}
+              hooks={agentHooks}
+              busy={preparingChange}
+              onAdd={() => setPickerDomain("hook")}
+              onCreate={() => navigateResource({ domain: "hook", kind: "create" })}
+              onInspect={inspectHook}
+              onRemove={(name) => void planRemoval({ domain: "hook", name })}
             />
           ) : (
             <AgentConsumptionPanel
