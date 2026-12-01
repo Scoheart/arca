@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.7.0](https://github.com/Scoheart/arca/compare/v4.6.2...v4.7.0) (2026-12-01)
+
+### Changes
+
+* feat(cli): expose Arca workflows and model requests ([dec8f10](https://github.com/Scoheart/arca/commit/dec8f10874dedf553706162074cfeb638f0fc258))
+
 ## [4.6.2](https://github.com/Scoheart/arca/compare/v4.6.1...v4.6.2) (2026-12-01)
 
 ### Changes
