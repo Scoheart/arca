@@ -19,6 +19,7 @@ mod error;
 pub(crate) mod gate;
 pub mod mcp;
 pub mod logs;
+pub mod model_requests;
 pub mod models;
 pub mod network;
 pub mod operations;

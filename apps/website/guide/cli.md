@@ -28,6 +28,50 @@ arca agent skill status --agent codex --json
 
 脚本中可设置 `ARCA_NO_TUI=1`，让无参数调用打印帮助而不是进入 TUI。
 
+## 产品能力与命令
+
+| 能力 | 命令入口 |
+|---|---|
+| MCP 中央库、订阅、导入导出、标签和图标 | `arca mcp`、`arca mcp source`、`arca mcp import`、`arca mcp tag`、`arca mcp icon` |
+| Provider、模型目录、Profile、凭据存储和交付 | `arca model provider`、`arca model`、`arca model store`、`arca agent model delivery` |
+| Skills 解析、单项或整批安装、更新、修复 | `arca skill inspect-source`、`arca skill install`（`--name` 或 `--all`）、`arca skill update`、`arca skill repair` |
+| Agent 的 MCP、Model、Skill 关系与收敛 | `arca agent mcp`、`arca agent model`、`arca agent skill` |
+| Hooks、Subagents、Startup Agents 及原生关系 | `arca hook`、`arca subagent`、`arca startup-agent` |
+| Agent 定义、Instructions、Codex 配置和插件观察 | `arca agent configure`、`arca agent instructions`、`arca agent codex-configuration`、`arca agent plugin list` |
+| 启动配置、运行时与启动 Agent | `arca agent launch show`、`arca agent launch profiles`、`arca agent run --startup-agent` |
+| Trace、抓包、日志、共享设置和更新 | `arca trace`、`arca capture`、`arca logs`、`arca settings`、`arca network`、`arca upgrade` |
+| 模型请求、Chat、预览、流式、对比和内置 Agent 工具 | `arca model request`、`arca model playground` |
+
+```bash
+arca mcp import --file mcp-config.toml --dry-run --json
+arca mcp tag set 'docs::http' reference --yes
+arca hook list --agent codex --json
+arca subagent project helper --agent claude-code --dry-run
+arca startup-agent set-active --agent opencode helper --dry-run
+arca agent instructions list codex --json
+arca agent codex-configuration read --json
+arca agent launch profiles list codex --json
+arca trace import session.jsonl --json
+arca capture delta SESSION --watch 5 --json
+```
+
+从列表取准确的 Agent、资源和原生 ID。Instructions 保存与创建需要相应的修订号。查看完整配置正文时可用明确的 `--out` 导出，新文件会以私有权限创建。抓包的启停与导出沿用 Core 的进程身份检查，Trace 导出使用经过脱敏的事件。
+
+### 终端模型请求
+
+`request.json` 可以保存 `prompt`、`instructions`、`temperature`、`top_p`、`max_output_tokens`、`reasoning_effort` 和协议参数 `extra`。同一个文件可复用为预设。`request list` 给出稳定 Profile ID 和配置修订号。预览和发送可以带 `--revision`，要求使用同一次核对的路由。
+
+```bash
+arca model request list --json
+arca model request preview PROFILE --file request.json --json
+arca model request send PROFILE --file request.json --stream --history-out chat-1.json
+arca model request send PROFILE --file next.json --history chat-1.json --history-out chat-2.json
+arca model request send PROFILE --file raw.json --raw --response-out response.json
+arca model request compare PROFILE_A PROFILE_B --file request.json --dry-run --json
+```
+
+文本请求共用六种协议的 Core 编码。`--raw` 按原字节发送一个 JSON 对象，路由和认证取自已保存的 Profile 和凭据存储。`--headers` 接收非认证 HTTP 头的 JSON 对象，`--timeout` 调整等待时间。`--agent` 为 Chat Completions 提供计算器和本地时间，为兼容的 OpenAI Responses 模型启用 Web Search。`--reasoning` 打印 Provider 返回的可见思考内容。`--response-out` 导出脱敏的 Provider JSON，或 SSE、Bedrock 流解码后的事件。流式导出最多保存 4 MiB 或 4096 个事件，超出时会注明。用 `--dry-run` 预览发送或对比。
+
 ## 统一命令模型
 
 `arca mcp`、`arca model`、`arca skill` 分别管理自己的中央资产库。Provider 在 `arca model provider` 下，统一提供连接配置和模型目录查询。
@@ -357,7 +401,7 @@ arca skill repair review-changes --target <target-id> --dry-run
 arca skill remove review-changes --dry-run
 ```
 
-先用 `inspect-source` 获得准确候选名称，再用一个或多个 `--name` 明确选择安装项。来源只能指定 GitHub、本地目录、压缩包中的一种。解析暂存会在查询结束、取消或失败后清理；安装和外部导入先进入中央库，分配 Agent 使用单独的 `assign`。
+可以先用 `inspect-source` 获得准确候选名称，再用一个或多个 `--name` 选择安装项。用 `--all` 可审阅并安装该来源的全部候选。来源请选择 GitHub、本地目录或压缩包。解析暂存在查询结束、取消或失败后清理。安装和外部导入先进入中央库，分配 Agent 使用 `assign`。
 
 存在本地修改或冲突时，只有明确的 `--replace-local-changes` / `--replace-conflicts` 才允许生成对应替换计划。高风险计划先用 `--dry-run` 阅读 findings；决定接受后，在提交命令中额外传 `--accept-risk`，Core 仍以本次实际计划的 findings hash 校验。普通 `--yes` 不再自动同意风险。
 

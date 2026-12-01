@@ -1,8 +1,8 @@
-use std::path::PathBuf;
+use std::{collections::BTreeMap, path::PathBuf};
 use clap::Subcommand;
 use arca_core::application::ui;
 use serde_json::json;
-use crate::{command::Cli, output::{query_output, CliError, CommandOutput}, projection::safe_path, review::execute_direct_mutation};
+use crate::{command::{parse_mcp_key, Cli}, input::json_file, output::{query_output, CliError, CommandOutput}, projection::safe_path, review::execute_direct_mutation};
 
 #[derive(Debug, Subcommand)]
 pub enum IconCommand {
@@ -14,6 +14,58 @@ pub enum IconCommand {
     Import { key: String, #[arg(long)] file: PathBuf },
     /// Restore automatic icon selection.
     Reset { key: String },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum TagCommand {
+    /// List MCPs with tag preferences saved by Arca.
+    List,
+    /// Replace the tags for an exact MCP key.
+    Set {
+        #[arg(value_parser = parse_mcp_key)]
+        key: String,
+        #[arg(required_unless_present = "clear", conflicts_with = "clear")]
+        tags: Vec<String>,
+        /// Clear all tags for this MCP.
+        #[arg(long)]
+        clear: bool,
+    },
+    /// Set tags for multiple MCPs from a JSON map of exact keys to tag arrays.
+    SetBatch {
+        #[arg(long)]
+        file: PathBuf,
+    },
+}
+
+pub fn tags(cli: &Cli, command: &TagCommand) -> Result<CommandOutput, CliError> {
+    if matches!(command, TagCommand::List) {
+        cli.reject_mutation_options()?;
+        return query_output("mcp.tag.list", json!({"tags": ui::list_mcp_tags().map_err(CliError::from_legacy)?}));
+    }
+    let options = cli.mutation_options();
+    options.validate()?;
+    let updates = match command {
+        TagCommand::Set { key, tags, .. } => BTreeMap::from([(key.clone(), tags.clone())]),
+        TagCommand::SetBatch { file } => serde_json::from_value::<BTreeMap<String, Vec<String>>>(json_file(file)?)
+            .map_err(|_| CliError::new("invalid_mcp_tags", "provide a JSON map from MCP keys to arrays of tag strings"))?,
+        TagCommand::List => unreachable!(),
+    };
+    let before = ui::list_mcp_tags().map_err(CliError::from_legacy)?;
+    let mut after = None;
+    let mut output = execute_direct_mutation(
+        "mcp.tag.set", options, json!({"updates": updates}),
+        &format!("Replace the tag preferences for {} MCPs: {}.", updates.len(), updates.keys().cloned().collect::<Vec<_>>().join(", ")),
+        updates.is_empty(),
+        || {
+            after = Some(ui::set_mcp_tags_batch(updates).map_err(CliError::from_legacy)?);
+            Ok(())
+        },
+    )?;
+    if let Some(after) = after {
+        output.changed = before != after;
+        output.data["tags"] = json!(after);
+    }
+    Ok(output)
 }
 
 pub fn dispatch(cli: &Cli, command: &IconCommand) -> Result<CommandOutput, CliError> {

@@ -19,15 +19,18 @@ fn read_bounded(reader: impl Read, limit: u64) -> Result<String, CliError> {
         .map_err(|_| CliError::new("invalid_input", "input must be UTF-8"))
 }
 
-pub fn json_file(path: &Path) -> Result<Value, CliError> {
-    let contents = if path == Path::new("-") {
-        read_bounded(io::stdin().lock(), 1024 * 1024)?
+pub fn text_file(path: &Path) -> Result<String, CliError> {
+    if path == Path::new("-") {
+        read_bounded(io::stdin().lock(), 1024 * 1024)
     } else {
         let file = File::open(path)
             .map_err(|error| CliError::private("input_read_failed", error.to_string()))?;
-        read_bounded(file, 1024 * 1024)?
-    };
-    serde_json::from_str(&contents)
+        read_bounded(file, 1024 * 1024)
+    }
+}
+
+pub fn json_file(path: &Path) -> Result<Value, CliError> {
+    serde_json::from_str(&text_file(path)?)
         .map_err(|_| CliError::new("invalid_json", "input must be a valid JSON document"))
 }
 

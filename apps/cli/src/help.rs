@@ -10,7 +10,7 @@ pub(crate) fn command() -> Command {
     let root = grouped(
         Cli::command(),
         &[
-            ("Asset libraries", &["mcp", "model", "skill"]),
+            ("Asset libraries", &["mcp", "model", "skill", "hook", "subagent", "startup-agent"]),
             ("Agent management", &["agent"]),
             (
                 "Inspection and diagnostics",
@@ -25,8 +25,8 @@ pub(crate) fn command() -> Command {
         grouped(
             hide_legacy_agent_paths::<McpRelationshipCommand>(command),
             &[
-                ("MCP library", &["list", "show", "add", "save", "delete", "export"]),
-                ("Sources and icons", &["source", "icon"]),
+                ("MCP library", &["list", "show", "add", "save", "import", "delete", "export"]),
+                ("Sources and organization", &["source", "icon", "tag"]),
             ],
             &["arca mcp list", "arca agent mcp --help"],
         )
@@ -37,12 +37,13 @@ pub(crate) fn command() -> Command {
             &[
                 ("Saved Model Profiles", &["list", "show", "save", "import", "delete"]),
                 ("Providers and credential stores", &["provider", "store"]),
-                ("API requests", &["playground", "curl"]),
+                ("API requests", &["request", "playground", "curl"]),
             ],
             &[
                 "arca model provider list",
                 "arca model provider catalog PROVIDER_ID",
                 "arca model store list",
+                "arca model request preview PROFILE_ID --file request.json",
                 "arca model playground",
                 "arca agent model --help",
             ],
@@ -51,8 +52,9 @@ pub(crate) fn command() -> Command {
             grouped(
                 command,
                 &[
-                    ("Saved Provider connections", &["list", "show", "save", "delete"]),
-                    ("Templates and available models", &["templates", "catalog", "docs"]),
+                    ("Saved Provider connections", &["list", "show", "save", "reveal", "delete"]),
+                    ("Templates and available models", &["templates", "infer", "catalog", "docs"]),
+                    ("Provider-specific commands", &["qiniu-batch", "spark-websocket"]),
                 ],
                 &[
                     "arca model provider save --file provider.json --dry-run",
@@ -78,8 +80,8 @@ pub(crate) fn command() -> Command {
             command,
             &[
                 ("Agent overview", &["list", "status"]),
-                ("Agent assets", &["mcp", "model", "skill"]),
-                ("Agent configuration", &["save", "configure", "enable", "disable"]),
+                ("Agent assets", &["mcp", "model", "skill", "plugin"]),
+                ("Agent configuration", &["save", "configure", "instructions", "codex-configuration", "enable", "disable"]),
                 ("Launching Agents", &["run", "launch"]),
             ],
             &["arca agent status codex", "arca agent model status --agent codex"],

@@ -66,7 +66,9 @@ pub(super) fn decode(
     reader: impl Read,
     credential: Option<&str>,
     status: u16,
+    allow_empty: bool,
     emit: &mut Emit<'_>,
+    inspect: &mut impl FnMut(&str, &Value),
 ) -> Result<Output, Failure> {
     let mut output = Accumulator::new(credential);
     let mut reader = BufReader::new(reader);
@@ -77,7 +79,10 @@ pub(super) fn decode(
     loop {
         let end = match format {
             Format::Bedrock => match bedrock::next(&mut reader)? {
-                Some((name, value)) => output.consume(protocol, &name, &value, status, emit)?,
+                Some((name, value)) => {
+                    inspect(&name, &value);
+                    output.consume(protocol, &name, &value, status, emit)?
+                }
                 None => break,
             },
             Format::Sse => match next_sse(&mut reader, &mut frame, &mut data, &mut event)? {
@@ -91,6 +96,7 @@ pub(super) fn decode(
                     let name = value["type"].as_str()
                         .or_else(|| value["event_type"].as_str())
                         .unwrap_or(&event);
+                    inspect(name, &value);
                     output.consume(protocol, name, &value, status, emit)?
                 }
             },
@@ -103,7 +109,7 @@ pub(super) fn decode(
     if !output.terminal {
         return Err(Failure::new(502, "stream_incomplete", "连接在 Provider 完成回答前断开，可以单独重试。"));
     }
-    output.finish(emit)
+    output.finish(emit, allow_empty)
 }
 
 fn next_sse(
@@ -263,7 +269,7 @@ impl<'a> Accumulator<'a> {
                         .unwrap_or(if event == "response.incomplete" { "incomplete" } else { "completed" });
                     self.mark_stop(Some(stop));
                     if self.text.is_empty() && self.pending.is_empty() {
-                        let (text, _, _) = wire::decode(protocol, response)?;
+                        let (text, _, _) = wire::decode(protocol, response, true)?;
                         self.append(&text, emit)?;
                     }
                     return Ok(true);
@@ -345,11 +351,12 @@ impl<'a> Accumulator<'a> {
         Ok(())
     }
 
-    fn finish(mut self, emit: &mut Emit<'_>) -> Result<Output, Failure> {
+    fn finish(mut self, emit: &mut Emit<'_>, allow_empty: bool) -> Result<Output, Failure> {
         if !self.pending.is_empty() {
             self.text.push_str(&self.pending);
             emit(&self.pending)?;
         }
-        Ok((wire::checked_text(self.text, self.stop)?, self.usage, self.stop))
+        let text = if allow_empty { self.text } else { wire::checked_text(self.text, self.stop)? };
+        Ok((text, self.usage, self.stop))
     }
 }

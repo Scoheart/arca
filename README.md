@@ -16,7 +16,7 @@ Manage model providers, MCP servers, and skills for your AI agents from one plac
 
 Download the Apple silicon installer and drag **Arca.app** to **Applications**. Add a connection under **Models → Add Provider**, then add a model. Open an agent in Arca and choose the models, MCP servers, and skills you want it to use.
 
-The desktop app bundles the `arca` CLI. You can also download it separately from the release page. Run `arca --help` for commands or `arca` to open the interactive MCP workspace.
+The desktop app bundles the `arca` CLI, also available as a separate release download. Use it to manage agents and their assets, run model requests, or inspect traces and captures. Run `arca --help` for commands or `arca` for the interactive MCP workspace.
 
 Use **Arca Web** to send a single model request or start a chat in your browser.
 

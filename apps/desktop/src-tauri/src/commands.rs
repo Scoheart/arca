@@ -708,86 +708,23 @@ pub async fn list_custom_registry_keys() -> Result<Vec<String>, String> {
     }).await
 }
 
-#[derive(serde::Serialize)]
-pub struct PastedMcpSummary {
-    name: String,
-    transport: &'static str,
-}
-
-/// Read-only preview using the same core parser as import. Return identities
-/// only: credentials and connection values never enter the preview response.
+/// Preview import identities without exposing credentials or connection values.
 #[tauri::command]
-pub async fn preview_pasted_config(text: String) -> CoreResult<Vec<PastedMcpSummary>> {
-    tauri::async_runtime::spawn_blocking(move || {
-        arca_core::application::mcp::operations::parse_pasted_entries(&text)
-            .map(|entries| entries.into_iter().map(|entry| {
-                let transport = entry.transport();
-                PastedMcpSummary { name: entry.name, transport }
-            }).collect())
-            .map_err(|error| core_error_from_legacy(error, "invalid_config"))
-    }).await.map_err(|_| CoreError::new("worker_failed", "配置识别失败，请重试。"))?
+pub async fn preview_pasted_config(
+    text: String,
+) -> CoreResult<Vec<arca_core::application::mcp::operations::PastedMcpSummary>> {
+    core_blocking(move || {
+        arca_core::application::mcp::operations::preview_pasted_config(&text)
+            .map_err(enrich_backend_error)
+    }).await
 }
 
-/// Parse a pasted config blob (JSON, TOML or YAML) and add every MCP server it contains
-/// to the managed "manual" source. Returns the names that were added.
 #[tauri::command]
 pub async fn import_pasted_config(text: String) -> CoreResult<Vec<String>> {
-    tauri::async_runtime::spawn_blocking(move || import_pasted_config_blocking(text))
-        .await.map_err(|_| CoreError::new("worker_failed", "后台导入任务失败，请重试。"))?
-}
-
-fn import_pasted_config_blocking(text: String) -> CoreResult<Vec<String>> {
-    let entries = arca_core::application::mcp::operations::parse_pasted_entries(&text)
-        .map_err(|error| core_error_from_legacy(error, "invalid_config"))?;
-    let mut known_keys: std::collections::BTreeSet<_> = read_registry().iter().map(|entry| entry.key()).collect();
-    let mut names = Vec::new();
-    let entry_count = entries.len();
-    for (index, entry) in entries.into_iter().enumerate() {
-        let key = entry.key();
-        let existing_key = known_keys.contains(&key).then(|| key.clone());
-        let plan = arca_core::application::assets::plan_update_central_asset(
-            PlanUpdateCentralAssetRequest {
-                draft: arca_core::application::assets::CentralAssetDraft::Mcp {
-                    existing_key,
-                    entry: Box::new(entry),
-                },
-            },
-        )
-        .map_err(|error| core_error_from_legacy(error, "asset_operation_failed"))?;
-        if !plan.can_commit {
-            let _ = arca_core::application::assets::cancel_asset_operation(&plan.operation_id);
-            return Err(CoreError::new(
-                "asset_operation_blocked",
-                "粘贴导入与当前资产状态冲突；请先在资源界面收敛对应消费关系",
-            ));
-        }
-        let saved_names = plan.central_changes
-                .iter()
-                .filter_map(|change| match &change.asset {
-                    arca_core::application::assets::AssetRef::Mcp { key } => {
-                        key.rsplit_once("::").map(|(name, _)| name.to_string())
-                    }
-                    _ => None,
-                }).collect::<Vec<_>>();
-        if let Err(error) = arca_core::application::assets::commit_mcp_import(AssetCommitRequest {
-            operation_id: plan.operation_id,
-            candidate_hash: plan.candidate_hash,
-        }) {
-            let mut error = core_error_from_legacy(error, "asset_operation_failed");
-            if error.code == "target_convergence_failed" {
-                names.extend(saved_names);
-                error.details.insert("central_saved".into(), Value::Bool(true));
-                error.details.insert("saved_count".into(), serde_json::json!(names.len()));
-                error.details.insert("remaining_count".into(), serde_json::json!(entry_count - index - 1));
-            }
-            return Err(error);
-        }
-        names.extend(saved_names);
-        known_keys.insert(key);
-    }
-    names.sort();
-    names.dedup();
-    Ok(names)
+    core_blocking(move || {
+        arca_core::application::mcp::operations::import_pasted_config(&text)
+            .map_err(enrich_backend_error)
+    }).await
 }
 
 // ── Catalog sources (subscribe remote / add local) ────────────────────────

@@ -68,4 +68,37 @@ mod tests {
         let parsed = parse_claude_hooks(&removed).expect("parse claude after remove");
         assert_eq!(parsed.len(), 0);
     }
+
+    #[test]
+    fn remove_observed_hook_preserves_similar_commands_and_the_native_document() {
+        use crate::resources::hook::{list_agent_hooks, remove_observed_hook};
+        use crate::testenv::TestHome;
+
+        let home = TestHome::new("hook-remove-exact-observation");
+        let target = home.home.join(".claude/settings.json");
+        std::fs::create_dir_all(target.parent().unwrap()).unwrap();
+        let input = r#"{
+  // unrelated native configuration
+  "permissions": {"allow": ["Read"]},
+  "hooks": {
+    "Stop": [{"matcher": "", "hooks": [
+      {"type": "command", "command": "echo enabled"},
+      {"type": "command", "command": "echo enabled sibling", "other": true}
+    ]}],
+    "SessionEnd": [{"matcher": "", "hooks": [{"type": "command", "command": "echo enabled"}]}]
+  }
+}"#;
+        std::fs::write(&target, input).unwrap();
+        let before = list_agent_hooks("claude-code").unwrap();
+        let selected = before.iter().find(|hook| hook.event == "Stop" && hook.command == "echo enabled").unwrap();
+        remove_observed_hook("claude-code", selected).unwrap();
+        let after = list_agent_hooks("claude-code").unwrap();
+        assert_eq!(after.len(), 2);
+        assert!(after.iter().any(|hook| hook.event == "SessionEnd" && hook.command == "echo enabled"));
+        assert!(after.iter().any(|hook| hook.command == "echo enabled sibling"));
+        let actual = std::fs::read_to_string(target).unwrap();
+        assert!(actual.contains("// unrelated native configuration"));
+        assert!(actual.contains(r#""permissions": {"allow": ["Read"]}"#));
+        assert!(actual.contains(r#""other": true"#));
+    }
 }

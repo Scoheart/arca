@@ -13,6 +13,36 @@ Set `ARCA_NO_TUI=1` in scripts so an argument-free invocation prints help instea
 
 ## Unified command model
 
+### Capability map
+
+| Capability | CLI entry point |
+|---|---|
+| MCP catalog, sources, imports, exports, tags and icons | `arca mcp`, `arca mcp source`, `arca mcp import`, `arca mcp tag`, `arca mcp icon` |
+| Providers, model catalogs, Profiles and credential delivery | `arca model provider`, `arca model`, `arca model store`, `arca agent model delivery` |
+| Skill maintenance and bulk installation | `arca skill inspect-source`, `arca skill install --all`, `arca skill update`, `arca skill repair` |
+| Agent relationships and convergence | `arca agent mcp`, `arca agent model`, `arca agent skill` |
+| Hooks, subagents and startup agents | `arca hook`, `arca subagent`, `arca startup-agent` |
+| Native instructions, Codex configuration, and plugin inventory | `arca agent instructions`, `arca agent codex-configuration`, `arca agent plugin list` |
+| Launcher profiles and startup agent selection | `arca agent launch profiles`, `arca agent run --startup-agent` |
+| Trace, capture, logs, preferences and upgrades | `arca trace`, `arca capture`, `arca logs`, `arca settings`, `arca network`, `arca upgrade` |
+| Model requests, chat, comparison and built-in tools | `arca model request`, `arca model playground` |
+
+Use the exact IDs returned by list commands. Native Instructions and Codex configuration writes use the current revision. `arca trace import FILE` inspects a local trace and `arca trace export --help` describes private, redacted event exports. `arca capture delta SESSION --watch 5` reads an initial snapshot and the first subsequent change.
+
+### Model requests in the terminal
+
+Use a saved Profile for each request. A text request file holds `prompt`, optional `instructions`, sampling options, and protocol-specific `extra` parameters. Reuse the file as a preset and save or replay text history with `--history-out` and `--history`.
+
+```bash
+arca model request list --json
+arca model request preview PROFILE --file request.json --json
+arca model request send PROFILE --file request.json --stream --history-out chat-1.json
+arca model request send PROFILE --file raw.json --raw --response-out response.json
+arca model request compare PROFILE_A PROFILE_B --file request.json --dry-run --json
+```
+
+Add `--revision` to bind the request to the exact Profile and Provider revision listed by `request list`. `--raw` sends a JSON object unchanged through the saved route. The credential store supplies authentication. `--headers` accepts a JSON map of non-authentication headers. Built-in Agent tools provide a calculator and local time for Chat Completions, or web search on compatible OpenAI Responses models. `--reasoning` displays reasoning supplied by the Provider. Private response exports include sanitized Provider JSON or decoded SSE and Bedrock events. Stream exports mark truncation at 4 MiB or 4096 events.
+
 Use `arca mcp`, `arca model`, or `arca skill` to manage the corresponding
 central library. Provider connections and catalogs live under `arca model provider`.
 

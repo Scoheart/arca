@@ -72,6 +72,8 @@ impl ModelManagementCommand {
                         | ProviderCommand::Show { .. }
                         | ProviderCommand::Templates
                         | ProviderCommand::Catalog { .. }
+                        | ProviderCommand::Infer { .. }
+                        | ProviderCommand::Reveal { .. }
                         | ProviderCommand::QiniuBatch { .. }
                         | ProviderCommand::SparkWebSocket { .. }
                         | ProviderCommand::Docs { .. },
@@ -87,6 +89,13 @@ impl ModelManagementCommand {
 pub enum ProviderCommand {
     /// Show the official documentation URL for a template or configured Provider.
     Docs { id: String },
+    /// Identify the provider template that matches a base URL.
+    Infer { base_url: String },
+    /// Copy a saved API key to the macOS clipboard. The key is never printed.
+    Reveal {
+        #[arg(value_parser = parse_identity)]
+        id: String,
+    },
     /// List Provider connections already saved in Arca.
     List,
     /// Show one configured Provider, with private connection details redacted.
@@ -294,6 +303,9 @@ fn delete(command: &'static str, asset: AssetRef, options: MutationOptions) -> R
 
 fn provider(command: &ProviderCommand, options: MutationOptions) -> Result<CommandOutput, CliError> {
     match command {
+        ProviderCommand::Infer { base_url } =>
+            query_output("model.provider.infer", json!({"provider": models::infer_provider(base_url)})),
+        ProviderCommand::Reveal { id } => reveal_credential(id),
         ProviderCommand::Docs { id } => {
             let url = models::provider_documentation(id).map_err(CliError::from_legacy)?
                 .ok_or_else(|| CliError::new("provider_docs_unavailable", "no official documentation is registered for this Provider"))?;
@@ -345,6 +357,32 @@ fn provider(command: &ProviderCommand, options: MutationOptions) -> Result<Comma
         }
         ProviderCommand::Delete { id } => delete("model.provider.delete", AssetRef::ModelProvider { provider_id: id.clone() }, options),
     }
+}
+
+#[cfg(target_os = "macos")]
+fn reveal_credential(id: &str) -> Result<CommandOutput, CliError> {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+
+    let clipboard_error = || CliError::new("clipboard_unavailable", "could not copy to the macOS clipboard");
+    let credential = models::reveal_provider_credential(id).map_err(CliError::from_legacy)?;
+    let mut child = Command::new("/usr/bin/pbcopy")
+        .stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null())
+        .spawn().map_err(|_| clipboard_error())?;
+    let written = child.stdin.take().ok_or_else(clipboard_error)
+        .and_then(|mut input| input.write_all(credential.as_bytes()).map_err(|_| clipboard_error()));
+    let status = child.wait().map_err(|_| clipboard_error())?;
+    written?;
+    if !status.success() {
+        return Err(clipboard_error());
+    }
+    Ok(CommandOutput::new("model.provider.reveal", false,
+        json!({"provider_id": id, "copied": true}), "Copied the API key to the clipboard."))
+}
+
+#[cfg(not(target_os = "macos"))]
+fn reveal_credential(_id: &str) -> Result<CommandOutput, CliError> {
+    Err(CliError::new("clipboard_unavailable", "this command requires the macOS clipboard"))
 }
 
 fn qiniu_batch(command: &QiniuBatchCommand) -> Result<CommandOutput, CliError> {

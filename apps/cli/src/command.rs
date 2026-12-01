@@ -129,6 +129,21 @@ pub enum Command {
         #[command(subcommand)]
         command: SkillCommand,
     },
+    /// Manage the Hook library and Agent Hook assignments.
+    Hook {
+        #[command(subcommand)]
+        command: crate::native_assets::HookCommand,
+    },
+    /// Manage reusable Subagents and their Agent assignments.
+    Subagent {
+        #[command(subcommand)]
+        command: crate::native_assets::SubagentCommand,
+    },
+    /// Manage startup Agents and select which one an Agent launches with.
+    StartupAgent {
+        #[command(subcommand)]
+        command: crate::native_assets::StartupAgentCommand,
+    },
     /// Inspect, configure, and launch Agents, and manage their assets.
     Agent {
         #[command(subcommand)]
@@ -166,6 +181,11 @@ pub enum McpCommand {
         #[command(subcommand)]
         command: crate::mcp_preferences::IconCommand,
     },
+    /// Read or edit MCP tag preferences shared with Desktop.
+    Tag {
+        #[command(subcommand)]
+        command: crate::mcp_preferences::TagCommand,
+    },
     /// Manage subscribed, local and built-in MCP catalogs.
     Source {
         #[command(subcommand)]
@@ -178,6 +198,12 @@ pub enum McpCommand {
         /// Exact existing name::transport key to edit. Omit to create.
         #[arg(long, value_parser = parse_mcp_key)]
         key: Option<String>,
+    },
+    /// Import pasted JSON, TOML, or YAML into the central MCP library.
+    Import {
+        /// Configuration file. Use - to read from stdin.
+        #[arg(long)]
+        file: PathBuf,
     },
     /// List every MCP asset in the central catalog.
     List,
@@ -309,6 +335,11 @@ pub enum ModelCommand {
         /// Print the local address without opening the browser.
         #[arg(long)]
         no_open: bool,
+    },
+    /// Preview, send, or compare model requests directly from the terminal.
+    Request {
+        #[command(subcommand)]
+        command: crate::model_requests::RequestCommand,
     },
     /// Show desired, observed, enabled, and current state for Model relationships.
     Status {
@@ -528,7 +559,7 @@ impl From<ConvergenceActionArg> for ConvergenceAction {
     }
 }
 
-fn parse_mcp_key(raw: &str) -> Result<String, String> {
+pub(crate) fn parse_mcp_key(raw: &str) -> Result<String, String> {
     let asset = AssetRef::Mcp {
         key: raw.to_string(),
     };
@@ -588,6 +619,9 @@ pub fn dispatch(cli: &Cli) -> Result<CommandOutput, CliError> {
         Command::Mcp { command } => dispatch_mcp(cli, command),
         Command::Model { command } => dispatch_model(cli, command),
         Command::Skill { command } => dispatch_skill(cli, command),
+        Command::Hook { command } => crate::native_assets::hooks(cli, command),
+        Command::Subagent { command } => crate::native_assets::subagents(cli, command),
+        Command::StartupAgent { command } => crate::native_assets::startup_agents(cli, command),
         Command::Agent { command } => dispatch_agent(cli, command),
         Command::Network { command } => crate::network_management::dispatch(cli, command),
         Command::Discover { domain } => {
@@ -618,6 +652,7 @@ fn dispatch_mcp(cli: &Cli, command: &McpCommand) -> Result<CommandOutput, CliErr
     let palette = Palette::new(cli.no_color || cli.json);
     match command {
         McpCommand::Icon { command } => crate::mcp_preferences::dispatch(cli, command),
+        McpCommand::Tag { command } => crate::mcp_preferences::tags(cli, command),
         McpCommand::Relationships(command) => dispatch_mcp_relationship(cli, command),
         McpCommand::Source { command } => crate::source_management::dispatch(cli, command),
         McpCommand::Save { file, key } => {
@@ -630,6 +665,7 @@ fn dispatch_mcp(cli: &Cli, command: &McpCommand) -> Result<CommandOutput, CliErr
             })).map_err(CliError::from_core)?;
             execute_operation("mcp.save", plan, options)
         }
+        McpCommand::Import { file } => mcp_import(cli, file),
         McpCommand::List => {
             cli.reject_mutation_options()?;
             mcp_list(palette)
@@ -669,6 +705,38 @@ fn dispatch_mcp(cli: &Cli, command: &McpCommand) -> Result<CommandOutput, CliErr
         }
         McpCommand::Export { out: Some(path) } => mcp_export_file(path, cli.mutation_options()),
     }
+}
+
+fn mcp_import(cli: &Cli, file: &Path) -> Result<CommandOutput, CliError> {
+    let options = cli.mutation_options();
+    options.validate()?;
+    let text = crate::input::text_file(file)?;
+    let entries = mcp_operations::preview_pasted_config(&text).map_err(CliError::from_core)?;
+    let summary = json!({"entries": entries});
+    let mut names = Vec::new();
+    let mut output = execute_direct_mutation(
+        "mcp.import", options, summary,
+        &format!("Import {} MCP entries. Existing keys will be updated as local assets.", entries.len()),
+        false,
+        || {
+            names = mcp_operations::import_pasted_config(&text).map_err(|error| {
+                let mut cli_error = CliError::from_core(error.clone());
+                for field in ["central_saved", "saved_count", "remaining_count"] {
+                    if let Some(value) = error.details.get(field) {
+                        cli_error = cli_error.with_detail(field, value.clone());
+                    }
+                }
+                cli_error
+            })?;
+            Ok(())
+        },
+    )?;
+    if output.changed {
+        output.changed = !names.is_empty();
+        output.human = format!("Imported {} MCP entries.", names.len());
+        output.data["names"] = json!(names);
+    }
+    Ok(output)
 }
 
 fn inspect_agent_mcp(cli: &Cli, key: &str, agent: &str) -> Result<CommandOutput, CliError> {
@@ -711,6 +779,7 @@ fn dispatch_model(cli: &Cli, command: &ModelCommand) -> Result<CommandOutput, Cl
         ModelCommand::Manage(command) => crate::model_management::dispatch(cli, command),
         ModelCommand::Relationships(command) => dispatch_model_relationship(cli, command),
         ModelCommand::Playground { no_open } => crate::playground::run(cli, *no_open),
+        ModelCommand::Request { command } => crate::model_requests::dispatch(cli, command),
         ModelCommand::List => {
             cli.reject_mutation_options()?;
             model_list(palette)
@@ -1526,7 +1595,7 @@ fn mcp_export_file(path: &Path, options: MutationOptions) -> Result<CommandOutpu
     }
 }
 
-fn ensure_export_target_absent(path: &Path) -> Result<(), CliError> {
+pub(crate) fn ensure_export_target_absent(path: &Path) -> Result<(), CliError> {
     match std::fs::symlink_metadata(path) {
         Ok(_) => Err(CliError::new(
             "export_target_exists",
@@ -1541,7 +1610,7 @@ fn ensure_export_target_absent(path: &Path) -> Result<(), CliError> {
     }
 }
 
-fn write_new_private_export(path: &Path, content: &str) -> Result<(), CliError> {
+pub(crate) fn write_new_private_export(path: &Path, content: &str) -> Result<(), CliError> {
     let mut options = std::fs::OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(unix)]

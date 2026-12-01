@@ -2,7 +2,7 @@
 use serde::Serialize;
 use serde_json::{json, Map, Value};
 
-use super::{Failure, Request};
+use super::{Failure, Message, MessageRole, Request};
 use crate::domain::types::{ModelProfile, ModelProtocol};
 
 pub(super) const PUBLIC_PARAMETERS: &[&str] = &[
@@ -54,7 +54,7 @@ pub(super) fn encode(profile: &ModelProfile, provider: &str, request: Request) -
                 let role = if matches!(provider, "openai" | "azure-openai") { "developer" } else { "system" };
                 messages.push(json!({"role": role, "content": request.instructions}));
             }
-            messages.push(json!({"role": "user", "content": request.prompt}));
+            messages.extend(turns(&request.history, &request.prompt, text_message));
             body.insert("messages".into(), json!(messages));
             body.insert("model".into(), json!(model));
             body.insert("stream".into(), json!(request.streaming));
@@ -77,7 +77,9 @@ pub(super) fn encode(profile: &ModelProfile, provider: &str, request: Request) -
         }
         OpenaiResponses => {
             body.insert("model".into(), json!(model));
-            body.insert("input".into(), json!(request.prompt));
+            let input = if request.history.is_empty() { json!(request.prompt) }
+                else { json!(turns(&request.history, &request.prompt, text_message)) };
+            body.insert("input".into(), input);
             body.insert("stream".into(), json!(request.streaming));
             body.insert("store".into(), json!(false));
             if has_system { body.insert("instructions".into(), json!(request.instructions)); }
@@ -89,7 +91,7 @@ pub(super) fn encode(profile: &ModelProfile, provider: &str, request: Request) -
         AnthropicMessages => {
             require_native_effort(effort)?;
             body.insert("model".into(), json!(model));
-            body.insert("messages".into(), json!([{"role": "user", "content": request.prompt}]));
+            body.insert("messages".into(), json!(turns(&request.history, &request.prompt, text_message)));
             body.insert("stream".into(), json!(request.streaming));
             if has_system { body.insert("system".into(), json!(request.instructions)); }
             params(&mut body, &["temperature", "top_p", "max_tokens"], request.temperature, request.top_p, tokens)?;
@@ -100,8 +102,14 @@ pub(super) fn encode(profile: &ModelProfile, provider: &str, request: Request) -
             if request.temperature.is_some() || request.top_p.is_some() {
                 return Err(Failure::bad("Gemini Interactions 不提供 Temperature 和 Top P 参数。"));
             }
-            body.insert("model".into(), json!(model));
-            body.insert("input".into(), json!(request.prompt));
+            body.insert("model".into(), json!(model.strip_prefix("models/").unwrap_or(model)));
+            let input = if request.history.is_empty() { json!(request.prompt) } else {
+                json!(turns(&request.history, &request.prompt, |role, text| json!({
+                    "type": match role { MessageRole::User => "user_input", MessageRole::Assistant => "model_output" },
+                    "content": [{"type": "text", "text": text}],
+                })))
+            };
+            body.insert("input".into(), input);
             body.insert("stream".into(), json!(request.streaming));
             body.insert("store".into(), json!(false));
             if has_system { body.insert("system_instruction".into(), json!(request.instructions)); }
@@ -111,7 +119,10 @@ pub(super) fn encode(profile: &ModelProfile, provider: &str, request: Request) -
         }
         GeminiGenerateContent => {
             require_native_effort(effort)?;
-            body.insert("contents".into(), json!([{"role":"user","parts":[{"text":request.prompt}]}]));
+            body.insert("contents".into(), json!(turns(&request.history, &request.prompt, |role, text| json!({
+                "role": match role { MessageRole::User => "user", MessageRole::Assistant => "model" },
+                "parts": [{"text": text}],
+            }))));
             if has_system {
                 body.insert("systemInstruction".into(), json!({"parts":[{"text":request.instructions}]}));
             }
@@ -125,7 +136,9 @@ pub(super) fn encode(profile: &ModelProfile, provider: &str, request: Request) -
         }
         AwsBedrockConverse => {
             require_native_effort(effort)?;
-            body.insert("messages".into(), json!([{"role":"user","content":[{"text":request.prompt}]}]));
+            body.insert("messages".into(), json!(turns(&request.history, &request.prompt, |role, text| json!({
+                "role": role, "content": [{"text": text}],
+            }))));
             if has_system { body.insert("system".into(), json!([{"text":request.instructions}])); }
             if request.temperature.is_some() || request.top_p.is_some() || tokens.is_some() {
                 params(nested(&mut body, "inferenceConfig")?, &["temperature", "topP", "maxTokens"],
@@ -139,6 +152,16 @@ pub(super) fn encode(profile: &ModelProfile, provider: &str, request: Request) -
         }
     }
     Ok(Value::Object(body))
+}
+
+fn text_message(role: MessageRole, text: &str) -> Value {
+    json!({"role": role, "content": text})
+}
+
+fn turns(history: &[Message], prompt: &str, encode: impl Fn(MessageRole, &str) -> Value) -> Vec<Value> {
+    history.iter().map(|message| encode(message.role, &message.content))
+        .chain(std::iter::once_with(|| encode(MessageRole::User, prompt)))
+        .collect()
 }
 
 fn require_native_effort(effort: Option<&str>) -> Result<(), Failure> {
@@ -203,7 +226,7 @@ impl Usage {
     }
 }
 
-pub(super) fn decode(protocol: &ModelProtocol, value: &Value) -> Result<(String, Usage, Option<&'static str>), Failure> {
+pub(super) fn decode(protocol: &ModelProtocol, value: &Value, allow_empty: bool) -> Result<(String, Usage, Option<&'static str>), Failure> {
     use ModelProtocol::*;
     let mut chunks = Vec::new();
     let (stop, counts) = match protocol {
@@ -248,7 +271,8 @@ pub(super) fn decode(protocol: &ModelProtocol, value: &Value) -> Result<(String,
         }
     };
     let finish = finish_reason(stop);
-    let text = checked_text(chunks.concat(), finish)?;
+    let text = chunks.concat();
+    let text = if allow_empty { text } else { checked_text(text, finish)? };
     let mut usage = Usage::default();
     usage.observe(protocol, counts);
     Ok((text, usage, finish))

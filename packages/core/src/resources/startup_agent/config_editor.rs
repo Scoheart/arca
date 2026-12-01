@@ -1,180 +1,118 @@
-//! Lossless reader and writer for native Agent config files (JSON, JSONC, TOML).
+//! Lossless reader and writer of the native startup selection field.
 
-use std::fs;
 use std::path::Path;
+
 use jsonc_parser::cst::{CstInputValue, CstObject, CstRootNode};
 use jsonc_parser::ParseOptions;
 use serde_json::Value;
 use toml_edit::{Document, Item, Table};
 
-fn read_jsonc(path: &Path) -> Result<(CstRootNode, Option<String>), String> {
-    if !path.exists() {
-        let root = CstRootNode::parse("{}", &ParseOptions::default())
-            .map_err(|e| format!("Failed to initialize empty JSON: {e}"))?;
-        return Ok((root, None));
+use super::super::native_assets::TextFile;
+
+const INVALID: &str = "invalid_startup_agent_config: the native selection field is malformed or ambiguous";
+
+fn jsonc(content: &str, key: &str) -> Result<(CstRootNode, CstObject), String> {
+    let root = CstRootNode::parse(content, &ParseOptions::default()).map_err(|_| INVALID.to_string())?;
+    let object = root.object_value().ok_or(INVALID)?;
+    let count = object.properties().iter().filter(|property| {
+        property.name().and_then(|name| name.decoded_value().ok()).is_some_and(|name| name == key)
+    }).count();
+    if count > 1 {
+        return Err(INVALID.into());
     }
-    let original = fs::read_to_string(path).map_err(|e| e.to_string())?;
-    let root = CstRootNode::parse(&original, &ParseOptions::default())
-        .map_err(|e| format!("Invalid JSON/JSONC at {}: {e}", path.display()))?;
-    Ok((root, Some(original)))
+    Ok((root, object))
 }
 
-fn input_value(value: Value) -> CstInputValue {
-    match value {
-        Value::Null => CstInputValue::Null,
-        Value::Bool(b) => CstInputValue::Bool(b),
-        Value::Number(n) => CstInputValue::Number(n.to_string()),
-        Value::String(s) => CstInputValue::String(s),
-        Value::Array(a) => CstInputValue::Array(a.into_iter().map(input_value).collect()),
-        Value::Object(o) => {
-            CstInputValue::Object(o.into_iter().map(|(k, v)| (k, input_value(v))).collect())
-        }
-    }
-}
-
-fn set_json(object: &CstObject, key: &str, value: Option<Value>) {
-    match (object.get(key), value) {
-        (Some(property), Some(val)) => property.set_value(input_value(val)),
-        (None, Some(val)) => {
-            object.append(key, input_value(val));
-        }
-        (Some(property), None) => property.remove(),
-        (None, None) => {}
+fn json_selection(object: &CstObject, key: &str) -> Result<Option<String>, String> {
+    let Some(property) = object.get(key) else { return Ok(None); };
+    match property.value().and_then(|node| node.to_serde_value()) {
+        Some(Value::String(value)) => Ok((!value.trim().is_empty()).then_some(value)),
+        _ => Err(INVALID.into()),
     }
 }
 
-fn atomic_write(path: &Path, content: &str) -> Result<(), String> {
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
-    }
-    let temp_path = path.with_extension(format!("tmp-{}", uuid::Uuid::new_v4()));
-    fs::write(&temp_path, content).map_err(|e| e.to_string())?;
-    fs::rename(&temp_path, path).map_err(|e| {
-        let _ = fs::remove_file(&temp_path);
-        e.to_string()
-    })?;
-    Ok(())
+fn toml_selection(document: &Document, key: &str) -> Result<Option<String>, String> {
+    let field = if key == "agent.name" {
+        document.get("agent").map(|item| item.as_table_like().ok_or(INVALID))
+            .transpose()?.and_then(|table| table.get("name"))
+    } else {
+        document.get(key)
+    };
+    let selection = field.map(|item| item.as_str().ok_or(INVALID)).transpose()?;
+    Ok(selection.filter(|value| !value.trim().is_empty()).map(str::to_owned))
 }
 
-/// Reads the startup agent from a native config file.
 pub fn read_native_startup_agent(path: &Path, format: &str, key: &str) -> Result<Option<String>, String> {
-    if !path.exists() {
-        return Ok(None);
-    }
-
+    let file = TextFile::read(path)?;
+    let Some(content) = file.content()? else { return Ok(None); };
     match format {
         "json" | "jsonc" => {
-            let (root, _) = read_jsonc(path)?;
-            let Some(object) = root.object_value() else {
-                return Ok(None);
-            };
-            let Some(prop) = object.get(key) else {
-                return Ok(None);
-            };
-            let Some(val) = prop.value() else {
-                return Ok(None);
-            };
-            if let Some(Value::String(s)) = val.to_serde_value() {
-                if !s.trim().is_empty() {
-                    return Ok(Some(s));
-                }
-            }
-            Ok(None)
+            let (_, object) = jsonc(content, key)?;
+            json_selection(&object, key)
         }
         "toml" => {
-            let content = fs::read_to_string(path).map_err(|e| e.to_string())?;
-            let doc: Document = content.parse().map_err(|e| format!("Invalid TOML at {}: {e}", path.display()))?;
-            if key == "agent.name" {
-                if let Some(name) = doc.get("agent").and_then(|a| a.get("name")).and_then(|n| n.as_str()) {
-                    if !name.trim().is_empty() {
-                        return Ok(Some(name.to_string()));
-                    }
-                }
-            } else if let Some(val) = doc.get(key).and_then(|n| n.as_str()) {
-                if !val.trim().is_empty() {
-                    return Ok(Some(val.to_string()));
-                }
-            }
-            Ok(None)
+            let document: Document = content.parse().map_err(|_| INVALID.to_string())?;
+            toml_selection(&document, key)
         }
-        _ => Ok(None),
+        _ => Err(INVALID.into()),
     }
 }
 
-/// Updates or removes the startup agent in a native config file, preserving comments and unknown fields.
 pub fn write_native_startup_agent(
     path: &Path,
     format: &str,
     key: &str,
-    startup_agent: Option<&str>,
+    selection: Option<&str>,
 ) -> Result<(), String> {
-    match format {
+    let file = TextFile::read(path)?;
+    let before = file.content()?;
+    let after = match format {
         "json" | "jsonc" => {
-            let (root, _) = read_jsonc(path)?;
-            let object = root.object_value_or_create().ok_or_else(|| {
-                format!("JSON root at {} is not an object", path.display())
-            })?;
-            match startup_agent {
-                Some(name) if !name.trim().is_empty() => {
-                    set_json(&object, key, Some(Value::String(name.trim().to_string())));
-                }
-                _ => {
-                    set_json(&object, key, None);
-                }
+            let (root, object) = jsonc(before.unwrap_or("{}"), key)?;
+            if json_selection(&object, key)?.as_deref() == selection {
+                return Ok(());
             }
-            let new_content = root.to_string();
-            atomic_write(path, &new_content)?;
-            Ok(())
+            match (object.get(key), selection) {
+                (Some(property), Some(name)) => property.set_value(CstInputValue::String(name.into())),
+                (None, Some(name)) => { object.append(key, CstInputValue::String(name.into())); }
+                (Some(property), None) => property.remove(),
+                (None, None) => {}
+            }
+            root.to_string()
         }
         "toml" => {
-            let content = if path.exists() {
-                fs::read_to_string(path).map_err(|e| e.to_string())?
-            } else {
-                String::new()
-            };
-            let mut doc: Document = content.parse().map_err(|e| format!("Invalid TOML at {}: {e}", path.display()))?;
-
-            if key == "agent.name" {
-                match startup_agent {
-                    Some(name) if !name.trim().is_empty() => {
-                        if !doc.contains_key("agent") || !doc["agent"].is_table() {
-                            doc["agent"] = Item::Table(Table::new());
-                        }
-                        doc["agent"]["name"] = toml_edit::value(name.trim());
-                    }
-                    _ => {
-                        if let Some(agent_item) = doc.get_mut("agent") {
-                            if let Some(agent_table) = agent_item.as_table_like_mut() {
-                                agent_table.remove("name");
-                            }
-                        }
-                    }
-                }
-            } else {
-                match startup_agent {
-                    Some(name) if !name.trim().is_empty() => {
-                        doc[key] = toml_edit::value(name.trim());
-                    }
-                    _ => {
-                        doc.as_table_mut().remove(key);
-                    }
-                }
+            let mut document: Document = before.unwrap_or_default().parse().map_err(|_| INVALID.to_string())?;
+            if toml_selection(&document, key)?.as_deref() == selection {
+                return Ok(());
             }
-
-            let new_content = doc.to_string();
-            atomic_write(path, &new_content)?;
-            Ok(())
+            let (table, field) = if key == "agent.name" {
+                if !document.contains_key("agent") {
+                    document["agent"] = Item::Table(Table::new());
+                }
+                (document["agent"].as_table_like_mut().ok_or(INVALID)?, "name")
+            } else {
+                (document.as_table_mut() as &mut dyn toml_edit::TableLike, key)
+            };
+            match selection {
+                Some(name) => { table.insert(field, toml_edit::value(name)); }
+                None => { table.remove(field); }
+            }
+            document.to_string()
         }
-        other => Err(format!("Unsupported config format for startup agent: '{other}'")),
-    }
+        _ => return Err(INVALID.into()),
+    };
+    file.write_native(&after)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
+    use crate::testenv::TestHome;
 
     #[test]
     fn test_jsonc_lossless_default_agent() {
+        let _home = TestHome::new("startup-agent-jsonc-editor");
         let temp_dir = std::env::temp_dir().join(format!("arca-test-jsonc-{}", uuid::Uuid::new_v4()));
         let config_file = temp_dir.join("opencode.jsonc");
         fs::create_dir_all(&temp_dir).unwrap();
@@ -216,6 +154,7 @@ mod tests {
 
     #[test]
     fn test_toml_lossless_grok_agent() {
+        let _home = TestHome::new("startup-agent-toml-editor");
         let temp_dir = std::env::temp_dir().join(format!("arca-test-toml-{}", uuid::Uuid::new_v4()));
         let config_file = temp_dir.join("config.toml");
         fs::create_dir_all(&temp_dir).unwrap();

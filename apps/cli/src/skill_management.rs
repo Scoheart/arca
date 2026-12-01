@@ -50,8 +50,11 @@ pub enum SkillManagementCommand {
         #[command(flatten)]
         source: SourceArgs,
         /// Exact candidate name from inspect-source. Repeat to select multiple Skills.
-        #[arg(long = "name", required = true, value_parser = parse_identity)]
+        #[arg(long = "name", required_unless_present = "all", conflicts_with = "all", value_parser = parse_identity)]
         names: Vec<String>,
+        /// Install all candidates from the selected source in one reviewed plan.
+        #[arg(long)]
+        all: bool,
         #[arg(long)]
         replace_conflicts: bool,
     },
@@ -101,11 +104,16 @@ pub fn dispatch(cli: &Cli, command: &SkillManagementCommand) -> Result<CommandOu
     }
     options.validate()?;
     let (name, request) = match command {
-        SkillManagementCommand::Install { source, names, replace_conflicts } => {
+        SkillManagementCommand::Install { source, names, all, replace_conflicts } => {
             let resolution = skills::resolve_source(source.input()?, GithubEndpoints::production())
                 .map_err(skill_error)?;
+            let skill_names = if *all {
+                resolution.candidates.iter().map(|candidate| candidate.name.clone()).collect()
+            } else {
+                names.clone()
+            };
             let plan = ArcaCore::plan(PlanOperationRequest::InstallSkill(PlanSkillAssetInstallRequest {
-                resolution_id: resolution.operation_id.clone(), skill_names: names.clone(),
+                resolution_id: resolution.operation_id.clone(), skill_names,
                 replace_conflicts: *replace_conflicts,
             }));
             let plan = match plan {

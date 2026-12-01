@@ -1,8 +1,10 @@
 //! Text inference using an exact, saved Model Profile.
 mod stream;
 mod wire;
+mod details;
+mod agent;
 
-use std::{io::Read, time::{Duration, Instant}};
+use std::{collections::BTreeMap, io::Read, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -15,7 +17,7 @@ use crate::{
 };
 
 #[derive(Serialize)]
-pub(crate) struct Target {
+pub struct Target {
     pub id: String,
     pub name: String,
     pub model: String,
@@ -42,16 +44,32 @@ pub(crate) struct Request {
     streaming: bool,
     #[serde(default)]
     extra: Map<String, Value>,
+    #[serde(default)]
+    history: Vec<Message>,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Message {
+    role: MessageRole,
+    content: String,
+}
+
+#[derive(Clone, Copy, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+enum MessageRole {
+    User,
+    Assistant,
 }
 
 #[derive(Serialize)]
-pub(crate) struct Failure {
+pub struct Failure {
     pub code: &'static str,
     pub message: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    upstream_status: Option<u16>,
+    pub upstream_status: Option<u16>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    parameter: Option<String>,
+    pub parameter: Option<String>,
     #[serde(skip)]
     pub status: u16,
 }
@@ -91,26 +109,42 @@ impl Failure {
 }
 
 #[derive(Serialize)]
-pub(crate) struct Completed {
-    text: String,
+pub struct Completed {
+    pub text: String,
     usage: wire::Usage,
     finish: Option<&'static str>,
     elapsed_ms: u64,
     first_token_ms: Option<u64>,
-    streamed: bool,
+    pub streamed: bool,
     upstream_status: u16,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reasoning: Option<String>,
 }
 
-pub(crate) struct Prepared {
+#[derive(Serialize)]
+pub struct DetailedResponse {
+    pub response: Completed,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub provider_response: Option<Value>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    stream_events: Vec<details::StreamEvent>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    stream_events_truncated: bool,
+}
+
+pub struct Prepared {
     target: Target,
     url: url::Url,
     format: stream::Format,
     provider: ModelProviderConfig,
     body: Value,
+    raw_body: Option<String>,
+    headers: BTreeMap<String, String>,
+    timeout: Duration,
 }
 
 #[derive(Serialize)]
-pub(crate) struct Preview<'a> {
+pub struct Preview<'a> {
     method: &'static str,
     url: &'a str,
     accept: &'static str,
@@ -125,12 +159,12 @@ struct Route<'a> {
 }
 
 impl<'a> Route<'a> {
-    fn at_revision(settings: &'a Settings, id: &str, revision: &str) -> Result<(Self, Target), Failure> {
+    fn at_revision(settings: &'a Settings, id: &str, revision: Option<&str>) -> Result<(Self, Target), Failure> {
         let profile = settings.model_profiles.as_ref().and_then(|rows| rows.get(id))
             .ok_or_else(|| Failure::new(404, "model_not_found", "这个模型已移除，请刷新模型列表。"))?;
         let route = Self::from_profile(settings, profile)?;
         let target = route.target()?;
-        if revision != target.revision {
+        if revision.is_some_and(|revision| revision != target.revision) {
             return Err(Failure::new(409, "model_changed", "模型或连接已修改，请刷新列表后重试。"));
         }
         Ok((route, target))
@@ -180,26 +214,120 @@ pub(crate) fn targets() -> Result<Vec<Target>, Failure> {
 }
 
 pub(crate) fn prepare(request: Request) -> Result<Prepared, Failure> {
+    prepare_text(request, true)
+}
+
+pub(crate) fn prepare_text_input(
+    profile_id: &str, revision: Option<&str>, input: Value, streaming: bool,
+) -> Result<Prepared, Failure> {
+    let mut input = input.as_object().cloned().ok_or_else(|| Failure::bad("Request input must be a JSON object."))?;
+    if input.contains_key("profile_id") || input.contains_key("revision") {
+        return Err(Failure::bad("Pass the Profile ID and revision as command arguments."));
+    }
+    input.insert("profile_id".into(), Value::String(profile_id.into()));
+    input.insert("revision".into(), Value::String(revision.unwrap_or_default().into()));
+    let mut request: Request = serde_json::from_value(Value::Object(input))
+        .map_err(|_| Failure::bad("Invalid text request. Check the prompt, history and parameter types."))?;
+    request.streaming |= streaming;
+    prepare_text(request, revision.is_some())
+}
+
+fn prepare_text(request: Request, check_revision: bool) -> Result<Prepared, Failure> {
     if request.prompt.trim().is_empty() || request.prompt.len() > 65_536 || request.instructions.len() > 16_384 {
         return Err(Failure::bad("请输入提示词。提示词最多 64 KiB，系统指令最多 16 KiB。"));
     }
+    if request.history.len() > 256 || request.history.iter().any(|message| message.content.trim().is_empty())
+        || request.history.iter().map(|message| message.content.len()).sum::<usize>() > 786_432
+    {
+        return Err(Failure::bad("History must contain at most 256 nonempty turns and 768 KiB of text."));
+    }
     let settings = load_settings_strict().map_err(|_| invalid_catalog())?;
-    let (route, target) = Route::at_revision(&settings, &request.profile_id, &request.revision)?;
+    let (route, target) = Route::at_revision(&settings, &request.profile_id, check_revision.then_some(request.revision.as_str()))?;
+    let streaming = request.streaming;
+    let body = wire::encode(route.profile, &route.provider.provider, request)?;
+    prepare_route(route, target, streaming, body, None)
+}
+
+pub(crate) fn prepare_raw_input(
+    profile_id: &str, revision: Option<&str>, raw: String, streaming: bool,
+) -> Result<Prepared, Failure> {
+    if raw.len() > 1_048_576 {
+        return Err(Failure::bad("Raw request bodies are limited to 1 MiB."));
+    }
+    let body: Value = serde_json::from_str(&raw).map_err(|_| Failure::bad("Raw request must contain valid JSON."))?;
+    if !body.is_object() {
+        return Err(Failure::bad("Raw request must contain a JSON object."));
+    }
+    let settings = load_settings_strict().map_err(|_| invalid_catalog())?;
+    let (route, target) = Route::at_revision(&settings, profile_id, revision)?;
+    let streaming = streaming || body["stream"].as_bool().unwrap_or(false);
+    prepare_route(route, target, streaming, body, Some(raw))
+}
+
+pub(crate) fn redacted_preview(request: &Prepared) -> Result<Value, Failure> {
+    let mut preview = serde_json::to_value(request.preview())
+        .map_err(|_| Failure::new(500, "preview_failed", "Could not build the request preview."))?;
+    // The value is a header name rather than a credential.
+    if let Some(body) = preview.get_mut("body") {
+        details::redact(body, None);
+    }
+    if !request.headers.is_empty() {
+        let mut headers = serde_json::json!(request.headers);
+        details::redact(&mut headers, None);
+        preview["headers"] = headers;
+    }
+    preview["url"] = Value::String(crate::logging::redact_text(request.url.as_str(), 8192));
+    Ok(preview)
+}
+
+fn prepare_route(route: Route<'_>, target: Target, streaming: bool, body: Value, raw_body: Option<String>) -> Result<Prepared, Failure> {
     let profile = route.profile;
     let url = url::Url::parse(&route.url).map_err(|_| invalid_catalog())?;
-    let (format, url) = if request.streaming {
+    let (format, url) = if streaming {
         stream::Format::route(&profile.protocol, &url).ok_or_else(|| {
             Failure::bad("这个自定义端点没有对应的流式地址。请选择完整返回。")
         })?
     } else {
         (stream::Format::Json, url)
     };
-    let body = wire::encode(profile, &route.provider.provider, request)?;
-    Ok(Prepared { target, body, url, format, provider: route.provider.clone() })
+    Ok(Prepared {
+        target, body, url, format, provider: route.provider.clone(), raw_body,
+        headers: BTreeMap::new(), timeout: Duration::from_secs(120),
+    })
 }
 
 impl Prepared {
-    pub(crate) fn preview(&self) -> Preview<'_> {
+    pub fn set_timeout(&mut self, seconds: u64) -> Result<(), Failure> {
+        if !(1..=600).contains(&seconds) {
+            return Err(Failure::bad("Request timeout must be between 1 and 600 seconds."));
+        }
+        self.timeout = Duration::from_secs(seconds);
+        Ok(())
+    }
+
+    pub fn set_headers(&mut self, headers: BTreeMap<String, String>) -> Result<(), Failure> {
+        if headers.len() > 32 {
+            return Err(Failure::bad("A request may include at most 32 custom headers."));
+        }
+        let mut checked = BTreeMap::new();
+        for (name, value) in headers {
+            let name = ureq::http::HeaderName::from_bytes(name.as_bytes())
+                .map_err(|_| Failure::bad("A custom HTTP header name is invalid."))?;
+            let name = name.as_str();
+            if matches!(name, "accept" | "connection" | "content-length" | "content-type" | "host"
+                | "proxy-connection" | "te" | "trailer" | "transfer-encoding" | "upgrade" | "forwarded")
+                || name.starts_with("x-forwarded-") || crate::logging::is_sensitive_field_key(name)
+                || value.len() > 8192 || ureq::http::HeaderValue::from_str(&value).is_err()
+                || checked.insert(name.to_owned(), value).is_some()
+            {
+                return Err(Failure::bad("Custom headers must be unique, valid, and exclude credentials and transport headers."));
+            }
+        }
+        self.headers = checked;
+        Ok(())
+    }
+
+    pub fn preview(&self) -> Preview<'_> {
         Preview {
             method: "POST",
             url: self.url.as_str(),
@@ -236,24 +364,41 @@ impl Prepared {
         Ok(Some(Zeroizing::new(token.to_owned())))
     }
 
-    pub(crate) fn execute(self) -> Result<Completed, Failure> {
+    pub fn execute(&self) -> Result<Completed, Failure> {
         self.execute_with(|_| Ok(()))
     }
 
-    pub(crate) fn execute_with(
-        self,
-        mut emit: impl FnMut(&str) -> Result<(), Failure>,
+    pub fn execute_with(
+        &self,
+        emit: impl FnMut(&str) -> Result<(), Failure>,
     ) -> Result<Completed, Failure> {
+        self.execute_inner(false, false, false, emit).map(|result| result.response)
+    }
+
+    /// Explicit terminal requests can view Provider reasoning and inspect
+    /// redacted JSON responses or a bounded set of decoded stream events.
+    pub fn execute_detailed(
+        &self,
+        include_response: bool,
+        emit: impl FnMut(&str) -> Result<(), Failure>,
+    ) -> Result<DetailedResponse, Failure> {
+        self.execute_inner(true, include_response, self.raw_body.is_some(), emit)
+    }
+
+    fn execute_inner(
+        &self, include_reasoning: bool, include_response: bool, allow_empty: bool,
+        mut emit: impl FnMut(&str) -> Result<(), Failure>,
+    ) -> Result<DetailedResponse, Failure> {
         let access = self.credential()?;
         // Keychain and credential helpers may wait. Check the selected route
         // again after obtaining the key so a concurrent Provider edit cannot
         // send the newly resolved key or the prompt to the old endpoint.
         crate::application::gate::read(|| {
             let settings = load_settings_strict().map_err(|_| invalid_catalog())?;
-            Route::at_revision(&settings, &self.target.id, &self.target.revision).map(|_| ())
+            Route::at_revision(&settings, &self.target.id, Some(&self.target.revision)).map(|_| ())
         })?;
         let config = ureq::Agent::config_builder().http_status_as_error(false).max_redirects(0)
-            .timeout_connect(Some(Duration::from_secs(10))).timeout_global(Some(Duration::from_secs(120)));
+            .timeout_connect(Some(Duration::from_secs(10))).timeout_global(Some(self.timeout));
         // A local model server should be reachable even with an Arca proxy set.
         let local = match self.url.host() {
             Some(url::Host::Ipv4(host)) => host.is_loopback(),
@@ -274,8 +419,11 @@ impl Prepared {
         let mut request = agent.post(self.url.as_str())
             .header("Accept", self.format.accept())
             .header("Content-Type", "application/json");
-        if self.target.protocol == ModelProtocol::AnthropicMessages {
+        if self.target.protocol == ModelProtocol::AnthropicMessages && !self.headers.contains_key("anthropic-version") {
             request = request.header("anthropic-version", "2023-06-01");
+        }
+        for (name, value) in &self.headers {
+            request = request.header(name.as_str(), value.as_str());
         }
         let bearer;
         if let Some(token) = access.as_deref() {
@@ -290,7 +438,12 @@ impl Prepared {
             };
         }
         let started = Instant::now();
-        let mut response = request.send(self.body.to_string()).map_err(network_failure)?;
+        let generated_body;
+        let body = if let Some(raw) = &self.raw_body { raw.as_str() } else {
+            generated_body = self.body.to_string();
+            &generated_body
+        };
+        let mut response = request.send(body).map_err(network_failure)?;
         let status = response.status().as_u16();
         if !response.status().is_success() {
             let mut bytes = Vec::new();
@@ -300,32 +453,50 @@ impl Prepared {
         }
         let streamed = self.format.matches(response.headers().get("content-type").and_then(|value| value.to_str().ok()));
         let mut first_token_ms = None;
+        let mut capture = details::Capture::new(include_reasoning, include_response);
+        let credential = access.as_deref().map(String::as_str);
+        let mut provider_response = None;
         let (text, usage, finish) = if streamed {
             let reader = response.body_mut().with_config().limit(stream::MAX_WIRE_BYTES).reader();
-            stream::decode(&self.target.protocol, self.format, reader, access.as_deref().map(String::as_str), status, &mut |delta| {
-                if first_token_ms.is_none() && !delta.trim().is_empty() {
-                    first_token_ms = Some(started.elapsed().as_millis() as u64);
-                }
-                emit(delta)
-            })?
+            stream::decode(
+                &self.target.protocol, self.format, reader, credential, status, allow_empty,
+                &mut |delta| {
+                    if first_token_ms.is_none() && !delta.trim().is_empty() {
+                        first_token_ms = Some(started.elapsed().as_millis() as u64);
+                    }
+                    emit(delta)
+                },
+                &mut |event, value| capture.stream(&self.target.protocol, event, value, credential),
+            )?
         } else {
             let body = response.body_mut().with_config().limit(2_097_152).read_to_string()
                 .map_err(network_failure)?;
-            let result: Value = serde_json::from_str(&body)
+            let mut result: Value = serde_json::from_str(&body)
                 .map_err(|_| Failure::new(502, "invalid_response", "Provider 未返回可读取的响应。请检查协议与端点。"))?;
             if result.get("error").is_some_and(|error| !error.is_null()) {
                 return Err(Failure::from_upstream(status, Some(result)));
             }
-            let (mut text, usage, finish) = wire::decode(&self.target.protocol, &result)?;
-            if let Some(token) = access.as_deref() {
-                text = text.replace(token.as_str(), "[凭据已隐藏]");
+            let (mut text, usage, finish) = wire::decode(&self.target.protocol, &result, allow_empty)?;
+            if let Some(token) = credential {
+                text = text.replace(token, "[凭据已隐藏]");
+            }
+            capture.document(&self.target.protocol, &result);
+            if include_response {
+                details::redact(&mut result, credential);
+                provider_response = Some(result);
             }
             (text, usage, finish)
         };
-        Ok(Completed {
-            text, usage, finish, first_token_ms, streamed,
-            elapsed_ms: started.elapsed().as_millis() as u64,
-            upstream_status: status,
+        let (reasoning, stream_events, stream_events_truncated) = capture.finish(credential);
+        Ok(DetailedResponse {
+            response: Completed {
+                text, usage, finish, first_token_ms, streamed,
+                elapsed_ms: started.elapsed().as_millis() as u64,
+                upstream_status: status, reasoning,
+            },
+            provider_response,
+            stream_events,
+            stream_events_truncated,
         })
     }
 }
