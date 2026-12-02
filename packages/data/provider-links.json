@@ -1748,5 +1748,12 @@
       "url": "https://eve.philab.esa.int/chat/",
       "kind": "console"
     }
+  },
+  "debian-inference-portal": {
+    "docs_url": "https://inference.debian.net/doc",
+    "portal": {
+      "url": "https://inference.debian.net",
+      "kind": "api-key"
+    }
   }
 }

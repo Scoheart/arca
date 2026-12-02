@@ -1021,6 +1021,12 @@ pub(super) fn builtin_provider_additional_endpoints(id: &str) -> &'static [Model
                 base_url: "https://api.arena.ai",
             },
         ],
+        // Chat Completions and Responses share https://inference.debian.net/v1.
+        // The docs do not document Anthropic Messages.
+        "debian-inference-portal" => &[ModelProviderEndpointView {
+            protocol: OpenaiResponses,
+            base_url: "https://inference.debian.net/v1",
+        }],
         _ => &[],
     }
 }
@@ -2266,6 +2272,13 @@ pub(super) const MODEL_PROVIDERS: &[ModelProviderView] = &[
         default_base_url: Some("https://eve-chat.chat/api/v1"),
         default_protocol: ModelProtocol::OpenaiCompletions,
         category: "official",
+    },
+    ModelProviderView {
+        id: "debian-inference-portal",
+        name: "Debian Inference Portal",
+        default_base_url: Some("https://inference.debian.net/v1"),
+        default_protocol: ModelProtocol::OpenaiCompletions,
+        category: "gateway",
     },
     ModelProviderView {
         id: "azure-openai",

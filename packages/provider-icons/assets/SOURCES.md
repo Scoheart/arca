@@ -643,3 +643,7 @@ These PNGs use first-party brand artwork. Regional and specialized templates reu
 ## TeleAI — 2026-11-29
 
 - `teleai.png` uses the 48×48 image from the [TeleAI console favicon](https://console.teleai.com.cn/favicon.ico), converted to PNG.
+
+## Debian Inference Portal — 2026-12-02
+
+- `debian-inference-portal.png` is a 348×434 PNG rasterized from the inline Debian swirl in the navbar of <https://inference.debian.net>. The SVG is `viewBox="0 0 87.041 108.445"` with `fill="#A80030"`. That is the site's own brand mark. Unsigned `GET` of `/favicon.ico`, `/favicon.png`, `/favicon.svg`, and `/apple-touch-icon.png` on 2026-12-02 each returned HTTP 404, so there is no favicon to copy. The sponsor marks at `/static/inferact-wordmark-black.svg` and `/static/scaleway-logo.svg` are not this icon. The same viewBox and `#A80030` fill appear on the Debian open-use logo at <https://www.debian.org/logos/openlogo-nd.svg>. The PNG uses the portal path, not that multi-path file.

@@ -431,6 +431,12 @@ pub fn infer_provider(base_url: &str) -> String {
     if host == "api.telnyx.com" && in_path("/v2/ai") {
         return "telnyx".into();
     }
+    // API, docs, and the portal share inference.debian.net. Only /v1 is the
+    // OpenAI-compatible proxy. The site, /doc, and /auth/login stay custom.
+    // api.scaleway.ai stays scaleway.
+    if host == "inference.debian.net" && in_path("/v1") {
+        return "debian-inference-portal".into();
+    }
     match host.as_str() {
         "openrouter.ai" | "api.openrouter.ai" => "openrouter",
         "api.anthropic.com" => "anthropic",

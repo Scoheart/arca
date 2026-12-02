@@ -629,6 +629,20 @@ const ARENA_API_STATIC_MODELS: &[(&str, Option<&str>, Option<u64>)] = &[
     ("coding-router-preview", None, None),
 ];
 
+/// Chat ids from the "Available models and providers" table on
+/// https://inference.debian.net/doc, in document order. The homepage changelog
+/// says `scaleway/glm-5.2` was replaced by `scaleway/glm-5.3`, so the retired
+/// id is not seeded. Anonymous `GET /v1/models` returned HTTP 401.
+const DEBIAN_INFERENCE_PORTAL_STATIC_MODELS: &[(&str, Option<&str>, Option<u64>)] = &[
+    ("inferact/deepseek-v4.1-flash-1017", None, None),
+    ("inferact/Kimi-K3.1", None, None),
+    ("inferact/MiniMax-M3.1-Flash", None, None),
+    ("scaleway/deepseek-v4-flash-0731", None, None),
+    ("scaleway/deepseek-v4.1-flash", None, None),
+    ("scaleway/glm-5.3", None, None),
+    ("scaleway/qwen3.8-27b", None, None),
+];
+
 fn reviewed_static_catalog(provider_type: &str) -> Option<Vec<ProviderModelSummary>> {
     if let Some(entry) = audited::get(provider_type) {
         return audited_seed_models(entry);
@@ -664,6 +678,7 @@ fn reviewed_static_catalog(provider_type: &str) -> Option<Vec<ProviderModelSumma
         "ai-horde" => AI_HORDE_STATIC_MODELS,
         "sakura-ai-engine" => SAKURA_AI_ENGINE_STATIC_MODELS,
         "arena-api" => ARENA_API_STATIC_MODELS,
+        "debian-inference-portal" => DEBIAN_INFERENCE_PORTAL_STATIC_MODELS,
         // https://eve-esa.github.io/eve-guide/backend/docs/api/openai-gateway/
         "esa-eve" => &[
             ("jsc/alias-eve", None, None),
@@ -1077,6 +1092,7 @@ fn reviewed_discovery_spec(provider_type: &str) -> Option<DiscoverySpec> {
         | "ai-horde"
         | "sakura-ai-engine"
         | "arena-api"
+        | "debian-inference-portal"
         | "esa-eve"
         | "mistral"
         | "deepseek"
@@ -5161,5 +5177,56 @@ mod tests {
             discovery_url(&config, discovery_spec_for_provider(&config).unwrap().adapter).unwrap().as_str(),
             "https://api.arena.ai/v1/models"
         );
+    }
+
+    #[test]
+    fn debian_inference_portal_seeds_the_documented_table_and_omits_glm_5_2() {
+        let models = reviewed_static_catalog("debian-inference-portal").expect("debian seed");
+        assert_eq!(
+            models.iter().map(|model| model.id.as_str()).collect::<Vec<_>>(),
+            [
+                "inferact/deepseek-v4.1-flash-1017",
+                "inferact/Kimi-K3.1",
+                "inferact/MiniMax-M3.1-Flash",
+                "scaleway/deepseek-v4-flash-0731",
+                "scaleway/deepseek-v4.1-flash",
+                "scaleway/glm-5.3",
+                "scaleway/qwen3.8-27b",
+            ]
+        );
+        assert!(models
+            .iter()
+            .all(|model| model.name.is_none() && model.context_length.is_none()));
+        assert!(!models.iter().any(|model| model.id == "scaleway/glm-5.2"));
+        assert!(static_seed_models("debian-inference-portal").is_none());
+        assert!(!EXPECTED_OPENAI_COMPATIBLE.contains(&"debian-inference-portal"));
+        let mut config = provider(
+            "debian-inference-portal",
+            "https://inference.debian.net/v1",
+            ModelProtocol::OpenaiCompletions,
+            "/chat/completions",
+        );
+        config.protocols.insert(
+            ModelProtocol::OpenaiResponses,
+            crate::domain::types::ModelProviderProtocolConfig {
+                endpoint_path: "/responses".into(),
+            },
+        );
+        let spec = discovery_spec_for_provider(&config).unwrap();
+        assert_eq!(spec.adapter, DiscoveryAdapter::OpenAi);
+        assert_eq!(spec.credential, CredentialPolicy::Required);
+        assert_eq!(
+            discovery_url(&config, spec.adapter).unwrap().as_str(),
+            "https://inference.debian.net/v1/models"
+        );
+        let _home = TestHome::new("debian-inference-portal-static-catalog");
+        config.auth_requirement = AuthRequirement::Required;
+        config.id = "debian-inference-portal-instance".into();
+        config.name = "Debian Inference Portal".into();
+        let seeded = execute_provider_discovery(ModelDiscoveryInput { provider: config }).unwrap();
+        assert_eq!(seeded.len(), 7);
+        assert_eq!(seeded[0].id, "inferact/deepseek-v4.1-flash-1017");
+        assert_eq!(seeded[6].id, "scaleway/qwen3.8-27b");
+        assert!(!seeded.iter().any(|model| model.id == "scaleway/glm-5.2"));
     }
 }
