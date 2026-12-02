@@ -1846,6 +1846,25 @@ fn infers_regions_full_requests_and_distinct_coding_plans_without_guessing_auth(
         ("https://platform.arena.ai/dashboard/keys", "custom"),
         ("https://arena.ai/", "custom"),
         ("https://api.arena.ai.evil.test/v1", "custom"),
+        ("https://inference.debian.net/v1", "debian-inference-portal"),
+        ("https://inference.debian.net/v1/", "debian-inference-portal"),
+        ("https://inference.debian.net/v1/chat/completions", "debian-inference-portal"),
+        ("https://inference.debian.net/v1/models", "debian-inference-portal"),
+        ("https://inference.debian.net/v1/responses", "debian-inference-portal"),
+        ("https://inference.debian.net/", "custom"),
+        ("https://inference.debian.net/doc", "custom"),
+        ("https://inference.debian.net/auth/login", "custom"),
+        ("https://inference.debian.net/dashboard", "custom"),
+        ("https://debian.net", "custom"),
+        ("https://debian.net/v1", "custom"),
+        ("https://www.debian.org", "custom"),
+        ("https://salsa.debian.org", "custom"),
+        ("https://nm.debian.org", "custom"),
+        ("https://lists.debian.org", "custom"),
+        ("https://www.inference.debian.net/v1", "custom"),
+        ("https://inference.debian.net.evil.test/v1", "custom"),
+        ("https://api.scaleway.ai/v1", "scaleway"),
+        ("https://api.scaleway.ai/v1/chat/completions", "scaleway"),
     ] {
         assert_eq!(infer_provider(url), expected, "{url}");
     }
@@ -6518,6 +6537,103 @@ fn verified_chat_provider_templates_match_reviewed_connections() {
         assert_eq!(serialized["portal"]["kind"], kind, "{id}");
         assert_ne!(provider.id, amd.id, "{id}");
         assert_ne!(provider.default_base_url, amd.default_base_url, "{id}");
+    }
+}
+
+#[test]
+fn debian_inference_portal_template_matches_reviewed_connection() {
+    use ModelProtocol::{OpenaiCompletions, OpenaiResponses};
+
+    let provider = list_providers()
+        .iter()
+        .find(|provider| provider.id == "debian-inference-portal")
+        .unwrap();
+    let serialized = serde_json::to_value(provider).unwrap();
+    assert_eq!(provider.name, "Debian Inference Portal");
+    assert_eq!(provider.default_protocol, OpenaiCompletions);
+    assert_eq!(provider.category, "gateway");
+    assert_eq!(
+        provider.default_base_url,
+        Some("https://inference.debian.net/v1")
+    );
+    assert_eq!(serialized["base_url"], "https://inference.debian.net/v1");
+    assert_eq!(
+        serialized["protocols"]["openai-completions"]["endpoint_path"],
+        "/chat/completions"
+    );
+    assert_eq!(
+        serialized["protocols"]["openai-responses"]["endpoint_path"],
+        "/responses"
+    );
+    assert!(serialized["protocols"].get("anthropic-messages").is_none());
+    assert!(serialized["protocols"].get("gemini-generate-content").is_none());
+    assert_eq!(
+        full_request_url(
+            serialized["base_url"].as_str().unwrap(),
+            serialized["protocols"]["openai-completions"]["endpoint_path"]
+                .as_str()
+                .unwrap(),
+        )
+        .unwrap(),
+        "https://inference.debian.net/v1/chat/completions"
+    );
+    assert_eq!(
+        full_request_url(
+            serialized["base_url"].as_str().unwrap(),
+            serialized["protocols"]["openai-responses"]["endpoint_path"]
+                .as_str()
+                .unwrap(),
+        )
+        .unwrap(),
+        "https://inference.debian.net/v1/responses"
+    );
+    let extras = provider_additional_endpoints("debian-inference-portal");
+    assert_eq!(
+        extras
+            .iter()
+            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url))
+            .collect::<Vec<_>>(),
+        vec![(OpenaiResponses, "https://inference.debian.net/v1")]
+    );
+    let scaleway = list_providers()
+        .iter()
+        .find(|provider| provider.id == "scaleway")
+        .unwrap();
+    assert_ne!(provider.id, scaleway.id);
+    assert_ne!(provider.default_base_url, scaleway.default_base_url);
+    assert_eq!(scaleway.name, "Scaleway Generative APIs");
+    assert_eq!(
+        scaleway.default_base_url,
+        Some("https://api.scaleway.ai/v1")
+    );
+    assert_eq!(serialized["model_discovery_supported"], true);
+    assert_eq!(serialized["docs_url"], "https://inference.debian.net/doc");
+    assert_eq!(serialized["portal"]["url"], "https://inference.debian.net");
+    assert_eq!(serialized["portal"]["kind"], "api-key");
+    for (url, expected) in [
+        ("https://inference.debian.net/v1", "debian-inference-portal"),
+        ("https://inference.debian.net/v1/", "debian-inference-portal"),
+        ("https://inference.debian.net/v1/chat/completions", "debian-inference-portal"),
+        ("https://inference.debian.net/v1/models", "debian-inference-portal"),
+        ("https://inference.debian.net/v1/responses", "debian-inference-portal"),
+        ("https://inference.debian.net/", "custom"),
+        ("https://inference.debian.net/doc", "custom"),
+        ("https://inference.debian.net/auth/login", "custom"),
+        ("https://inference.debian.net/dashboard", "custom"),
+        ("https://debian.net", "custom"),
+        ("https://debian.net/v1", "custom"),
+        ("https://www.debian.org", "custom"),
+        ("https://salsa.debian.org", "custom"),
+        ("https://nm.debian.org", "custom"),
+        ("https://lists.debian.org", "custom"),
+        ("https://www.inference.debian.net/v1", "custom"),
+        ("https://inference.debian.net.evil.test/v1", "custom"),
+        ("https://api.scaleway.ai/v1", "scaleway"),
+        ("https://api.scaleway.ai/v1/", "scaleway"),
+        ("https://api.scaleway.ai/v1/chat/completions", "scaleway"),
+        ("https://api.scaleway.ai/v1/models", "scaleway"),
+    ] {
+        assert_eq!(infer_provider(url), expected, "{url}");
     }
 }
 

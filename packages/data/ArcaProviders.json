@@ -2847,6 +2847,22 @@
       "setup": null
     },
     {
+      "id": "debian-inference-portal",
+      "name": "Debian Inference Portal",
+      "base_url": "https://inference.debian.net/v1",
+      "default_base_url": "https://inference.debian.net/v1",
+      "default_protocol": "openai-completions",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        },
+        "openai-responses": {
+          "endpoint_path": "/responses"
+        }
+      },
+      "setup": null
+    },
+    {
       "id": "azure-openai",
       "name": "Azure OpenAI",
       "base_url": null,

@@ -1,5 +1,43 @@
 # Provider Catalog sources
 
+## Debian Inference Portal — 2026-12-02
+
+`debian-inference-portal` / `Debian Inference Portal` is a gateway Provider for the Debian Inference Portal. The operator recorded here is the Debian project / Debian Inference Team. The [23 September 2026 announcement](https://lists.debian.org/debian-devel-announce/2026/09/msg00001.html) and the [1 December 2026 announcement](https://lists.debian.org/debian-devel-announce/2026/12/msg00000.html) are signed "Lucas, for the Debian Inference Team" by Lucas Nussbaum <lucas@debian.org>. Those pages do not name a separate legal entity for this service. The portal is <https://inference.debian.net>. The [documentation](https://inference.debian.net/doc) calls it a self-service way for Debian contributors to use shared LLM inference: the portal provisions the contributor on a shared, OpenAI-compatible inference proxy, the service holds the provider credentials, and it forwards the calls. It is a shared fair-use service sponsored by Inferact and Scaleway. Debian does not operate the model GPUs. This id and `https://inference.debian.net/v1` are separate from the existing `scaleway` template, whose name is `Scaleway Generative APIs` and whose base is `https://api.scaleway.ai/v1`. No Inferact id is in this catalog. The `scaleway` template is unchanged. These pages were read on 2026-12-02. No account was created and no key was minted.
+
+The documentation sets the base URL to `https://inference.debian.net/v1`. It says the proxy speaks the OpenAI API: Chat Completions (`POST /v1/chat/completions` with a `messages` payload) and the Responses API (`POST /v1/responses`). The examples send `Authorization: Bearer`. The FAQ says any tool that lets you set a custom base URL `https://inference.debian.net/v1` and a Bearer token can use the key. Arca stores Chat Completions as the default on `https://inference.debian.net/v1`, without a trailing slash. The stored path is `/chat/completions`. Joining them yields `https://inference.debian.net/v1/chat/completions`. Arca stores Responses on that same base. The stored path is `/responses`. Joining them yields `https://inference.debian.net/v1/responses`. The documentation does not document Anthropic Messages, so it is not stored. No Gemini contract is stored.
+
+The template docs URL is <https://inference.debian.net/doc>. The template portal is <https://inference.debian.net> with kind `api-key`. The docs say to open that URL, click Login (the `/auth/login` route), authenticate with Salsa, land on the dashboard, and create a key. The key is shown once and is used as a Bearer token. Unsigned `GET /auth/login` on 2026-12-02 returned HTTP 303 to the Salsa OAuth authorize endpoint. Unsigned `GET /dashboard` returned HTTP 303 to `/auth/login`. Unsigned `GET /api-keys` returned HTTP 404. There is no separate key route. `salsa.debian.org` and `nm.debian.org` are not the portal URL. A new key expires after 90 days by default. Renew on the dashboard extends that key by another 90 days. Renew credits is a different control. This intake did not create a key.
+
+The docs say the models table may be outdated and that `GET /v1/models` with a key is the live list. The seed is still only that first-party table. Anonymous `GET https://inference.debian.net/v1/models` on 2026-12-02 returned HTTP 401 `{"error":{"message":"Authentication Error, No api key passed in.","type":"auth_error","param":null,"code":"401"}}`. `GET https://inference.debian.net/v1` returned HTTP 301 to `https://inference.debian.net/v1/`, and that URL returned HTTP 404 `{"detail":"Not Found"}`. Unsigned `GET /v1/chat/completions` and `GET /v1/responses` each returned HTTP 405 `{"detail":"Method Not Allowed"}`. Those 405 responses match POST-only routes. They are not evidence that the routes are absent. This id is not in `EXPECTED_OPENAI_COMPATIBLE`. With no credential, Arca does not call the network and uses the seed. A saved key loads `GET /v1/models`.
+
+The seed is the seven chat ids in the documentation table "Available models and providers", in that order, ids only:
+
+- `inferact/deepseek-v4.1-flash-1017`
+- `inferact/Kimi-K3.1`
+- `inferact/MiniMax-M3.1-Flash`
+- `scaleway/deepseek-v4-flash-0731`
+- `scaleway/deepseek-v4.1-flash`
+- `scaleway/glm-5.3`
+- `scaleway/qwen3.8-27b`
+
+`scaleway/glm-5.2` is not seeded. The homepage changelog for 2026-10-23 says that id was replaced by `scaleway/glm-5.3` (Scaleway redirects GLM-5.2 requests to GLM-5.3 from 16 November 2026). The 23 September 2026 announcement named DeepSeek V4 Flash and GLM-5.2. That announcement list is historical. The current table is the seed.
+
+Access and cost are recorded here only. The catalog has no credit field.
+
+- Access is limited to Debian Developers and Debian Maintainers. The docs say the portal checks status against `nm.debian.org` after Salsa login. The FAQ says active Debian Developers and Debian Maintainers, granted on sign-in from status on `nm.debian.org`.
+- Intended use, from the docs FAQ and the 23 September 2026 announcement: work that benefits the Debian project, for example packaging, bug triage and fixes, tooling, and documentation. The FAQ says it is not for unrelated personal tasks.
+- Inferact-sponsored models have no monthly quota. Rate limits apply, and those models do not consume the weekly budget. The docs and the 1 December 2026 announcement say Inferact is a US company and offers a zero data retention (ZDR) guarantee: it does not retain input or output, only query statistics.
+- Scaleway-sponsored models are funded by a fixed monthly pool of credits. The weekly budget is a soft safety limit. The defaults shown in the docs are $25 for a Debian Developer (DD) and $10 for a Debian Maintainer (DM). The dashboard shows current spend and the next automatic reset. The window resets weekly. Renew credits on the dashboard resets weekly spend to 0, and a renewal is allowed only while the predicted organization-wide monthly spend still fits inside the pool. The docs say Scaleway models are in preview at Scaleway and are billed by token against that sponsored pool. The FAQ says the service costs the contributor nothing directly.
+- The 23 September 2026 announcement says that once the weekly budget is exhausted it can be reset from the dashboard for a fresh window. The current docs add the organization-wide monthly-pool safety check. Both wordings are recorded.
+- Homepage changelog, recorded as operational history and not as a catalog field: on 2026-10-28 the monthly credits for October had expired and the service was to restart on 1 November; on 2026-11-23 the monthly credits for November had expired and the service was to restart on 1 December. The 2026-11-24 note says Scaleway increased the monthly quota by 50%.
+- The docs FAQ says outputs generated by the service belong to the user.
+
+Support is <https://salsa.debian.org/inference-team/inference-support>. The docs Support section links to filing an issue on that project. The portal source is <https://salsa.debian.org/inference-team/inference-user-portal>.
+
+API, docs, and the portal share `inference.debian.net`, so host inference maps only paths under `/v1`, including `/v1`, `/v1/`, `/v1/chat/completions`, `/v1/models`, and `/v1/responses`. `/`, `/doc`, `/auth/login`, `/dashboard`, and other paths outside `/v1` stay `custom`. `debian.net`, `www.debian.org`, `salsa.debian.org`, `nm.debian.org`, and `lists.debian.org` stay `custom`. `www.inference.debian.net` and `inference.debian.net.evil.test` stay `custom`. `https://api.scaleway.ai/v1` stays `scaleway`.
+
+`packages/data/audited-model-providers.json` is unchanged. An id that is also a builtin template is rejected there.
+
 ## Provider coverage review — 2026-11-28
 
 The [audited catalog](../../../../data/audited-model-providers.json) records the

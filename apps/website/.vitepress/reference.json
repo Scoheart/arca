@@ -4967,6 +4967,21 @@
       }
     },
     {
+      "id": "debian-inference-portal",
+      "name": "Debian Inference Portal",
+      "category": "gateway",
+      "baseUrl": "https://inference.debian.net/v1",
+      "protocols": [
+        "openai-completions",
+        "openai-responses"
+      ],
+      "docs": "https://inference.debian.net/doc",
+      "portal": {
+        "kind": "api-key",
+        "url": "https://inference.debian.net"
+      }
+    },
+    {
       "id": "azure-openai",
       "name": "Azure OpenAI",
       "category": "official",
