@@ -7841,7 +7841,7 @@
     },
     {
       "id": "teleai",
-      "name": "TeleAI (中国电信星辰 MaaS)",
+      "name": "天翼AI开放平台",
       "base_url": "https://api-maas.teleai.com.cn",
       "default_base_url": "https://api-maas.teleai.com.cn/v1",
       "default_protocol": "openai-completions",

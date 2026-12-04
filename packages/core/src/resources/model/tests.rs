@@ -1734,6 +1734,18 @@ fn infers_regions_full_requests_and_distinct_coding_plans_without_guessing_auth(
         ("https://ecloud.10086.cn/op-help-center/doc/article/92837", "custom"),
         ("https://cmecloud.cn/v1", "custom"),
         ("https://moma.cmecloud.cn.evil.test/v1", "custom"),
+        ("https://api-maas.teleai.com.cn/v1", "teleai"),
+        ("https://api-maas.teleai.com.cn/v1/", "teleai"),
+        ("https://api-maas.teleai.com.cn/v1/chat/completions", "teleai"),
+        ("https://api-maas.teleai.com.cn/v1/responses", "teleai"),
+        ("https://api-maas.teleai.com.cn/v1/messages", "teleai"),
+        ("https://api-maas.teleai.com.cn", "teleai"),
+        ("https://api-maas.teleai.com.cn/", "teleai"),
+        ("https://api-maas.teleai.com.cn/v1/models", "custom"),
+        ("https://www.teleai.com.cn/", "custom"),
+        ("https://www.teleai.com.cn/doc/gWIMlX7SG3URnprakWGF/zBu7z5IBYuEJwcDsFB8g", "custom"),
+        ("https://console.teleai.com.cn/model-service-web/system-management/api-key", "custom"),
+        ("https://api-maas.teleai.com.cn.evil.test/v1", "custom"),
         ("https://api.cloud.mara.com/v1", "mara"),
         ("https://api.cloud.mara.com/v1/", "mara"),
         ("https://api.cloud.mara.com/v1/chat/completions", "mara"),
@@ -6345,6 +6357,130 @@ fn ecloud_moma_template_matches_reviewed_connection() {
     );
     assert_eq!(serialized["portal"]["url"], "https://ecloud.10086.cn/");
     assert_eq!(serialized["portal"]["kind"], "console");
+}
+
+#[test]
+fn teleai_template_matches_the_official_open_platform() {
+    use ModelProtocol::{AnthropicMessages, OpenaiCompletions, OpenaiResponses};
+
+    let provider = list_providers()
+        .iter()
+        .find(|provider| provider.id == "teleai")
+        .unwrap();
+    let serialized = serde_json::to_value(provider).unwrap();
+    assert_eq!(provider.name, "天翼AI开放平台");
+    assert_eq!(provider.default_protocol, OpenaiCompletions);
+    assert_eq!(provider.category, "official");
+    assert_eq!(
+        provider.default_base_url,
+        Some("https://api-maas.teleai.com.cn/v1")
+    );
+    assert_eq!(serialized["base_url"], "https://api-maas.teleai.com.cn");
+    assert_eq!(
+        serialized["protocols"]["openai-completions"]["endpoint_path"],
+        "/v1/chat/completions"
+    );
+    assert_eq!(
+        serialized["protocols"]["openai-responses"]["endpoint_path"],
+        "/v1/responses"
+    );
+    assert_eq!(
+        serialized["protocols"]["anthropic-messages"]["endpoint_path"],
+        "/v1/messages"
+    );
+    assert_eq!(
+        full_request_url(
+            serialized["base_url"].as_str().unwrap(),
+            serialized["protocols"]["openai-completions"]["endpoint_path"]
+                .as_str()
+                .unwrap(),
+        )
+        .unwrap(),
+        "https://api-maas.teleai.com.cn/v1/chat/completions"
+    );
+    assert_eq!(
+        full_request_url(
+            serialized["base_url"].as_str().unwrap(),
+            serialized["protocols"]["openai-responses"]["endpoint_path"]
+                .as_str()
+                .unwrap(),
+        )
+        .unwrap(),
+        "https://api-maas.teleai.com.cn/v1/responses"
+    );
+    assert_eq!(
+        full_request_url(
+            serialized["base_url"].as_str().unwrap(),
+            serialized["protocols"]["anthropic-messages"]["endpoint_path"]
+                .as_str()
+                .unwrap(),
+        )
+        .unwrap(),
+        "https://api-maas.teleai.com.cn/v1/messages"
+    );
+    assert!(serialized["protocols"].get("gemini-generate-content").is_none());
+    let extras = provider_additional_endpoints("teleai");
+    assert_eq!(
+        extras
+            .iter()
+            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url))
+            .collect::<Vec<_>>(),
+        vec![
+            (OpenaiResponses, "https://api-maas.teleai.com.cn/v1"),
+            (AnthropicMessages, "https://api-maas.teleai.com.cn"),
+        ]
+    );
+    assert_eq!(serialized["model_discovery_supported"], true);
+    assert_eq!(
+        serialized["docs_url"],
+        "https://www.teleai.com.cn/doc/gWIMlX7SG3URnprakWGF/zBu7z5IBYuEJwcDsFB8g"
+    );
+    assert_eq!(
+        serialized["portal"]["url"],
+        "https://console.teleai.com.cn/model-service-web/system-management/api-key"
+    );
+    assert_eq!(serialized["portal"]["kind"], "console");
+    let audited: Vec<Value> = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../data/audited-model-providers.json"
+    )))
+    .unwrap();
+    let models = audited
+        .iter()
+        .find(|entry| entry["id"] == "teleai")
+        .unwrap()["models"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|model| model.as_str().unwrap())
+        .collect::<Vec<_>>();
+    assert_eq!(
+        models,
+        [
+            "Xing4.1-Preview",
+            "Xing4.0-29B-A4B",
+            "Xing4.0-29B-Intent",
+            "TeleChat3-438B-A24B",
+        ]
+    );
+    for (url, expected) in [
+        ("https://api-maas.teleai.com.cn/v1", "teleai"),
+        ("https://api-maas.teleai.com.cn/v1/", "teleai"),
+        ("https://api-maas.teleai.com.cn/v1/chat/completions", "teleai"),
+        ("https://api-maas.teleai.com.cn/v1/responses", "teleai"),
+        ("https://api-maas.teleai.com.cn/v1/messages", "teleai"),
+        ("https://api-maas.teleai.com.cn", "teleai"),
+        ("https://api-maas.teleai.com.cn/", "teleai"),
+        ("https://api-maas.teleai.com.cn/v1/models", "custom"),
+        ("https://www.teleai.com.cn/", "custom"),
+        (
+            "https://console.teleai.com.cn/model-service-web/system-management/api-key",
+            "custom",
+        ),
+        ("https://api-maas.teleai.com.cn.evil.test/v1", "custom"),
+    ] {
+        assert_eq!(infer_provider(url), expected, "{url}");
+    }
 }
 
 #[test]
