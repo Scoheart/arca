@@ -2847,6 +2847,25 @@
       "setup": null
     },
     {
+      "id": "infercom",
+      "name": "Infercom",
+      "base_url": "https://api.infercom.ai",
+      "default_base_url": "https://api.infercom.ai/v1",
+      "default_protocol": "openai-completions",
+      "protocols": {
+        "anthropic-messages": {
+          "endpoint_path": "/v1/messages"
+        },
+        "openai-completions": {
+          "endpoint_path": "/v1/chat/completions"
+        },
+        "openai-responses": {
+          "endpoint_path": "/v1/responses"
+        }
+      },
+      "setup": null
+    },
+    {
       "id": "azure-openai",
       "name": "Azure OpenAI",
       "base_url": null,

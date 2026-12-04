@@ -1751,6 +1751,22 @@ fn infers_regions_full_requests_and_distinct_coding_plans_without_guessing_auth(
         ("https://api.sambanova.ai/v1/chat/completions", "sambanova"),
         ("https://api.sambanova.ai", "sambanova"),
         ("https://cloud.sambanova.ai/apis", "custom"),
+        ("https://api.infercom.ai/v1", "infercom"),
+        ("https://api.infercom.ai/v1/", "infercom"),
+        ("https://api.infercom.ai/v1/chat/completions", "infercom"),
+        ("https://api.infercom.ai/v1/models", "infercom"),
+        ("https://api.infercom.ai/v1/responses", "infercom"),
+        ("https://api.infercom.ai/v1/messages", "infercom"),
+        ("https://api.infercom.ai", "infercom"),
+        ("https://api.infercom.ai/", "infercom"),
+        ("https://api.infercom.ai/messages", "infercom"),
+        ("https://cloud.infercom.ai/apis", "custom"),
+        ("https://cloud.infercom.ai/plans", "custom"),
+        ("https://cloud.infercom.ai", "custom"),
+        ("https://docs.infercom.ai/en/get-started/api-keys-urls", "custom"),
+        ("https://infercom.ai/legal/", "custom"),
+        ("https://www.infercom.ai/", "custom"),
+        ("https://api.infercom.ai.evil.test/v1", "custom"),
         ("https://www.mara.com/legal/ai-policies", "custom"),
         ("https://mara.com/", "custom"),
         ("https://snova.ai/", "custom"),
@@ -6430,6 +6446,118 @@ fn mara_template_matches_reviewed_connection() {
     );
     assert_eq!(serialized["portal"]["url"], "https://cloud.mara.com/apis");
     assert_eq!(serialized["portal"]["kind"], "api-key");
+}
+
+#[test]
+fn infercom_template_matches_reviewed_connection() {
+    use ModelProtocol::{AnthropicMessages, OpenaiCompletions, OpenaiResponses};
+
+    let provider = list_providers()
+        .iter()
+        .find(|provider| provider.id == "infercom")
+        .unwrap();
+    let serialized = serde_json::to_value(provider).unwrap();
+    assert_eq!(provider.name, "Infercom");
+    assert_eq!(provider.default_protocol, OpenaiCompletions);
+    assert_eq!(provider.category, "gateway");
+    assert_eq!(provider.default_base_url, Some("https://api.infercom.ai/v1"));
+    assert_eq!(serialized["base_url"], "https://api.infercom.ai");
+    assert_eq!(
+        serialized["protocols"]["openai-completions"]["endpoint_path"],
+        "/v1/chat/completions"
+    );
+    assert_eq!(
+        serialized["protocols"]["openai-responses"]["endpoint_path"],
+        "/v1/responses"
+    );
+    assert_eq!(
+        serialized["protocols"]["anthropic-messages"]["endpoint_path"],
+        "/v1/messages"
+    );
+    assert!(serialized["protocols"].get("gemini-generate-content").is_none());
+    assert_eq!(
+        full_request_url(
+            serialized["base_url"].as_str().unwrap(),
+            serialized["protocols"]["openai-completions"]["endpoint_path"]
+                .as_str()
+                .unwrap(),
+        )
+        .unwrap(),
+        "https://api.infercom.ai/v1/chat/completions"
+    );
+    assert_eq!(
+        full_request_url(
+            serialized["base_url"].as_str().unwrap(),
+            serialized["protocols"]["openai-responses"]["endpoint_path"]
+                .as_str()
+                .unwrap(),
+        )
+        .unwrap(),
+        "https://api.infercom.ai/v1/responses"
+    );
+    assert_eq!(
+        full_request_url(
+            serialized["base_url"].as_str().unwrap(),
+            serialized["protocols"]["anthropic-messages"]["endpoint_path"]
+                .as_str()
+                .unwrap(),
+        )
+        .unwrap(),
+        "https://api.infercom.ai/v1/messages"
+    );
+    let extras = provider_additional_endpoints("infercom");
+    assert_eq!(
+        extras
+            .iter()
+            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url))
+            .collect::<Vec<_>>(),
+        vec![
+            (OpenaiResponses, "https://api.infercom.ai/v1"),
+            (AnthropicMessages, "https://api.infercom.ai"),
+        ]
+    );
+    let sambanova = list_providers()
+        .iter()
+        .find(|provider| provider.id == "sambanova")
+        .unwrap();
+    let mara = list_providers()
+        .iter()
+        .find(|provider| provider.id == "mara")
+        .unwrap();
+    assert_ne!(provider.id, sambanova.id);
+    assert_ne!(provider.id, mara.id);
+    assert_ne!(provider.default_base_url, sambanova.default_base_url);
+    assert_ne!(provider.default_base_url, mara.default_base_url);
+    assert_eq!(sambanova.default_base_url, Some("https://api.sambanova.ai/v1"));
+    assert_eq!(mara.default_base_url, Some("https://api.cloud.mara.com/v1"));
+    assert_eq!(serialized["model_discovery_supported"], true);
+    assert_eq!(
+        serialized["docs_url"],
+        "https://docs.infercom.ai/en/get-started/api-keys-urls"
+    );
+    assert_eq!(serialized["portal"]["url"], "https://cloud.infercom.ai/apis");
+    assert_eq!(serialized["portal"]["kind"], "api-key");
+    for (url, expected) in [
+        ("https://api.infercom.ai/v1", "infercom"),
+        ("https://api.infercom.ai/v1/", "infercom"),
+        ("https://api.infercom.ai/v1/chat/completions", "infercom"),
+        ("https://api.infercom.ai/v1/models", "infercom"),
+        ("https://api.infercom.ai/v1/responses", "infercom"),
+        ("https://api.infercom.ai/v1/messages", "infercom"),
+        ("https://api.infercom.ai", "infercom"),
+        ("https://api.infercom.ai/", "infercom"),
+        ("https://api.infercom.ai/messages", "infercom"),
+        ("https://cloud.infercom.ai/apis", "custom"),
+        ("https://cloud.infercom.ai/plans", "custom"),
+        ("https://docs.infercom.ai/en/models/infercomcloud-models", "custom"),
+        ("https://infercom.ai/", "custom"),
+        ("https://www.infercom.ai/", "custom"),
+        ("https://api.infercom.ai.evil.test/v1", "custom"),
+        ("https://api.sambanova.ai/v1", "sambanova"),
+        ("https://api.cloud.mara.com/v1", "mara"),
+    ] {
+        assert_eq!(infer_provider(url), expected, "{url}");
+    }
 }
 
 #[test]

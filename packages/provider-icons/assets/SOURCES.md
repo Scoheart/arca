@@ -643,3 +643,7 @@ These PNGs use first-party brand artwork. Regional and specialized templates reu
 ## TeleAI — 2026-11-29
 
 - `teleai.png` uses the 48×48 image from the [TeleAI console favicon](https://console.teleai.com.cn/favicon.ico), converted to PNG.
+
+## Infercom — 2026-11-30
+
+- `infercom.png` is the 144×144 PNG from <https://infercom.ai/favicon.png>, the `rel="icon"` and `apple-touch-icon` linked by <https://infercom.ai/>. The same bytes are the docs shortcut icon at <https://docs.infercom.ai/Favicon_144x144.png>. Original bytes, retrieved 2026-11-30.

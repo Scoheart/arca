@@ -621,6 +621,10 @@ pub fn infer_provider(base_url: &str) -> String {
         "api.ai.sakura.ad.jp" => "sakura-ai-engine",
         // Arena API. platform.arena.ai and arena.ai are the console and chat site.
         "api.arena.ai" => "arena-api",
+        // Infercom inference only. cloud.infercom.ai is the key portal.
+        // docs.infercom.ai and infercom.ai stay custom. This host is not
+        // api.sambanova.ai and not api.cloud.mara.com.
+        "api.infercom.ai" => "infercom",
         "api.sambanova.ai" => "sambanova",
         "api.gmi-serving.com" => "gmi-cloud",
         "api.perplexity.ai" => "perplexity",
