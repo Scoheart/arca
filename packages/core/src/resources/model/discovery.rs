@@ -483,6 +483,24 @@ const KYRUNE_STATIC_MODELS: &[(&str, Option<&str>, Option<u64>)] = &[
     ("doubao-seed-character", None, None),
 ];
 
+/// Chat ids from https://app.neuracomputes.com/.well-known/neura.json on
+/// 2026-12-01, in document order. Every row has `embeddings` false.
+/// `google/gemma-4-31B-it` is on the Getting Started list and is absent from
+/// this document, so it is not seeded. Anonymous `GET /v1/models` returned
+/// HTTP 401.
+const NEURA_COMPUTE_STATIC_MODELS: &[(&str, Option<&str>, Option<u64>)] = &[
+    ("MiniMaxAI/MiniMax-M3", None, None),
+    ("Qwen/Qwen3.6-Plus", None, None),
+    ("Qwen/Qwen3.8-2.4T-A95B", None, None),
+    ("deepseek-ai/DeepSeek-V4-Pro-0813", None, None),
+    ("deepseek-ai/DeepSeek-V4.1-Flash", None, None),
+    ("meta-models/Muse-Spark-Open-816B-A42B", None, None),
+    ("moonshotai/Kimi-K3", None, None),
+    ("openai/gpt-oss-120b", None, None),
+    ("zai-org/GLM-5.3", None, None),
+    ("zai-org/GLM-5.3-Flash", None, None),
+];
+
 /// Documented Merkium API ids from https://www.merkium.nl/docs/models on
 /// 2026-11-24. Unsigned `GET /api/v1/models` returned HTTP 401.
 const MERKIUM_STATIC_MODELS: &[(&str, Option<&str>, Option<u64>)] = &[
@@ -656,6 +674,7 @@ fn reviewed_static_catalog(provider_type: &str) -> Option<Vec<ProviderModelSumma
         "ecloud-moma" => ECLOUD_MOMA_STATIC_MODELS,
         "mara" => MARA_STATIC_MODELS,
         "kyrune" => KYRUNE_STATIC_MODELS,
+        "neura-compute" => NEURA_COMPUTE_STATIC_MODELS,
         "merkium" => MERKIUM_STATIC_MODELS,
         "packetai" => PACKETAI_STATIC_MODELS,
         "baichuan" => BAICHUAN_STATIC_MODELS,
@@ -1069,6 +1088,7 @@ fn reviewed_discovery_spec(provider_type: &str) -> Option<DiscoverySpec> {
         | "ecloud-moma"
         | "mara"
         | "kyrune"
+        | "neura-compute"
         | "merkium"
         | "packetai"
         | "baichuan"
@@ -4980,6 +5000,51 @@ mod tests {
         let _home = TestHome::new("kyrune-static-catalog");
         let seeded = execute_provider_discovery(ModelDiscoveryInput { provider: config }).unwrap();
         assert_eq!(seeded.len(), 43);
+    }
+
+    #[test]
+    fn neura_compute_seeds_discovery_document_chat_ids_without_a_key() {
+        let models = reviewed_static_catalog("neura-compute").expect("neura-compute seed");
+        assert_eq!(
+            models.iter().map(|model| model.id.as_str()).collect::<Vec<_>>(),
+            [
+                "MiniMaxAI/MiniMax-M3",
+                "Qwen/Qwen3.6-Plus",
+                "Qwen/Qwen3.8-2.4T-A95B",
+                "deepseek-ai/DeepSeek-V4-Pro-0813",
+                "deepseek-ai/DeepSeek-V4.1-Flash",
+                "meta-models/Muse-Spark-Open-816B-A42B",
+                "moonshotai/Kimi-K3",
+                "openai/gpt-oss-120b",
+                "zai-org/GLM-5.3",
+                "zai-org/GLM-5.3-Flash",
+            ]
+        );
+        assert!(models
+            .iter()
+            .all(|model| model.name.is_none() && model.context_length.is_none()));
+        assert!(!models.iter().any(|model| model.id == "google/gemma-4-31B-it"));
+        assert!(static_seed_models("neura-compute").is_none());
+        assert!(!EXPECTED_OPENAI_COMPATIBLE.contains(&"neura-compute"));
+        let config = provider(
+            "neura-compute",
+            "https://app.neuracomputes.com/v1",
+            ModelProtocol::OpenaiCompletions,
+            "/chat/completions",
+        );
+        let spec = discovery_spec_for_provider(&config).unwrap();
+        assert_eq!(spec.adapter, DiscoveryAdapter::OpenAi);
+        assert_eq!(spec.credential, CredentialPolicy::Required);
+        assert_eq!(
+            discovery_url(&config, spec.adapter).unwrap().as_str(),
+            "https://app.neuracomputes.com/v1/models"
+        );
+        let _home = TestHome::new("neura-compute-static-catalog");
+        let seeded = execute_provider_discovery(ModelDiscoveryInput { provider: config }).unwrap();
+        assert_eq!(seeded.len(), 10);
+        assert_eq!(seeded[0].id, "MiniMaxAI/MiniMax-M3");
+        assert_eq!(seeded[9].id, "zai-org/GLM-5.3-Flash");
+        assert!(!seeded.iter().any(|model| model.id == "google/gemma-4-31B-it"));
     }
 
     #[test]

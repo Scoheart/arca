@@ -1,5 +1,45 @@
 # Provider Catalog sources
 
+## Neura Compute — 2026-12-01
+
+`neura-compute` / `Neura Compute` is a gateway Provider for NEURA Compute, operated by Neura Industries, Inc. The [Terms of Service](https://app.neuracomputes.com/terms) (Last updated: October 14, 2026) say the Service is operated by Neura Industries, Inc. and are governed by the laws of the State of Delaware. The [Privacy Policy](https://app.neuracomputes.com/privacy) (Last updated: October 14, 2026) gives the address Neura Industries, Inc., 200 Central Ave., 4th Floor, Saint Petersburg, FL 33701, and privacy@neuracomputes.com. Privacy says NEURA does not take card payments. The terms list legal@neuracomputes.com. Official pages also link contact@neuracomputes.com. The shared footer is `© ${year} Neura Industries, Inc. · 200 Central Ave., 4th Floor, Saint Petersburg, FL 33701`, which rendered as © 2026 on 2026-12-01. These pages were read on 2026-12-01. No account was created and no key was minted.
+
+Terms §2 says inference is performed by upstream model providers, or by the customer's own provider in gateway mode, and that NEURA does not operate its own data centers or regions. This operator and `https://app.neuracomputes.com/v1` are distinct from the existing `neuralgate` template (`https://api.neuralgate.ru/v1`) and the existing `neuralwatt` template (`https://api.neuralwatt.com/v1`). Those templates are unchanged.
+
+[Getting Started](https://app.neuracomputes.com/docs) sets the OpenAI client `base_url` to `https://app.neuracomputes.com/v1` and `api_key`. The documented chat call is `POST https://app.neuracomputes.com/v1/chat/completions`. The [user guide](https://app.neuracomputes.com/user-guide) uses that same base and `Authorization: Bearer`. The [enterprise API documentation](https://app.neuracomputes.com/enterprise/api-docs) shows the same Bearer curl. The discovery document <https://app.neuracomputes.com/.well-known/neura.json> sets `inference.chatCompletions` to `/v1/chat/completions` and `inference.models` to `/v1/models`. It has no Messages field and no Responses field. `auth.apiKeyHeader` is `Authorization: Bearer <api_key>`. Arca stores only Chat Completions, as the default, on `https://app.neuracomputes.com/v1`. The stored path is `/chat/completions`. Joining them yields `https://app.neuracomputes.com/v1/chat/completions`. Anthropic Messages and OpenAI Responses are not stored.
+
+Terms §9 names `/v1/embeddings`, `/v1/inference`, and `/v1/inference/stream`. The enterprise API list also includes `POST /v1/embeddings` (it says no hosted embedding model is configured at the moment), `POST /v1/inference`, and `POST /v1/inference/stream`. Those are not chat protocols, so they are not stored and they are not seeded as chat models. The docs bundle and the enterprise endpoint list do not contain `POST /v1/messages` or `POST /v1/responses`.
+
+The template docs URL is <https://app.neuracomputes.com/docs>. The template portal is <https://app.neuracomputes.com/console/api-keys> with kind `api-key`. The official JS bundle registers `/console/api-keys` as the console API Keys route. Getting Started says to generate API keys in the console, and the enterprise page says to create and revoke keys in the console (API Keys). The pages reviewed on this date do not state a numeric cap on how many keys an account may hold. This intake did not create a key.
+
+Docs say `GET /v1/models` and the discovery document are the source of truth. Anonymous `GET https://app.neuracomputes.com/v1/models` on 2026-12-01 returned HTTP 401 `{"error":"Missing or invalid API key"}`. Arca does not call the network for this id without a credential. The seed is the ten chat ids in the discovery document, in document order, ids only. Every row has `embeddings` false:
+
+- `MiniMaxAI/MiniMax-M3`
+- `Qwen/Qwen3.6-Plus`
+- `Qwen/Qwen3.8-2.4T-A95B`
+- `deepseek-ai/DeepSeek-V4-Pro-0813`
+- `deepseek-ai/DeepSeek-V4.1-Flash`
+- `meta-models/Muse-Spark-Open-816B-A42B`
+- `moonshotai/Kimi-K3`
+- `openai/gpt-oss-120b`
+- `zai-org/GLM-5.3`
+- `zai-org/GLM-5.3-Flash`
+
+`google/gemma-4-31B-it` appears on the Getting Started "Supported Models" list at <https://app.neuracomputes.com/docs>. It is absent from the discovery document those docs call the source of truth. It is not seeded.
+
+This id is not in `EXPECTED_OPENAI_COMPATIBLE`. With no credential, Arca uses the seed. A saved key loads `GET /v1/models`.
+
+Free tier is recorded here only. The catalog has no credit field.
+
+- Docs: a new account that verifies its email address gets $2 of trial credits once, while the platform's daily trial allowance lasts; wallet accounts get none. The same page says card payments are not available yet.
+- Developers page <https://app.neuracomputes.com/developers>, on the trial offer beside the link to `/register?from=developers`: when the public allocation payload is present, the sentence uses that payload's `amountCredits` ("New email-verified accounts can receive $2 in trial credits, once per account, subject to the daily allocation" when the amount is 2). When that payload is absent, the same offer says a one-time trial grant and does not name an amount. When today's status is available it also says availability can change before you verify your email, and that creating an account does not reserve credits. On 2026-12-01, `GET https://app.neuracomputes.com/api/public/trial-allocation` returned HTTP 200 with `enabled` true, `amountCredits` 2, and `status` `available`. The homepage section "One API. Your way in." writes "$2 in trial credits" in that same sentence and links to `/register`.
+- Discovery document `trial`: `enabled` true, `amountCredits` 2, `humanOnly` true. Its `how` text says an email signup that verifies receives the trial credits once, and wallet tenants are never granted trial credits.
+- Privacy: NEURA does not take card payments.
+
+Docs and the console share `app.neuracomputes.com` with the API, so host inference maps only paths under `/v1`, including `/v1`, `/v1/chat/completions`, and `/v1/models`. `/`, `/docs`, `/console`, and `/console/api-keys` stay `custom`. `https://neuracomputes.com` and `https://neuracomputes.com/security` stay `custom`. `https://app.neuracomputes.com.evil.test/v1` and `https://www.app.neuracomputes.com/v1` stay `custom`.
+
+`packages/data/audited-model-providers.json` is unchanged. An id that is also a builtin template is rejected there.
+
 ## Provider coverage review — 2026-11-28
 
 The [audited catalog](../../../../data/audited-model-providers.json) records the

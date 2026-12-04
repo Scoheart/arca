@@ -2268,6 +2268,13 @@ pub(super) const MODEL_PROVIDERS: &[ModelProviderView] = &[
         category: "official",
     },
     ModelProviderView {
+        id: "neura-compute",
+        name: "Neura Compute",
+        default_base_url: Some("https://app.neuracomputes.com/v1"),
+        default_protocol: ModelProtocol::OpenaiCompletions,
+        category: "gateway",
+    },
+    ModelProviderView {
         id: "azure-openai",
         name: "Azure OpenAI",
         default_base_url: None,

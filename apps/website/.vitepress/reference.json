@@ -4967,6 +4967,20 @@
       }
     },
     {
+      "id": "neura-compute",
+      "name": "Neura Compute",
+      "category": "gateway",
+      "baseUrl": "https://app.neuracomputes.com/v1",
+      "protocols": [
+        "openai-completions"
+      ],
+      "docs": "https://app.neuracomputes.com/docs",
+      "portal": {
+        "kind": "api-key",
+        "url": "https://app.neuracomputes.com/console/api-keys"
+      }
+    },
+    {
       "id": "azure-openai",
       "name": "Azure OpenAI",
       "category": "official",

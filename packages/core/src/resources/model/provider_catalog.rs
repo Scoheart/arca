@@ -339,6 +339,10 @@ pub fn infer_provider(base_url: &str) -> String {
     if host == "kyrune.com" && in_path("/api") {
         return "kyrune".into();
     }
+    // Docs and the console share app.neuracomputes.com. Only /v1 is the API.
+    if host == "app.neuracomputes.com" && in_path("/v1") {
+        return "neura-compute".into();
+    }
     if host == "maas.qianwenaiapi.com"
         && (in_path("/compatible-mode/v1") || in_path("/apps/anthropic"))
     {

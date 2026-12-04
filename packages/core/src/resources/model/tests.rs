@@ -1767,6 +1767,17 @@ fn infers_regions_full_requests_and_distinct_coding_plans_without_guessing_auth(
         ("https://kyrune.com/docs", "custom"),
         ("https://www.kyrune.com/api/v1", "custom"),
         ("https://kyrune.com.evil.test/api/v1", "custom"),
+        ("https://app.neuracomputes.com/v1", "neura-compute"),
+        ("https://app.neuracomputes.com/v1/chat/completions", "neura-compute"),
+        ("https://app.neuracomputes.com/v1/models", "neura-compute"),
+        ("https://app.neuracomputes.com/", "custom"),
+        ("https://app.neuracomputes.com/docs", "custom"),
+        ("https://app.neuracomputes.com/console", "custom"),
+        ("https://app.neuracomputes.com/console/api-keys", "custom"),
+        ("https://neuracomputes.com", "custom"),
+        ("https://neuracomputes.com/security", "custom"),
+        ("https://app.neuracomputes.com.evil.test/v1", "custom"),
+        ("https://www.app.neuracomputes.com/v1", "custom"),
         ("https://chat.merkium.nl/api/v1", "merkium"),
         ("https://chat.merkium.nl/api/v1/", "merkium"),
         ("https://chat.merkium.nl/api/v1/chat/completions", "merkium"),
@@ -6345,6 +6356,88 @@ fn ecloud_moma_template_matches_reviewed_connection() {
     );
     assert_eq!(serialized["portal"]["url"], "https://ecloud.10086.cn/");
     assert_eq!(serialized["portal"]["kind"], "console");
+}
+
+#[test]
+fn neura_compute_template_matches_reviewed_connection() {
+    use ModelProtocol::OpenaiCompletions;
+
+    let provider = list_providers()
+        .iter()
+        .find(|provider| provider.id == "neura-compute")
+        .unwrap();
+    let serialized = serde_json::to_value(provider).unwrap();
+    assert_eq!(provider.name, "Neura Compute");
+    assert_eq!(provider.default_protocol, OpenaiCompletions);
+    assert_eq!(provider.category, "gateway");
+    assert_eq!(
+        provider.default_base_url,
+        Some("https://app.neuracomputes.com/v1")
+    );
+    assert_eq!(serialized["base_url"], "https://app.neuracomputes.com/v1");
+    assert_eq!(
+        serialized["protocols"]["openai-completions"]["endpoint_path"],
+        "/chat/completions"
+    );
+    assert!(serialized["protocols"].get("openai-responses").is_none());
+    assert!(serialized["protocols"].get("anthropic-messages").is_none());
+    assert!(serialized["protocols"].get("gemini-generate-content").is_none());
+    assert!(provider_additional_endpoints("neura-compute").is_empty());
+    assert_eq!(
+        full_request_url(
+            serialized["base_url"].as_str().unwrap(),
+            serialized["protocols"]["openai-completions"]["endpoint_path"]
+                .as_str()
+                .unwrap(),
+        )
+        .unwrap(),
+        "https://app.neuracomputes.com/v1/chat/completions"
+    );
+    let neuralgate = list_providers()
+        .iter()
+        .find(|provider| provider.id == "neuralgate")
+        .unwrap();
+    let neuralwatt = list_providers()
+        .iter()
+        .find(|provider| provider.id == "neuralwatt")
+        .unwrap();
+    assert_ne!(provider.id, neuralgate.id);
+    assert_ne!(provider.id, neuralwatt.id);
+    assert_ne!(provider.default_base_url, neuralgate.default_base_url);
+    assert_ne!(provider.default_base_url, neuralwatt.default_base_url);
+    assert_eq!(neuralgate.name, "neuralgate.ru");
+    assert_eq!(
+        neuralgate.default_base_url,
+        Some("https://api.neuralgate.ru/v1")
+    );
+    assert_eq!(
+        neuralwatt.default_base_url,
+        Some("https://api.neuralwatt.com/v1")
+    );
+    assert_eq!(serialized["model_discovery_supported"], true);
+    assert_eq!(serialized["docs_url"], "https://app.neuracomputes.com/docs");
+    assert_eq!(
+        serialized["portal"]["url"],
+        "https://app.neuracomputes.com/console/api-keys"
+    );
+    assert_eq!(serialized["portal"]["kind"], "api-key");
+    for (url, expected) in [
+        ("https://app.neuracomputes.com/v1", "neura-compute"),
+        ("https://app.neuracomputes.com/v1/chat/completions", "neura-compute"),
+        ("https://app.neuracomputes.com/v1/models", "neura-compute"),
+        ("https://app.neuracomputes.com/", "custom"),
+        ("https://app.neuracomputes.com/docs", "custom"),
+        ("https://app.neuracomputes.com/console", "custom"),
+        ("https://app.neuracomputes.com/console/api-keys", "custom"),
+        ("https://neuracomputes.com", "custom"),
+        ("https://neuracomputes.com/security", "custom"),
+        ("https://app.neuracomputes.com.evil.test/v1", "custom"),
+        ("https://www.app.neuracomputes.com/v1", "custom"),
+        ("https://api.neuralgate.ru/v1", "neuralgate"),
+        ("https://api.neuralwatt.com/v1", "neuralwatt"),
+    ] {
+        assert_eq!(infer_provider(url), expected, "{url}");
+    }
 }
 
 #[test]
