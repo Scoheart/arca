@@ -1748,5 +1748,12 @@
       "url": "https://eve.philab.esa.int/chat/",
       "kind": "console"
     }
+  },
+  "hanzo": {
+    "docs_url": "https://docs.hanzo.ai/docs/agents/",
+    "portal": {
+      "url": "https://platform.hanzo.ai/api-keys",
+      "kind": "api-key"
+    }
   }
 }

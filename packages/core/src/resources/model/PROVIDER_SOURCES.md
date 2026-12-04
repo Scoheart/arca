@@ -1,5 +1,29 @@
 # Provider Catalog sources
 
+## Hanzo AI — 2026-11-30
+
+`hanzo` / `Hanzo AI` is an official Provider for the Hanzo API, operated by Hanzo AI, Inc. The [press page](https://hanzo.ai/press) says Hanzo AI, Inc. is headquartered at 1 Ferry Building, San Francisco, CA 94105, United States. The [privacy policy](https://hanzo.ai/legal/privacy), effective 2026-10-25, names Hanzo AI, Inc. These pages were read on 2026-11-30 (Beijing time). No account was created and no key was minted.
+
+The [agents start-here](https://docs.hanzo.ai/docs/agents/), last updated Nov 29, 2026, sets official Chat Completions at `POST https://api.hanzo.ai/v1/chat/completions` with `Authorization: Bearer`. The [chat guide](https://docs.hanzo.ai/docs/chat/) sets the OpenAI client `base_url` to `https://api.hanzo.ai/v1` and calls `model: "zen6"`. The [Chat Completions reference](https://docs.hanzo.ai/docs/openapi/ai/post-chat-completions/) documents the same address and Bearer key. Arca stores Chat Completions as the default on `https://api.hanzo.ai/v1`, without a trailing slash. The stored path is `/chat/completions`. Joining them yields `https://api.hanzo.ai/v1/chat/completions`.
+
+The [Create responses](https://docs.hanzo.ai/docs/openapi/ai/post-responses) page documents `POST https://api.hanzo.ai/v1/responses` with `Authorization: Bearer $HANZO_API_KEY` and a Responses resource (`id`, `output`, `reasoning`, `usage`). The [Enso](https://docs.hanzo.ai/docs/models/enso/) page says every Enso model takes `reasoning_effort` on `/v1/chat/completions` and `reasoning.effort` on `/v1/responses`. Responses is stored on the same base. Joining the stored path yields `https://api.hanzo.ai/v1/responses`.
+
+The [Create messages](https://docs.hanzo.ai/docs/openapi/ai/post-messages) page documents `POST https://api.hanzo.ai/v1/messages` as the Anthropic Messages API with `Authorization: Bearer` only. It does not document `x-api-key` or `anthropic-version`. Arca's Messages client sends those headers, so Anthropic Messages is not stored. No Gemini contract is documented, so none is stored.
+
+Kai is not a chat model. The [models overview](https://docs.hanzo.ai/docs/models/) says `kai` has `"outputs": ["decision"]` and answers on `POST /v1/decisions`, not chat. The agents page calls Kai with `POST https://api.hanzo.ai/v1/decisions`. That route is a non-chat API. `kai`, `Kai`, and `kai-*` are not seeded.
+
+The seed is the first-party chat ids named for `POST /v1/chat/completions`: `enso-auto` (the default, and the Free plan id), `enso-flash`, `enso-pro`, `enso-max`, and `enso-ultra` from the Enso page, and `zen6` and `zen6-flash` from the Zen page and the chat guide. The seed stores ids only. `model: "auto"` and its alias `zen-router` are documented routers and are not seeded. Unsigned `GET /v1/models` on 2026-11-30 also listed `enso`, `enso-hybrid`, `zen6-coder`, `zen6-max`, and `hanzo/zen`. Those ids are not the chat examples used for this seed, so they are not seeded. Embeddings, rerankers, vision, speech, image, video, and Creative AI ids (`zen-embedding`, `zen-reranker`, `zen-vl`, Koma, Iro, Mori, Oto, Koe, Uta) are not seeded. Third-party vendor ids on the gateway are not seeded.
+
+The agents page says `curl https://api.hanzo.ai/v1/models` lists the catalog with no key. Unsigned GET on 2026-11-30 returned HTTP 200 and 551 rows. This id is not in `EXPECTED_OPENAI_COMPATIBLE`. With no credential, Arca uses the seed and does not call the network. A saved key loads `GET /v1/models`. That live list includes the third-party ids this seed leaves out.
+
+Probes on 2026-11-30 sent no account and no key. Unsigned `GET /v1/chat/completions` returned HTTP 405. Unsigned `GET /v1/responses`, `GET /v1/messages`, and `GET /v1/decisions` each returned HTTP 200 and a capability description, not a completion. Unsigned `GET /v1/allowance` returned HTTP 401 `unauthorized`.
+
+Free-tier wording, from the agents page last updated Nov 29, 2026: "Free costs nothing and needs no card, to sign up or to mint a key." "A wallet account: a small free allowance to try it. Read it live: `GET /v1/allowance` and `GET /v1/billing/tier`." "A person on the Free plan: 50 requests a day through `enso-auto`, the default, and 50 Kai decisions a day." "Past it: 429 `free_plan_cap`." The [pricing page](https://hanzo.ai/pricing) labels the Free plan "No card needed", "Free forever", and "Daily allowance across free models and Kai". The chat guide separately says "$5 free credit on every new account (expires in 30 days)" for Hanzo Chat. The catalog has no credit field. These sentences are not stored as a quota. The personal Free plan and a wallet account are different allowances.
+
+The template docs URL is the agents start-here page. The template portal is <https://platform.hanzo.ai/api-keys> with kind `api-key`. The [API reference index](https://docs.hanzo.ai/docs/openapi) says "Get a key at platform.hanzo.ai/api-keys". The [API keys](https://docs.hanzo.ai/docs/api-keys) page says to open platform.hanzo.ai, then API Keys, then Create new secret key. Unsigned GET of `https://platform.hanzo.ai/api-keys` returned HTTP 200. This intake did not sign in.
+
+Host inference maps `api.hanzo.ai` for every path, including `/v1`, `/v1/chat/completions`, `/v1/responses`, `/v1/messages`, `/v1/models`, `/v1/decisions`, and the origin. `docs.hanzo.ai`, `hanzo.ai`, `www.hanzo.ai`, `chat.hanzo.ai`, `platform.hanzo.ai`, and `console.hanzo.ai` stay `custom`, as do `api.hanzo.com` and `api.hanzo.ai.evil.test`.
+
 ## Provider coverage review — 2026-11-28
 
 The [audited catalog](../../../../data/audited-model-providers.json) records the
@@ -1424,7 +1448,7 @@ Model discovery uses the documented authenticated `GET /v1/models`, with the exi
 
 ## Official credential portals — 2026-10-04
 
-`data/provider-links.json` is the default link catalog for all 245 built-in Provider templates (246 templates including Custom). Each entry retains `docs_url` and adds a typed `portal` containing a credential-free HTTPS URL and one of `api-key`, `console`, or `setup`. Core validates coverage, known Provider IDs, URL schemes, and absence of embedded credentials before serializing it. Custom and unknown connections have no default vendor link; no website is inferred from the user's Base URL.
+`data/provider-links.json` is the default link catalog for all 246 built-in Provider templates (247 templates including Custom). Each entry retains `docs_url` and adds a typed `portal` containing a credential-free HTTPS URL and one of `api-key`, `console`, or `setup`. Core validates coverage, known Provider IDs, URL schemes, and absence of embedded credentials before serializing it. Custom and unknown connections have no default vendor link; no website is inferred from the user's Base URL.
 
 The desktop's selected Provider banner, picker selection footer, and editor form use a core-provided portal: **Get API Key**, **Open console**, or **Setup guide**. Key-page entries include API Tokens and Access Tokens; account/region/subscription consoles are explicitly labeled as consoles, not promised as direct key pages. Ollama, LM Studio, and vLLM are local connection templates and retain setup guides rather than unrelated cloud account keys. The editor shows the effective address next to a browser-open action and can restore the template default. URLs open with the native system-browser opener without selecting a template, submitting a form, generating a key, or modifying a saved connection. Opener failures use the existing toast UI.
 

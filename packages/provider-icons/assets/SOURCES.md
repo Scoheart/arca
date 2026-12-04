@@ -643,3 +643,7 @@ These PNGs use first-party brand artwork. Regional and specialized templates reu
 ## TeleAI — 2026-11-29
 
 - `teleai.png` uses the 48×48 image from the [TeleAI console favicon](https://console.teleai.com.cn/favicon.ico), converted to PNG.
+
+## Hanzo AI — 2026-11-30
+
+- `hanzo.svg` is the `rel="icon"` SVG from <https://hanzo.ai/icon.svg>, linked by <https://hanzo.ai/> and the [press page](https://hanzo.ai/press).

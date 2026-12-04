@@ -629,6 +629,20 @@ const ARENA_API_STATIC_MODELS: &[(&str, Option<&str>, Option<u64>)] = &[
     ("coding-router-preview", None, None),
 ];
 
+/// First-party chat ids named for POST /v1/chat/completions.
+/// https://docs.hanzo.ai/docs/models/enso/ and https://docs.hanzo.ai/docs/models/zen/
+/// on 2026-11-30. Kai, embeddings, media, and gateway vendor ids are not seeded.
+/// Unsigned GET /v1/models is public and is not this seed.
+const HANZO_STATIC_MODELS: &[(&str, Option<&str>, Option<u64>)] = &[
+    ("enso-auto", None, None),
+    ("enso-flash", None, None),
+    ("enso-pro", None, None),
+    ("enso-max", None, None),
+    ("enso-ultra", None, None),
+    ("zen6", None, None),
+    ("zen6-flash", None, None),
+];
+
 fn reviewed_static_catalog(provider_type: &str) -> Option<Vec<ProviderModelSummary>> {
     if let Some(entry) = audited::get(provider_type) {
         return audited_seed_models(entry);
@@ -664,6 +678,7 @@ fn reviewed_static_catalog(provider_type: &str) -> Option<Vec<ProviderModelSumma
         "ai-horde" => AI_HORDE_STATIC_MODELS,
         "sakura-ai-engine" => SAKURA_AI_ENGINE_STATIC_MODELS,
         "arena-api" => ARENA_API_STATIC_MODELS,
+        "hanzo" => HANZO_STATIC_MODELS,
         // https://eve-esa.github.io/eve-guide/backend/docs/api/openai-gateway/
         "esa-eve" => &[
             ("jsc/alias-eve", None, None),
@@ -1078,6 +1093,7 @@ fn reviewed_discovery_spec(provider_type: &str) -> Option<DiscoverySpec> {
         | "sakura-ai-engine"
         | "arena-api"
         | "esa-eve"
+        | "hanzo"
         | "mistral"
         | "deepseek"
         | "groq"
@@ -5046,6 +5062,33 @@ mod tests {
                     "flux2-klein-4b",
                     "xev-latest",
                     "ocr-eu",
+                ][..],
+            ),
+            (
+                "hanzo",
+                "https://api.hanzo.ai/v1",
+                &[
+                    "enso-auto",
+                    "enso-flash",
+                    "enso-pro",
+                    "enso-max",
+                    "enso-ultra",
+                    "zen6",
+                    "zen6-flash",
+                ][..],
+                &[
+                    "kai",
+                    "Kai",
+                    "kai-1.8",
+                    "auto",
+                    "zen-router",
+                    "enso",
+                    "enso-hybrid",
+                    "zen6-coder",
+                    "zen6-max",
+                    "zen-vl",
+                    "zen-embedding",
+                    "zen-embedding-3",
                 ][..],
             ),
         ];
