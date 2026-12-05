@@ -643,3 +643,7 @@ These PNGs use first-party brand artwork. Regional and specialized templates reu
 ## TeleAI — 2026-11-29
 
 - `teleai.png` uses the 48×48 image from the [TeleAI console favicon](https://console.teleai.com.cn/favicon.ico), converted to PNG.
+
+## Adaption — 2026-12-05
+
+- `adaption.png` is the 32×32 PNG served as the [Adaption site favicon](https://adaptionlabs.ai/favicon.ico?favicon.33eut1q75uonu.ico) and linked from <https://adaptionlabs.ai/>. The same bytes are served at <https://docs.adaptionlabs.ai/favicon.ico>. The file is PNG data inside the favicon response (`image/vnd.microsoft.icon`, 32×32 RGBA) and is stored as PNG without redrawing the mark. The docs wordmark at `/_astro/logo-light.BX7q-c3z.svg` is not this icon.

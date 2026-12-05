@@ -1748,5 +1748,12 @@
       "url": "https://eve.philab.esa.int/chat/",
       "kind": "console"
     }
+  },
+  "adaption": {
+    "docs_url": "https://docs.adaptionlabs.ai/",
+    "portal": {
+      "url": "https://adaptionlabs.ai/app/settings?tab=api_keys",
+      "kind": "api-key"
+    }
   }
 }

@@ -1021,6 +1021,12 @@ pub(super) fn builtin_provider_additional_endpoints(id: &str) -> &'static [Model
                 base_url: "https://api.arena.ai",
             },
         ],
+        // Chat Completions and Responses share https://api.prod.adaptionlabs.ai/api/v1.
+        // The docs do not document Anthropic Messages. MCP is not a model protocol.
+        "adaption" => &[ModelProviderEndpointView {
+            protocol: OpenaiResponses,
+            base_url: "https://api.prod.adaptionlabs.ai/api/v1",
+        }],
         _ => &[],
     }
 }
@@ -2264,6 +2270,13 @@ pub(super) const MODEL_PROVIDERS: &[ModelProviderView] = &[
         id: "esa-eve",
         name: "ESA EVE",
         default_base_url: Some("https://eve-chat.chat/api/v1"),
+        default_protocol: ModelProtocol::OpenaiCompletions,
+        category: "official",
+    },
+    ModelProviderView {
+        id: "adaption",
+        name: "Adaption",
+        default_base_url: Some("https://api.prod.adaptionlabs.ai/api/v1"),
         default_protocol: ModelProtocol::OpenaiCompletions,
         category: "official",
     },

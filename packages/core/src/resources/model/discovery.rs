@@ -629,6 +629,22 @@ const ARENA_API_STATIC_MODELS: &[(&str, Option<&str>, Option<u64>)] = &[
     ("coding-router-preview", None, None),
 ];
 
+/// Hosted chat ids from the Models table on
+/// https://docs.adaptionlabs.ai/inference-stacks/models/, in document order.
+/// Context lengths are the token counts in that page's Configurations table.
+/// Anonymous `GET /api/v1/models` returned HTTP 401. `stack:` names are not hosted ids.
+const ADAPTION_STATIC_MODELS: &[(&str, Option<&str>, Option<u64>)] = &[
+    ("gemma-4-31b-it", None, Some(256_000)),
+    ("glm-5.2", None, Some(786_432)),
+    ("qwen3.5-397b", None, Some(131_072)),
+    ("gemma-4-26b-a4b-it", None, Some(256_000)),
+    ("qwen3.8-27b", None, Some(262_144)),
+    ("deepseek-v4-flash", None, Some(1_048_576)),
+    ("glm-5.3-flash", None, Some(1_048_576)),
+    ("nemotron-SEA-LION-v4.8-120b-a12b", None, Some(262_144)),
+    ("qwen-SEA-LION-v5-397b-a17b-plus", None, Some(262_144)),
+];
+
 fn reviewed_static_catalog(provider_type: &str) -> Option<Vec<ProviderModelSummary>> {
     if let Some(entry) = audited::get(provider_type) {
         return audited_seed_models(entry);
@@ -664,6 +680,7 @@ fn reviewed_static_catalog(provider_type: &str) -> Option<Vec<ProviderModelSumma
         "ai-horde" => AI_HORDE_STATIC_MODELS,
         "sakura-ai-engine" => SAKURA_AI_ENGINE_STATIC_MODELS,
         "arena-api" => ARENA_API_STATIC_MODELS,
+        "adaption" => ADAPTION_STATIC_MODELS,
         // https://eve-esa.github.io/eve-guide/backend/docs/api/openai-gateway/
         "esa-eve" => &[
             ("jsc/alias-eve", None, None),
@@ -1078,6 +1095,7 @@ fn reviewed_discovery_spec(provider_type: &str) -> Option<DiscoverySpec> {
         | "sakura-ai-engine"
         | "arena-api"
         | "esa-eve"
+        | "adaption"
         | "mistral"
         | "deepseek"
         | "groq"
@@ -5161,5 +5179,66 @@ mod tests {
             discovery_url(&config, discovery_spec_for_provider(&config).unwrap().adapter).unwrap().as_str(),
             "https://api.arena.ai/v1/models"
         );
+    }
+
+    #[test]
+    fn adaption_seeds_the_hosted_models_table_without_calling_the_network() {
+        let models = reviewed_static_catalog("adaption").expect("adaption seed");
+        assert_eq!(
+            models
+                .iter()
+                .map(|model| (model.id.as_str(), model.name.as_deref(), model.context_length))
+                .collect::<Vec<_>>(),
+            [
+                ("gemma-4-31b-it", None, Some(256_000)),
+                ("glm-5.2", None, Some(786_432)),
+                ("qwen3.5-397b", None, Some(131_072)),
+                ("gemma-4-26b-a4b-it", None, Some(256_000)),
+                ("qwen3.8-27b", None, Some(262_144)),
+                ("deepseek-v4-flash", None, Some(1_048_576)),
+                ("glm-5.3-flash", None, Some(1_048_576)),
+                ("nemotron-SEA-LION-v4.8-120b-a12b", None, Some(262_144)),
+                ("qwen-SEA-LION-v5-397b-a17b-plus", None, Some(262_144)),
+            ]
+        );
+        for omitted in [
+            "stack:support-assistant",
+            "gemma-4-31B-it",
+            "gemma-4-26B-A4B-it",
+            "Qwen/Qwen3.5-397B-A17B",
+            "deepseek-ai/DeepSeek-V4-Flash",
+        ] {
+            assert!(!models.iter().any(|model| model.id == omitted), "{omitted}");
+        }
+        assert!(static_seed_models("adaption").is_none());
+        assert!(!EXPECTED_OPENAI_COMPATIBLE.contains(&"adaption"));
+        let mut config = provider(
+            "adaption",
+            "https://api.prod.adaptionlabs.ai/api/v1",
+            ModelProtocol::OpenaiCompletions,
+            "/chat/completions",
+        );
+        config.protocols.insert(
+            ModelProtocol::OpenaiResponses,
+            crate::domain::types::ModelProviderProtocolConfig {
+                endpoint_path: "/responses".into(),
+            },
+        );
+        let spec = discovery_spec_for_provider(&config).unwrap();
+        assert_eq!(spec.adapter, DiscoveryAdapter::OpenAi);
+        assert_eq!(spec.credential, CredentialPolicy::Required);
+        assert_eq!(
+            discovery_url(&config, spec.adapter).unwrap().as_str(),
+            "https://api.prod.adaptionlabs.ai/api/v1/models"
+        );
+        let _home = TestHome::new("adaption-static-catalog");
+        config.auth_requirement = AuthRequirement::Required;
+        config.id = "adaption-instance".into();
+        config.name = "Adaption".into();
+        let seeded = execute_provider_discovery(ModelDiscoveryInput { provider: config }).unwrap();
+        assert_eq!(seeded.len(), 9);
+        assert_eq!(seeded[0].id, "gemma-4-31b-it");
+        assert_eq!(seeded[8].id, "qwen-SEA-LION-v5-397b-a17b-plus");
+        assert!(!seeded.iter().any(|model| model.id.starts_with("stack:")));
     }
 }

@@ -4967,6 +4967,21 @@
       }
     },
     {
+      "id": "adaption",
+      "name": "Adaption",
+      "category": "official",
+      "baseUrl": "https://api.prod.adaptionlabs.ai/api/v1",
+      "protocols": [
+        "openai-completions",
+        "openai-responses"
+      ],
+      "docs": "https://docs.adaptionlabs.ai/",
+      "portal": {
+        "kind": "api-key",
+        "url": "https://adaptionlabs.ai/app/settings?tab=api_keys"
+      }
+    },
+    {
       "id": "azure-openai",
       "name": "Azure OpenAI",
       "category": "official",

@@ -1,5 +1,35 @@
 # Provider Catalog sources
 
+## Adaption — 2026-12-05
+
+`adaption` / `Adaption` is an official Provider for the Adaption inference API. Adaption is a first-party hosted inference API, not a reseller gateway. The category matches neighboring first-party inference labs in this catalog such as Groq, Cerebras, and Sakana AI. The operator recorded here is Adaption. The site is <https://adaptionlabs.ai/>. The docs host is `docs.adaptionlabs.ai`. The docs repository is the GitHub organization `adaptionlabs` (`adaptionlabs/adaption-api-docs`). The homepage JSON-LD names Sara Hooker as Co-founder and CEO and Sudip Roy as Co-founder and CTO. The homepage footer reads “© 2026 Adaption, Inc.” No other legal-entity string was copied into the catalog. These pages were read on 2026-12-05. No account was created and no key was minted.
+
+The [Models](https://docs.adaptionlabs.ai/inference-stacks/models/) page and the [OpenCode guide](https://docs.adaptionlabs.ai/tools/opencode/) set the inference base to `https://api.prod.adaptionlabs.ai/api/v1`, without a trailing slash. Arca stores Chat Completions as the default on that base. The stored path is `/chat/completions`. Joining them yields `https://api.prod.adaptionlabs.ai/api/v1/chat/completions`. The chat completions reference page curls that URL with `Authorization: Bearer $ADAPTION_API_KEY`. Arca stores Responses on the same base. The stored path is `/responses`. Joining them yields `https://api.prod.adaptionlabs.ai/api/v1/responses`, which is the URL curled on the responses reference page. The OpenCode guide uses the Responses runtime (`@opencode/ai/providers/openai-compatible/responses`) and the same `baseURL`. That guide says hosted models can be called with a chat-completions runtime, and that stacks are only served by the Responses API. A Chat Completions call to a stack returns `model_not_found`. Stack names use the `stack:` prefix and are account-specific, so they are not seeded. The pages opened do not document Anthropic Messages, so it is not stored. No Gemini contract is stored. MCP at `https://api.prod.adaptionlabs.ai/api/v1/mcp` is a separate platform tool endpoint. It is not stored as a model protocol.
+
+The template docs URL is <https://docs.adaptionlabs.ai/>. The template portal is <https://adaptionlabs.ai/app/settings?tab=api_keys> with kind `api-key`. The [quickstart](https://docs.adaptionlabs.ai/inference-stacks/quickstart/) and [Create API keys](https://docs.adaptionlabs.ai/introduction/create-api-keys/) say to sign in at <https://adaptionlabs.ai/app/auth>, open Settings, then API keys. Those pages link the keys section at `https://adaptionlabs.ai/app/settings?tab=api_keys`. The key is shown once. `app.adaptionlabs.ai` is not the documented portal.
+
+The Models page says availability can vary by API key, and that `GET` models with a key is the live list. The seed is still only that first-party hosted table, in table order. Anonymous `GET https://api.prod.adaptionlabs.ai/api/v1/models` on 2026-12-05 returned HTTP 401 `{"statusCode":401,"error":"Unauthorized","message":"Provide token"}`. This id is not in `EXPECTED_OPENAI_COMPATIBLE`. With no credential, Arca does not call the network and uses the seed. A saved key loads `GET /api/v1/models`.
+
+The seed is the nine hosted chat ids in the Models pricing table, in that order. Context lengths are the token counts in the Configurations table on the same page. Names are not stored because that table does not publish a separate display name:
+
+- `gemma-4-31b-it` — 256,000
+- `glm-5.2` — 786,432
+- `qwen3.5-397b` — 131,072
+- `gemma-4-26b-a4b-it` — 256,000
+- `qwen3.8-27b` — 262,144
+- `deepseek-v4-flash` — 1,048,576
+- `glm-5.3-flash` — 1,048,576
+- `nemotron-SEA-LION-v4.8-120b-a12b` — 262,144
+- `qwen-SEA-LION-v5-397b-a17b-plus` — 262,144
+
+Upstream card titles on the same page, including `Qwen/Qwen3.5-397B-A17B` and `deepseek-ai/DeepSeek-V4-Flash`, are not request ids and are not seeded. Different-case spellings such as `gemma-4-31B-it` are not seeded.
+
+Access and cost are recorded here only. The catalog has no credit field. These pages do not describe an always-free or unlimited public tier. [Build54 Model Citizens](https://build54.com/builds/model-citizens) is a discovery source for the same inference API, not a separate catalog entry. That page calls the partner “Adaption AI”; the first-party site and docs brand the product as Adaption, which is the template name. The page describes a 48-hour online hack from Fri 11 Dec 2026 18:00 WAT to Sun 13 Dec 2026 18:00 WAT for students and builders in Nigeria, Kenya, and Rwanda. Registration runs 30 Nov–10 Dec 2026 and closes 10 Dec 2026. Turning on sharing with Adaption during registration is how the page says Adaption adds $800 in API credits. The activation task is to sign up to Adaption with the same email and create an API key by Sat 12 Dec 2026 12:00 WAT.
+
+API host inference maps only `api.prod.adaptionlabs.ai` paths under `/api/v1`, including `/api/v1`, `/api/v1/`, `/api/v1/chat/completions`, `/api/v1/models`, and `/api/v1/responses`. The API host root and other paths, including `/api`, stay `custom`. `adaptionlabs.ai`, `www.adaptionlabs.ai`, `docs.adaptionlabs.ai`, `adaptionlabs.ai/app/auth`, `adaptionlabs.ai/app/settings`, and `app.adaptionlabs.ai` stay `custom`. `www.api.prod.adaptionlabs.ai` and `api.prod.adaptionlabs.ai.evil.test` stay `custom`. No alternate base URL is stored.
+
+`packages/data/audited-model-providers.json` is unchanged. An id that is also a builtin template is rejected there.
+
 ## Provider coverage review — 2026-11-28
 
 The [audited catalog](../../../../data/audited-model-providers.json) records the
