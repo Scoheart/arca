@@ -431,6 +431,11 @@ pub fn infer_provider(base_url: &str) -> String {
     if host == "api.telnyx.com" && in_path("/v2/ai") {
         return "telnyx".into();
     }
+    // Chat Completions and Responses are only under /api/v1. The marketing
+    // site, docs, and app stay on other hosts and remain custom.
+    if host == "api.prod.adaptionlabs.ai" && in_path("/api/v1") {
+        return "adaption".into();
+    }
     match host.as_str() {
         "openrouter.ai" | "api.openrouter.ai" => "openrouter",
         "api.anthropic.com" => "anthropic",

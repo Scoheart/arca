@@ -1846,6 +1846,26 @@ fn infers_regions_full_requests_and_distinct_coding_plans_without_guessing_auth(
         ("https://platform.arena.ai/dashboard/keys", "custom"),
         ("https://arena.ai/", "custom"),
         ("https://api.arena.ai.evil.test/v1", "custom"),
+        ("https://api.prod.adaptionlabs.ai/api/v1", "adaption"),
+        ("https://api.prod.adaptionlabs.ai/api/v1/", "adaption"),
+        ("https://api.prod.adaptionlabs.ai/api/v1/chat/completions", "adaption"),
+        ("https://api.prod.adaptionlabs.ai/api/v1/models", "adaption"),
+        ("https://api.prod.adaptionlabs.ai/api/v1/responses", "adaption"),
+        ("https://api.prod.adaptionlabs.ai", "custom"),
+        ("https://api.prod.adaptionlabs.ai/", "custom"),
+        ("https://api.prod.adaptionlabs.ai/api", "custom"),
+        ("https://adaptionlabs.ai", "custom"),
+        ("https://adaptionlabs.ai/", "custom"),
+        ("https://www.adaptionlabs.ai", "custom"),
+        ("https://docs.adaptionlabs.ai", "custom"),
+        ("https://docs.adaptionlabs.ai/", "custom"),
+        ("https://adaptionlabs.ai/app/auth", "custom"),
+        ("https://adaptionlabs.ai/app/settings", "custom"),
+        ("https://app.adaptionlabs.ai", "custom"),
+        ("https://www.api.prod.adaptionlabs.ai", "custom"),
+        ("https://www.api.prod.adaptionlabs.ai/api/v1", "custom"),
+        ("https://api.prod.adaptionlabs.ai.evil.test", "custom"),
+        ("https://api.prod.adaptionlabs.ai.evil.test/api/v1", "custom"),
     ] {
         assert_eq!(infer_provider(url), expected, "{url}");
     }
@@ -6571,4 +6591,93 @@ fn openference_horde_sakura_and_arena_templates_match_reviewed_connections() {
             (AnthropicMessages, "https://api.arena.ai"),
         ]
     );
+}
+
+#[test]
+fn adaption_template_matches_reviewed_connection() {
+    use ModelProtocol::{OpenaiCompletions, OpenaiResponses};
+
+    let provider = list_providers()
+        .iter()
+        .find(|provider| provider.id == "adaption")
+        .unwrap();
+    let serialized = serde_json::to_value(provider).unwrap();
+    assert_eq!(provider.name, "Adaption");
+    assert_eq!(provider.default_protocol, OpenaiCompletions);
+    assert_eq!(provider.category, "official");
+    assert_eq!(
+        provider.default_base_url,
+        Some("https://api.prod.adaptionlabs.ai/api/v1")
+    );
+    assert_eq!(serialized["base_url"], "https://api.prod.adaptionlabs.ai/api/v1");
+    assert_eq!(
+        serialized["protocols"]["openai-completions"]["endpoint_path"],
+        "/chat/completions"
+    );
+    assert_eq!(
+        serialized["protocols"]["openai-responses"]["endpoint_path"],
+        "/responses"
+    );
+    assert!(serialized["protocols"].get("anthropic-messages").is_none());
+    assert!(serialized["protocols"].get("gemini-generate-content").is_none());
+    assert_eq!(
+        full_request_url(
+            serialized["base_url"].as_str().unwrap(),
+            serialized["protocols"]["openai-completions"]["endpoint_path"]
+                .as_str()
+                .unwrap(),
+        )
+        .unwrap(),
+        "https://api.prod.adaptionlabs.ai/api/v1/chat/completions"
+    );
+    assert_eq!(
+        full_request_url(
+            serialized["base_url"].as_str().unwrap(),
+            serialized["protocols"]["openai-responses"]["endpoint_path"]
+                .as_str()
+                .unwrap(),
+        )
+        .unwrap(),
+        "https://api.prod.adaptionlabs.ai/api/v1/responses"
+    );
+    let extras = provider_additional_endpoints("adaption");
+    assert_eq!(
+        extras
+            .iter()
+            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url))
+            .collect::<Vec<_>>(),
+        vec![(OpenaiResponses, "https://api.prod.adaptionlabs.ai/api/v1")]
+    );
+    assert!(!provider.default_base_url.unwrap().ends_with('/'));
+    assert_eq!(serialized["model_discovery_supported"], true);
+    assert_eq!(serialized["docs_url"], "https://docs.adaptionlabs.ai/");
+    assert_eq!(
+        serialized["portal"]["url"],
+        "https://adaptionlabs.ai/app/settings?tab=api_keys"
+    );
+    assert_eq!(serialized["portal"]["kind"], "api-key");
+    for (url, expected) in [
+        ("https://api.prod.adaptionlabs.ai/api/v1", "adaption"),
+        ("https://api.prod.adaptionlabs.ai/api/v1/", "adaption"),
+        ("https://api.prod.adaptionlabs.ai/api/v1/chat/completions", "adaption"),
+        ("https://api.prod.adaptionlabs.ai/api/v1/models", "adaption"),
+        ("https://api.prod.adaptionlabs.ai/api/v1/responses", "adaption"),
+        ("https://api.prod.adaptionlabs.ai", "custom"),
+        ("https://api.prod.adaptionlabs.ai/", "custom"),
+        ("https://api.prod.adaptionlabs.ai/api", "custom"),
+        ("https://adaptionlabs.ai", "custom"),
+        ("https://adaptionlabs.ai/", "custom"),
+        ("https://www.adaptionlabs.ai", "custom"),
+        ("https://docs.adaptionlabs.ai", "custom"),
+        ("https://docs.adaptionlabs.ai/", "custom"),
+        ("https://adaptionlabs.ai/app/auth", "custom"),
+        ("https://adaptionlabs.ai/app/settings", "custom"),
+        ("https://app.adaptionlabs.ai", "custom"),
+        ("https://www.api.prod.adaptionlabs.ai", "custom"),
+        ("https://www.api.prod.adaptionlabs.ai/api/v1", "custom"),
+        ("https://api.prod.adaptionlabs.ai.evil.test", "custom"),
+        ("https://api.prod.adaptionlabs.ai.evil.test/api/v1", "custom"),
+    ] {
+        assert_eq!(infer_provider(url), expected, "{url}");
+    }
 }
