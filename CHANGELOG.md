@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.8.1](https://github.com/Scoheart/arca/compare/v4.8.0...v4.8.1) (2026-12-06)
+
+### Changes
+
+* fix(catalog): consume the shared model and MCP releases ([78fe248](https://github.com/Scoheart/arca/commit/78fe2486ea8be7d48799f864fc492d6b2c85ac3c))
+
 ## [4.8.0](https://github.com/Scoheart/arca/compare/v4.7.0...v4.8.0) (2026-12-06)
 
 ### Changes
