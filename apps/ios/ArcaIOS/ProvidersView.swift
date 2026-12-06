@@ -171,7 +171,7 @@ private struct TemplatePicker: View {
     var body: some View {
         let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
         let matching = workspace.orderedTemplates.filter {
-            query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) || $0.id.localizedCaseInsensitiveContains(query)
+            query.isEmpty || ([$0.name, $0.id] + $0.aliases).contains { $0.localizedCaseInsensitiveContains(query) }
         }
         let pinned = matching.filter { workspace.isTemplatePinned($0.id) }
         let unpinned = matching.filter { !workspace.isTemplatePinned($0.id) }

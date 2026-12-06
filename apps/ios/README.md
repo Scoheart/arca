@@ -43,7 +43,7 @@ Swipe right or touch and hold a provider template or saved connection to pin or 
 
 ## Refresh provider templates
 
-Generate the shared Web and iOS catalog from the repository root. iOS bundles that catalog and its own model list adapter settings.
+Run the sync from the repository root to bundle the checksum-verified [shared public catalog](https://github.com/Scoheart/model-providers). The app uses its own live-list adapters for supported providers and can browse bundled model IDs offline.
 
 ```sh
 npm run catalog:sync

@@ -1,13 +1,6 @@
-//! Built-in Provider templates and their public connection metadata.
+//! Provider templates projected from the shared Models.dev catalog.
 
-pub(super) mod audited;
-mod builtin;
-
-use self::builtin::{builtin_provider_additional_endpoints, MODEL_PROVIDERS};
-use crate::domain::types::{
-    migrate_legacy_provider_endpoints, AuthRequirement, ModelProtocol, ModelProviderProtocolConfig,
-};
-use serde::ser::SerializeStruct;
+use crate::domain::types::{AuthRequirement, ModelProtocol, ModelProviderProtocolConfig};
 use serde::{Deserialize, Serialize, Serializer};
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
@@ -19,40 +12,22 @@ pub struct ModelProviderView {
     pub default_base_url: Option<&'static str>,
     pub default_protocol: ModelProtocol,
     pub category: &'static str,
+    template: &'static ProviderTemplate,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ModelProviderEndpointView {
     pub protocol: ModelProtocol,
-    pub base_url: &'static str,
+    pub base_url: String,
 }
 
-/// Display-only setup metadata. Account/region placeholders never become a
-/// connection default or get persisted in a Provider instance.
-#[derive(Debug, Clone, Serialize)]
+/// Display-only hints for account, region and other private configuration.
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ModelProviderSetupView {
-    pub base_url_placeholder: &'static str,
-    pub hint: &'static str,
+    pub base_url_placeholder: String,
+    pub hint: String,
 }
 
-fn provider_setup(id: &str) -> Option<ModelProviderSetupView> {
-    let (base_url_placeholder, hint) = match id {
-        "azure-openai" => ("https://<resource>.openai.azure.com/openai/v1", "azure"),
-        "amazon-bedrock-mantle" => ("https://bedrock-mantle.<region>.api.aws/v1", "bedrock"),
-        "amazon-bedrock" => ("https://bedrock-runtime.<region>.amazonaws.com", "bedrock-converse"),
-        "cloudflare-workers-ai" => ("https://api.cloudflare.com/client/v4/accounts/<account-id>/ai/v1", "cloudflare"),
-        "infomaniak-ai-services" => ("https://api.infomaniak.com/2/ai/<product_id>/openai/v1", "infomaniak"),
-        "tinfoil-proxy" => ("http://127.0.0.1:3301/v1", "tinfoil"),
-        "sakana-fugu" => ("https://<your-fugu-endpoint>", "sakana-fugu"),
-        "iflytek-spark-classic" => ("https://spark-api-open.xf-yun.com/v1", "spark-classic"),
-        "qiniu-ai" => ("https://api.qnaigc.com/v1", "qiniu-batch"),
-        _ => return None,
-    };
-    Some(ModelProviderSetupView { base_url_placeholder, hint })
-}
-
-/// Official account access metadata, separate from inference endpoints and
-/// stored credentials. A console is not advertised as a direct key page.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ModelProviderPortalView {
@@ -68,58 +43,86 @@ pub enum ModelProviderPortalKind {
     Setup,
 }
 
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct ModelProviderLinks {
-    docs_url: String,
-    portal: ModelProviderPortalView,
+#[derive(Debug, Deserialize, Serialize)]
+struct ProviderTemplate {
+    id: String,
+    catalog_id: String,
+    name: String,
+    aliases: Vec<String>,
+    docs_url: Option<String>,
+    portal: Option<ModelProviderPortalView>,
+    default_base_url: Option<String>,
+    default_protocol: ModelProtocol,
+    additional_endpoints: Vec<ModelProviderEndpointView>,
+    base_url: Option<String>,
+    protocols: BTreeMap<ModelProtocol, ModelProviderProtocolConfig>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    default_auth_requirement: Option<AuthRequirement>,
+    category: String,
+    setup: Option<ModelProviderSetupView>,
+    model_discovery_supported: bool,
+    #[serde(skip_serializing)]
+    discovery: DiscoveryMode,
 }
 
-static PROVIDER_LINKS: LazyLock<BTreeMap<String, ModelProviderLinks>> = LazyLock::new(|| {
-    let mut links: BTreeMap<String, ModelProviderLinks> =
-        serde_json::from_str(include_str!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../data/provider-links.json"
-        )))
-        .expect("provider link catalog must be valid");
-    for (id, entry) in audited::providers() {
-        let previous = links.insert(
-            id.to_string(),
-            ModelProviderLinks {
-                docs_url: entry.docs_url.to_string(),
-                portal: ModelProviderPortalView {
-                    url: entry.portal_url.unwrap_or(entry.docs_url).to_string(),
-                    kind: if entry.portal_url.is_some() {
-                        ModelProviderPortalKind::Console
-                    } else {
-                        ModelProviderPortalKind::Setup
-                    },
-                },
-            },
-        );
-        assert!(previous.is_none(), "duplicate provider link: {id}");
-    }
-    for (id, entry) in &links {
-        assert!(list_providers().iter().any(|provider| provider.id == id.as_str() && provider.category != "custom"),
-            "unknown provider link: {id}");
-        for value in [&entry.docs_url, &entry.portal.url] {
-            let url = url::Url::parse(value).expect("provider links must be valid URLs");
-            assert!(url.scheme() == "https" && url.host_str().is_some()
-                && url.username().is_empty() && url.password().is_none(),
-                "provider links must be credential-free HTTPS URLs: {id}");
-        }
-    }
-    assert!(list_providers().iter().filter(|provider| provider.category != "custom")
-        .all(|provider| links.contains_key(provider.id)), "provider link catalog must cover every built-in template");
-    links
+#[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "kebab-case")]
+pub(super) enum DiscoveryMode {
+    Live,
+    Static,
+    Manual,
+}
+
+#[derive(Deserialize)]
+struct ProviderCatalog {
+    providers: Vec<ProviderTemplate>,
+}
+
+static CATALOG: LazyLock<ProviderCatalog> = LazyLock::new(|| {
+    serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../data/provider-templates.json"
+    )))
+    .expect("the generated provider templates must be valid")
 });
 
+pub fn list_providers() -> &'static [ModelProviderView] {
+    static PROVIDERS: LazyLock<Vec<ModelProviderView>> = LazyLock::new(|| {
+        CATALOG.providers.iter().map(|template| ModelProviderView {
+            id: &template.id,
+            name: &template.name,
+            default_base_url: template.default_base_url.as_deref(),
+            default_protocol: template.default_protocol.clone(),
+            category: &template.category,
+            template,
+        }).collect()
+    });
+    &PROVIDERS
+}
+
+fn provider_template(id: &str) -> Option<&'static ProviderTemplate> {
+    static BY_ID: LazyLock<BTreeMap<&str, &ProviderTemplate>> = LazyLock::new(|| {
+        let mut index: BTreeMap<_, _> = CATALOG.providers.iter()
+            .map(|provider| (provider.id.as_str(), provider))
+            .collect();
+        for provider in &CATALOG.providers {
+            index.entry(provider.catalog_id.as_str()).or_insert(provider);
+        }
+        index
+    });
+    BY_ID.get(id).copied()
+}
+
+pub(super) fn provider_kind(id: &str) -> &str {
+    provider_template(id).map_or(id, |provider| provider.id.as_str())
+}
+
 pub fn provider_docs_url(id: &str) -> Option<&'static str> {
-    PROVIDER_LINKS.get(id).map(|links| links.docs_url.as_str())
+    provider_template(id)?.docs_url.as_deref()
 }
 
 pub fn provider_portal(id: &str) -> Option<&'static ModelProviderPortalView> {
-    PROVIDER_LINKS.get(id).map(|links| &links.portal)
+    provider_template(id)?.portal.as_ref()
 }
 
 impl Serialize for ModelProviderView {
@@ -127,158 +130,31 @@ impl Serialize for ModelProviderView {
     where
         S: Serializer,
     {
-        let (base_url, protocols) =
-            provider_template_connection(self).map_err(serde::ser::Error::custom)?;
-        let auth = provider_template_auth_override(self.id);
-        let mut view = serializer.serialize_struct("ModelProviderView", 12 + usize::from(auth.is_some()))?;
-        view.serialize_field("id", self.id)?;
-        view.serialize_field("name", self.name)?;
-        view.serialize_field("docs_url", &provider_docs_url(self.id))?;
-        view.serialize_field("portal", &provider_portal(self.id))?;
-        view.serialize_field("default_base_url", &self.default_base_url)?;
-        view.serialize_field("default_protocol", &self.default_protocol)?;
-        view.serialize_field(
-            "additional_endpoints",
-            provider_additional_endpoints(self.id),
-        )?;
-        view.serialize_field("base_url", &base_url)?;
-        view.serialize_field("protocols", &protocols)?;
-        if let Some(auth) = auth {
-            view.serialize_field("default_auth_requirement", &auth)?;
-        }
-        view.serialize_field("category", self.category)?;
-        view.serialize_field("setup", &provider_setup(self.id))?;
-        view.serialize_field(
-            "model_discovery_supported",
-            &model_discovery_supported(self.id),
-        )?;
-        view.end()
+        self.template.serialize(serializer)
     }
-}
-
-fn provider_template_auth_override(id: &str) -> Option<AuthRequirement> {
-    match id {
-        "ollama" | "lm-studio" | "vllm" | "bilibili-index-translate" | "blockrun" => Some(AuthRequirement::None),
-        "custom" | "ovhcloud" => Some(AuthRequirement::Optional),
-        _ => None,
-    }
-}
-
-fn provider_template_path_override(id: &str) -> Option<&'static str> {
-    match id {
-        "free-ai-full" => Some("/chat/"),
-        _ => audited::get(id).and_then(|entry| entry.endpoint_path),
-    }
-}
-
-fn provider_template_connection(
-    provider: &ModelProviderView,
-) -> Result<
-    (
-        Option<String>,
-        BTreeMap<ModelProtocol, ModelProviderProtocolConfig>,
-    ),
-    String,
-> {
-    let Some(default_base_url) = provider.default_base_url else {
-        return Ok((
-            None,
-            if provider.id == "sakana-fugu" {
-                [
-                    (ModelProtocol::OpenaiResponses, "/v1/responses"),
-                    (ModelProtocol::OpenaiCompletions, "/v1/chat/completions"),
-                    (ModelProtocol::AnthropicMessages, "/v1/messages"),
-                ]
-                .into_iter()
-                .map(|(protocol, path)| (protocol, ModelProviderProtocolConfig { endpoint_path: path.into() }))
-                .collect()
-            } else if matches!(provider.id, "azure-openai" | "cloudflare-workers-ai") {
-                [ModelProtocol::OpenaiResponses, ModelProtocol::OpenaiCompletions]
-                    .into_iter()
-                    .map(|protocol| {
-                        let endpoint_path = protocol.default_endpoint_path().into();
-                        (protocol, ModelProviderProtocolConfig { endpoint_path })
-                    })
-                    .collect()
-            } else {
-                BTreeMap::from([(
-                    provider.default_protocol.clone(),
-                    ModelProviderProtocolConfig {
-                        endpoint_path: provider.default_protocol.default_endpoint_path().into(),
-                    },
-                )])
-            },
-        ));
-    };
-    let mut legacy = BTreeMap::from([(
-        provider.default_protocol.clone(),
-        default_base_url.to_string(),
-    )]);
-    legacy.extend(
-        provider_additional_endpoints(provider.id)
-            .iter()
-            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url.to_string())),
-    );
-    let (base_url, mut protocols) = migrate_legacy_provider_endpoints(provider.name, &legacy)?;
-    if let Some(path) = provider_template_path_override(provider.id) {
-        let route = protocols.get_mut(&provider.default_protocol).expect("registered default protocol");
-        let prefix = route.endpoint_path.strip_suffix(provider.default_protocol.default_endpoint_path())
-            .expect("template route ends in its protocol's default suffix");
-        route.endpoint_path = format!("{prefix}{path}");
-    }
-    Ok((Some(base_url), protocols))
 }
 
 pub fn provider_additional_endpoints(id: &str) -> &'static [ModelProviderEndpointView] {
-    audited::get(id)
-        .map(|entry| entry.additional_endpoints.as_slice())
-        .unwrap_or_else(|| builtin_provider_additional_endpoints(id))
-}
-
-pub fn list_providers() -> &'static [ModelProviderView] {
-    static PROVIDERS: LazyLock<Vec<ModelProviderView>> = LazyLock::new(|| {
-        let mut providers = MODEL_PROVIDERS.to_vec();
-        providers.extend(audited::providers().values().map(|entry| entry.template()));
-        providers
-    });
-    &PROVIDERS
+    provider_template(id).map_or(&[], |provider| provider.additional_endpoints.as_slice())
 }
 
 pub(super) fn provider_display_name(provider: &str) -> String {
-    list_providers()
-        .iter()
-        .find(|candidate| candidate.id == provider)
-        .map(|candidate| candidate.name.to_string())
-        .unwrap_or_else(|| {
-            provider
-                .split(['-', '_'])
-                .filter(|part| !part.is_empty())
-                .map(|part| {
-                    let mut chars = part.chars();
-                    chars
-                        .next()
-                        .map(|first| first.to_uppercase().collect::<String>() + chars.as_str())
-                        .unwrap_or_default()
-                })
-                .collect::<Vec<_>>()
-                .join(" ")
-        })
+    provider_template(provider).map(|entry| entry.name.clone()).unwrap_or_else(|| {
+        provider.split(['-', '_']).filter(|part| !part.is_empty()).map(|part| {
+            let mut chars = part.chars();
+            chars.next().map(|first| {
+                first.to_uppercase().collect::<String>() + chars.as_str()
+            }).unwrap_or_default()
+        }).collect::<Vec<_>>().join(" ")
+    })
 }
 
-pub(super) fn model_discovery_supported(provider_type: &str) -> bool {
-    if let Some(entry) = audited::get(provider_type) {
-        return entry.live_models || !entry.models.is_empty();
-    }
-    // Chat API compatibility does not imply a Models API. Azure model names
-    // are deployment aliases, not entries in the public model catalog.
-    !matches!(provider_type,
-        "amazon-bedrock" | "github-models" | "azure-openai" | "perplexity" | "volcengine" | "volcengine-coding-plan"
-        | "baidu-qianfan" | "baidu-qianfan-coding-plan" | "zhipuai"
-        | "stepfun" | "stepfun-global"
-        | "featherless-ai" | "upstage" | "ai21" | "byteplus"
-        | "tencent-tokenhub-cn" | "tencent-tokenhub-global" | "iflytek-spark-x2" | "nscale" | "tinfoil-proxy"
-        | "infini-ai" | "302-ai" | "portkey" | "helicone" | "ant-ling" | "antdigital-dtmaas"
-        | "inworld")
+pub(super) fn discovery_mode(provider: &str) -> DiscoveryMode {
+    provider_template(provider).map_or(DiscoveryMode::Live, |template| template.discovery)
+}
+
+pub(super) fn model_discovery_supported(provider: &str) -> bool {
+    discovery_mode(provider) != DiscoveryMode::Manual
 }
 
 pub(super) fn normalize_slug(value: &str) -> String {
@@ -300,30 +176,25 @@ pub(super) fn normalize_slug(value: &str) -> String {
 
 pub fn infer_provider(base_url: &str) -> String {
     let normalized = base_url.trim().trim_end_matches('/');
-    if let Some(provider) = list_providers().iter().find(|provider| {
-        let Some((base, path)) = provider.default_base_url.zip(provider_template_path_override(provider.id))
-            else { return false; };
-        format!("{base}{path}").trim_end_matches('/').eq_ignore_ascii_case(normalized)
+    let matching = |provider: &&ModelProviderView| {
+        let template = provider.template;
+        if let Some(base) = &template.base_url {
+            if template.protocols.values().any(|route| {
+                format!("{base}{}", route.endpoint_path).trim_end_matches('/')
+                    .eq_ignore_ascii_case(normalized)
+            }) {
+                return true;
+            }
+        }
+        provider.default_base_url.is_some_and(|base| base.eq_ignore_ascii_case(normalized))
+            || template.additional_endpoints.iter()
+                .any(|endpoint| endpoint.base_url.eq_ignore_ascii_case(normalized))
+    };
+    if let Some(provider) = list_providers().iter().filter(matching).min_by_key(|provider| {
+        // When a plan reuses the regular endpoint, prefer the regular template.
+        (provider.id.contains("-plan"), provider.id)
     }) {
         return provider.id.into();
-    }
-    // Match the complete reviewed endpoint or request URL, not an arbitrary
-    // host/path prefix. Shared PAYG/plan URLs deliberately prefer the neutral
-    // PAYG template. Dedicated plan hosts map to that plan.
-    let matches_endpoint = |endpoint: &str, protocol: &ModelProtocol| {
-        endpoint.eq_ignore_ascii_case(normalized)
-            || format!("{endpoint}{}", protocol.default_endpoint_path())
-                .eq_ignore_ascii_case(normalized)
-    };
-    if let Some(provider) = list_providers().iter().find(|provider| {
-        provider
-            .default_base_url
-            .is_some_and(|endpoint| matches_endpoint(endpoint, &provider.default_protocol))
-            || provider_additional_endpoints(provider.id)
-                .iter()
-                .any(|endpoint| matches_endpoint(endpoint.base_url, &endpoint.protocol))
-    }) {
-        return provider.id.to_string();
     }
 
     let parsed = url::Url::parse(normalized).ok();

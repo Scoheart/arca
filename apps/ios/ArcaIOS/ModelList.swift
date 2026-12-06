@@ -29,7 +29,7 @@ struct ModelCatalogSpec: Decodable {
     }
 }
 
-struct CatalogModel: Identifiable {
+struct CatalogModel: Decodable, Identifiable {
     let id: String
     let name: String?
 }

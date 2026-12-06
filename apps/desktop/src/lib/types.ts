@@ -239,6 +239,8 @@ export interface ModelProfileView extends ModelProfile {
 export interface ModelProviderView {
   id: string;
   name: string;
+  catalog_id?: string;
+  aliases?: string[];
   /** Official, provider-specific documentation; absent for custom connections. */
   docs_url?: string | null;
   /** Official key page, account console, or local setup guide supplied by core. */

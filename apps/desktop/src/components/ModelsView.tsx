@@ -1397,7 +1397,7 @@ function providerHostLabel(baseUrl: string | null | undefined) {
 }
 
 function providerSearchRank(provider: ModelProviderView, needle: string): number | null {
-  const names = [provider.name, provider.id].map((name) => name.toLowerCase());
+  const names = [provider.name, provider.id, ...(provider.aliases ?? [])].map((name) => name.toLowerCase());
   if (names.includes(needle)) return 0;
   if (names.some((name) => name.startsWith(needle))) return 1;
   if (names.some((name) => name.includes(needle))) return 2;

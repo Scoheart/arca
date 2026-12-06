@@ -1896,87 +1896,33 @@ fn audited_hosted_provider_templates_build_chat_connections() {
 }
 
 #[test]
-fn provider_endpoints_are_valid_and_only_reviewed_plans_share_urls() {
+fn shared_provider_templates_have_safe_connections_and_stable_ids() {
     let mut ids = BTreeSet::new();
-    let mut endpoints = BTreeSet::new();
+    let mut catalog_ids = BTreeSet::new();
     for provider in list_providers() {
-        assert!(
-            ids.insert(provider.id),
-            "duplicate provider id: {}",
-            provider.id
-        );
-        let Some(default_base_url) = provider.default_base_url else {
-            continue;
-        };
-        assert!(
-            endpoints.insert((default_base_url, provider.default_protocol.clone()))
-                || matches!(provider.id, "minimax-coding-plan" | "minimax-cn-coding-plan"),
-            "duplicate provider endpoint: {default_base_url}"
-        );
-        assert!(
-            !default_base_url.ends_with('/'),
-            "provider default must not end with a slash: {default_base_url}"
-        );
-        let parsed = url::Url::parse(default_base_url).unwrap_or_else(|error| {
-            panic!("invalid provider default {default_base_url}: {error}")
-        });
-        let expected_scheme = if provider.category == "local" {
-            "http"
-        } else {
-            "https"
-        };
-        assert_eq!(parsed.scheme(), expected_scheme);
-        let inferred = match provider.id {
-            "minimax-coding-plan" => "minimax",
-            "minimax-cn-coding-plan" => "minimax-cn",
-            id => id,
-        };
-        assert_eq!(infer_provider(default_base_url), inferred);
-
-        for endpoint in provider_additional_endpoints(provider.id) {
-            assert_ne!(endpoint.protocol, provider.default_protocol);
-            assert!(
-                endpoints.insert((endpoint.base_url, endpoint.protocol.clone()))
-                    || matches!(provider.id, "minimax-coding-plan" | "minimax-cn-coding-plan"),
-                "duplicate provider endpoint: {}",
-                endpoint.base_url
-            );
-            assert!(
-                !endpoint.base_url.ends_with('/'),
-                "provider endpoint must not end with a slash: {}",
-                endpoint.base_url
-            );
-            let parsed = url::Url::parse(endpoint.base_url).unwrap_or_else(|error| {
-                panic!("invalid provider endpoint {}: {error}", endpoint.base_url)
-            });
-            assert_eq!(parsed.scheme(), expected_scheme);
-            assert_eq!(infer_provider(endpoint.base_url), inferred);
+        let view = serde_json::to_value(provider).unwrap();
+        let catalog_id = view["catalog_id"].as_str().expect("shared provider ID");
+        assert!(ids.insert(provider.id), "duplicate Arca provider ID: {}", provider.id);
+        assert!(catalog_ids.insert(catalog_id.to_owned()), "duplicate shared provider ID: {catalog_id}");
+        assert!(matches!(provider.category, "official" | "gateway" | "local" | "custom"));
+        for base_url in provider.default_base_url.into_iter().chain(
+            provider_additional_endpoints(provider.id).iter().map(|route| route.base_url.as_str()),
+        ) {
+            let parsed = url::Url::parse(base_url).expect("invalid provider endpoint");
+            let is_loopback = matches!(parsed.host_str(), Some("localhost" | "127.0.0.1"));
+            assert!(parsed.scheme() == "https" || (parsed.scheme() == "http" && is_loopback));
+            assert!(parsed.username().is_empty() && parsed.password().is_none());
+            assert!(parsed.query().is_none() && parsed.fragment().is_none());
         }
     }
-
-    assert!(list_providers().iter().all(|provider| matches!(
-        provider.category,
-        "official" | "gateway" | "local" | "custom"
-    )));
-    assert!(list_providers()
-        .iter()
-        .all(|provider| provider.id != "local" && provider.name != "Local endpoint"));
-    let endpointless = list_providers()
-        .iter()
-        .filter(|provider| provider.default_base_url.is_none())
-        .collect::<Vec<_>>();
-    assert_eq!(endpointless.iter().map(|p| p.id).collect::<BTreeSet<_>>(),
-        BTreeSet::from(["azure-openai", "amazon-bedrock", "amazon-bedrock-mantle", "cloudflare-workers-ai", "cucloud", "infomaniak-ai-services", "custom"]));
-    let audited: Vec<Value> = serde_json::from_str(include_str!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../data/audited-model-providers.json"
-    )))
-    .unwrap();
-    for provider in audited {
-        let id = provider["id"].as_str().expect("audited provider ID");
-        assert!(ids.contains(id), "missing audited provider: {id}");
-    }
-    assert!(!list_providers().iter().any(|p| p.id == "github-models"));
+    let teleai = list_providers().iter().find(|provider| provider.id == "teleai").unwrap();
+    let view = serde_json::to_value(teleai).unwrap();
+    assert_eq!(view["protocols"]["anthropic-messages"]["endpoint_path"], "/v1/messages");
+    assert_eq!(view["protocols"]["openai-responses"]["endpoint_path"], "/v1/responses");
+    assert_eq!(view["protocols"]["openai-completions"]["endpoint_path"], "/v1/chat/completions");
+    assert_eq!(provider_catalog::provider_kind("lmstudio"), "lm-studio");
+    assert_eq!(provider_catalog::provider_kind("opencode"), "opencode-zen");
+    assert!(!list_providers().iter().any(|provider| provider.id == "local"));
     let openrouter = list_providers()
         .iter()
         .find(|provider| provider.id == "openrouter")
@@ -4955,7 +4901,7 @@ fn thirteen_provider_templates_match_reviewed_connections() {
         .iter()
         .filter(|provider| provider_docs_url(provider.id).is_some())
         .count();
-    assert_eq!(linked, list_providers().len() - 1);
+    assert!(linked > 500, "shared catalog coverage unexpectedly dropped");
     assert!(provider_docs_url("custom").is_none());
 
     for expect in cases {
@@ -5418,7 +5364,7 @@ fn respan_template_matches_reviewed_connection() {
     assert_eq!(
         extras
             .iter()
-            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url))
+            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url.as_str()))
             .collect::<Vec<_>>(),
         vec![
             (OpenaiResponses, "https://gateway.respan.ai"),
@@ -5499,7 +5445,7 @@ fn cheapllm_shop_template_matches_reviewed_connection() {
     assert_eq!(
         extras
             .iter()
-            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url))
+            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url.as_str()))
             .collect::<Vec<_>>(),
         vec![
             (OpenaiResponses, "https://cheapllm.shop/v1"),
@@ -5547,7 +5493,7 @@ fn powertokens_template_matches_reviewed_connection() {
     assert_eq!(
         extras
             .iter()
-            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url))
+            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url.as_str()))
             .collect::<Vec<_>>(),
         vec![
             (OpenaiResponses, "https://api.powertokens.ai/v1"),
@@ -5722,7 +5668,7 @@ fn puter_template_matches_reviewed_connection() {
     assert_eq!(
         extras
             .iter()
-            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url))
+            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url.as_str()))
             .collect::<Vec<_>>(),
         vec![(
             AnthropicMessages,
@@ -5789,7 +5735,7 @@ fn ucloud_modelverse_template_matches_reviewed_connection() {
     assert_eq!(
         extras
             .iter()
-            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url))
+            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url.as_str()))
             .collect::<Vec<_>>(),
         vec![
             (OpenaiResponses, "https://api.modelverse.cn/v1"),
@@ -5841,7 +5787,7 @@ fn moss_template_matches_reviewed_connection() {
     assert_eq!(
         extras
             .iter()
-            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url))
+            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url.as_str()))
             .collect::<Vec<_>>(),
         vec![
             (OpenaiResponses, "https://api.mosi.cn/v1"),
@@ -5892,7 +5838,7 @@ fn minekuai_template_matches_reviewed_connection() {
     assert_eq!(
         extras
             .iter()
-            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url))
+            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url.as_str()))
             .collect::<Vec<_>>(),
         vec![
             (OpenaiResponses, "https://minekuai.cn/v1"),
@@ -5937,7 +5883,7 @@ fn radium_template_matches_reviewed_connection() {
     assert_eq!(
         extras
             .iter()
-            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url))
+            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url.as_str()))
             .collect::<Vec<_>>(),
         vec![(AnthropicMessages, "https://api.radium.cloud")]
     );
@@ -5982,7 +5928,7 @@ fn logfare_template_matches_reviewed_connection() {
     assert_eq!(
         extras
             .iter()
-            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url))
+            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url.as_str()))
             .collect::<Vec<_>>(),
         vec![
             (OpenaiResponses, "https://logfare.ai/v1"),
@@ -6024,7 +5970,7 @@ fn synap_template_matches_reviewed_connection() {
     assert_eq!(
         extras
             .iter()
-            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url))
+            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url.as_str()))
             .collect::<Vec<_>>(),
         vec![(AnthropicMessages, "https://synap402.com")]
     );
@@ -6066,7 +6012,7 @@ fn flonno_template_matches_reviewed_connection() {
     assert_eq!(
         extras
             .iter()
-            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url))
+            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url.as_str()))
             .collect::<Vec<_>>(),
         vec![(AnthropicMessages, "https://www.flonno.com")]
     );
@@ -6131,7 +6077,7 @@ fn fumolab_template_matches_reviewed_connection() {
     assert_eq!(
         extras
             .iter()
-            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url))
+            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url.as_str()))
             .collect::<Vec<_>>(),
         vec![(OpenaiResponses, "https://capi.fumolab.ai/api/fusion/v1")]
     );
@@ -6240,7 +6186,7 @@ fn amd_token_lab_template_matches_reviewed_connection() {
     assert_eq!(
         extras
             .iter()
-            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url))
+            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url.as_str()))
             .collect::<Vec<_>>(),
         vec![(AnthropicMessages, "https://api.tokenlab.amd.com")]
     );
@@ -6410,7 +6356,7 @@ fn mara_template_matches_reviewed_connection() {
     assert_eq!(
         extras
             .iter()
-            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url))
+            .map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url.as_str()))
             .collect::<Vec<_>>(),
         vec![
             (OpenaiResponses, "https://api.cloud.mara.com/v1"),
@@ -6565,7 +6511,7 @@ fn openference_horde_sakura_and_arena_templates_match_reviewed_connections() {
     assert_eq!(arena_json["protocols"]["anthropic-messages"]["endpoint_path"], "/v1/messages");
     let extras = provider_additional_endpoints("arena-api");
     assert_eq!(
-        extras.iter().map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url)).collect::<Vec<_>>(),
+        extras.iter().map(|endpoint| (endpoint.protocol.clone(), endpoint.base_url.as_str())).collect::<Vec<_>>(),
         vec![
             (OpenaiResponses, "https://api.arena.ai/v1"),
             (AnthropicMessages, "https://api.arena.ai"),

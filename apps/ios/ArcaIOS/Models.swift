@@ -41,6 +41,8 @@ struct ProviderRoute: Codable {
 struct ProviderTemplate: Decodable, Identifiable {
     let id: String
     let name: String
+    let aliases: [String]
+    let discovery: String
     let baseUrl: String?
     let defaultBaseUrl: String?
     let defaultProtocol: ModelProtocol
@@ -61,8 +63,23 @@ struct ProviderCatalog: Decodable {
     let protocols: [ProtocolDefinition]
     private(set) var providers: [ProviderTemplate]
 
+    private var modelDirectory: [String: BundledModels] = [:]
+
+    private enum CodingKeys: String, CodingKey {
+        case protocols, providers
+    }
+
+    private struct BundledModels: Decodable {
+        let seed: [CatalogModel]?
+        let catalog: [CatalogModel]?
+    }
+
+    func bundledModels(for id: String) -> [CatalogModel] {
+        modelDirectory[id]?.seed ?? modelDirectory[id]?.catalog ?? []
+    }
+
     static func load() throws -> Self {
-        guard let resource = Bundle.main.url(forResource: "ArcaProviders", withExtension: "json") else {
+        guard let resource = Bundle.main.url(forResource: "provider-templates", withExtension: "json") else {
             throw ArcaError.message("Could not find the bundled provider catalog.")
         }
         let decoder = JSONDecoder()
@@ -72,6 +89,9 @@ struct ProviderCatalog: Decodable {
             throw ArcaError.message("Could not find the bundled model list settings.")
         }
         let specs = try decoder.decode([String: ModelCatalogSpec].self, from: Data(contentsOf: modelSpecs))
+        if let resource = Bundle.main.url(forResource: "provider-models", withExtension: "json") {
+            catalog.modelDirectory = try decoder.decode([String: BundledModels].self, from: Data(contentsOf: resource))
+        }
         for index in catalog.providers.indices {
             let id = catalog.providers[index].id
             catalog.providers[index].liveModelCatalog = specs[id]

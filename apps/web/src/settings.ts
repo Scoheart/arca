@@ -1,4 +1,4 @@
-import catalog from "../../../packages/data/ArcaProviders.json";
+import catalog from "../../../packages/data/provider-templates.json";
 import { providerIconUrl } from "../../../packages/provider-icons";
 import type { ParameterScopes } from "./parameters";
 
@@ -22,6 +22,9 @@ export type Provider = {
   paths: Partial<Record<Protocol, string>>;
   protocol: Protocol;
   image?: string;
+  aliases?: string[];
+  authentication?: "api-key" | "none";
+  discovery?: string;
   basePlaceholder?: string;
 };
 
@@ -46,7 +49,8 @@ const templates = catalog.providers.flatMap((template): Provider[] => {
   if (!firstProtocol) return [];
   const preferred = template.default_protocol;
   return [{
-    id, name, base, paths,
+    id, name, base, paths, aliases: template.aliases, discovery: template.discovery,
+    authentication: "default_auth_requirement" in template && template.default_auth_requirement === "none" ? "none" : "api-key",
     protocol: isProtocol(preferred) && paths[preferred] ? preferred : firstProtocol,
     image: providerIconUrl(id),
     basePlaceholder: !base ? template.setup?.base_url_placeholder : undefined,
@@ -127,7 +131,7 @@ export function selectProvider(current: Settings, provider: Provider): Settings 
   return {
     ...current, provider: provider.id, base: provider.base, protocol: provider.protocol,
     path: requestPath(provider, provider.protocol), modelListPath: modelListPath(provider.base, provider.protocol, provider.id),
-    model: "", auth: "api-key", transport: "auto", effort: "", summary: false, thinkingBudget: "",
+    model: "", auth: provider.authentication ?? "api-key", transport: "auto", effort: "", summary: false, thinkingBudget: "",
     format: ["anthropic-messages", "aws-bedrock-converse"].includes(provider.protocol) && current.format === "json" ?
       "default" : current.format,
   };

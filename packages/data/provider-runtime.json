@@ -1,0 +1,3851 @@
+{
+  "01-ai": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "yi-lightning"
+    ]
+  },
+  "0g-private-computer": {
+    "portal_kind": "api-key"
+  },
+  "302ai": {
+    "kind": "302-ai",
+    "origin": "https://api.302ai.com",
+    "discovery": "manual"
+  },
+  "360ai": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "360gpt2-pro"
+    ]
+  },
+  "59api": {
+    "discovery": "static",
+    "seed": [
+      "gpt-6.1-sol"
+    ]
+  },
+  "88api": {
+    "discovery": "manual"
+  },
+  "abacus": {
+    "discovery": "manual"
+  },
+  "abliteratedllm": {
+    "discovery": "static",
+    "seed": [
+      "glm-5.3-flash-abliterated"
+    ]
+  },
+  "abliteration-ai": {
+    "discovery": "manual"
+  },
+  "above": {
+    "discovery": "manual"
+  },
+  "acacus": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-v4-flash"
+    ]
+  },
+  "adzuki": {
+    "discovery": "live",
+    "seed": [
+      "deepseek-v4.1-flash"
+    ]
+  },
+  "afri-nexus": {
+    "discovery": "live",
+    "seed": [
+      "claude-sonnet-5-5"
+    ]
+  },
+  "agentrouter": {
+    "discovery": "static",
+    "seed": [
+      "AgentRouter-openai-gateway/deepseek-v4-flash"
+    ]
+  },
+  "agnes": {
+    "kind": "agnes-ai",
+    "category": "official"
+  },
+  "agnes-ai-cn": {
+    "category": "official"
+  },
+  "ai-horde": {
+    "portal_kind": "api-key",
+    "discovery": "live",
+    "seed": [
+      {
+        "id": "koboldcpp/Qwen3-0.6B",
+        "context": 2048
+      },
+      {
+        "id": "koboldcpp/Llama-3.2-3B",
+        "context": 4096
+      },
+      {
+        "id": "koboldcpp/Cydonia-24B-v4zg-Q4_K_M",
+        "context": 12288
+      },
+      {
+        "id": "koboldcpp/Llama-3-Lumimaid-8B-v0.1",
+        "context": 8192
+      },
+      {
+        "id": "koboldcpp/debug-gemma-4-E2B-Queen-it-qat-q4_0-unquantized.i1-Q4_K_M",
+        "context": 16384
+      },
+      {
+        "id": "llamacpp/Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive",
+        "context": 8192
+      },
+      {
+        "id": "koboldcpp/Rocinante-X-12B",
+        "context": 20408
+      },
+      {
+        "id": "koboldcpp/L3-8B-Stheno-v3.2",
+        "context": 8192
+      },
+      {
+        "id": "koboldcpp/Qwen3-14B",
+        "context": 2048
+      },
+      {
+        "id": "Qwen3.8-Flash-Next-IQ3_S",
+        "context": 65280
+      },
+      {
+        "id": "koboldcpp/Sao10K/L3-8B-Stheno-v3.2",
+        "context": 8192
+      },
+      {
+        "id": "koboldcpp/Rocinante-X-12B-v1",
+        "context": 16384
+      },
+      {
+        "id": "koboldcpp/Gemma-4-E4B-it-Ultra-Uncensored-Heretic",
+        "context": 25600
+      },
+      {
+        "id": "koboldcpp/gemma-4-E4B-it",
+        "context": 2048
+      },
+      {
+        "id": "koboldcpp/LFM-3-Coder-Claude-Distill.Q8_0.gguf",
+        "context": 16384
+      },
+      {
+        "id": "koboldcpp/Valkyrie-49B-v2.1",
+        "context": 8192
+      },
+      {
+        "id": "koboldcpp/Qwen3-1.7B",
+        "context": 2048
+      },
+      {
+        "id": "koboldcpp/Wicked-Stuff-26B-A4B-v3.0-Final",
+        "context": 131072
+      },
+      {
+        "id": "koboldcpp/G4-MeroMero-26B-A4B-it-uncensored-heretic",
+        "context": 262144
+      }
+    ]
+  },
+  "ai21": {
+    "category": "official",
+    "discovery": "manual"
+  },
+  "aiand": {
+    "discovery": "static",
+    "seed": [
+      "google/gemma-4-31b-it"
+    ]
+  },
+  "aicodewith": {
+    "discovery": "manual"
+  },
+  "aifast-hk": {
+    "discovery": "manual"
+  },
+  "aigrow": {
+    "discovery": "live",
+    "seed": [
+      "claude-opus-5.5"
+    ]
+  },
+  "ailoot": {
+    "discovery": "static",
+    "seed": [
+      "claude-sonnet-5-5"
+    ]
+  },
+  "aimlapi": {
+    "discovery": "static",
+    "seed": [
+      "gpt-4o"
+    ]
+  },
+  "aion-labs": {
+    "category": "official",
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "aion-labs/aion-3.5",
+      "aion-labs/aion-3.5-mini",
+      "aion-labs/aion-3.0",
+      "aion-labs/aion-3.0-mini",
+      "aion-labs/aion-2.0",
+      "aion-labs/aion-rp-llama-3.1-8b"
+    ]
+  },
+  "aipg": {
+    "discovery": "static",
+    "seed": [
+      "auto"
+    ]
+  },
+  "aiport": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-v4-flash"
+    ]
+  },
+  "airouter-kz": {
+    "discovery": "static",
+    "seed": [
+      "google/gemini-3-pro"
+    ]
+  },
+  "aistupidlevel": {
+    "discovery": "static",
+    "seed": [
+      "auto-coding",
+      "auto-best",
+      "auto-tooling"
+    ]
+  },
+  "aitokenking": {
+    "discovery": "live",
+    "seed": [
+      "claude-sonnet-5"
+    ]
+  },
+  "aitunnel": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-v4-pro"
+    ]
+  },
+  "aiwave": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-v4-pro"
+    ]
+  },
+  "aixy": {
+    "discovery": "live"
+  },
+  "akashml": {
+    "portal_kind": "api-key"
+  },
+  "aki-io": {
+    "discovery": "static",
+    "seed": [
+      "glm5.3-tl5"
+    ],
+    "base_paths": {
+      "openai-completions": "/v1"
+    }
+  },
+  "alibaba": {
+    "category": "official",
+    "origin": "https://dashscope.aliyuncs.com",
+    "portal_kind": "api-key"
+  },
+  "alibaba-coding-plan": {
+    "category": "official"
+  },
+  "alibaba-coding-plan-cn": {
+    "category": "official"
+  },
+  "alibaba-international": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "alibaba-token-plan": {
+    "category": "official",
+    "origin": "https://token-plan.ap-southeast-1.maas.aliyuncs.com"
+  },
+  "alibaba-token-plan-cn": {
+    "category": "official",
+    "origin": "https://token-plan.cn-beijing.maas.aliyuncs.com"
+  },
+  "allsmartllm": {
+    "discovery": "static",
+    "seed": [
+      "top"
+    ]
+  },
+  "altare": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "glm-5.3"
+    ]
+  },
+  "amazon-bedrock": {
+    "category": "official",
+    "setup": {
+      "base_url_placeholder": "https://bedrock-runtime.<region>.amazonaws.com",
+      "hint": "bedrock-converse"
+    },
+    "discovery": "manual"
+  },
+  "amazon-bedrock-mantle": {
+    "category": "official",
+    "setup": {
+      "base_url_placeholder": "https://bedrock-mantle.<region>.api.aws/v1",
+      "hint": "bedrock"
+    }
+  },
+  "ambient": {
+    "category": "official",
+    "discovery": "live",
+    "seed": [
+      "ambient/large"
+    ]
+  },
+  "amd": {
+    "kind": "amd-token-factory"
+  },
+  "amd-tokenlab": {
+    "kind": "amd-token-lab",
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "anonrouter": {
+    "discovery": "static",
+    "seed": [
+      "anonrouter/free"
+    ]
+  },
+  "antdigital-dtmaas": {
+    "category": "official",
+    "discovery": "manual"
+  },
+  "anthropic": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "anyapi": {
+    "portal_kind": "api-key",
+    "discovery": "live",
+    "seed": [
+      "qwen/qwen3.8-27b:free"
+    ]
+  },
+  "anyrouter": {
+    "portal_kind": "api-key"
+  },
+  "api-route-com": {
+    "discovery": "static",
+    "seed": [
+      "claude-sonnet-4-6"
+    ]
+  },
+  "api14": {
+    "discovery": "live"
+  },
+  "apiairforce": {
+    "discovery": "static",
+    "seed": [
+      "gpt-4o"
+    ]
+  },
+  "apiario": {
+    "discovery": "static",
+    "seed": [
+      "apiario/gemma-4-12b"
+    ]
+  },
+  "apigator": {
+    "discovery": "static",
+    "seed": [
+      "free/nemotron-nano-30b"
+    ]
+  },
+  "apiko": {
+    "discovery": "live"
+  },
+  "apimany": {
+    "discovery": "static",
+    "seed": [
+      "claude-sonnet-5-5"
+    ]
+  },
+  "apimart-ai": {
+    "discovery": "static",
+    "seed": [
+      "gpt-6.1-sol"
+    ]
+  },
+  "apivai": {
+    "discovery": "live"
+  },
+  "apivn": {
+    "discovery": "static",
+    "seed": [
+      "claude-sonnet-5"
+    ]
+  },
+  "apiyi-com": {
+    "discovery": "static",
+    "seed": [
+      "gpt-6.1-sol",
+      "claude-opus-5-5"
+    ]
+  },
+  "apiz": {
+    "discovery": "live"
+  },
+  "arcee": {
+    "discovery": "manual"
+  },
+  "arena-api": {
+    "portal_kind": "api-key",
+    "discovery": "live",
+    "seed": [
+      "coding-router-preview"
+    ]
+  },
+  "arouter": {
+    "discovery": "static",
+    "seed": [
+      "openai/gpt-5.4",
+      "anthropic/claude-sonnet-4.6"
+    ]
+  },
+  "asale": {
+    "discovery": "live",
+    "seed": [
+      "claude-sonnet-4-5"
+    ]
+  },
+  "atlascloud-ai": {
+    "discovery": "manual"
+  },
+  "atria": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "augure": {
+    "discovery": "static",
+    "seed": [
+      "ossington"
+    ]
+  },
+  "auriko": {
+    "discovery": "static",
+    "seed": [
+      "gpt-5.4"
+    ]
+  },
+  "autarcho": {
+    "discovery": "live"
+  },
+  "avian": {
+    "discovery": "static",
+    "seed": [
+      "deepseek/deepseek-v4.1-flash"
+    ]
+  },
+  "awansiber": {
+    "discovery": "live",
+    "seed": [
+      "gpt-5"
+    ]
+  },
+  "axforge": {
+    "portal_kind": "api-key",
+    "discovery": "live",
+    "seed": [
+      "qwen3.8-27b",
+      "glm-5.3-flash",
+      "mimo-v2.6-flash",
+      "qwen3.8-flash-next"
+    ]
+  },
+  "azure-openai": {
+    "category": "official",
+    "setup": {
+      "base_url_placeholder": "https://<resource>.openai.azure.com/openai/v1",
+      "hint": "azure"
+    },
+    "discovery": "manual"
+  },
+  "baichuan": {
+    "category": "official",
+    "discovery": "live",
+    "seed": [
+      "Baichuan-M3-Plus",
+      "Baichuan-M3",
+      "Baichuan-M2-Plus",
+      "Baichuan-M2",
+      "Baichuan4-Turbo",
+      "Baichuan4-Air",
+      "Baichuan4",
+      "Baichuan3-Turbo",
+      "Baichuan3-Turbo-128k",
+      "Baichuan2-Turbo",
+      "Baichuan2-53B"
+    ]
+  },
+  "baidu-qianfan": {
+    "category": "official",
+    "portal_kind": "api-key",
+    "discovery": "manual"
+  },
+  "baidu-qianfan-coding-plan": {
+    "category": "official",
+    "discovery": "manual"
+  },
+  "bailing": {
+    "kind": "ant-ling",
+    "category": "official",
+    "discovery": "manual"
+  },
+  "baseten": {
+    "portal_kind": "api-key"
+  },
+  "baseurl": {
+    "discovery": "static",
+    "seed": [
+      "gateway-fast",
+      "gateway-smart",
+      "gateway-coder"
+    ]
+  },
+  "bazaarlink": {
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "auto:free",
+      "qwen/qwen3.7-flash",
+      "nvidia/nemotron-3.5-lightning-free",
+      "stealth/glyph-cluster",
+      "deepseek/deepseek-v4-flash-0731free"
+    ]
+  },
+  "bee": {
+    "discovery": "static",
+    "seed": [
+      "bee-cell"
+    ]
+  },
+  "berget": {
+    "discovery": "live"
+  },
+  "bilibili-index-translate": {
+    "category": "official",
+    "portal_kind": "setup"
+  },
+  "bizimzeka": {
+    "discovery": "live",
+    "seed": [
+      "gemini-3.8-flash"
+    ]
+  },
+  "blackboxai": {
+    "discovery": "static",
+    "seed": [
+      "blackboxai/openai/gpt-5.5"
+    ]
+  },
+  "blazerail": {
+    "portal_kind": "api-key"
+  },
+  "blockrun": {
+    "portal_kind": "setup"
+  },
+  "blueclaw": {
+    "discovery": "static",
+    "seed": [
+      "auto"
+    ]
+  },
+  "botscanner": {
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "autobench/beta-cost",
+      "autobench/beta-balanced",
+      "autobench/beta-quality"
+    ]
+  },
+  "boundless": {
+    "discovery": "live",
+    "seed": [
+      "deepseek/deepseek-v4.1-flash-1017"
+    ]
+  },
+  "brioi": {
+    "discovery": "live"
+  },
+  "bumo": {
+    "origin": "https://api.bumo.ai",
+    "discovery": "static",
+    "seed": [
+      "default"
+    ]
+  },
+  "burncloud": {
+    "discovery": "static",
+    "seed": [
+      "gpt-4.1",
+      "gpt-4o-mini"
+    ]
+  },
+  "byteplus": {
+    "category": "official",
+    "portal_kind": "api-key",
+    "discovery": "manual"
+  },
+  "bytez": {
+    "portal_kind": "api-key"
+  },
+  "ccsio": {
+    "discovery": "static",
+    "seed": [
+      "qwen3.8-flash-next"
+    ]
+  },
+  "cedarllm": {
+    "discovery": "static",
+    "seed": [
+      "qwen3.8-27b"
+    ]
+  },
+  "cerebras": {
+    "category": "official"
+  },
+  "cheapaimodel": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-v4-1-flash"
+    ]
+  },
+  "cheaperinference": {
+    "discovery": "static",
+    "seed": [
+      "gpt-5-mini"
+    ]
+  },
+  "cheapest-token": {
+    "discovery": "live",
+    "seed": [
+      "kimi-k3.1-pro"
+    ]
+  },
+  "cheapllm": {
+    "kind": "cheapllm-shop",
+    "portal_kind": "api-key",
+    "discovery": "live",
+    "seed": [
+      "deepseek-v4.1-flash-1017"
+    ]
+  },
+  "clarifai": {
+    "discovery": "manual"
+  },
+  "claudinio": {
+    "discovery": "manual"
+  },
+  "clean-apis": {
+    "portal_kind": "api-key"
+  },
+  "cloudapi-uz": {
+    "discovery": "live",
+    "seed": [
+      "gpt-4o-mini"
+    ]
+  },
+  "cloudcode": {
+    "discovery": "manual"
+  },
+  "cloudferro-sherlock": {
+    "discovery": "static",
+    "seed": [
+      "Bielik-11B-v3.0-Instruct"
+    ]
+  },
+  "cloudflare-workers-ai": {
+    "setup": {
+      "base_url_placeholder": "https://api.cloudflare.com/client/v4/accounts/<account-id>/ai/v1",
+      "hint": "cloudflare"
+    },
+    "portal_kind": "api-key"
+  },
+  "cloudgpu": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-v4-flash"
+    ]
+  },
+  "cloudrift": {
+    "discovery": "static",
+    "seed": [
+      "qwen/qwen3.5-35b-a3b"
+    ]
+  },
+  "coarena": {
+    "portal_kind": "api-key",
+    "discovery": "live",
+    "seed": [
+      "claude-fable-5",
+      "claude-fable-5-1",
+      "claude-fable-5-2",
+      "claude-haiku-5-5",
+      "claude-opus-5-5",
+      "claude-sonnet-5-5",
+      "deepseek-v4-1-flash-1017",
+      "gemini-3-8-flash",
+      "gemini-4-argon",
+      "gemini-4-carbon",
+      "glm-5-3-flash",
+      "gpt-6-1-sol",
+      "gpt-6-1-terra",
+      "gpt-6-astra",
+      "gpt-6-luna",
+      "grok-4-7",
+      "hy4",
+      "kimi-k3",
+      "kimi-k3-1-pro",
+      "mimo-v2-6-pro",
+      "minimax-m3-1-flash",
+      "qwen3-8-2-4t-a95b"
+    ]
+  },
+  "cohere": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "cometapi": {
+    "discovery": "static",
+    "seed": [
+      "gpt-5.5"
+    ]
+  },
+  "commandcode": {
+    "discovery": "live",
+    "seed": [
+      "deepseek/deepseek-v4-flash"
+    ]
+  },
+  "concentrate": {
+    "category": "official",
+    "endpoint_paths": {
+      "openai-completions": "/chat/completions/"
+    },
+    "discovery": "manual"
+  },
+  "confidential-ai": {
+    "discovery": "live",
+    "seed": [
+      "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+    ]
+  },
+  "coralbricks": {
+    "portal_kind": "api-key"
+  },
+  "core-today": {
+    "discovery": "static",
+    "seed": [
+      "gpt-5"
+    ]
+  },
+  "crossmodel": {
+    "discovery": "manual"
+  },
+  "crowllm": {
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "qwen-3.8-27b:free",
+      "deepseek-v4.1-flash:free",
+      "longcat-2.5:free",
+      "gemma-4-31b-it:free"
+    ]
+  },
+  "crusoe": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "deepseek-ai/DeepSeek-V4.1-Flash"
+    ]
+  },
+  "cucloud": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "DeepSeek-V4.1-Flash-1017",
+      "DeepSeek-V4-Pro",
+      "Qwen3.8-Max",
+      "Qwen3.8-Flash",
+      "glm-5.3"
+    ]
+  },
+  "custom": {
+    "category": "custom",
+    "auth": "optional",
+    "display_name": "Custom Provider",
+    "discovery": "live"
+  },
+  "dahl-inference": {
+    "discovery": "static",
+    "seed": [
+      "MiniMaxAI/MiniMax-M2.7",
+      "zai-org/GLM-5.3-Flash",
+      "deepseek-ai/DeepSeek-V4-Flash-0731"
+    ]
+  },
+  "dahono": {
+    "discovery": "static",
+    "seed": [
+      "dahono/deepseek-v4-pro"
+    ]
+  },
+  "daoxe": {
+    "origin": "https://api.daoxe.com",
+    "discovery": "manual"
+  },
+  "darkbloom": {
+    "portal_kind": "api-key"
+  },
+  "dashacompute": {
+    "discovery": "static",
+    "seed": [
+      "qwen3-8b"
+    ]
+  },
+  "databyte": {
+    "discovery": "static",
+    "seed": [
+      "minimax/minimax-m3"
+    ]
+  },
+  "datacanvas": {
+    "discovery": "static",
+    "seed": [
+      "glm-5.1"
+    ]
+  },
+  "deapi": {
+    "discovery": "manual"
+  },
+  "deep": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "llama-3.3-70b-versatile"
+    ]
+  },
+  "deepinfra": {
+    "portal_kind": "api-key"
+  },
+  "deepseek": {
+    "category": "official",
+    "portal_kind": "api-key",
+    "endpoint_paths": {
+      "anthropic-messages": "/v1/messages"
+    }
+  },
+  "digitalocean": {
+    "portal_kind": "api-key"
+  },
+  "dinference": {
+    "discovery": "manual"
+  },
+  "discountedtokens": {
+    "discovery": "static",
+    "seed": [
+      "gpt-5.6-terra"
+    ]
+  },
+  "ditai": {
+    "discovery": "manual"
+  },
+  "dothoosh": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-flash"
+    ]
+  },
+  "doubleword": {
+    "category": "official",
+    "discovery": "live"
+  },
+  "dreamvision": {
+    "discovery": "static",
+    "seed": [
+      "openai/gpt-6.1-sol"
+    ]
+  },
+  "dxntdxtoken": {
+    "discovery": "static",
+    "seed": [
+      "gpt-4o"
+    ]
+  },
+  "dztokens": {
+    "discovery": "static",
+    "seed": [
+      "claude-opus-5-5"
+    ]
+  },
+  "e2e-networks": {
+    "discovery": "static",
+    "seed": [
+      "auto"
+    ]
+  },
+  "ebcloud": {
+    "discovery": "manual"
+  },
+  "echo": {
+    "origin": "https://app.tracerml.ai",
+    "discovery": "live",
+    "seed": [
+      "openai/gpt-6.1-terra",
+      "anthropic/claude-haiku-5.5"
+    ]
+  },
+  "ecloud-moma": {
+    "category": "official",
+    "discovery": "live",
+    "seed": [
+      "zhipu/glm-5.3-flash",
+      "jiutian-35b-256k-chat",
+      "deepseek-v3.2"
+    ]
+  },
+  "edenai": {
+    "portal_kind": "api-key"
+  },
+  "edgeone-makers": {
+    "discovery": "static",
+    "seed": [
+      "@makers/hy3",
+      "@makers/hy3-preview",
+      "@makers/deepseek-v4-pro",
+      "@makers/deepseek-v4-flash",
+      "@makers/deepseek-v4.1-flash",
+      "@makers/minimax-m3",
+      "@makers/minimax-m2.7",
+      "@makers/kimi-k2.6",
+      "@makers/zhuque-text"
+    ]
+  },
+  "empiriolabs": {
+    "discovery": "static",
+    "seed": [
+      "qwen3-7-max"
+    ]
+  },
+  "entrim": {
+    "discovery": "live",
+    "seed": [
+      "zai-org/GLM-5.3-Flash"
+    ]
+  },
+  "epithre": {
+    "category": "official",
+    "discovery": "live",
+    "seed": [
+      "epithre-nala"
+    ]
+  },
+  "esa-eve": {
+    "category": "official",
+    "discovery": "live",
+    "seed": [
+      "jsc/alias-eve",
+      "eve/eve-esa/EVE-Instruct"
+    ]
+  },
+  "eurouter": {
+    "discovery": "live"
+  },
+  "evroc": {
+    "category": "official",
+    "discovery": "live"
+  },
+  "exaone": {
+    "category": "official",
+    "discovery": "live",
+    "seed": [
+      {
+        "id": "k-exaone_v2.5",
+        "name": "K-EXAONE 2.5",
+        "context": 524288
+      }
+    ]
+  },
+  "experiential-labs": {
+    "portal_kind": "api-key"
+  },
+  "faastic": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-v4.1-flash"
+    ]
+  },
+  "fastrouter": {
+    "origin": "https://api.fastrouter.ai",
+    "discovery": "static",
+    "seed": [
+      "anthropic/claude-sonnet-5.5"
+    ]
+  },
+  "featherless-ai": {
+    "portal_kind": "api-key",
+    "discovery": "manual"
+  },
+  "felo": {
+    "discovery": "live"
+  },
+  "fikra": {
+    "portal_kind": "api-key"
+  },
+  "fireworks-ai": {
+    "kind": "fireworks",
+    "portal_kind": "api-key"
+  },
+  "fleece-ai": {
+    "discovery": "live"
+  },
+  "flonno": {
+    "category": "official",
+    "portal_kind": "api-key",
+    "discovery": "live",
+    "seed": [
+      "qwen3.8-27b"
+    ]
+  },
+  "fortytwo": {
+    "kind": "fortytwo-engine",
+    "portal_kind": "api-key",
+    "discovery": "live",
+    "seed": [
+      {
+        "id": "qwen/qwen3.8-27b",
+        "name": "Qwen3.8-27B",
+        "context": 262144
+      }
+    ]
+  },
+  "free-ai": {
+    "portal_kind": "api-key"
+  },
+  "free-ai-full": {
+    "portal_kind": "api-key",
+    "endpoint_paths": {
+      "openai-completions": "/chat/"
+    },
+    "default_protocol": "openai-completions"
+  },
+  "freeaiapikey": {
+    "discovery": "manual"
+  },
+  "freetheai": {
+    "discovery": "static",
+    "seed": [
+      "glm-5.3"
+    ]
+  },
+  "friendli": {
+    "portal_kind": "api-key"
+  },
+  "frontiere": {
+    "discovery": "live",
+    "seed": [
+      "glm-5.3"
+    ]
+  },
+  "fumolab": {
+    "portal_kind": "api-key",
+    "discovery": "live",
+    "seed": [
+      "fusion-max-2.0",
+      "fusion-code-1.0"
+    ]
+  },
+  "gapgpt": {
+    "discovery": "live"
+  },
+  "gebai": {
+    "discovery": "manual"
+  },
+  "getvibeapi": {
+    "discovery": "static",
+    "seed": [
+      "gpt-5.6-luna"
+    ]
+  },
+  "gmicloud": {
+    "kind": "gmi-cloud",
+    "portal_kind": "api-key"
+  },
+  "gnani": {
+    "discovery": "static",
+    "seed": [
+      "evon-v3.5"
+    ]
+  },
+  "go2llm": {
+    "discovery": "live",
+    "seed": [
+      "claude-haiku-4-5"
+    ]
+  },
+  "gonka-broker": {
+    "discovery": "static",
+    "seed": [
+      "MiniMaxAI/MiniMax-M2.7",
+      "zai-org/GLM-5.3-Flash",
+      "deepseek-ai/DeepSeek-V4-Flash-0731"
+    ]
+  },
+  "google": {
+    "category": "official",
+    "default_protocol": "gemini-interactions",
+    "portal_kind": "api-key"
+  },
+  "google-vertex-express": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "gemini-3-flash-preview",
+      "gemini-3.1-pro-preview",
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+      "gemini-2.5-pro"
+    ]
+  },
+  "gptunnel": {
+    "discovery": "static",
+    "seed": [
+      "gpt-4o"
+    ]
+  },
+  "gpubrasil": {
+    "discovery": "static",
+    "seed": [
+      "gpub-plus"
+    ]
+  },
+  "graphn": {
+    "discovery": "static",
+    "seed": [
+      "qwen3-80b"
+    ]
+  },
+  "greenpt": {
+    "discovery": "static",
+    "seed": [
+      "gemma4",
+      "glm-5.3"
+    ]
+  },
+  "groq": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "haoai": {
+    "discovery": "static",
+    "seed": [
+      "openai/gpt-6-astra"
+    ]
+  },
+  "hasa": {
+    "category": "official",
+    "discovery": "live",
+    "seed": [
+      "qwen3-coder"
+    ]
+  },
+  "helicone": {
+    "portal_kind": "setup",
+    "discovery": "manual",
+    "base_paths": {
+      "openai-completions": "/"
+    }
+  },
+  "helmholtz-blablador": {
+    "portal_kind": "api-key"
+  },
+  "helyx-ai": {
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "agnes-3.0-flash",
+      "deepseek-v4.1-flash",
+      "gemini-3.1-flash-lite",
+      "gemma-4-31B-it",
+      "glm-5.3-flash",
+      "grok-4.3",
+      "grok-build-0.1",
+      "muse-spark-1.1"
+    ]
+  },
+  "hetzner-experiments": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "Qwen/Qwen3.6-35B-A3B-FP8"
+    ]
+  },
+  "hiapi": {
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "deepseek-v4.1-flash"
+    ]
+  },
+  "hopper": {
+    "discovery": "static",
+    "seed": [
+      "gemma-4-31b"
+    ]
+  },
+  "hostinger-router": {
+    "discovery": "manual"
+  },
+  "hpc-ai": {
+    "discovery": "static",
+    "seed": [
+      "moonshotai/kimi-k2.7-code"
+    ]
+  },
+  "huawei-maas": {
+    "kind": "huawei",
+    "discovery": "manual"
+  },
+  "hubris": {
+    "discovery": "static",
+    "seed": [
+      "anthropic/claude-sonnet-5"
+    ]
+  },
+  "huggingface": {
+    "default_protocol": "openai-responses",
+    "portal_kind": "api-key"
+  },
+  "huru": {
+    "discovery": "static",
+    "seed": [
+      "huru/chat-1"
+    ]
+  },
+  "hyper": {
+    "kind": "charm",
+    "discovery": "static",
+    "seed": [
+      "deepseek-v4-flash"
+    ]
+  },
+  "hyperbolic": {
+    "portal_kind": "api-key",
+    "discovery": "live",
+    "seed": [
+      "glm-5.3-flash",
+      "glm-5.3",
+      "kimi-k3",
+      "minimax-m3",
+      "deepseek-v4.1-flash",
+      "deepseek-v4-flash-0731",
+      "nemotron-3-ultra-550b-a55b",
+      "step-5-preview",
+      "mimo-v2.6-flash",
+      "hy4-preview",
+      "qwen3.8-27b"
+    ]
+  },
+  "iflytek-spark-classic": {
+    "category": "official",
+    "setup": {
+      "base_url_placeholder": "https://spark-api-open.xf-yun.com/v1",
+      "hint": "spark-classic"
+    },
+    "discovery": "static",
+    "seed": [
+      "4.0Ultra"
+    ]
+  },
+  "iflytek-spark-x2": {
+    "category": "official",
+    "discovery": "manual"
+  },
+  "ifm": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "ikhdev": {
+    "discovery": "static",
+    "seed": [
+      "glm-5.3"
+    ]
+  },
+  "ilmu": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "ilmu-mini-v3.3"
+    ]
+  },
+  "inception": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "inceptron": {
+    "discovery": "static",
+    "seed": [
+      "zai-org/GLM-5.3"
+    ]
+  },
+  "inco": {
+    "discovery": "live",
+    "seed": [
+      "glm-5.3-flash"
+    ]
+  },
+  "indorouter": {
+    "discovery": "live",
+    "seed": [
+      "openai/gpt-6-luna"
+    ]
+  },
+  "infer": {
+    "discovery": "static",
+    "seed": [
+      "infer/gpt-5.6-terra:stable",
+      "infer/claude-haiku-4-5:official"
+    ]
+  },
+  "inferall": {
+    "discovery": "live",
+    "seed": [
+      "openai/gpt-4.1"
+    ]
+  },
+  "inferbase": {
+    "discovery": "static",
+    "seed": [
+      "auto"
+    ]
+  },
+  "inference": {
+    "kind": "inference-net",
+    "portal_kind": "setup"
+  },
+  "inference-coop": {
+    "discovery": "static",
+    "seed": [
+      "tinfoil/deepseek-v4-1-flash",
+      "deepseek-flash-green"
+    ]
+  },
+  "inference-eu": {
+    "discovery": "live",
+    "seed": [
+      "mistral-small-4-119b"
+    ]
+  },
+  "inferenceapis": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "openai/gpt-oss-120b"
+    ]
+  },
+  "infergate": {
+    "discovery": "static",
+    "seed": [
+      "openai/gpt-4o-mini"
+    ]
+  },
+  "inferio": {
+    "discovery": "static",
+    "seed": [
+      "gpt-oss-120b:free"
+    ]
+  },
+  "infermatic": {
+    "discovery": "live"
+  },
+  "inferray": {
+    "discovery": "live",
+    "seed": [
+      "gpt-6-astra"
+    ]
+  },
+  "inferris": {
+    "discovery": "live",
+    "seed": [
+      "glm-5.3"
+    ]
+  },
+  "infersia": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "qwen/qwen3-8b"
+    ]
+  },
+  "infery": {
+    "discovery": "static",
+    "seed": [
+      "gpt-4o"
+    ]
+  },
+  "infini-ai": {
+    "portal_kind": "api-key",
+    "discovery": "manual"
+  },
+  "infomaniak-ai-services": {
+    "setup": {
+      "base_url_placeholder": "https://api.infomaniak.com/2/ai/<product_id>/openai/v1",
+      "hint": "infomaniak"
+    }
+  },
+  "infron": {
+    "portal_kind": "api-key"
+  },
+  "innogpt": {
+    "discovery": "static",
+    "seed": [
+      "gpt-5"
+    ]
+  },
+  "inworld": {
+    "portal_kind": "api-key",
+    "discovery": "manual"
+  },
+  "ionosaimodelhub": {
+    "category": "official",
+    "discovery": "live",
+    "seed": [
+      "meta-llama/Meta-Llama-3.1-8B-Instruct"
+    ]
+  },
+  "isoquant": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-v4.1-flash-1017-fast"
+    ]
+  },
+  "iteracompute": {
+    "portal_kind": "api-key"
+  },
+  "itzi": {
+    "portal_kind": "api-key",
+    "discovery": "live",
+    "seed": [
+      "special-free/deepseek-v4.1-flash"
+    ]
+  },
+  "jalapeno": {
+    "discovery": "manual"
+  },
+  "jiekou": {
+    "origin": "https://api.highwayapi.ai",
+    "discovery": "static",
+    "seed": [
+      "deepseek/deepseek-r1"
+    ]
+  },
+  "joingonka": {
+    "discovery": "live",
+    "seed": [
+      "zai-org/GLM-5.3-Flash"
+    ]
+  },
+  "jzstoken": {
+    "discovery": "manual"
+  },
+  "kantro": {
+    "discovery": "manual"
+  },
+  "keln": {
+    "discovery": "live"
+  },
+  "kenari": {
+    "discovery": "static",
+    "seed": [
+      "step-3-7-flash:free"
+    ]
+  },
+  "kilo": {
+    "kind": "kilo-gateway",
+    "origin": "https://ai-gateway.kilo.ai"
+  },
+  "kimi-code-plan-cn": {
+    "kind": "kimi-for-coding",
+    "category": "official"
+  },
+  "kimi-code-plan-global": {
+    "kind": "kimi-for-coding-global",
+    "category": "official"
+  },
+  "kiosapi": {
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "meta/llama-3.1-8b",
+      "qwen/qwen3-30b",
+      "zai/glm-4.7-flash",
+      "google/gemma-4-26b",
+      "aisingapore/sea-lion-27b"
+    ]
+  },
+  "kitani": {
+    "discovery": "static",
+    "seed": [
+      "qwen/qwen3.8-27b"
+    ]
+  },
+  "klavo": {
+    "discovery": "live",
+    "seed": [
+      "qwen/qwen3.8-27b"
+    ]
+  },
+  "klokintegration": {
+    "origin": "https://ai.klok.ipaas.se",
+    "discovery": "live",
+    "seed": [
+      "Kloker"
+    ]
+  },
+  "korouter": {
+    "discovery": "live",
+    "seed": [
+      "claude-fable-5"
+    ]
+  },
+  "kosmik": {
+    "discovery": "static",
+    "seed": [
+      "qwen/qwen3.8-27b"
+    ]
+  },
+  "kovapi": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-v4.1-flash"
+    ]
+  },
+  "krafton-raon": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "kunavo": {
+    "discovery": "static",
+    "seed": [
+      "claude-haiku-4-5",
+      "claude-sonnet-5"
+    ]
+  },
+  "kyma": {
+    "discovery": "static",
+    "seed": [
+      "llama-3.3-70b"
+    ]
+  },
+  "kyrune": {
+    "portal_kind": "api-key",
+    "discovery": "live",
+    "seed": [
+      "euryale-70b-v2.3",
+      "magnum-v4-70b-se",
+      "hanami-70b-x1",
+      "magnum-v4-72b",
+      "strawberrylemonade-70b-v1.1",
+      "anubis-70b-v1.1",
+      "kunou-72b-v1",
+      "kyrune-mini-1.0-free",
+      "gemma-4-31b-darkidol",
+      "gemma-4-31b-gembrain",
+      "gemma-4-31b-styletune",
+      "gemma-4-31b-meromero-v2",
+      "gemma-4-31b-novelist",
+      "gemma-4-31b-sdft-heretic-rp",
+      "gemma-4-31b-dark-gemistry",
+      "gemma-4-31b-artemis-v1.2",
+      "gemma-4-31b-animus-v14.1",
+      "cydonia-24b-v4.3",
+      "gemma-4-31b-isometry-rp",
+      "gemma-4-31b-gembrain-x-core",
+      "deepseek-v4-flash-0731",
+      "deepseek-v3-0324",
+      "deepseek-v3.2",
+      "kimi-k2.6",
+      "glm-5.2",
+      "glm-5.3-flash",
+      "glm-5.3-flash-uncensored",
+      "glm-5.3",
+      "glm-4.7",
+      "glm-4.6-derestricted",
+      "glm-4.6v",
+      "qwen-3.5-397b",
+      "qwen-3.5-27b",
+      "devstral-2-123b",
+      "nemotron-3-ultra-550b-a55b",
+      "minimax-m3",
+      "minimax-m3.1-flash",
+      "mimo-v2.6-pro",
+      "mimo-v2.5-pro",
+      "mimo-v2.5",
+      "step-3.7-flash",
+      "longcat-2.0",
+      "doubao-seed-character"
+    ]
+  },
+  "laozhang-ai": {
+    "discovery": "live"
+  },
+  "larprouter": {
+    "portal_kind": "api-key"
+  },
+  "libertai": {
+    "discovery": "static",
+    "seed": [
+      "qwen3.6-35b-a3b"
+    ]
+  },
+  "lightningai": {
+    "discovery": "static",
+    "seed": [
+      "openai/gpt-5",
+      "lightning-ai/deepseek-v4.1-flash"
+    ]
+  },
+  "linkagi": {
+    "discovery": "manual"
+  },
+  "liquid-ai": {
+    "category": "official"
+  },
+  "literouter": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-v3.1:free"
+    ]
+  },
+  "lithosai": {
+    "discovery": "live",
+    "seed": [
+      "deepseek-ai/DeepSeek-V4.1-Flash"
+    ]
+  },
+  "llm7": {
+    "portal_kind": "api-key"
+  },
+  "llmgateway": {
+    "discovery": "manual"
+  },
+  "llmkiwi": {
+    "discovery": "static",
+    "seed": [
+      "auto",
+      "minimax-m3",
+      "nemotron-3-ultra",
+      "nemotron-3-super",
+      "minimax-m2.5"
+    ]
+  },
+  "llmlink": {
+    "discovery": "static",
+    "seed": [
+      "anthropic/claude-fable-5"
+    ]
+  },
+  "llms": {
+    "discovery": "static",
+    "seed": [
+      "mistral-small-3"
+    ]
+  },
+  "llmtech": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "nvidia/Qwen3.8-27B-NVFP4"
+    ]
+  },
+  "llmtr": {
+    "portal_kind": "api-key"
+  },
+  "lmstudio": {
+    "kind": "lm-studio",
+    "category": "local",
+    "local_base_url": "http://localhost:1234/v1",
+    "auth": "none",
+    "portal_kind": "setup"
+  },
+  "logfare": {
+    "portal_kind": "api-key",
+    "discovery": "live",
+    "seed": [
+      "qwen-3.8-27b",
+      "gemma-4-31b-it",
+      "gemma-4-26b",
+      "economy/deepseek-v4.1-flash"
+    ]
+  },
+  "logits": {
+    "discovery": "live",
+    "seed": [
+      "deepseek/deepseek-v4.1-flash"
+    ]
+  },
+  "longcat": {
+    "category": "official",
+    "base_paths": {
+      "openai-completions": "/openai/v1"
+    }
+  },
+  "longday": {
+    "discovery": "static",
+    "seed": [
+      "claude-sonnet-4-6"
+    ]
+  },
+  "lowrouter": {
+    "discovery": "static",
+    "seed": [
+      "auto/mistralai/mistral-large-2512"
+    ]
+  },
+  "lucidquery": {
+    "discovery": "live",
+    "seed": [
+      "lucidquery-agi-01-swift"
+    ]
+  },
+  "lyceum": {
+    "discovery": "live",
+    "seed": [
+      "z-ai/glm-5.2"
+    ]
+  },
+  "macloudai": {
+    "discovery": "manual"
+  },
+  "maiagent": {
+    "discovery": "static",
+    "seed": [
+      "openai/gpt-5.4-mini"
+    ]
+  },
+  "mallard": {
+    "discovery": "static",
+    "seed": [
+      "thinkingmachines/inkling-2-mini"
+    ]
+  },
+  "mancer": {
+    "discovery": "static",
+    "seed": [
+      "mytholite"
+    ]
+  },
+  "mangaba": {
+    "discovery": "static",
+    "seed": [
+      "mangaba-mini"
+    ]
+  },
+  "mara": {
+    "portal_kind": "api-key",
+    "discovery": "live",
+    "seed": [
+      "MiniMax-M3",
+      "gemma-4-31B-it",
+      "gpt-oss-120b"
+    ]
+  },
+  "maritaca": {
+    "category": "official",
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "S5-free",
+      "S5",
+      "S5-br-sp",
+      "S5-nano"
+    ]
+  },
+  "maximo-ai": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "megaapi": {
+    "discovery": "static",
+    "seed": [
+      "gemini-4-neon",
+      "gpt-5"
+    ]
+  },
+  "meganova": {
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "meganova-ai/manta-mini-1.0",
+      "meganova-ai/manta-flash-1.0",
+      "Sao10K/L3-8B-Stheno-v3.2",
+      "Sao10K/L3-70B-Euryale-v2.1",
+      "Steelskull/L3.3-MS-Nevoria-70b",
+      "BruhzWater/Sapphira-L3.3-70b-0.1",
+      "FallenMerick/MN-Violet-Lotus-12B",
+      "mistralai/Mistral-Small-3.2-24B-Instruct-2506"
+    ]
+  },
+  "melious": {
+    "discovery": "static",
+    "seed": [
+      "qwen3.6-35b-a3b"
+    ]
+  },
+  "mercuryrouter": {
+    "discovery": "static",
+    "seed": [
+      "bailian/qwen3.5-122b-a10b"
+    ]
+  },
+  "merge-gateway": {
+    "discovery": "static",
+    "seed": [
+      "openai/gpt-5-nano"
+    ]
+  },
+  "merkium": {
+    "category": "official",
+    "discovery": "live",
+    "seed": [
+      "ganymede-1.1",
+      "pluto-1.2-flash",
+      "pluto-1.2-pro",
+      "ceres-1.0",
+      "ceres-1.0-pro",
+      "pluto-1.1-flash",
+      "pluto-1.1-pro"
+    ]
+  },
+  "meta": {
+    "category": "official",
+    "default_protocol": "openai-responses"
+  },
+  "metaconnect": {
+    "discovery": "static",
+    "seed": [
+      "llm-balanced"
+    ]
+  },
+  "minekuai": {
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "deepseek-flash",
+      "deepseek-v4-pro"
+    ]
+  },
+  "minimax": {
+    "category": "official",
+    "default_protocol": "openai-completions",
+    "portal_kind": "api-key"
+  },
+  "minimax-cn": {
+    "category": "official",
+    "default_protocol": "openai-completions"
+  },
+  "minimax-cn-coding-plan": {
+    "category": "official",
+    "default_protocol": "openai-completions"
+  },
+  "minimax-coding-plan": {
+    "category": "official",
+    "default_protocol": "openai-completions"
+  },
+  "miraca": {
+    "discovery": "static",
+    "seed": [
+      "mistral-small"
+    ]
+  },
+  "mistral": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "mixedbread": {
+    "discovery": "static",
+    "seed": [
+      "toast-1"
+    ]
+  },
+  "mixen": {
+    "discovery": "static",
+    "seed": [
+      "gpt-5.5"
+    ]
+  },
+  "mixlayer": {
+    "origin": "https://mixlayer.ai",
+    "discovery": "static",
+    "seed": [
+      "qwen/qwen3.5-4b-free"
+    ]
+  },
+  "mixroute": {
+    "discovery": "static",
+    "seed": [
+      "gpt-5.5"
+    ]
+  },
+  "moark": {
+    "origin": "https://api.moark.com",
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "MiniMax-M3.1-Flash",
+      "kimi-k3.1-pro",
+      "DeepSeek-V4.1-Flash-1017",
+      "deepseek-v4.1-flash"
+    ]
+  },
+  "model-oracle-ai": {
+    "discovery": "static",
+    "seed": [
+      "gpt-5.6-sol"
+    ]
+  },
+  "modelrush-ai": {
+    "discovery": "static",
+    "seed": [
+      "modelrush/deepseek-v4.1-flash"
+    ]
+  },
+  "modelscope": {
+    "portal_kind": "api-key"
+  },
+  "modular": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "minimax/minimax-m3"
+    ]
+  },
+  "moneo": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-v4-flash:web"
+    ]
+  },
+  "moonshotai": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "moonshotai-cn": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "morph": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "morph-compactor"
+    ]
+  },
+  "moss": {
+    "category": "official",
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "nex-n2.6"
+    ]
+  },
+  "mtuo": {
+    "discovery": "static",
+    "seed": [
+      "qwen3-max"
+    ]
+  },
+  "munito": {
+    "default_protocol": "openai-responses",
+    "portal_kind": "api-key"
+  },
+  "nagaac": {
+    "discovery": "static",
+    "seed": [
+      "deepseek/deepseek-v4.1-flash-1017"
+    ]
+  },
+  "nan": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-v4-flash",
+      "qwen3.8-flash"
+    ]
+  },
+  "nano-gpt": {
+    "kind": "nanogpt",
+    "origin": "https://api.nano-gpt.com",
+    "portal_kind": "setup"
+  },
+  "nararouter": {
+    "discovery": "live",
+    "seed": [
+      {
+        "id": "agnes-3-flash",
+        "name": "Agnes 3 Flash",
+        "context": 1000000
+      },
+      {
+        "id": "claude-fable-5.1",
+        "name": "Claude Fable 5.1",
+        "context": 1000000
+      },
+      {
+        "id": "claude-haiku-5.5",
+        "name": "Claude Haiku 5.5",
+        "context": 1000000
+      },
+      {
+        "id": "claude-opus-4.8",
+        "name": "Claude Opus 4.8",
+        "context": 1000000
+      },
+      {
+        "id": "claude-opus-5",
+        "name": "Claude Opus 5",
+        "context": 1000000
+      },
+      {
+        "id": "claude-opus-5.5",
+        "name": "Claude Opus 5.5",
+        "context": 1000000
+      },
+      {
+        "id": "claude-sonnet-5",
+        "name": "Claude Sonnet 5",
+        "context": 1000000
+      },
+      {
+        "id": "claude-sonnet-5.5",
+        "name": "Claude Sonnet 5.5",
+        "context": 1000000
+      },
+      {
+        "id": "deepseek-v4.1-flash-abliterated",
+        "name": "DeepSeek v4.1 Flash Abliterated",
+        "context": 1000000
+      },
+      {
+        "id": "deepseek-v4.1-flash-fast",
+        "name": "DeepSeek v4.1 Flash Fast",
+        "context": 1000000
+      },
+      {
+        "id": "deepseek-v4.1-flash",
+        "name": "Deepseek v4.1 Flash",
+        "context": 1000000
+      },
+      {
+        "id": "glm-5.3",
+        "name": "GLM 5.3",
+        "context": 1000000
+      },
+      {
+        "id": "glm-5.3-flash",
+        "name": "GLM 5.3 Flash",
+        "context": 1000000
+      },
+      {
+        "id": "gpt-5.6-luna",
+        "name": "GPT 5.6 Luna",
+        "context": 1000000
+      },
+      {
+        "id": "gpt-5.6-sol",
+        "name": "GPT 5.6 Sol",
+        "context": 1000000
+      },
+      {
+        "id": "gpt-5.6-terra",
+        "name": "GPT 5.6 Terra",
+        "context": 1000000
+      },
+      {
+        "id": "gpt-6-astra",
+        "name": "GPT 6 Astra",
+        "context": 1000000
+      },
+      {
+        "id": "gpt-6.1-terra",
+        "name": "GPT 6.1 Terra",
+        "context": 1000000
+      },
+      {
+        "id": "grok-4.6",
+        "name": "Grok 4.6",
+        "context": 500000
+      },
+      {
+        "id": "kimi-k2.7-code",
+        "name": "Kimi K2.7-code"
+      },
+      {
+        "id": "kimi-k3",
+        "name": "Kimi K3",
+        "context": 1000000
+      },
+      {
+        "id": "kimi-k3.1-pro",
+        "name": "Kimi K3.1 Pro",
+        "context": 1000000
+      },
+      {
+        "id": "laguna-s-2.1",
+        "name": "Laguna S 2.1",
+        "context": 262000
+      },
+      {
+        "id": "longcat-2.0-free",
+        "name": "LongCat 2.0",
+        "context": 1000000
+      },
+      {
+        "id": "minimax-m3",
+        "name": "MiniMax M3",
+        "context": 1000000
+      },
+      {
+        "id": "muse-spark-1.2",
+        "name": "Muse Spark 1.2",
+        "context": 1000000
+      },
+      {
+        "id": "muse-spark-1.2-contributor",
+        "name": "Muse Spark 1.2 Contributor",
+        "context": 1000000
+      },
+      {
+        "id": "muse-spark-1.3",
+        "name": "Muse Spark 1.3",
+        "context": 1000000
+      },
+      {
+        "id": "muse-spark-1.3-contributor",
+        "name": "Muse Spark 1.3 Contributor",
+        "context": 1000000
+      },
+      {
+        "id": "qwen3.7-plus",
+        "name": "Qwen 3.7 Plus",
+        "context": 1000000
+      },
+      {
+        "id": "qwen3.8-27b",
+        "name": "Qwen 3.8 27B",
+        "context": 1000000
+      },
+      {
+        "id": "qwen3.8-flash",
+        "name": "Qwen 3.8 Flash",
+        "context": 1000000
+      },
+      {
+        "id": "qwen3.8-max",
+        "name": "Qwen3.8-Max",
+        "context": 1000000
+      },
+      {
+        "id": "stepfun-3.7-flash",
+        "name": "Stepfun 3.7 Flash",
+        "context": 262000
+      },
+      {
+        "id": "deepseek-v4-flash",
+        "name": "DeepSeek v4 Flash",
+        "context": 1000000
+      },
+      {
+        "id": "deepseek-v4-pro",
+        "name": "DeepSeek v4 Pro",
+        "context": 1000000
+      },
+      {
+        "id": "step-5-preview",
+        "name": "Step 5 Preview",
+        "context": 1000000
+      },
+      "auto/bynara"
+    ]
+  },
+  "naver": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "HCX-005"
+    ]
+  },
+  "nbk": {
+    "discovery": "live",
+    "seed": [
+      "nabiki-flash",
+      "nabiki-pro"
+    ]
+  },
+  "nearai": {
+    "category": "official",
+    "discovery": "live",
+    "seed": [
+      "zai-org/GLM-5.1-FP8"
+    ]
+  },
+  "nebius": {
+    "default_protocol": "openai-responses",
+    "portal_kind": "api-key"
+  },
+  "neosantara": {
+    "discovery": "static",
+    "seed": [
+      "gemini-3.8-flash"
+    ]
+  },
+  "neosmith": {
+    "discovery": "static",
+    "seed": [
+      "neosmith.intelligent-pro"
+    ]
+  },
+  "neuralgate": {
+    "discovery": "static",
+    "seed": [
+      "yandexgpt/latest",
+      "claude-sonnet-4-6"
+    ]
+  },
+  "neuralwatt": {
+    "discovery": "static",
+    "seed": [
+      "glm-5.3"
+    ]
+  },
+  "neuroapi": {
+    "discovery": "live",
+    "seed": [
+      "gpt-6.1-sol",
+      "gpt-5.6-sol"
+    ]
+  },
+  "nextbit": {
+    "category": "official",
+    "discovery": "manual"
+  },
+  "nextmodel": {
+    "discovery": "static",
+    "seed": [
+      "claude-sonnet-4-5"
+    ]
+  },
+  "nija": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "openai/gpt-4o-mini"
+    ]
+  },
+  "nivelva": {
+    "discovery": "static",
+    "seed": [
+      "anthropic/claude-opus-5.5"
+    ]
+  },
+  "nls": {
+    "discovery": "static",
+    "seed": [
+      "gpt-5.6-luna"
+    ]
+  },
+  "nodecode": {
+    "portal_kind": "api-key",
+    "discovery": "live",
+    "seed": [
+      {
+        "id": "nodecode-cyber-v1",
+        "name": "Cyber v1",
+        "context": 1048576
+      }
+    ]
+  },
+  "nodion": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "deepseek/deepseek-v4.1-flash"
+    ]
+  },
+  "nokeep": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-v4.1-flash-uncensored"
+    ]
+  },
+  "nomask": {
+    "portal_kind": "api-key"
+  },
+  "northern-inference": {
+    "discovery": "manual"
+  },
+  "nosana": {
+    "category": "official",
+    "discovery": "live"
+  },
+  "novai": {
+    "discovery": "static",
+    "seed": [
+      "glm-4.7-flash",
+      "glm-4.6v-flash",
+      "glm-4.1v-thinking-flash"
+    ]
+  },
+  "novita-ai": {
+    "portal_kind": "api-key"
+  },
+  "nscale": {
+    "discovery": "manual"
+  },
+  "numes": {
+    "discovery": "static",
+    "seed": [
+      "openai/gpt-6-luna"
+    ]
+  },
+  "nusagate": {
+    "discovery": "static",
+    "seed": [
+      "glm-5.3-flash"
+    ]
+  },
+  "nvidia": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "oatda": {
+    "discovery": "static",
+    "seed": [
+      "gpt-5",
+      "glm-4.7",
+      "deepseek-chat"
+    ]
+  },
+  "oathbreaker": {
+    "discovery": "static",
+    "seed": [
+      "oathbreaker-glm-5.3"
+    ]
+  },
+  "obscurify": {
+    "discovery": "static",
+    "seed": [
+      "anthropic/claude-opus-5.5"
+    ]
+  },
+  "ofox": {
+    "discovery": "static",
+    "seed": [
+      "openai/gpt-6.1-sol"
+    ]
+  },
+  "ollama": {
+    "category": "local",
+    "local_base_url": "http://localhost:11434/v1",
+    "portal_kind": "setup"
+  },
+  "ollama-cloud": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "oneport": {
+    "discovery": "static",
+    "seed": [
+      "claude-sonnet-5"
+    ]
+  },
+  "onveloz": {
+    "discovery": "static",
+    "seed": [
+      "meta-llama-llama-3.1-8b-instruct"
+    ]
+  },
+  "onysoft": {
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "tencent/hy4:tencent",
+      "tencent/hy4-preview:tencent",
+      "tencent/hy3:tencent",
+      "deepseek/deepseek-v4.1-flash:tencent",
+      "deepseek/deepseek-v4-flash-202605:tencent",
+      "deepseek/deepseek-v4-pro-202606:tencent",
+      "deepseek/deepseek-v4-pro-0813:tencent",
+      "z-ai/glm-5.3:tencent",
+      "z-ai/glm-5.3-flash:tencent",
+      "z-ai/glm-5.3-flashx:tencent",
+      "z-ai/glm-5.2:tencent",
+      "moonshotai/kimi-k3:tencent",
+      "moonshotai/kimi-k2.7-code:tencent",
+      "moonshotai/kimi-k2.7-code-highspeed:tencent",
+      "minimax/minimax-m3:tencent",
+      "minimax/minimax-m3.1-flash:tencent"
+    ]
+  },
+  "openadapter": {
+    "discovery": "manual"
+  },
+  "openai": {
+    "category": "official",
+    "default_protocol": "openai-responses",
+    "portal_kind": "api-key"
+  },
+  "opencode": {
+    "kind": "opencode-zen",
+    "default_protocol": "openai-responses"
+  },
+  "openference": {
+    "discovery": "live",
+    "seed": [
+      {
+        "id": "GLM-5.2",
+        "context": 262144
+      },
+      {
+        "id": "GLM-5.3",
+        "context": 1048576
+      },
+      {
+        "id": "GLM-5.3-Flash",
+        "context": 1048576
+      },
+      {
+        "id": "GLM-5.3-Flash-Free",
+        "context": 1048576
+      },
+      {
+        "id": "DeepSeek-V4.1-Flash",
+        "context": 1048576
+      },
+      {
+        "id": "DeepSeek-V4.1-Flash-1017",
+        "context": 1048576
+      },
+      {
+        "id": "DeepSeek-V4-Pro-0813",
+        "context": 655360
+      },
+      {
+        "id": "ERNIE-5.5-Flash-Preview",
+        "context": 1024000
+      },
+      {
+        "id": "GLM-5.1",
+        "context": 202752
+      },
+      {
+        "id": "Kimi K3",
+        "context": 1048576
+      },
+      {
+        "id": "DeepSeek-V4.1-Flash-1017-Free",
+        "context": 1048576
+      },
+      {
+        "id": "GLM-4.7-Flash",
+        "context": 131072
+      },
+      {
+        "id": "Qwen3.8 27b",
+        "context": 262144
+      },
+      {
+        "id": "Gemma 4 26B",
+        "context": 256000
+      },
+      {
+        "id": "GPT-OSS-120B",
+        "context": 131072
+      },
+      {
+        "id": "GPT-OSS-20B",
+        "context": 131072
+      },
+      {
+        "id": "Llama 4 Scout",
+        "context": 131072
+      },
+      {
+        "id": "MiMo-V2.6-Flash",
+        "context": 1048576
+      },
+      {
+        "id": "MiMo-V2.6-Pro",
+        "context": 1048576
+      },
+      {
+        "id": "Hy4",
+        "context": 1048576
+      },
+      {
+        "id": "Hy4 Flash",
+        "context": 1024000
+      },
+      {
+        "id": "Step-5 Preview",
+        "context": 1024000
+      },
+      {
+        "id": "Claude Fable 5.2",
+        "context": 1048576
+      },
+      {
+        "id": "Claude Fable 5.1",
+        "context": 1048576
+      },
+      {
+        "id": "Claude Fable 5",
+        "context": 1048576
+      },
+      {
+        "id": "Claude Opus 5.5",
+        "context": 1048576
+      },
+      {
+        "id": "Claude Opus 5",
+        "context": 1048576
+      },
+      {
+        "id": "Claude Opus 4.8",
+        "context": 1048576
+      },
+      {
+        "id": "Claude Opus 4.7",
+        "context": 1048576
+      },
+      {
+        "id": "Claude Opus 4.6",
+        "context": 1048576
+      },
+      {
+        "id": "Claude Sonnet 5.5",
+        "context": 1048576
+      },
+      {
+        "id": "Claude Sonnet 5",
+        "context": 1048576
+      },
+      {
+        "id": "Claude Sonnet 4.6",
+        "context": 1048576
+      },
+      {
+        "id": "Claude Haiku 5.5",
+        "context": 1048576
+      },
+      {
+        "id": "Claude Haiku 4.5",
+        "context": 200000
+      },
+      {
+        "id": "Qwen3.8 Flash",
+        "context": 1000000
+      },
+      {
+        "id": "GPT-6 Luna",
+        "context": 1050000
+      },
+      {
+        "id": "GPT-6.1 Terra",
+        "context": 1050000
+      },
+      {
+        "id": "Gemini 3.8 Flash",
+        "context": 1048576
+      },
+      {
+        "id": "DeepSeek-V4.1-Flash-1017-Uncensored",
+        "context": 1048576
+      },
+      {
+        "id": "MiniMax M3",
+        "context": 1048576
+      },
+      {
+        "id": "GPT-6 Sol",
+        "context": 1050000
+      },
+      {
+        "id": "GPT-6.2 Sol",
+        "context": 1050000
+      },
+      {
+        "id": "GPT-6.1 Sol",
+        "context": 1050000
+      },
+      {
+        "id": "GPT-6 Astra",
+        "context": 1050000
+      },
+      {
+        "id": "GPT-6.2 Astra",
+        "context": 1050000
+      },
+      {
+        "id": "GLM-5.3-Flash-Uncensored",
+        "context": 1048576
+      },
+      {
+        "id": "GLM-5.3-Uncensored",
+        "context": 1000000
+      },
+      {
+        "id": "Auto",
+        "context": 1048576
+      }
+    ]
+  },
+  "openrouter": {
+    "default_protocol": "openai-responses",
+    "portal_kind": "api-key"
+  },
+  "opentyphoon": {
+    "category": "official",
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "typhoon-v2.5-30b-a3b-instruct"
+    ]
+  },
+  "opper": {
+    "discovery": "manual"
+  },
+  "optracloud": {
+    "portal_kind": "api-key"
+  },
+  "orq": {
+    "discovery": "static",
+    "seed": [
+      "openai/gpt-5.4"
+    ]
+  },
+  "ovhcloud": {
+    "auth": "optional"
+  },
+  "oxion-ai": {
+    "portal_kind": "api-key"
+  },
+  "packetai": {
+    "discovery": "live",
+    "seed": [
+      "qwen-qwen2-5-1-5b-instruct"
+    ]
+  },
+  "paraloncloud": {
+    "discovery": "static",
+    "seed": [
+      "qwen3.6-27b"
+    ]
+  },
+  "paranine": {
+    "discovery": "static",
+    "seed": [
+      "paranine/gpt-oss-120b(high)"
+    ]
+  },
+  "parasail": {
+    "discovery": "static",
+    "seed": [
+      "parasail-deepseek-r1"
+    ]
+  },
+  "pareto": {
+    "discovery": "static",
+    "seed": [
+      "z-ai/glm-5.3-flash"
+    ]
+  },
+  "particle-ai": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "particle-1"
+    ]
+  },
+  "pearl-research": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "zai-org/GLM-5.3",
+      "deepseek-ai/DeepSeek-V4-Pro-0813",
+      "zai-org/GLM-5.3-Flash"
+    ]
+  },
+  "pendra": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "qwen3.6:27b",
+      "pendra/ornith-1.5:9b"
+    ]
+  },
+  "perplexity": {
+    "category": "official",
+    "portal_kind": "api-key",
+    "discovery": "manual"
+  },
+  "phala": {
+    "discovery": "static",
+    "seed": [
+      "z-ai/glm-5.3"
+    ]
+  },
+  "phaseo": {
+    "discovery": "static",
+    "seed": [
+      "openai/gpt-6-astra"
+    ]
+  },
+  "pinstripes": {
+    "discovery": "live"
+  },
+  "plamo": {
+    "category": "official",
+    "discovery": "live",
+    "seed": [
+      "plamo-3.1-prime",
+      "plamo-3.0-prime",
+      "plamo-3.0-fin-beta"
+    ]
+  },
+  "pleum": {
+    "discovery": "static",
+    "seed": [
+      "gpt-5.5"
+    ]
+  },
+  "poe": {
+    "default_protocol": "openai-responses",
+    "portal_kind": "api-key"
+  },
+  "pojiaai": {
+    "portal_kind": "api-key"
+  },
+  "polarise": {
+    "discovery": "static",
+    "seed": [
+      "glm-5.3"
+    ]
+  },
+  "polza": {
+    "discovery": "static",
+    "seed": [
+      "openai/gpt-4o"
+    ]
+  },
+  "portkey": {
+    "discovery": "manual"
+  },
+  "powerspring": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-v4.1-flash",
+      "glm-5.3-flash",
+      "gpt-oss-120b"
+    ]
+  },
+  "powertokens": {
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "glm-4.7-flash"
+    ]
+  },
+  "ppio": {
+    "portal_kind": "api-key"
+  },
+  "ppq": {
+    "portal_kind": "api-key"
+  },
+  "primalabs": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "primalabs-ai/DeepSeek-V4.1-Flash-1017",
+      "primalabs-ai/GLM-5.3-Flash"
+    ]
+  },
+  "prime": {
+    "discovery": "static",
+    "seed": [
+      "z-ai/glm-5.3"
+    ]
+  },
+  "proxyapi": {
+    "discovery": "live",
+    "seed": [
+      "openai/gpt-5-mini"
+    ]
+  },
+  "proxystacks": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-v4.1-flash"
+    ]
+  },
+  "publicai": {
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "swiss-ai/apertus-v1.5-8b"
+    ]
+  },
+  "punica": {
+    "discovery": "static",
+    "seed": [
+      "hannibal"
+    ]
+  },
+  "puter": {
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "meta/muse-wonder",
+      "gpt-5.4-nano",
+      "claude-sonnet-5-5"
+    ]
+  },
+  "qianwen-ai": {
+    "category": "official",
+    "portal_kind": "setup",
+    "discovery": "static",
+    "seed": [
+      "qwen4-max"
+    ]
+  },
+  "qiniu-ai": {
+    "setup": {
+      "base_url_placeholder": "https://api.qnaigc.com/v1",
+      "hint": "qiniu-batch"
+    },
+    "portal_kind": "api-key"
+  },
+  "qorebit": {
+    "discovery": "static",
+    "seed": [
+      "openai/gpt-4o"
+    ]
+  },
+  "radium": {
+    "category": "official",
+    "portal_kind": "api-key",
+    "discovery": "live",
+    "seed": [
+      "hal-1.0",
+      "clarke-1.0",
+      "tycho-1.0"
+    ]
+  },
+  "radox": {
+    "discovery": "static",
+    "seed": [
+      "claude-opus-4.8"
+    ]
+  },
+  "rayline": {
+    "default_protocol": "openai-completions",
+    "discovery": "static",
+    "seed": [
+      "arc-swift-1.0",
+      "arc-sage-1.0"
+    ]
+  },
+  "reeva": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-v4.1-flash"
+    ]
+  },
+  "reflection": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "Beam-1.0-501B-A23B"
+    ]
+  },
+  "refuseless": {
+    "discovery": "live",
+    "seed": [
+      "glm-5.3-abliterated"
+    ]
+  },
+  "regolo-ai": {
+    "kind": "regolo",
+    "discovery": "static",
+    "seed": [
+      "qwen3.8-27b",
+      "gemma4-31b",
+      "glm5.2",
+      "gpt-oss-120b"
+    ]
+  },
+  "reka": {
+    "discovery": "manual"
+  },
+  "requesty": {
+    "default_protocol": "openai-responses",
+    "portal_kind": "api-key"
+  },
+  "resetdata": {
+    "discovery": "static",
+    "seed": [
+      "zai/glm-5.3"
+    ]
+  },
+  "respan": {
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "google_gemini_ai/gemini-4-carbon:free",
+      "meta/muse-ember:free"
+    ]
+  },
+  "river": {
+    "portal_kind": "api-key"
+  },
+  "rodium": {
+    "discovery": "static",
+    "seed": [
+      "openai/gpt-4o"
+    ]
+  },
+  "rota-nacional": {
+    "discovery": "static",
+    "seed": [
+      "rota/resumo"
+    ]
+  },
+  "router-africa": {
+    "discovery": "static",
+    "seed": [
+      "gpt-5.6-terra"
+    ]
+  },
+  "routershift": {
+    "discovery": "live"
+  },
+  "runcrate": {
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "deepseek-ai/DeepSeek-V4.1-Flash",
+      "zai-org/GLM-5.3-Flash",
+      "zai-org/GLM-5.3",
+      "openai/gpt-oss-120b",
+      "Qwen/Qwen3.8-Flash"
+    ]
+  },
+  "runinfra": {
+    "portal_kind": "api-key"
+  },
+  "sagg": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-ai/DeepSeek-V4-Flash-0731",
+      "deepseek-v4-flash-fast"
+    ]
+  },
+  "sahabatmobile": {
+    "discovery": "static",
+    "seed": [
+      "google/gemini-2.5-flash"
+    ]
+  },
+  "sailresearch": {
+    "discovery": "live",
+    "seed": [
+      {
+        "id": "moonshotai/Kimi-K3.1-Pro",
+        "name": "Kimi K3.1 Pro",
+        "context": 1000000
+      },
+      {
+        "id": "moonshotai/Kimi-K3",
+        "name": "Kimi K3",
+        "context": 1000000
+      },
+      {
+        "id": "zai-org/GLM-5.3",
+        "name": "GLM-5.3",
+        "context": 1000000
+      },
+      {
+        "id": "zai-org/GLM-5.3-Flash",
+        "name": "GLM-5.3-Flash",
+        "context": 1000000
+      },
+      {
+        "id": "google/gemma-4-31B-it",
+        "name": "Gemma 4 31B IT",
+        "context": 256000
+      },
+      {
+        "id": "google/gemma-4-12B-it",
+        "name": "Gemma 4 12B IT",
+        "context": 16000
+      },
+      {
+        "id": "Qwen/Qwen3.6-35B-A3B",
+        "name": "Qwen3.6 35B A3B",
+        "context": 262000
+      }
+    ]
+  },
+  "sakana": {
+    "kind": "sakana-ai",
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "sakana-namazu",
+      "sakana-namazu-v1.0",
+      "fugu",
+      "fugu-ultra",
+      "fugu-max"
+    ]
+  },
+  "sakana-fugu": {
+    "category": "official",
+    "setup": {
+      "base_url_placeholder": "https://<your-fugu-endpoint>",
+      "hint": "sakana-fugu"
+    },
+    "endpoint_paths": {
+      "openai-completions": "/v1/chat/completions",
+      "openai-responses": "/v1/responses"
+    },
+    "discovery": "static",
+    "seed": [
+      "fugu",
+      "fugu-ultra",
+      "fugu-max"
+    ]
+  },
+  "sakura-ai-engine": {
+    "category": "official",
+    "discovery": "live",
+    "seed": [
+      {
+        "id": "gpt-oss-120b",
+        "context": 131072
+      },
+      {
+        "id": "preview/gemma-4-31B-it",
+        "context": 262144
+      },
+      {
+        "id": "llm-jp-3.1-8x13b-instruct4",
+        "context": 4096
+      },
+      {
+        "id": "preview/Phi-4-mini-instruct-cpu",
+        "context": 4096
+      },
+      {
+        "id": "preview/Qwen3-0.6B-cpu",
+        "context": 40960
+      },
+      {
+        "id": "preview/Qwen3-VL-30B-A3B-Instruct",
+        "context": 262144
+      },
+      {
+        "id": "preview/Qwen3.6-35B-A3B",
+        "context": 262144
+      },
+      {
+        "id": "preview/Kimi-K2.7-Code",
+        "context": 262144
+      },
+      {
+        "id": "preview/GLM-5.3-Flash",
+        "context": 1048575
+      },
+      {
+        "id": "preview/DeepSeek-V4.1-Flash-1017",
+        "context": 1048575
+      }
+    ]
+  },
+  "salad-cloud": {
+    "discovery": "static",
+    "seed": [
+      "qwen3.6-35b-a3b"
+    ]
+  },
+  "sambanova": {
+    "portal_kind": "api-key"
+  },
+  "samudra": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-v4.1-flash"
+    ]
+  },
+  "sandbase": {
+    "category": "official",
+    "discovery": "manual"
+  },
+  "sarashina": {
+    "category": "official"
+  },
+  "sarvam": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "scaleway": {
+    "portal_kind": "api-key"
+  },
+  "scnet-token-plan": {
+    "kind": "scnet"
+  },
+  "scx-ai": {
+    "discovery": "static",
+    "seed": [
+      "MiniMax-M2.7"
+    ]
+  },
+  "sea-lion": {
+    "category": "official",
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "aisingapore/Qwen-SEA-LION-v4.5-27B-IT",
+      "aisingapore/Llama-SEA-LION-v3.5-70B-R"
+    ]
+  },
+  "sekaigateway": {
+    "discovery": "static",
+    "seed": [
+      "ds/deepseek-v4.1-flash"
+    ]
+  },
+  "selamgpt": {
+    "discovery": "static",
+    "seed": [
+      "selam-turbo"
+    ]
+  },
+  "sensenova": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "serenityedge": {
+    "discovery": "static",
+    "seed": [
+      "orion-plus"
+    ]
+  },
+  "shisa": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "shisa-ai/shisa-v2.1-llama3.3-70b"
+    ]
+  },
+  "sigmix": {
+    "discovery": "static",
+    "seed": [
+      "command-a-03-2025"
+    ]
+  },
+  "siliconflow-cn": {
+    "portal_kind": "api-key"
+  },
+  "simplellm": {
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "free-gemma-4-E4B",
+      "free-Llama-3.1-8B-Instruct"
+    ]
+  },
+  "smartoken": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-chat"
+    ]
+  },
+  "sokkan": {
+    "discovery": "static",
+    "seed": [
+      "qwen/qwen3.8-27b"
+    ]
+  },
+  "souz": {
+    "discovery": "live",
+    "seed": [
+      "claude-fable-5.1"
+    ]
+  },
+  "sovereigneg": {
+    "discovery": "static",
+    "seed": [
+      "gpt-oss-20b"
+    ]
+  },
+  "sparkthai": {
+    "discovery": "static",
+    "seed": [
+      "qwen3.7-flash"
+    ]
+  },
+  "sparrowcodes": {
+    "discovery": "static",
+    "seed": [
+      "sparrow/auto"
+    ]
+  },
+  "spekaai": {
+    "discovery": "static",
+    "seed": [
+      "nvidia/nemotron-3.5-lightning-30b-a3b"
+    ]
+  },
+  "squarecloud": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "cubic"
+    ]
+  },
+  "stackit": {
+    "category": "official",
+    "discovery": "live"
+  },
+  "stali": {
+    "discovery": "live"
+  },
+  "standardcompute": {
+    "default_protocol": "anthropic-messages",
+    "discovery": "static",
+    "seed": [
+      "anthropic/claude-standardcompute",
+      "anthropic/claude-sonnet-5.5"
+    ]
+  },
+  "stark-relay": {
+    "portal_kind": "api-key"
+  },
+  "steadyrouter": {
+    "discovery": "static",
+    "seed": [
+      "gpt-5"
+    ]
+  },
+  "stepfun": {
+    "category": "official",
+    "portal_kind": "api-key",
+    "discovery": "manual"
+  },
+  "stepfun-ai": {
+    "kind": "stepfun-global",
+    "category": "official",
+    "portal_kind": "api-key",
+    "discovery": "manual"
+  },
+  "stepfun-ai-step-plan": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "stepfun-step-plan": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "steyg": {
+    "discovery": "static",
+    "seed": [
+      "gpt-6-luna"
+    ]
+  },
+  "suanli-maas": {
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "deepseek/deepseek-v4-flash",
+      "deepseek/deepseek-v4-pro",
+      "moonshotai/kimi-k3",
+      "z-ai/glm-5.2",
+      "qwen/qwen3.7-max"
+    ]
+  },
+  "subconscious": {
+    "default_protocol": "openai-completions",
+    "discovery": "static",
+    "seed": [
+      "subconscious/glm-5.3-marathon"
+    ]
+  },
+  "swarms": {
+    "portal_kind": "api-key"
+  },
+  "swiftlink": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-v4.1-flash"
+    ]
+  },
+  "synap": {
+    "portal_kind": "api-key",
+    "discovery": "live",
+    "seed": [
+      "qwen3-coder-30b",
+      "gpt-oss-20b",
+      "gemma-4-26b-a4b-it"
+    ]
+  },
+  "synthetic": {
+    "portal_kind": "api-key"
+  },
+  "synthorai": {
+    "discovery": "static",
+    "seed": [
+      "gpt-5.4-mini"
+    ]
+  },
+  "tchavi": {
+    "discovery": "static",
+    "seed": [
+      "gpt-5-mini"
+    ]
+  },
+  "teai": {
+    "discovery": "static",
+    "seed": [
+      "auto"
+    ]
+  },
+  "teamorouter": {
+    "discovery": "static",
+    "seed": [
+      "claude-sonnet-5-5"
+    ]
+  },
+  "teera": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "auto",
+      "Kimi-K2.6-TEE"
+    ]
+  },
+  "teleai": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "Xing4.1-Preview",
+      "Xing4.0-29B-A4B",
+      "TeleChat3-438B-A24B"
+    ]
+  },
+  "telnyx": {
+    "portal_kind": "api-key",
+    "discovery": "live",
+    "seed": [
+      "zai-org/GLM-5.3-Flash",
+      "zai-org/GLM-5.3",
+      "moonshotai/Kimi-K3"
+    ]
+  },
+  "tencent-coding-plan": {
+    "category": "official"
+  },
+  "tencent-hunyuan-legacy": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "hunyuan-turbos-latest",
+      "hunyuan-lite"
+    ]
+  },
+  "tencent-token-plan": {
+    "category": "official"
+  },
+  "tencent-token-plan-intl": {
+    "kind": "tencent-token-plan-global",
+    "category": "official"
+  },
+  "tencent-tokenhub": {
+    "kind": "tencent-tokenhub-cn",
+    "category": "official",
+    "discovery": "manual"
+  },
+  "tencent-tokenhub-global": {
+    "category": "official",
+    "discovery": "manual"
+  },
+  "tensormesh": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "MiniMaxAI/MiniMax-M2.5"
+    ]
+  },
+  "tensorx": {
+    "discovery": "static",
+    "seed": [
+      "z-ai/glm-5.2"
+    ]
+  },
+  "therouter": {
+    "discovery": "static",
+    "seed": [
+      "anthropic/claude-sonnet-4.5"
+    ]
+  },
+  "theus": {
+    "discovery": "static",
+    "seed": [
+      "titan"
+    ]
+  },
+  "thinkingmachines": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "thinkingmachines/Inkling"
+    ]
+  },
+  "tinfoil": {
+    "discovery": "static",
+    "seed": [
+      "gpt-oss-120b"
+    ]
+  },
+  "tinfoil-proxy": {
+    "category": "local",
+    "local_base_url": "http://127.0.0.1:3301/v1",
+    "setup": {
+      "base_url_placeholder": "http://127.0.0.1:3301/v1",
+      "hint": "tinfoil"
+    },
+    "discovery": "manual"
+  },
+  "toapis": {
+    "discovery": "static",
+    "seed": [
+      "gpt-5.6-terra"
+    ]
+  },
+  "togetherai": {
+    "kind": "together",
+    "portal_kind": "api-key"
+  },
+  "tokeneurope": {
+    "discovery": "manual"
+  },
+  "tokengo": {
+    "discovery": "live",
+    "seed": [
+      "gpt-4o"
+    ]
+  },
+  "tokenharbor": {
+    "default_protocol": "openai-responses",
+    "portal_kind": "api-key"
+  },
+  "tokenhub": {
+    "discovery": "live",
+    "seed": [
+      "openai/gpt-4.1"
+    ]
+  },
+  "tokenify": {
+    "discovery": "static",
+    "seed": [
+      "deepseek/deepseek-v4-flash"
+    ]
+  },
+  "tokenlab": {
+    "discovery": "manual"
+  },
+  "tokenreply": {
+    "discovery": "manual"
+  },
+  "tokens-bangladesh": {
+    "discovery": "live",
+    "seed": [
+      "anthropic/claude-sonnet-5.5"
+    ]
+  },
+  "tokenwatt": {
+    "discovery": "static",
+    "seed": [
+      "qwen/qwen3.6-35b-a3b"
+    ]
+  },
+  "trooper": {
+    "discovery": "live",
+    "seed": [
+      "clara"
+    ]
+  },
+  "trustedrouter": {
+    "default_protocol": "openai-responses",
+    "portal_kind": "api-key"
+  },
+  "trustedtokens": {
+    "category": "official",
+    "discovery": "live",
+    "seed": [
+      "zai-org/GLM-5.3"
+    ]
+  },
+  "twigpine-opengateway": {
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "auto",
+      "qwen/qwen3.8-max",
+      "qwen/qwen3.8-flash",
+      "nvidia/nemotron-3.5-super-vl:free"
+    ]
+  },
+  "ucloud-modelverse": {
+    "category": "official",
+    "portal_kind": "api-key",
+    "discovery": "live",
+    "seed": [
+      "deepseek-v4.1-flash-1017",
+      "deepseek-v4-pro-0813",
+      "glm-5.3-flash",
+      "glm-5.3",
+      "qwen3.7-flash",
+      "kimi-k3.1-pro"
+    ]
+  },
+  "umans-ai": {
+    "discovery": "live",
+    "seed": [
+      "umans-coder",
+      "umans-kimi-k3.1-pro"
+    ]
+  },
+  "unbiased": {
+    "kind": "unbiased-pareto",
+    "discovery": "live",
+    "seed": [
+      "pareto"
+    ]
+  },
+  "uncensuredai": {
+    "discovery": "live",
+    "seed": [
+      "glm-5.3-flash-abliterated"
+    ]
+  },
+  "unisound": {
+    "category": "official"
+  },
+  "unorouter": {
+    "portal_kind": "api-key"
+  },
+  "unrestricted": {
+    "discovery": "live",
+    "seed": [
+      "qwen3.8-27b-uncensored"
+    ]
+  },
+  "uplinkswitch": {
+    "discovery": "static",
+    "seed": [
+      "gpt-6.1-sol"
+    ]
+  },
+  "upstage": {
+    "category": "official",
+    "discovery": "manual",
+    "base_paths": {
+      "openai-completions": "/v1"
+    }
+  },
+  "vancine": {
+    "discovery": "static",
+    "seed": [
+      "deepseek-v4.1-flash"
+    ]
+  },
+  "vectoree": {
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "vectoree/auto"
+    ]
+  },
+  "venice": {
+    "portal_kind": "api-key"
+  },
+  "vercel": {
+    "kind": "vercel-ai-gateway",
+    "portal_kind": "api-key"
+  },
+  "verda": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "kimi-k3-1-pro"
+    ]
+  },
+  "vikey": {
+    "discovery": "live"
+  },
+  "vivgrid": {
+    "discovery": "manual"
+  },
+  "vllm": {
+    "category": "local",
+    "local_base_url": "http://localhost:8000/v1"
+  },
+  "vllm-semantic-router": {
+    "portal_kind": "api-key",
+    "discovery": "static",
+    "seed": [
+      "vllm-sr/auto"
+    ]
+  },
+  "volcengine": {
+    "category": "official",
+    "portal_kind": "api-key",
+    "discovery": "manual"
+  },
+  "volcengine-coding-plan": {
+    "category": "official",
+    "discovery": "manual"
+  },
+  "vsegpt": {
+    "discovery": "static",
+    "seed": [
+      "openai/gpt-4o-mini"
+    ]
+  },
+  "vultr": {
+    "discovery": "live",
+    "seed": [
+      "deepseek-v4.1-flash-1017"
+    ]
+  },
+  "wafer.ai": {
+    "kind": "wafer",
+    "category": "official",
+    "discovery": "live",
+    "seed": [
+      "GLM-5.3"
+    ]
+  },
+  "wallaby": {
+    "discovery": "live",
+    "seed": [
+      "kimi-k3.1-pro"
+    ]
+  },
+  "wally": {
+    "kind": "runanywhere"
+  },
+  "watt": {
+    "discovery": "manual"
+  },
+  "wayscloud": {
+    "discovery": "live",
+    "seed": [
+      "glm-5.3",
+      "llama-3.3-70b"
+    ]
+  },
+  "whatstoken": {
+    "portal_kind": "api-key"
+  },
+  "wiozen": {
+    "discovery": "static",
+    "seed": [
+      "wiozen-coder"
+    ]
+  },
+  "workai": {
+    "discovery": "live"
+  },
+  "xai": {
+    "category": "official"
+  },
+  "xhuoapi": {
+    "discovery": "static",
+    "seed": [
+      "gpt-4o"
+    ]
+  },
+  "xiaomi": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "xiaomi-token-plan-ams": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "xiaomi-token-plan-cn": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "xiaomi-token-plan-sgp": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "xiurouter": {
+    "discovery": "manual"
+  },
+  "xkiro": {
+    "portal_kind": "api-key"
+  },
+  "xpersona": {
+    "discovery": "live",
+    "seed": [
+      "muse-spark-1.3-contributor"
+    ]
+  },
+  "yeap": {
+    "discovery": "live"
+  },
+  "yenisei": {
+    "category": "official",
+    "discovery": "live",
+    "seed": [
+      "yenisei-100"
+    ]
+  },
+  "yepapi": {
+    "discovery": "static",
+    "seed": [
+      "anthropic/claude-sonnet-4.6"
+    ]
+  },
+  "yeta": {
+    "portal_kind": "api-key"
+  },
+  "yoloauto": {
+    "discovery": "live",
+    "seed": [
+      "qwen3.8-27b"
+    ]
+  },
+  "youdao-llm": {
+    "category": "official",
+    "discovery": "static",
+    "seed": [
+      "deepseek-chat"
+    ]
+  },
+  "zai": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "zai-coding-plan": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "zenifra": {
+    "discovery": "live",
+    "seed": [
+      "zenifra/qwen3.8-flash"
+    ]
+  },
+  "zhipuai": {
+    "category": "official",
+    "portal_kind": "api-key",
+    "discovery": "manual"
+  },
+  "zhipuai-coding-plan": {
+    "category": "official",
+    "portal_kind": "api-key"
+  },
+  "zowy": {
+    "discovery": "static",
+    "seed": [
+      "zowy-2"
+    ]
+  },
+  "zro": {
+    "discovery": "live",
+    "seed": [
+      {
+        "id": "deepseek-v4.1-flash",
+        "name": "DeepSeek V4.1 Flash",
+        "context": 1048576
+      },
+      {
+        "id": "glm-5.3",
+        "name": "GLM-5.3",
+        "context": 1048576
+      },
+      {
+        "id": "glm-5.3-flash",
+        "name": "GLM-5.3 Flash",
+        "context": 1048576
+      },
+      {
+        "id": "dolly1-security",
+        "name": "Dolly 1 Security",
+        "context": 1048576
+      },
+      {
+        "id": "dolly2-security",
+        "name": "Dolly 2 Security",
+        "context": 1048576
+      },
+      {
+        "id": "abyss1",
+        "name": "Abyss 1",
+        "context": 1048576
+      },
+      "auto"
+    ]
+  },
+  "zyloapi": {
+    "discovery": "static",
+    "seed": [
+      "gpt-5.5"
+    ]
+  },
+  "zyphra-cloud": {
+    "discovery": "static",
+    "seed": [
+      "zyphra/ZAYA1-8B"
+    ]
+  },
+  "inferx": {
+    "base_paths": {
+      "openai-completions": "/v1"
+    }
+  }
+}

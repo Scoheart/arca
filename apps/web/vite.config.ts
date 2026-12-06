@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     fs: {
-      allow: [".", "../../data", "../../packages/provider-icons"]
+      allow: [".", "../../packages/data", "../../packages/provider-icons"]
         .map((path) => fileURLToPath(new URL(path, import.meta.url))),
     },
   },

@@ -2,7 +2,7 @@ import SwiftUI
 
 struct PlaygroundView: View {
     private enum Sheet: Identifiable {
-        case providers(ProviderConnection?), preview(String, RequestPreviewSource), presets, presetName, models(ProviderConnection, ModelListPlan)
+        case providers(ProviderConnection?), preview(String, RequestPreviewSource), presets, presetName, models(ProviderConnection, ModelListPlan?, [CatalogModel])
         case history(RequestHistoryRecord)
 
         var id: String {
@@ -114,12 +114,18 @@ struct PlaygroundView: View {
                 }
             case .presetName:
                 PresetNameView(existingNames: workspace.data.presets.map(\.name), save: savePreset(named:))
-            case .models(let provider, let list):
+            case .models(let provider, let list, let bundled):
                 ModelListView(provider: provider.name, providerKind: provider.providerKind, selectedID: model, load: {
-                    let key = list.usesAPIKey ? try workspace.readKey(
-                        for: provider, requiringCredential: list.spec.credential == .required
-                    ) : nil
-                    return try await Self.client.listModels(list, key: key)
+                    guard let list else { return bundled }
+                    do {
+                        let key = list.usesAPIKey ? try workspace.readKey(
+                            for: provider, requiringCredential: list.spec.credential == .required
+                        ) : nil
+                        return try await Self.client.listModels(list, key: key)
+                    } catch {
+                        guard !Task.isCancelled, !bundled.isEmpty else { throw error }
+                        return bundled
+                    }
                 }, select: { id in
                     if connection == provider { model = id }
                 })
@@ -204,7 +210,7 @@ struct PlaygroundView: View {
                 showPresets: { sheet = .presets },
                 savePreset: { sheet = .presetName },
                 showPreview: showPreview,
-                browseModels: connection.flatMap(modelCatalogSpec) == nil ? nil : showModelList
+                browseModels: !canBrowseModels ? nil : showModelList
             )
         }
     }
@@ -219,7 +225,7 @@ struct PlaygroundView: View {
                 .accessibilityIdentifier("request.history")
                 Button {
                     composing = false
-                    if connection.flatMap(modelCatalogSpec) != nil { showModelList() } else { setPanel(.settings) }
+                    if canBrowseModels { showModelList() } else { setPanel(.settings) }
                 } label: {
                     ArcaTelemetryPill(
                         model: hasModel ? model : (connection == nil ? "Arca" : "Select Model"),
@@ -366,7 +372,7 @@ struct PlaygroundView: View {
         if connection == nil { return "Add Provider" }
         if needsKey { return "Configure API Key" }
         if !hasModel {
-            return connection.flatMap(modelCatalogSpec) == nil ? "Enter Model ID" : "Browse Models"
+            return !canBrowseModels ? "Enter Model ID" : "Browse Models"
         }
         if mode == .agent && capability == nil { return "Request Settings" }
         return nil
@@ -377,7 +383,7 @@ struct PlaygroundView: View {
             sheet = .providers(nil)
         } else if needsKey {
             sheet = .providers(connection)
-        } else if !hasModel, connection.flatMap(modelCatalogSpec) != nil {
+        } else if !hasModel, canBrowseModels {
             showModelList()
         } else {
             setPanel(.settings)
@@ -618,14 +624,26 @@ struct PlaygroundView: View {
         return ModelCatalogSpec.forProtocol(kind)
     }
 
+    private var canBrowseModels: Bool {
+        guard let connection else { return false }
+        return modelCatalogSpec(for: connection) != nil ||
+            !(workspace.catalog?.bundledModels(for: connection.providerKind) ?? []).isEmpty
+    }
+
     private func showModelList() {
-        guard let connection, let spec = modelCatalogSpec(for: connection) else { return }
+        guard let connection else { return }
+        let bundled = workspace.catalog?.bundledModels(for: connection.providerKind) ?? []
+        let template = template(for: connection)
+        let spec = template?.discovery == "static" ? nil : modelCatalogSpec(for: connection)
         do {
-            let preferred = connection.providerKind == "custom" ? kind : template(for: connection)?.defaultProtocol ?? kind
-            let list = try ModelListPlan(connection: connection, spec: spec, preferred: preferred, catalog: workspace.catalog)
-            sheet = .models(connection, list)
+            let list = try spec.map {
+                try ModelListPlan(connection: connection, spec: $0, preferred: template?.defaultProtocol ?? kind,
+                                  catalog: workspace.catalog)
+            }
+            if list != nil || !bundled.isEmpty { sheet = .models(connection, list, bundled) }
         } catch {
-            message = error.localizedDescription
+            if bundled.isEmpty { message = error.localizedDescription }
+            else { sheet = .models(connection, nil, bundled) }
         }
     }
 

@@ -2,7 +2,7 @@
 
 ## Provider coverage review — 2026-11-28
 
-The [audited catalog](../../../../data/audited-model-providers.json) records the
+The [shared provider catalog](https://github.com/Scoheart/model-providers) now includes the
 93 additional hosted text services, each vendor's documentation, and the
 reviewed request defaults. The catalog lists a Models API only when its
 contract has evidence. Tinker uses the Anthropic-compatible API and Tinker key.
@@ -31,7 +31,7 @@ alongside their Claude Code configuration.
 
 ## Provider list audit — 2026-11-26
 
-The [audited provider catalog](../../../../data/audited-model-providers.json) records the official documentation, inference base URL, and default protocol for each newly added hosted text service. A `models` list contains documented model IDs. `live_models` marks a provider whose documentation identifies an OpenAI-compatible Models endpoint. Other entries use the documented IDs or manual model entry. Public documentation was used for this review. Account access and inference were not exercised.
+The public catalog contains documentation, inference URLs, protocol routes, and documented model IDs. The [Arca runtime rules](../../../../data/provider-runtime.json) capture reviewed live-list support and static model selections. Other entries use the documented IDs or manual model entry. Public documentation was used for this review. Account access and inference were not exercised.
 
 ## Openference, AI Horde, さくらのAI Engine, and Arena API — 2026-11-24
 
@@ -1424,7 +1424,7 @@ Model discovery uses the documented authenticated `GET /v1/models`, with the exi
 
 ## Official credential portals — 2026-10-04
 
-`data/provider-links.json` is the default link catalog for all 245 built-in Provider templates (246 templates including Custom). Each entry retains `docs_url` and adds a typed `portal` containing a credential-free HTTPS URL and one of `api-key`, `console`, or `setup`. Core validates coverage, known Provider IDs, URL schemes, and absence of embedded credentials before serializing it. Custom and unknown connections have no default vendor link; no website is inferred from the user's Base URL.
+The shared catalog publishes official documentation and account URLs. The Arca runtime rules classify reviewed URLs as a key page, console, or setup guide. Catalog sync validates HTTPS links and rejects embedded credentials. Custom and unknown connections have no default vendor link; no website is inferred from the user's Base URL.
 
 The desktop's selected Provider banner, picker selection footer, and editor form use a core-provided portal: **Get API Key**, **Open console**, or **Setup guide**. Key-page entries include API Tokens and Access Tokens; account/region/subscription consoles are explicitly labeled as consoles, not promised as direct key pages. Ollama, LM Studio, and vLLM are local connection templates and retain setup guides rather than unrelated cloud account keys. The editor shows the effective address next to a browser-open action and can restore the template default. URLs open with the native system-browser opener without selecting a template, submitting a form, generating a key, or modifying a saved connection. Opener failures use the existing toast UI.
 

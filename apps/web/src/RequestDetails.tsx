@@ -101,7 +101,8 @@ export function ProviderBrowser({ current, pinned, choose, togglePin }: {
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const custom = providerOf("custom");
-  const matches = ({ name, id }: Provider) => (name + " " + id).toLowerCase().includes(needle);
+  const matches = ({ name, id, aliases = [] }: Provider) =>
+    [name, id, ...aliases].some((value) => value.toLowerCase().includes(needle));
   const matching = providerList.filter(matches);
   const favorites = matching.filter((item) => pinned.includes(item.id));
   const regular = matching.filter((item) => !pinned.includes(item.id));
@@ -138,12 +139,34 @@ export function ModelBrowser({ settings, apiKey, headers, choose, manual }: {
   const [attempt, setAttempt] = useState(0);
   const [models, setModels] = useState<string[]>([]);
   const [error, setError] = useState("");
+  const [bundled, setBundled] = useState(false);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
     setError("");
-    loadModels(settings, apiKey, headers, controller.signal).then((ids) => {
+    setModels([]);
+    setBundled(false);
+    async function list() {
+      const provider = providerOf(settings.provider);
+      const fallback = async () => {
+        const { default: directory } = await import("../../../packages/data/provider-models.json");
+        const entry = (directory as Record<string, { seed?: { id: string }[]; catalog?: { id: string }[] }>)[provider.id];
+        const ids = (entry?.seed ?? entry?.catalog)?.map(({ id }) => id) ?? [];
+        if (!controller.signal.aborted && ids.length) setBundled(true);
+        return ids;
+      };
+      if (provider.discovery === "static") return fallback();
+      try {
+        return await loadModels(settings, apiKey, headers, controller.signal);
+      } catch (error) {
+        if (controller.signal.aborted || provider.id === "custom") throw error;
+        const ids = await fallback();
+        if (!ids.length) throw error;
+        return ids;
+      }
+    }
+    list().then((ids) => {
       if (!controller.signal.aborted) setModels(ids);
     }).catch((failure: Error) => {
       if (!controller.signal.aborted) setError(failure.message.split(apiKey || "\u0000").join("[Redacted]"));
@@ -161,6 +184,7 @@ export function ModelBrowser({ settings, apiKey, headers, choose, manual }: {
         disabled={loading} onClick={() => setAttempt((value) => value + 1)}><RefreshCw size={17} /></button>
     </div>
     <div className="model-results" aria-busy={loading}>
+      {!loading && bundled && <p className="panel-empty" role="status">Bundled model catalog</p>}
       {loading ? <p className="panel-empty" role="status">Fetching models…</p> : error ? <div className="picker-error" role="alert">
         <AlertCircle size={19} /><div><strong>Could not load models</strong><p>{error}</p></div>
       </div> :
