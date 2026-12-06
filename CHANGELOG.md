@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.8.0](https://github.com/Scoheart/arca/compare/v4.7.0...v4.8.0) (2026-12-06)
+
+### Changes
+
+* feat(models): use the shared provider catalog across Arca ([4c1bc4a](https://github.com/Scoheart/arca/commit/4c1bc4a3a5369e70386548a65ff1884849d8dcf4))
+
 ## [4.7.0](https://github.com/Scoheart/arca/compare/v4.6.2...v4.7.0) (2026-12-01)
 
 ### Changes
