@@ -1,6 +1,6 @@
 # Curated MCP catalog provenance (2026-11-24)
 
-`packages/data/registry.json` is the optional Arca 精选 subscription. Entries are templates, not running servers.
+`packages/data/registry.json` bundles the Arca Picks MCP templates for offline use. To refresh it from the [shared MCP catalog](https://github.com/Scoheart/model-providers/tree/main/dist/mcps), run `npm run catalog:sync:mcps`. Existing Arca Picks subscriptions use the same catalog when refreshed.
 
 Counts on this branch, after the expansion:
 

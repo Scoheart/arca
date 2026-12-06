@@ -3,13 +3,15 @@
 //! A source's servers are parsed from a cached copy on disk under
 //! `~/.arca/assets/mcps/sources/<kind>/<id>.<ext>`. This module owns the parse / fetch /
 //! store primitives; the Tauri commands in `commands.rs` orchestrate them.
-//! Legacy Arca Picks sources can supplement the bundled catalog.
+//! Official subscriptions refresh from the shared catalog. The bundled
+//! snapshot is also available as a local source.
 
 use crate::domain::mcp::McpCatalogCategory;
 use crate::domain::types::{McpConfig, RegistryEntry, RegistryOrigin, SourceDef};
 use crate::paths::{local_sources_dir, remote_sources_dir, settings_file};
 use crate::resources::mcp::adapter::get_adapter;
 use crate::safe_write::{acquire_settings_lock, remove_if_unchanged, write_private_if_unchanged};
+use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::{Error, ErrorKind};
@@ -115,6 +117,57 @@ pub fn fetch(url: &str) -> Result<String, String> {
         .body_mut()
         .read_to_string()
         .map_err(|e| format!("读取响应失败: {e}"))
+}
+
+/// Fetch an official subscription with its checksum before it can replace a
+/// cached source. Other subscriptions keep their existing fetch behavior.
+fn fetch_subscription(url: &str) -> Result<String, String> {
+    let Some(url) = shared_curated_url(url) else {
+        return fetch(url);
+    };
+    let agent = crate::network::build_ureq_agent(
+        ureq::Agent::config_builder()
+            .timeout_global(Some(Duration::from_secs(20)))
+            .max_redirects(0),
+    )?;
+    fetch_shared_curated(url, |url| {
+        let mut response = agent.get(url).call().map_err(|error| format!("抓取失败: {error}"))?;
+        if !response.status().is_success() {
+            return Err(format!("抓取失败: HTTP {}", response.status()));
+        }
+        response.body_mut().read_to_vec().map_err(|error| format!("读取响应失败: {error}"))
+    })
+}
+
+fn fetch_shared_curated(
+    url: &str,
+    download: impl Fn(&str) -> Result<Vec<u8>, String>,
+) -> Result<String, String> {
+    let body = download(url)?;
+    let checksum = download(&format!("{url}.sha256"))?;
+    let expected = std::str::from_utf8(&checksum).map_err(|error| error.to_string())?.trim();
+    if hex::encode(Sha256::digest(&body)) != expected {
+        return Err("Shared MCP catalog checksum mismatch".into());
+    }
+    let entries: Vec<RegistryEntry> = serde_json::from_slice(&body)
+        .map_err(|error| format!("Invalid shared MCP catalog: {error}"))?;
+    let mut keys = BTreeSet::new();
+    if entries.is_empty() || entries.iter().any(|entry| {
+        entry.name.trim().is_empty()
+            || entry.origin.is_some()
+            || match (&entry.config.stdio, &entry.config.http) {
+                (Some(stdio), None) => stdio.command.trim().is_empty(),
+                (None, Some(http)) => !url::Url::parse(&http.url).is_ok_and(|url| {
+                    url.scheme() == "https" && url.has_host()
+                        && url.username().is_empty() && url.password().is_none()
+                }),
+                _ => true,
+            }
+            || !keys.insert(entry.key())
+    }) {
+        return Err("Invalid entries in shared MCP catalog".into());
+    }
+    String::from_utf8(body).map_err(|error| error.to_string())
 }
 
 /// Guess the format from a URL/path hint, else sniff the content (valid JSON ⇒
@@ -332,20 +385,35 @@ fn is_curated_source(def: &SourceDef) -> bool {
         )
 }
 
+const SHARED_CURATED_URL: &str =
+    "https://raw.githubusercontent.com/Scoheart/model-providers/main/dist/mcps/registry.json";
+
+/// Keep existing source IDs and URLs intact while sending legacy Arca
+/// subscriptions to the new publisher. Pinned shared URLs stay pinned.
+fn shared_curated_url(url: &str) -> Option<&str> {
+    if matches!(url,
+        "https://raw.githubusercontent.com/Scoheart/arca/main/packages/data/registry.json"
+        | "https://raw.githubusercontent.com/Scoheart/arca/main/data/registry.json"
+        | "https://raw.githubusercontent.com/Scoheart/mux/main/data/registry.json"
+    ) {
+        return Some(SHARED_CURATED_URL);
+    }
+    let reference = url
+        .strip_prefix("https://raw.githubusercontent.com/Scoheart/model-providers/")?
+        .strip_suffix("/dist/mcps/registry.json")?;
+    (reference == "main" || (reference.len() == 40 && reference.bytes().all(|byte| {
+        byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)
+    }))).then_some(url)
+}
+
 /// Resolve ownership from the source registration, not from editable names or
 /// provenance fields supplied in a catalog payload.
 pub(super) fn catalog_category(def: &SourceDef) -> McpCatalogCategory {
     if matches!(def.id.as_str(), MANUAL_ID | DISCOVERED_ID) {
         return McpCatalogCategory::Custom;
     }
-    let is_arca_subscription = def.kind == "remote" && matches!(
-        def.url.as_deref(),
-        Some(
-            "https://raw.githubusercontent.com/Scoheart/arca/main/packages/data/registry.json"
-            | "https://raw.githubusercontent.com/Scoheart/arca/main/data/registry.json"
-            | "https://raw.githubusercontent.com/Scoheart/mux/main/data/registry.json"
-        )
-    );
+    let is_arca_subscription = def.kind == "remote"
+        && def.url.as_deref().and_then(shared_curated_url).is_some();
     if is_curated_source(def) || is_arca_subscription {
         McpCatalogCategory::Builtin
     } else {
@@ -571,7 +639,7 @@ pub(crate) fn probe_subscription(url: String, name: Option<String>) -> Result<Pr
     if url.is_empty() {
         return Err("URL 不能为空".into());
     }
-    let body = fetch(&url)?;
+    let body = fetch_subscription(&url)?;
     let format = detect_format(&url, &body).to_string();
     validate_parseable(&body, &format)?;
     let display = name
@@ -705,7 +773,7 @@ pub(crate) fn probe_refresh(prepared: PreparedSourceRefresh) -> ProbedSourceRefr
     let fetched: Result<String, String> = match original.kind.as_str() {
         "remote" => {
             match original.url.as_deref() {
-                Some(url) => fetch(url),
+                Some(url) => fetch_subscription(url),
                 None => Err("该来源缺少 URL".into()),
             }
         }
@@ -1109,8 +1177,47 @@ args = ["-y", "github-mcp"]
         let view = to_view(def.clone(), 0);
         assert_eq!(view.name, CURATED_SOURCE_NAME);
         assert_eq!(view.category, McpCatalogCategory::Builtin);
+        for reference in ["main", "0123456789abcdef0123456789abcdef01234567"] {
+            def.url = Some(format!(
+                "https://raw.githubusercontent.com/Scoheart/model-providers/{reference}/dist/mcps/registry.json"
+            ));
+            assert_eq!(to_view(def.clone(), 0).category, McpCatalogCategory::Builtin);
+        }
         def.url = Some("https://example.test/registry.json".into());
         assert_eq!(to_view(def, 0).category, McpCatalogCategory::Custom);
+    }
+
+    #[test]
+    fn curated_subscription_routes_legacy_and_pinned_urls() {
+        for legacy in [
+            "https://raw.githubusercontent.com/Scoheart/arca/main/packages/data/registry.json",
+            "https://raw.githubusercontent.com/Scoheart/arca/main/data/registry.json",
+            "https://raw.githubusercontent.com/Scoheart/mux/main/data/registry.json",
+        ] {
+            assert_eq!(shared_curated_url(legacy), Some(SHARED_CURATED_URL));
+        }
+        let pinned = "https://raw.githubusercontent.com/Scoheart/model-providers/0123456789abcdef0123456789abcdef01234567/dist/mcps/registry.json";
+        assert_eq!(shared_curated_url(pinned), Some(pinned));
+        assert_eq!(shared_curated_url(&format!("{pinned}?token=test")), None);
+    }
+
+    #[test]
+    fn curated_subscription_requires_the_checksum_and_a_rich_registry() {
+        let registry = br#"[{"name":"fixture","description":"","tags":[],"config":{"http":{"url":"https://example.test/mcp"}}}]"#;
+        let download = |body: &[u8], expected: &[u8]| {
+            fetch_shared_curated(SHARED_CURATED_URL, |url| {
+                if url == SHARED_CURATED_URL {
+                    Ok(body.to_vec())
+                } else {
+                    assert_eq!(url, format!("{SHARED_CURATED_URL}.sha256"));
+                    Ok(format!("{}\n", hex::encode(Sha256::digest(expected))).into_bytes())
+                }
+            })
+        };
+        assert_eq!(download(registry, registry).unwrap().as_bytes(), registry);
+        assert!(download(b"[]", registry).unwrap_err().contains("checksum mismatch"));
+        let invalid = br#"{"mcpServers":{}}"#;
+        assert!(download(invalid, invalid).unwrap_err().contains("Invalid shared MCP catalog"));
     }
 
     #[test]

@@ -6,8 +6,8 @@
 
 - 跨 Agent 行为使用共享 Core 机制；原生配置路径、字段和运行时能力通过声明或适配器接入。用户代理地址和端口来自运行上下文，验证覆盖多个客户端及可变参数，具体故障实例只作为复现场景。
 - Rust `packages/core/` 是 Agent 发现、codec、MCP/Model/Skills 中央资产、消费关系与写入行为的唯一权威；CLI、TUI、Tauri command 和 React 只做薄适配。
-- `packages/data/` 是 Agent 与精选资源的 source of truth。新增可写 Agent 时同步 codec、发现、fixture、round-trip、图标 alias 与完整性检查。
-- 产品入口在 `apps/`。公共供应商与模型以 `Scoheart/model-providers` 为权威。Desktop、CLI、Web 与 iOS 共用它的校验和快照所生成的 `packages/data/provider-templates.json` 和 `provider-models.json`。Arca 的本地连接和协议行为维护在 `provider-runtime.json`，修改后用 `npm run catalog:sync` 生成。共享 Provider 图标放在 `packages/provider-icons/`。
+- `packages/data/` 是 Agent 声明与 Arca 本地策略的 source of truth。新增可写 Agent 时同步 codec、发现、fixture、round-trip、图标 alias 与完整性检查。
+- 产品入口在 `apps/`。公共供应商与模型以 `Scoheart/model-providers` 为权威。Desktop、CLI、Web 与 iOS 共用它的校验和快照所生成的 `packages/data/provider-templates.json` 和 `provider-models.json`。Arca 的本地连接和协议行为维护在 `provider-runtime.json`，修改后用 `npm run catalog:sync` 生成。共享 Provider 图标由同一命令同步到 `packages/provider-icons/`。Arca 精选 MCP 同样由 `Scoheart/model-providers` 发布，使用 `npm run catalog:sync:mcps` 生成 `packages/data/registry.json` 离线快照。
 - 当前只管理全局 Agent 配置和用户级 Skills；不得重新暴露项目级写入或在多个前端复制 core 编排。
 - 顶层 `MCPs`、`Models`、`Skills` 是中央资产生命周期入口；Agent 页面只能选择和解除消费关系，不能创建、导入、编辑或安装资产。外部扫描结果保持只读，只有显式导入才进入中央资产库；唯一例外是 `native-registry` Model Agent 的专用 reviewed `clear_agent_models`，它可删除当前 Agent observer 已列出的全部原生 Model（含 external），但不得删除中央资产、Provider 或凭据，单个 external 卡片仍不可直接写入。
 - 用户明确授权的 `Instructions` 是 Agent 原生全局文件查看/编辑能力，不属于中央资产。只保存用户对原文件的修改；完整检查确认没有原生入口后才允许用户主动新建一个文件。不得增加删除、迁移、分配、托管标记、中央正文副本、自动补文件或规则集合 CRUD。

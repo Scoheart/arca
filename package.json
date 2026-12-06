@@ -10,6 +10,7 @@
     "build:playground": "npm --prefix apps/playground run build",
     "build:web": "npm --prefix apps/web run build",
     "build:website": "npm --prefix apps/website run build",
-    "catalog:sync": "node scripts/sync-provider-catalog.mjs"
+    "catalog:sync": "node scripts/sync-provider-catalog.mjs",
+    "catalog:sync:mcps": "node scripts/sync-mcp-catalog.mjs"
   }
 }

@@ -1,21 +1,13 @@
-import { createHash } from "node:crypto";
-import { readFileSync, renameSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { parseArgs } from "node:util";
+import { readFileSync } from "node:fs";
+import { catalogOptions, publishSnapshot, readSnapshot } from "./catalog-artifacts.mjs";
+import { syncProviderIcons } from "./sync-provider-icons.mjs";
 
-const { values: options } = parseArgs({
-  options: { check: { type: "boolean" }, source: { type: "string" }, ref: { type: "string" } },
-});
-if (options.source && options.ref) throw new Error("Use either --source or --ref.");
-if (options.ref && !/^[0-9a-f]{40}$/.test(options.ref)) throw new Error("--ref requires a full Git commit SHA.");
-
+const options = catalogOptions();
 const data = new URL("../packages/data/", import.meta.url);
 const readJson = (name) => JSON.parse(readFileSync(new URL(name, data), "utf8"));
 const definitions = readJson("model-protocols.json");
 const runtime = readJson("provider-runtime.json");
 const paths = new Map(definitions.map(({ id, endpoint_path }) => [id, endpoint_path]));
-const sourceRef = options.ref ?? "main";
-const url = `https://raw.githubusercontent.com/Scoheart/model-providers/${sourceRef}/data/model-providers.json`;
 
 const protocols = {
   "openai-compatible": "openai-completions",
@@ -25,17 +17,8 @@ const protocols = {
   "gemini-interactions": "gemini-interactions",
   "bedrock-converse": "aws-bedrock-converse",
 };
-async function fetchFile(url) {
-  const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(30_000) });
-  if (!response.ok) throw new Error(`Catalog download returned HTTP ${response.status}`);
-  return Buffer.from(await response.arrayBuffer());
-}
 
-const [bytes, checksum] = options.source
-  ? [readFileSync(resolve(options.source)), readFileSync(resolve(options.source) + ".sha256")]
-  : await Promise.all([fetchFile(url), fetchFile(url + ".sha256")]);
-const sha256 = createHash("sha256").update(bytes).digest("hex");
-if (checksum.toString("utf8").trim() !== sha256) throw new Error("Shared provider catalog checksum mismatch.");
+const { bytes, sha256 } = await readSnapshot(options, "models/model-providers.json");
 
 const catalog = JSON.parse(bytes);
 if (!catalog || typeof catalog !== "object" || Array.isArray(catalog) || !Object.keys(catalog).length) {
@@ -173,14 +156,8 @@ const output = new Map([
     .map(([id, provider]) => `  ${JSON.stringify(id)}: ${JSON.stringify(provider)}`).join(",\n") + "\n}\n"],
 ]);
 
+await syncProviderIcons(options, catalog, entries);
 for (const [name, contents] of output) {
-  const target = new URL(name, data);
-  if (options.check) {
-    if (readFileSync(target, "utf8") !== contents) throw new Error(`${name} needs npm run catalog:sync.`);
-  } else {
-    const temporary = new URL(`.${name}.${process.pid}.tmp`, data);
-    writeFileSync(temporary, contents, { flag: "wx" });
-    renameSync(temporary, target);
-  }
+  publishSnapshot(new URL(name, data), contents, options.check);
 }
 console.log(`${options.check ? "Verified" : "Synced"} ${entries.length} Arca providers from shared snapshot ${sha256}.`);
