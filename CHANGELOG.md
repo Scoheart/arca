@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.8.2](https://github.com/Scoheart/arca/compare/v4.8.1...v4.8.2) (2026-12-07)
+
+### Changes
+
+* fix(mcp): read the shared MCP Registry catalog ([da8cf5a](https://github.com/Scoheart/arca/commit/da8cf5ab9c53c64585531907daeb876e9cfa1549))
+
 ## [4.8.1](https://github.com/Scoheart/arca/compare/v4.8.0...v4.8.1) (2026-12-06)
 
 ### Changes
