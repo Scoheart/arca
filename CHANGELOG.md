@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.8.3](https://github.com/Scoheart/arca/compare/v4.8.2...v4.8.3) (2026-12-07)
+
+### Changes
+
+* fix(catalog): use the ai-registry repository ([abf6ebf](https://github.com/Scoheart/arca/commit/abf6ebfd6c100c5cef0a069ccbda2a41fbf20449))
+
 ## [4.8.2](https://github.com/Scoheart/arca/compare/v4.8.1...v4.8.2) (2026-12-07)
 
 ### Changes
