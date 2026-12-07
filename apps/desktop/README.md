@@ -21,7 +21,7 @@ npm run tauri dev   # Opens the Arca window (requires a display)
 
 ## Data
 
-- Server/agent definitions: repo root `data/registry.json` / `data/agents.json` (shared with CLI)
+- Server and agent definitions in `packages/data/servers.json` and `packages/data/agents.json` (shared with CLI)
 - Overrides: `~/.arca/overrides.json`
 
 ## Manual Smoke Test (requires display — cannot run in headless CI)

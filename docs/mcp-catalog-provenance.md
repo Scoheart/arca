@@ -1,6 +1,6 @@
 # Curated MCP catalog provenance (2026-11-24)
 
-`packages/data/registry.json` bundles the Arca Picks MCP templates for offline use. To refresh it from the [shared MCP catalog](https://github.com/Scoheart/model-providers/tree/main/dist/mcps), run `npm run catalog:sync:mcps`. Existing Arca Picks subscriptions use the same catalog when refreshed.
+`packages/data/servers.json` is a byte-for-byte offline copy of the shared MCP Registry response. Run `npm run catalog:sync:mcps` to download it and verify its SHA-256. Arca Picks subscriptions read the same response directly and verify the checksum before updating their cache. [Shared MCP catalog](https://github.com/Scoheart/model-providers/tree/main/dist/mcps)
 
 Counts on this branch, after the expansion:
 
@@ -283,7 +283,7 @@ The last 50 names, checked against the fetched vendor pages, are `google-analyti
 
 ## Validation
 
-A Python check of `packages/data/registry.json` confirmed 237 entries, 235 names, one transport each, HTTPS for remote URLs, and empty or `${...}` values for env and header fields whose names contain key, token, secret, or password.
+A Python check of the earlier Arca Picks snapshot confirmed 237 entries, 235 names, one transport each, HTTPS for remote URLs, and empty or `${...}` values for env and header fields whose names contain key, token, secret, or password.
 
 `cargo test -p arca-core --lib resources::mcp::registry` passed on Linux with Rust 1.100: 9 tests, including the curated collection checks. `cargo test -p arca-cli` did not compile. `credential_service` is gated with `#[cfg(any(target_os = "macos", test))]`, and the Linux library build fails on that pre-existing model module. That failure is outside this MCP catalog change. Desktop tests were not run because `desktop/node_modules` is not installed in this environment.
 

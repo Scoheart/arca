@@ -12,6 +12,7 @@ pub mod ops;
 pub mod r#override;
 pub mod registry;
 pub mod scanner;
+mod shared_catalog;
 pub mod sources;
 pub mod toml_adapter;
 pub mod toml_list_adapter;

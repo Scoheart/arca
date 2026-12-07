@@ -12,9 +12,9 @@ use std::path::Path;
 use std::sync::OnceLock;
 
 /// Arca's bundled MCP collection, available directly from the executable.
-const BUILTIN_JSON: &str = include_str!(concat!(
+pub(super) const BUILTIN_JSON: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../data/registry.json"
+    "/../data/servers.json"
 ));
 
 fn mutation_lock() -> std::io::Result<SettingsLock> {
@@ -24,7 +24,7 @@ fn mutation_lock() -> std::io::Result<SettingsLock> {
 pub fn builtin_registry() -> Vec<RegistryEntry> {
     static ENTRIES: OnceLock<Vec<RegistryEntry>> = OnceLock::new();
     ENTRIES
-        .get_or_init(|| serde_json::from_str(BUILTIN_JSON).expect("registry.json must be valid"))
+        .get_or_init(|| super::shared_catalog::parse(BUILTIN_JSON.as_bytes()).expect("servers.json must be valid"))
         .clone()
 }
 
