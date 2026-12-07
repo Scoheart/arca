@@ -12,6 +12,7 @@ use crate::paths::{local_sources_dir, remote_sources_dir, settings_file};
 use crate::resources::mcp::adapter::get_adapter;
 use crate::safe_write::{acquire_settings_lock, remove_if_unchanged, write_private_if_unchanged};
 use sha2::{Digest, Sha256};
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::{Error, ErrorKind};
@@ -134,7 +135,7 @@ fn fetch_subscription(url: &str) -> Result<String, String> {
             .timeout_global(Some(Duration::from_secs(20)))
             .max_redirects(0),
     )?;
-    fetch_shared_curated(url, |url| {
+    fetch_shared_curated(&url, |url| {
         let mut response = agent.get(url).call().map_err(|error| format!("抓取失败: {error}"))?;
         if !response.status().is_success() {
             return Err(format!("抓取失败: HTTP {}", response.status()));
@@ -402,31 +403,37 @@ fn is_curated_source(def: &SourceDef) -> bool {
         )
 }
 
+const SHARED_REGISTRY_ROOT: &str = "https://raw.githubusercontent.com/Scoheart/ai-registry/";
+const LEGACY_REGISTRY_ROOT: &str = "https://raw.githubusercontent.com/Scoheart/model-providers/";
 const SHARED_CURATED_URL: &str =
-    "https://raw.githubusercontent.com/Scoheart/model-providers/main/dist/mcps/servers.json";
+    "https://raw.githubusercontent.com/Scoheart/ai-registry/main/dist/mcps/servers.json";
 
 /// Migrate moving official URLs to the current feed. A commit-pinned URL
 /// continues to read the format that was published at that commit.
-fn shared_curated_url(url: &str) -> Option<&str> {
+fn shared_curated_url(url: &str) -> Option<Cow<'_, str>> {
     if matches!(url,
         "https://raw.githubusercontent.com/Scoheart/arca/main/packages/data/registry.json"
         | "https://raw.githubusercontent.com/Scoheart/arca/main/data/registry.json"
         | "https://raw.githubusercontent.com/Scoheart/mux/main/data/registry.json"
-        | "https://raw.githubusercontent.com/Scoheart/model-providers/main/dist/mcps/registry.json"
     ) {
-        return Some(SHARED_CURATED_URL);
+        return Some(Cow::Borrowed(SHARED_CURATED_URL));
     }
-    let (reference, path) = url
-        .strip_prefix("https://raw.githubusercontent.com/Scoheart/model-providers/")?
-        .split_once('/')?;
+    let relative = url.strip_prefix(SHARED_REGISTRY_ROOT);
+    let (reference, path) = relative.or_else(|| url.strip_prefix(LEGACY_REGISTRY_ROOT))?.split_once('/')?;
+    if reference == "main" && matches!(path, "dist/mcps/servers.json" | "dist/mcps/registry.json") {
+        return Some(Cow::Borrowed(SHARED_CURATED_URL));
+    }
     let pinned = reference.len() == 40 && reference.bytes().all(|byte| {
         byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)
     });
-    match path {
-        "dist/mcps/servers.json" if reference == "main" || pinned => Some(url),
-        "dist/mcps/registry.json" if pinned => Some(url),
-        _ => None,
+    if !pinned || !matches!(path, "dist/mcps/servers.json" | "dist/mcps/registry.json") {
+        return None;
     }
+    Some(if relative.is_some() {
+        Cow::Borrowed(url)
+    } else {
+        Cow::Owned(format!("{SHARED_REGISTRY_ROOT}{reference}/{path}"))
+    })
 }
 
 /// Resolve ownership from the source registration, not from editable names or
@@ -477,7 +484,7 @@ pub(crate) fn to_view(def: SourceDef, count: u32) -> SourceView {
         kind: def.kind,
         category,
         name,
-        url: def.url.as_deref().map(normalize_source_url).map(str::to_owned),
+        url: def.url.as_deref().map(normalize_source_url).map(Cow::into_owned),
         path: def.path,
         format: def.format,
         enabled: def.enabled,
@@ -489,8 +496,8 @@ pub(crate) fn to_view(def: SourceDef, count: u32) -> SourceView {
     }
 }
 
-fn normalize_source_url(url: &str) -> &str {
-    shared_curated_url(url).unwrap_or(url)
+fn normalize_source_url(url: &str) -> Cow<'_, str> {
+    shared_curated_url(url).unwrap_or(Cow::Borrowed(url))
 }
 
 fn io_invalid(message: impl Into<String>) -> Error {
@@ -658,7 +665,7 @@ pub(crate) fn commit_subscription(prepared: PreparedSubscription) -> Result<Sour
 }
 
 pub(crate) fn probe_subscription(url: String, name: Option<String>) -> Result<PreparedSubscription, String> {
-    let url = normalize_source_url(url.trim()).to_string();
+    let url = normalize_source_url(url.trim()).into_owned();
     if url.is_empty() {
         return Err("URL 不能为空".into());
     }
@@ -865,7 +872,7 @@ pub(crate) fn reconcile_refresh(probed: ProbedSourceRefresh) -> Result<SourceVie
     let candidate_entries = parse_candidate_content(&original, &cached_body)?;
     let count = candidate_entries.len() as u32;
     let mut updated = original.clone();
-    updated.url = updated.url.as_deref().map(normalize_source_url).map(str::to_owned);
+    updated.url = updated.url.as_deref().map(normalize_source_url).map(Cow::into_owned);
     updated.synced_at = Some(now_iso());
     updated.server_count = Some(count);
     updated.error = (count == 0).then(|| "未在该文件中发现 MCP server".into());
@@ -1218,14 +1225,18 @@ args = ["-y", "github-mcp"]
             "https://raw.githubusercontent.com/Scoheart/arca/main/data/registry.json",
             "https://raw.githubusercontent.com/Scoheart/mux/main/data/registry.json",
             "https://raw.githubusercontent.com/Scoheart/model-providers/main/dist/mcps/registry.json",
+            "https://raw.githubusercontent.com/Scoheart/model-providers/main/dist/mcps/servers.json",
         ] {
-            assert_eq!(shared_curated_url(legacy), Some(SHARED_CURATED_URL));
+            assert_eq!(shared_curated_url(legacy).as_deref(), Some(SHARED_CURATED_URL));
         }
-        assert_eq!(shared_curated_url(SHARED_CURATED_URL), Some(SHARED_CURATED_URL));
+        assert_eq!(shared_curated_url(SHARED_CURATED_URL).as_deref(), Some(SHARED_CURATED_URL));
         for file in ["registry.json", "servers.json"] {
-            let pinned = format!("https://raw.githubusercontent.com/Scoheart/model-providers/0123456789abcdef0123456789abcdef01234567/dist/mcps/{file}");
-            assert_eq!(shared_curated_url(&pinned), Some(pinned.as_str()));
-            assert_eq!(shared_curated_url(&format!("{pinned}?token=test")), None);
+            let path = format!("0123456789abcdef0123456789abcdef01234567/dist/mcps/{file}");
+            let pinned = format!("{SHARED_REGISTRY_ROOT}{path}");
+            let old_pin = format!("{LEGACY_REGISTRY_ROOT}{path}");
+            assert_eq!(shared_curated_url(&pinned).as_deref(), Some(pinned.as_str()));
+            assert_eq!(shared_curated_url(&old_pin).as_deref(), Some(pinned.as_str()));
+            assert_eq!(shared_curated_url(&format!("{old_pin}?token=test")), None);
         }
     }
 

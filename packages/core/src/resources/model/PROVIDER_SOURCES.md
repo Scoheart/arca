@@ -2,7 +2,7 @@
 
 ## Provider coverage review — 2026-11-28
 
-The [shared provider catalog](https://github.com/Scoheart/model-providers) now includes the
+The [shared provider catalog](https://github.com/Scoheart/ai-registry) now includes the
 93 additional hosted text services, each vendor's documentation, and the
 reviewed request defaults. The catalog lists a Models API only when its
 contract has evidence. Tinker uses the Anthropic-compatible API and Tinker key.

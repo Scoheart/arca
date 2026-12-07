@@ -32,6 +32,6 @@ npm run dev:web
 npm run build:web
 ~~~
 
-Run `npm run catalog:sync` from the repository root to update the bundled catalog from [Scoheart/model-providers](https://github.com/Scoheart/model-providers). Web uses the shared Provider templates and can show bundled model IDs when the live list is unavailable.
+Run `npm run catalog:sync` from the repository root to update the bundled catalog from [Scoheart/ai-registry](https://github.com/Scoheart/ai-registry). Web uses the shared Provider templates and can show bundled model IDs when the live list is unavailable.
 
 On Vercel, set the project's Root Directory to `apps/web` and keep access to source files outside the app directory enabled. [Vercel Root Directory settings](https://vercel.com/docs/builds/configure-a-build#root-directory)

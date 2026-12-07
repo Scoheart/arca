@@ -1,6 +1,6 @@
 # Curated MCP catalog provenance (2026-11-24)
 
-`packages/data/servers.json` is a byte-for-byte offline copy of the shared MCP Registry response. Run `npm run catalog:sync:mcps` to download it and verify its SHA-256. Arca Picks subscriptions read the same response directly and verify the checksum before updating their cache. [Shared MCP catalog](https://github.com/Scoheart/model-providers/tree/main/dist/mcps)
+`packages/data/servers.json` is a byte-for-byte offline copy of the shared MCP Registry response. Run `npm run catalog:sync:mcps` to download it and verify its SHA-256. Arca Picks subscriptions read the same response directly and verify the checksum before updating their cache. [Shared MCP catalog](https://github.com/Scoheart/ai-registry/tree/main/dist/mcps)
 
 Counts on this branch, after the expansion:
 

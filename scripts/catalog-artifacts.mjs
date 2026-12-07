@@ -13,7 +13,7 @@ export function catalogOptions() {
 }
 
 export function catalogUrl(ref, path) {
-  return `https://raw.githubusercontent.com/Scoheart/model-providers/${ref ?? "main"}/dist/${path}`;
+  return `https://raw.githubusercontent.com/Scoheart/ai-registry/${ref ?? "main"}/dist/${path}`;
 }
 
 export async function download(url) {

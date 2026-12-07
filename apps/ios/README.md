@@ -43,7 +43,7 @@ Swipe right or touch and hold a provider template or saved connection to pin or 
 
 ## Refresh provider templates
 
-Run the sync from the repository root to bundle the checksum-verified [shared public catalog](https://github.com/Scoheart/model-providers). The app uses its own live-list adapters for supported providers and can browse bundled model IDs offline.
+Run the sync from the repository root to bundle the checksum-verified [shared public catalog](https://github.com/Scoheart/ai-registry). The app uses its own live-list adapters for supported providers and can browse bundled model IDs offline.
 
 ```sh
 npm run catalog:sync
