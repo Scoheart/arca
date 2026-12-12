@@ -31,6 +31,6 @@ pub async fn get_terminal_settings() -> Result<arca_core::application::terminals
 }
 
 #[tauri::command]
-pub async fn set_terminal_preference(terminal_id: String) -> Result<arca_core::application::terminals::TerminalSettings, String> {
-    tauri::async_runtime::spawn_blocking(move || arca_core::application::terminals::configure(&terminal_id)).await.map_err(|e| e.to_string())?
+pub async fn set_terminal_preference(terminal_id: Option<String>, open_mode: Option<arca_core::application::terminals::TerminalOpenMode>) -> Result<arca_core::application::terminals::TerminalSettings, String> {
+    tauri::async_runtime::spawn_blocking(move || arca_core::application::terminals::configure(terminal_id.as_deref(), open_mode)).await.map_err(|e| e.to_string())?
 }

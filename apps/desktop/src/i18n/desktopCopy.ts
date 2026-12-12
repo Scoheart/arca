@@ -805,6 +805,9 @@ export const desktopZhCN = {
   "terminalSelect": {
     "cLILaunchesWillUse": "CLI 将使用 {{value0}} 启动",
     "defaultTerminal": "默认终端",
+    "openIn": "终端打开方式",
+    "tab": "新标签页",
+    "window": "新窗口",
     "notInstalled": "· 未安装",
     "loading": "读取中…",
     "retry": "重试"
@@ -1678,6 +1681,9 @@ export const desktopEnUS = {
   "terminalSelect": {
     "cLILaunchesWillUse": "CLI launches will use {{value0}}",
     "defaultTerminal": "Default terminal",
+    "openIn": "Open terminal in",
+    "tab": "New tab",
+    "window": "New window",
     "notInstalled": "· Not installed",
     "loading": "Loading…",
     "retry": "Retry"

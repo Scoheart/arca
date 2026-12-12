@@ -103,6 +103,31 @@ pub struct ModelAgentRuntimeState {
     pub extra: BTreeMap<String, Value>,
 }
 
+#[derive(Debug, Copy, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum TerminalOpenMode {
+    #[default]
+    Tab,
+    Window,
+}
+
+impl TerminalOpenMode {
+    pub fn as_str(self) -> &'static str {
+        match self { Self::Tab => "tab", Self::Window => "window" }
+    }
+}
+
+impl std::str::FromStr for TerminalOpenMode {
+    type Err = &'static str;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        match value {
+            "tab" => Ok(Self::Tab),
+            "window" => Ok(Self::Window),
+            _ => Err("expected tab or window"),
+        }
+    }
+}
+
 /// The whole `~/.arca/settings.json` document.
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct Settings {
@@ -122,6 +147,8 @@ pub struct Settings {
     /// Global terminal used when launching CLI Agents.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cli_terminal: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cli_terminal_open_mode: Option<TerminalOpenMode>,
     /// User/custom/override registry entries (manual + discovered + overrides),
     /// layered over the entries contributed by `sources` on read.
     #[serde(default, skip_serializing_if = "Option::is_none")]

@@ -9,7 +9,12 @@ pub enum SettingsCommand {
     /// Read preferences shared with Desktop.
     Show,
     /// Without an ID, list detected terminals. Otherwise set the CLI launch terminal.
-    Terminal { id: Option<String> },
+    Terminal {
+        id: Option<String>,
+        /// Open each CLI Agent in a new tab (default) or a new window.
+        #[arg(long, value_name = "tab|window")]
+        open_in: Option<terminals::TerminalOpenMode>,
+    },
     /// Read or change Desktop's locale: system, zh-CN or en-US.
     Locale { #[arg(value_parser = ["system", "zh-CN", "en-US"])] value: Option<String> },
     /// Read pinned Agents, replace the list with IDs, or clear with --clear.
@@ -26,18 +31,19 @@ pub fn dispatch(cli: &Cli, command: &SettingsCommand) -> Result<CommandOutput, C
                 "pinned_agents": ui::get_pinned_agents().map_err(CliError::from_legacy)?,
             }))
         }
-        SettingsCommand::Terminal { id: None } => {
+        SettingsCommand::Terminal { id: None, open_in: None } => {
             cli.reject_mutation_options()?;
             query_output("settings.terminal", json!(terminals::settings().map_err(CliError::from_legacy)?))
         }
-        SettingsCommand::Terminal { id: Some(id) } => {
+        SettingsCommand::Terminal { id, open_in } => {
             let current = terminals::settings().map_err(CliError::from_legacy)?;
-            if !current.options.iter().any(|option| option.id == *id && option.installed) {
+            if id.as_ref().is_some_and(|id| !current.options.iter().any(|option| option.id == *id && option.installed)) {
                 return Err(CliError::new("terminal_unavailable", "choose an installed terminal listed by arca settings terminal"));
             }
-            execute_direct_mutation("settings.terminal", cli.mutation_options(), json!({"terminal": id}),
-                &format!("Use {id} for Agent CLI launches."), current.selected == *id,
-                || terminals::configure(id).map(|_| ()).map_err(CliError::from_legacy))
+            execute_direct_mutation("settings.terminal", cli.mutation_options(), json!({"terminal": id, "open_in": open_in}),
+                &format!("Launch CLI Agents in a new {} using {}.", open_in.unwrap_or(current.open_mode).as_str(), id.as_ref().unwrap_or(&current.selected)),
+                id.as_ref().is_none_or(|id| *id == current.selected) && open_in.is_none_or(|mode| mode == current.open_mode),
+                || terminals::configure(id.as_deref(), *open_in).map(|_| ()).map_err(CliError::from_legacy))
         }
         SettingsCommand::Locale { value: None } => {
             cli.reject_mutation_options()?;

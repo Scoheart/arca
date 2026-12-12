@@ -63,9 +63,9 @@ The top bar has one Settings entry. Its dialog groups file editor and default CL
 
 `settings.json` stores the global `cli_terminal` ID independently of each Agent’s launch target and working directory. The Core lists installed adapters, rejects unavailable choices, and resolves the preference on every CLI launch; missing applications do not silently fall back. Default remains macOS Terminal. App and web Agents are unaffected.
 
-Terminal and iTerm2 use a fresh AppleScript session. Ghostty uses its native surface-configuration AppleScript API (1.3+); Warp opens a private, uniquely named executable `.command` handoff which removes itself before running the Agent. Commands retain shell-quoted arguments and working directories. Discovery and preference changes never execute Agent commands.
+Desktop and CLI share the `cli_terminal_open_mode` preference. Each launch opens a new tab by default, creating a window if needed. Select **New window** in Settings or run `arca settings terminal --open-in window --yes` for a separate window on each launch. Use `--open-in tab` to switch back. You can also set both preferences together, for example `arca settings terminal warp --open-in tab --yes`.
 
-Adapter references: [Ghostty AppleScript](https://ghostty.org/docs/features/applescript), [Warp executable scripts](https://docs.warp.dev/terminal/more-features/files-and-links).
+Terminal, iTerm2 and Ghostty use AppleScript to launch a fresh session. Older versions of Apple Terminal that lack the native new-tab command require macOS Accessibility permission to create a tab through System Events. Warp opens a temporary [Tab Config](https://docs.warp.dev/terminal/windows/tab-configs/). Commands retain shell-quoted arguments and working directories.
 
 ## Unified configuration and default directory
 

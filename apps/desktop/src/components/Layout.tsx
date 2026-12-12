@@ -12,7 +12,6 @@ import {
   RefreshIcon,
   SunIcon,
   SlidersIcon,
-  TerminalIcon,
   EditIcon,
 } from "./icons";
 import { applyTheme, getInitialTheme, type Theme } from "../lib/theme";
@@ -209,7 +208,7 @@ export function Layout({
           onClose={() => setSettingsOpen(false)}>
           <div className="arca-settings-section">
             <div className="arca-settings-row"><span className="arca-settings-label"><EditIcon className="w-4 h-4" />{t("fileEditor.label")}</span><FileEditorSelect showLabel /></div>
-            <div className="arca-settings-row"><span className="arca-settings-label"><TerminalIcon className="w-4 h-4" />默认终端</span><TerminalSelect /></div>
+            <TerminalSelect />
           </div>
           <div className="arca-settings-section">
             <div className="arca-settings-row"><span className="arca-settings-label"><SunIcon className="w-4 h-4" />外观</span>

@@ -1,5 +1,6 @@
 //! Global CLI terminal preference and macOS launch adapters.
 use crate::settings::{load_settings_strict, mutate_settings_checked};
+pub use crate::settings::TerminalOpenMode;
 use serde::Serialize;
 use std::{collections::BTreeMap, fs, path::{Path, PathBuf}, process::{Command, Stdio}};
 use super::launch_command::{cli_command_exact, quoted_word};
@@ -14,7 +15,7 @@ const TERMINALS: &[(&str, &str, &str)] = &[
 #[derive(Serialize)]
 pub struct TerminalOption { pub id: String, pub name: String, pub installed: bool }
 #[derive(Serialize)]
-pub struct TerminalSettings { pub selected: String, pub options: Vec<TerminalOption> }
+pub struct TerminalSettings { pub selected: String, pub open_mode: TerminalOpenMode, pub options: Vec<TerminalOption> }
 
 fn app_path(id: &str) -> Option<PathBuf> {
     let (_, _, name) = TERMINALS.iter().find(|(key, _, _)| *key == id)?;
@@ -26,18 +27,21 @@ fn app_path(id: &str) -> Option<PathBuf> {
 
 pub fn settings() -> Result<TerminalSettings, String> {
     super::gate::read(|| {
-        let selected = load_settings_strict().map_err(|e| e.to_string())?.cli_terminal.unwrap_or_else(|| "terminal".into());
-        Ok(TerminalSettings { selected, options: TERMINALS.iter().map(|(id, name, _)| TerminalOption {
+        let prefs = load_settings_strict().map_err(|e| e.to_string())?;
+        let selected = prefs.cli_terminal.unwrap_or_else(|| "terminal".into());
+        Ok(TerminalSettings { selected, open_mode: prefs.cli_terminal_open_mode.unwrap_or_default(), options: TERMINALS.iter().map(|(id, name, _)| TerminalOption {
             id: (*id).into(), name: (*name).into(), installed: cfg!(target_os = "macos") && app_path(id).is_some(),
         }).collect() })
     })
 }
 
-pub fn configure(id: &str) -> Result<TerminalSettings, String> {
+pub fn configure(id: Option<&str>, open_mode: Option<TerminalOpenMode>) -> Result<TerminalSettings, String> {
     if !cfg!(target_os = "macos") { return Err("当前平台暂不支持终端启动".into()); }
-    if app_path(id).is_none() { return Err("请选择已安装的终端".into()); }
+    if id.is_some_and(|id| app_path(id).is_none()) { return Err("请选择已安装的终端".into()); }
     super::gate::write_independent(|| mutate_settings_checked(|settings| {
-        settings.cli_terminal = Some(id.into()); Ok(())
+        if let Some(id) = id { settings.cli_terminal = Some(id.into()); }
+        if let Some(mode) = open_mode { settings.cli_terminal_open_mode = Some(mode); }
+        Ok(())
     }).map_err(|e| e.to_string()))?;
     settings()
 }
@@ -49,22 +53,22 @@ pub(super) fn dispatch(
     directory: &Path,
     path_prefix: Option<&Path>,
 ) -> Result<(), String> {
-    let selected = settings()?.selected;
+    let prefs = settings()?;
+    let selected = prefs.selected;
     let app = app_path(&selected).ok_or("默认终端不可用，请在设置中重新选择")?;
     if selected == "warp" {
-        return dispatch_warp(&app, program, args, env, directory, path_prefix);
+        return dispatch_warp(&app, prefs.open_mode, program, args, env, directory, path_prefix);
     }
     let line = cli_command_exact(program, args, env, directory, path_prefix);
     // Dynamic command text is passed only as argv, never AppleScript source.
-    // Each adapter creates a fresh window/session instead of typing into a busy shell.
     let script = match selected.as_str() {
-        "terminal" => "on run argv\ntell application id \"com.apple.Terminal\"\nactivate\ndo script (item 1 of argv)\nend tell\nend run",
-        "iterm" => "on run argv\ntell application id \"com.googlecode.iterm2\"\nactivate\nset w to (create window with default profile)\ntell current session of w to write text (item 1 of argv)\nend tell\nend run",
-        "ghostty" => "on run argv\ntell application id \"com.mitchellh.ghostty\"\nactivate\nset cfg to new surface configuration\nset initial input of cfg to (item 1 of argv) & linefeed\nnew window with configuration cfg\nend tell\nend run",
+        "terminal" => include_str!("terminals/terminal.applescript"),
+        "iterm" => include_str!("terminals/iterm.applescript"),
+        "ghostty" => include_str!("terminals/ghostty.applescript"),
         _ => return Err("不支持的默认终端，请重新选择".into()),
     };
     let mut command = Command::new("/usr/bin/osascript");
-    command.args(["-e", script, "--", &line]);
+    command.args(["-e", script, "--", &line, prefs.open_mode.as_str()]);
     super::agent_launch::dispatch_command(command)
 }
 
@@ -118,6 +122,7 @@ fn warp_can_show_env(name: &str, value: &str) -> bool {
 
 fn dispatch_warp(
     app: &Path,
+    open_mode: TerminalOpenMode,
     program: &str,
     args: &[String],
     env: &BTreeMap<String, String>,
@@ -188,7 +193,8 @@ fn dispatch_warp(
         std::thread::spawn(move || { let _ = cleanup.wait(); });
 
         let mut command = Command::new("/usr/bin/open");
-        command.arg("-a").arg(app).arg(format!("warp://tab_config/{name}?new_window=true"));
+        let query = match open_mode { TerminalOpenMode::Tab => "", TerminalOpenMode::Window => "?new_window=true" };
+        command.arg("-a").arg(app).arg(format!("warp://tab_config/{name}{query}"));
         super::agent_launch::dispatch_command(command)
     })();
     if result.is_err() { clear(); }
