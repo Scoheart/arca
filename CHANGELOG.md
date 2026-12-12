@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.9.0](https://github.com/Scoheart/arca/compare/v4.8.3...v4.9.0) (2026-12-12)
+
+### Changes
+
+* feat(launch): share terminal tab and window preferences ([c17e42d](https://github.com/Scoheart/arca/commit/c17e42db27aa51c720749afd338defe24e227011))
+
 ## [4.8.3](https://github.com/Scoheart/arca/compare/v4.8.2...v4.8.3) (2026-12-07)
 
 ### Changes
