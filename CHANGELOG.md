@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.9.1](https://github.com/Scoheart/arca/compare/v4.9.0...v4.9.1) (2026-12-12)
+
+### Changes
+
+* fix(launch): clean whitespace before pasted proxy ports ([5b9032b](https://github.com/Scoheart/arca/commit/5b9032b7e74f2d6631c94c0d01de3c6835d75f78))
+
 ## [4.9.0](https://github.com/Scoheart/arca/compare/v4.8.3...v4.9.0) (2026-12-12)
 
 ### Changes
