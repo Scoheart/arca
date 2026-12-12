@@ -1,5 +1,16 @@
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
+// Match the authority only: spaces in credentials, paths and other variables are data.
+const PROXY_PORT_GAP = /^([ \t]*(?:export[ \t]+)?(?:https?|all)_proxy[ \t]*=[ \t]*["']?(?:[a-z][a-z0-9+.-]*:\/\/)?(?:[^\s/@?#"']+@)?(?:\[[a-f0-9:.%\w-]+\]|[^\s:/@?#"'\[\]]+):)([^\S\r\n]+)(?=\d+(?:[/?#]|["']?[ \t]*\r?$))/gim;
+
+export function cleanProxyPortSpacing(input: HTMLTextAreaElement) {
+  // Work backwards so offsets stay valid when a whole block is pasted.
+  for (const match of Array.from(input.value.matchAll(PROXY_PORT_GAP)).reverse()) {
+    const start = match.index! + match[1].length;
+    input.setRangeText("", start, start + match[2].length, "preserve");
+  }
+}
+
 export function formatLaunchEnvironment(env: Record<string, string> | undefined): string {
   return Object.entries(env ?? {}).map(([name, value]) => `${name}=${value}`).join("\n");
 }

@@ -5,7 +5,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { splitLaunchArguments, type AgentLaunchInfo, type LaunchTarget } from "../lib/agentLaunch";
 export { splitLaunchArguments };
 import { formatError } from "../lib/format";
-import { formatLaunchEnvironment, parseLaunchEnvironment } from "../lib/launchEnvironment";
+import { cleanProxyPortSpacing, formatLaunchEnvironment, parseLaunchEnvironment } from "../lib/launchEnvironment";
 import { Switch } from "./ui";
 import { CheckIcon, EditIcon, FolderIcon } from "./icons";
 
@@ -52,9 +52,9 @@ export function agentLaunchDraftValid(draft: AgentLaunchDraft) {
   return Boolean(draft.kind === "app" ? draft.app.trim() : draft.command.trim());
 }
 
-function LaunchTextField({ label, hint, value, count, rows, placeholder, invalid = false, disabled, readOnly, onChange, children }: {
+function LaunchTextField({ label, hint, value, count, rows, placeholder, invalid = false, disabled, readOnly, onChange, cleanInput, children }: {
   label: string; hint: string; value: string; count: number; rows: number; placeholder?: string;
-  invalid?: boolean; disabled: boolean; readOnly: boolean; onChange(value: string): void; children: ReactNode;
+  cleanInput?(input: HTMLTextAreaElement): void; invalid?: boolean; disabled: boolean; readOnly: boolean; onChange(value: string): void; children: ReactNode;
 }) {
   const { t } = useTranslation();
   const id = useId();
@@ -77,7 +77,15 @@ function LaunchTextField({ label, hint, value, count, rows, placeholder, invalid
       <textarea className="arca-dialog-input arca-launch-arguments" rows={rows} spellCheck={false} autoFocus
         aria-labelledby={`${id}-label`} aria-describedby={`${id}-hint`} aria-invalid={invalid || undefined}
         autoCapitalize="off" autoCorrect="off" value={value} placeholder={placeholder}
-        onChange={event => onChange(event.target.value)} />
+        onChange={event => {
+          cleanInput?.(event.currentTarget);
+          onChange(event.currentTarget.value);
+        }}
+        onBlur={event => {
+          if (!cleanInput) return;
+          cleanInput(event.currentTarget);
+          if (event.currentTarget.value !== value) onChange(event.currentTarget.value);
+        }} />
       <span id={`${id}-hint`} className="arca-launch-hint">{hint}</span>
     </div> : <div className="arca-launch-value-preview" id={id}>{children}</div>}
   </section>;
@@ -132,7 +140,7 @@ export function AgentLaunchFields({ info, draft, disabled, readOnlyDefault = fal
         </ol> : <span className="arca-launch-value-empty">{t("agentConfiguration.noArguments")}</span>}
       </LaunchTextField>
       <LaunchTextField label={t("agentConfiguration.environment")} hint={t("agentConfiguration.environmentHint")}
-        value={draft.environment} count={environmentEntries.length} rows={6} disabled={disabled} readOnly={readOnlyDefault}
+        cleanInput={cleanProxyPortSpacing} value={draft.environment} count={environmentEntries.length} rows={6} disabled={disabled} readOnly={readOnlyDefault}
         invalid={Boolean(validation.errorCode)} placeholder={"HTTP_PROXY=http://127.0.0.1:6789\nNO_PROXY=localhost,127.0.0.1"}
         onChange={environment => change({ environment })}>
         {environmentEntries.length ? <dl className="arca-launch-environment-list">
