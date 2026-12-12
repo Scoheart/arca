@@ -113,7 +113,7 @@ dependencies = [
 name = "arca-core"
 version = "4.9.1"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "blake2",
  "chrono",
  "chunked_transfer",
