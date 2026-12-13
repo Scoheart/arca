@@ -1,6 +1,6 @@
 [package]
 name = "arca-cli"
-version = "4.9.2"
+version = "4.10.0"
 edition = "2021"
 description = "CLI and TUI for the Arca central Agent resource manager"
 

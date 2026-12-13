@@ -1,5 +1,30 @@
 # Changelog
 
+## [4.10.0](https://github.com/Scoheart/arca/compare/v4.9.2...v4.10.0) (2026-12-13)
+
+### Changes
+
+* chore(deps): bump toml_edit from 0.20.2 to 0.25.21+spec-1.1.0 ([59b1251](https://github.com/Scoheart/arca/commit/59b125144f236321a2e7f919cb8ba19cef9ce635))
+* feat(models): align TeleAI with 天翼AI开放平台 ([bcf2381](https://github.com/Scoheart/arca/commit/bcf23814dbf7fbbcc0dcf63a349e5d49c24c202f))
+* feat(models): add Hanzo AI (OpenAI-compatible) ([6bbfdea](https://github.com/Scoheart/arca/commit/6bbfdea79e39c616b3ca428cea3ad3049cb7958f))
+* feat(models): add Infercom (OpenAI-compatible) ([dedee8b](https://github.com/Scoheart/arca/commit/dedee8bee5259603e67054948e8d005b579e98d7))
+* feat(models): add Neura Compute (OpenAI-compatible) ([b7503e1](https://github.com/Scoheart/arca/commit/b7503e1ee1d0424fbea588924ce0cdce7d8abfc0))
+* feat(models): add Debian Inference Portal (OpenAI-compatible) ([362b3f6](https://github.com/Scoheart/arca/commit/362b3f6c0b46dc2ea18ab944e847dc1e5a1549d9))
+* feat(models): add Adaption (OpenAI-compatible) ([3a1fe6e](https://github.com/Scoheart/arca/commit/3a1fe6e57773afa499cbaa5b416d59eec4afd1f3))
+* chore(deps): bump actions/setup-node ([af9232a](https://github.com/Scoheart/arca/commit/af9232a24ce41a2db96123891eb85c357012c78e))
+* chore(deps): bump the tauri-minor-patch group ([a08a20f](https://github.com/Scoheart/arca/commit/a08a20fe8d0c6d0617b891f941ffbcdb891b09c8))
+* chore(deps): bump base64 from 0.22.1 to 0.23.1 ([0e0906b](https://github.com/Scoheart/arca/commit/0e0906bada608c95ceb8c9ff4e65330c982b751d))
+* chore(deps): bump the desktop-minor-patch group across 1 directory with 10 updates ([a078d74](https://github.com/Scoheart/arca/commit/a078d74c0ca3562d9ffc58cce331e940f719b853))
+* feat(agents): integrate Freehand and Strands CLI with MCP settings ([b5d2e72](https://github.com/Scoheart/arca/commit/b5d2e72867296202518ac6eb1aac3b3106593da3))
+* feat(desktop): present MCP details and tag editing in the registry ([c2234a5](https://github.com/Scoheart/arca/commit/c2234a5d0f0edcbf3647610ccc3f7c1014789947))
+* merge(deps): integrate github_actions/actions-minor-patch-321546ba53 ([9112a80](https://github.com/Scoheart/arca/commit/9112a80d10a727aa9347c0478ddd9902ebb1e746))
+* merge(deps): integrate npm_and_yarn/apps/desktop/desktop-minor-patch-b604b2b4f7 ([913bc7a](https://github.com/Scoheart/arca/commit/913bc7a21b15dcf3e4b7a44450314db21a804ada))
+* merge(deps): integrate cargo/apps/desktop/src-tauri/tauri-minor-patch-5447ce71ff ([7dfaf0d](https://github.com/Scoheart/arca/commit/7dfaf0d57df41c96f9e3ec41c16b468618c032c6))
+* merge(deps): integrate cargo/base64-0.23.1 ([0aa55fa](https://github.com/Scoheart/arca/commit/0aa55fae0461ea40b6849df041b07fa809bdeabc))
+* merge(deps): integrate cargo/toml_edit-0.25.21spec-1.1.0 ([2b3abe7](https://github.com/Scoheart/arca/commit/2b3abe78ce36569b5df48ebb877909330c7692bf))
+* fix(core): use mutable documents with the updated TOML editor ([dd1c984](https://github.com/Scoheart/arca/commit/dd1c9846200fe2748509b1587c64702486f1288c))
+* merge(models): integrate six legacy provider proposals through AI Registry ([740140d](https://github.com/Scoheart/arca/commit/740140d2d6dd392c6761166cf89bf413e135a0eb))
+
 ## [4.9.2](https://github.com/Scoheart/arca/compare/v4.9.1...v4.9.2) (2026-12-13)
 
 ### Changes
