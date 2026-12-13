@@ -34,11 +34,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "context7",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "description": "Up-to-date library and framework documentation lookup. Pass a dashboard API key as Authorization: Bearer, or use https://mcp.context7.com/mcp/oauth for browser sign-in without this header",
           "arca": {
@@ -70,11 +66,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "openai-developer-docs",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "none",
-            "remote": 0
+            "auth": "none"
           },
           "description": "Official read-only OpenAI documentation server for searching and reading developer docs and API specifications",
           "arca": {
@@ -109,11 +101,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "openrouter",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official OpenRouter MCP server for live model catalog, pricing, credits, rankings, documentation, and test inference",
           "arca": {
@@ -154,9 +142,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "github",
-            "source": "arca",
-            "transport": "streamable-http",
             "auth": "bearer",
             "remote": 0
           },
@@ -195,11 +180,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "cloudflare-api",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "arca": {
             "name": "cloudflare-api",
@@ -232,11 +213,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "gmail",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Gmail remote MCP server for searching threads, reading email, creating drafts, and managing labels",
           "arca": {
@@ -270,11 +247,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "google-calendar",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "arca": {
             "name": "google-calendar",
@@ -320,11 +293,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "gcloud",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "arca": {
             "tags": [
               "cloud",
@@ -354,11 +322,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "vercel",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "arca": {
             "name": "vercel",
@@ -391,11 +355,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "figma",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "arca": {
             "name": "figma",
@@ -428,11 +388,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "slack",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "arca": {
             "name": "slack",
@@ -465,11 +421,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "stripe",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "arca": {
             "name": "stripe",
@@ -515,11 +467,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "chrome-devtools",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "arca": {
             "name": "chrome-devtools",
             "tags": [
@@ -564,11 +511,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "everything-test",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official MCP reference server for testing client support across tools, resources, prompts, sampling, and other protocol features",
           "arca": {
             "tags": [
@@ -624,11 +566,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "supabase-stdio",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "arca": {
             "name": "supabase",
             "tags": [
@@ -685,11 +622,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "luma",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "arca": {
             "description": "Luma MCP —— 接入自定义视觉模型 provider（图像/视觉任务）",
             "tags": [
@@ -719,11 +651,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "tinyfish",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "unknown",
-            "remote": 0
+            "auth": "unknown"
           },
           "description": "Official TinyFish MCP server for web search, content extraction, multi-step web automation, and remote browser sessions",
           "arca": {
@@ -760,9 +688,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "exa-search",
-            "source": "official",
-            "transport": "streamable-http",
             "auth": "none",
             "remote": 0
           },
@@ -819,11 +744,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "tavily",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "arca": {
             "tags": [
               "web",
@@ -884,11 +804,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "brave-search",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "arca": {
             "tags": [
               "web",
@@ -939,11 +854,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "perplexity",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "arca": {
             "tags": [
               "search",
@@ -988,11 +898,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "serper",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "arca": {
             "tags": [
               "web",
@@ -1035,11 +940,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "serpapi",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "arca": {
             "tags": [
@@ -1085,11 +986,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "kagi",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "arca": {
             "tags": [
               "web",
@@ -1124,11 +1020,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "jina",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "unknown",
-            "remote": 0
+            "auth": "unknown"
           },
           "arca": {
             "tags": [
@@ -1161,9 +1053,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "you",
-            "source": "arca",
-            "transport": "streamable-http",
             "auth": "unknown"
           },
           "description": "Official You.com remote MCP server for keyless web search; the free profile allows only you-search and you-discover, 100 queries per day, with no signup, API key, or card",
@@ -1202,11 +1091,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "firecrawl",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "unknown",
-            "remote": 0
+            "auth": "unknown"
           },
           "arca": {
             "name": "firecrawl",
@@ -1256,11 +1141,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "firecrawl-stdio",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "arca": {
             "name": "firecrawl",
             "tags": [
@@ -1290,8 +1170,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "serena",
-            "source": "arca",
             "transport": "stdio"
           },
           "description": "Official Serena MCP server for semantic code retrieval and editing. Install with uv tool install -p 3.13 serena-agent, run serena init, and keep serena on the Agent PATH. This global template uses the desktop-app context; activate a project in the client. Marketplace install commands and the local HTTP mode are not used",
@@ -1337,11 +1215,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "playwright",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official Playwright MCP server for browser automation through accessibility snapshots. Requires Node.js 20 or newer. The published standard config has no API key; the first run can download a browser",
           "arca": {
             "tags": [
@@ -1373,11 +1246,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "microsoft-learn",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "none",
-            "remote": 0
+            "auth": "none"
           },
           "description": "Official remote Microsoft Learn MCP server for documentation, articles, and code samples. Streamable HTTP with no authentication and no charge. The endpoint is for MCP clients and can return HTTP 405 in a browser",
           "arca": {
@@ -1428,11 +1297,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "qdrant",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official open-source Qdrant MCP server for semantic memory in a Qdrant collection. Stdio only: this MCP server has no authentication, so its SSE and streamable HTTP modes are not cataloged. Uses local Qdrant at http://localhost:6333 and collection my-collection, which the server creates if missing. For Qdrant Cloud, replace QDRANT_URL and add QDRANT_API_KEY; do not also set QDRANT_LOCAL_PATH. Embeddings use FastEmbed and need no provider key",
           "arca": {
             "tags": [
@@ -1463,11 +1327,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "mem0",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "description": "Official hosted Mem0 MCP server for account-backed memory tools. Browser OAuth is the default, so no API key header is set. Headless clients can instead send a dashboard API key as an Authorization bearer. A missing sign-in returns 401",
           "arca": {
@@ -1513,11 +1373,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "reference-memory",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Reference implementation of a local knowledge-graph memory server from modelcontextprotocol/servers, published as @modelcontextprotocol/server-memory. It is not a hosted memory product. Requires Node.js 24 or newer when launched with npx. Set MEMORY_FILE_PATH to an absolute file you own; the default file lives in the npx package directory and can disappear when that cache is cleared. The loopback HTTP mode is not included",
           "arca": {
             "tags": [
@@ -1576,11 +1431,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "dbhub",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official DBHub stdio MCP server for Postgres, MySQL, MariaDB, SQL Server, Oracle, ClickHouse, and SQLite. Requires Node.js 22.5 or newer. Set DSN to your connection string and use a least-privilege read-only database user; this template does not enable DBHub readonly mode. The HTTP transport is omitted because it listens on every interface with authentication off unless DBHUB_AUTH_TOKEN is set",
           "arca": {
             "tags": [
@@ -1611,11 +1461,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "notion",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "description": "Official remote Notion MCP server over Streamable HTTP. Complete the workspace OAuth flow. The legacy SSE endpoint and the unmaintained self-hosted package are not used. An admin policy can block the connection. Business and Enterprise workspaces can use an MCP token as a bearer instead of interactive OAuth",
           "arca": {
@@ -1649,11 +1495,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "atlassian-rovo",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Atlassian Rovo remote MCP server for Jira, Confluence, Bitbucket, Jira Service Management, and Loom. OAuth 2.1 is the recommended sign-in, so no Authorization header is set. API tokens are an admin-enabled alternative and are not included. Organization domain and IP rules can block the connection",
           "arca": {
@@ -1687,11 +1529,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "supabase",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official hosted Supabase MCP server. OAuth is required. Supabase documents security risks for connecting an assistant; optional query parameters are read_only=true and project_ref. This HTTP entry is separate from the community supabase stdio package",
           "arca": {
@@ -1725,11 +1563,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "linear",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "description": "Official Linear MCP server for issues, projects, and documents. Streamable HTTP with OAuth 2.1. Read-only access is the separate /mcp/readonly URL, not this template.",
           "arca": {
@@ -1762,11 +1596,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "sentry",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official hosted Sentry MCP server. OAuth. Scope it to one organization or project by appending those slugs to the path. Self-hosted Sentry uses the sentry CLI instead of this URL.",
           "arca": {
@@ -1798,11 +1628,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "datadog",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Datadog MCP server for the US1 site. OAuth. Other sites use the matching host from the Datadog setup table, such as mcp.datadoghq.eu or mcp.us3.datadoghq.com. Gov sites are unsupported.",
           "arca": {
@@ -1847,11 +1673,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "grafana",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official open-source Grafana MCP server. Requires Grafana 9.0 or later. Set GRAFANA_URL to your instance and GRAFANA_SERVICE_ACCOUNT_TOKEN to a service-account token. Grafana Cloud also offers a separate hosted OAuth server.",
           "arca": {
             "tags": [
@@ -1882,11 +1703,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "gitlab",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official GitLab.com MCP server. OAuth with dynamic client registration, or a fine-grained personal access token with the mcp scope. A top-level group must allow the MCP server. Self-managed instances use the same /api/v4/mcp path on their own host.",
           "arca": {
@@ -1912,8 +1729,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "redis",
-            "source": "arca",
             "transport": "stdio"
           },
           "description": "Official Redis MCP server for a Redis instance you run. This template points at redis://localhost:6379/0 with no password. Replace the URL for Redis Cloud or authenticated servers. Do not put a password in the arguments.",
@@ -1972,11 +1787,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "terraform",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official HashiCorp Terraform MCP server, local stdio via Docker, for current provider and module docs. HCP Terraform or Terraform Enterprise tools need TFE_TOKEN and TFE_ADDRESS, which this template does not set. The hosted endpoint is https://mcp.terraform.io/mcp.",
           "arca": {
             "tags": [
@@ -2025,11 +1835,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "mongodb",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official MongoDB MCP server in read-only mode. Run npx mongodb-mcp-server@latest setup or set the connection string in the client before use. Read-only is the catalog default.",
           "arca": {
             "tags": [
@@ -2060,11 +1865,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "prisma",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "arca": {
             "tags": [
@@ -2099,11 +1900,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "neon",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official hosted Neon MCP server. OAuth. A Neon account is required. The documented category query string is optional and is not included.",
           "arca": {
@@ -2134,11 +1931,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "wordpress-com",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official WordPress.com MCP server. OAuth 2.1. Enable MCP on the account. Paid plans include it; free sites are documented as included through 2026-11-30. Jetpack-connected sites use this same server.",
           "arca": {
@@ -2170,11 +1963,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "zapier",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Zapier MCP server. OAuth on the supported-client path. Zapier creates the default server during sign-in. Connection tokens are an alternative for unlisted clients and are not stored here.",
           "arca": {
@@ -2210,11 +1999,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "aws-knowledge",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "none",
-            "remote": 0
+            "auth": "none"
           },
           "description": "Official AWS Knowledge remote MCP server. Fully managed and documented without an API key in the client config. This is not the local awslabs specialized-server suite.",
           "arca": {
@@ -2248,11 +2033,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "posthog",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official PostHog MCP server. OAuth. The authentication server routes the account to its US or EU region.",
           "arca": {
@@ -2299,11 +2080,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "canva",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official Canva CLI MCP launcher. Requires Node.js. The CLI completes Canva account authorization. This is not a pasted client id or client secret.",
           "arca": {
             "tags": [
@@ -2335,11 +2111,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "webflow",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Webflow MCP server. OAuth. EU workspaces use https://mcp.eu.webflow.com/mcp instead. Site role Reviewer cannot connect.",
           "arca": {
@@ -2371,11 +2143,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "asana",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "arca": {
             "tags": [
@@ -2406,11 +2174,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "honeycomb",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Honeycomb MCP server for the US region. OAuth. EU accounts use https://mcp.eu1.honeycomb.io/mcp.",
           "arca": {
@@ -2442,11 +2206,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "pagerduty",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "arca": {
             "tags": [
@@ -2481,11 +2241,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "huggingface",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "description": "Official Hugging Face MCP server. Use browser sign-in, or add an Authorization bearer with a Hugging Face token. This template does not store a token. Tool and Space access is configured at huggingface.co/settings/mcp.",
           "arca": {
@@ -2517,11 +2273,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "pulumi",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "arca": {
             "tags": [
@@ -2575,11 +2327,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "azure",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official Azure MCP server. Requires Azure sign-in through the Azure CLI or the server's own login. No secret is stored in the template.",
           "arca": {
             "tags": [
@@ -2619,11 +2366,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "shopify-dev",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official Shopify Dev MCP server for app development. Requires Node.js. Distinct from the per-shop Storefront MCP, which has no single hostname.",
           "arca": {
             "tags": [
@@ -2686,11 +2428,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "salesforce",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official Salesforce DX MCP server. Authorize an org with the Salesforce CLI before use. This template does not enable non-GA tools. Toolsets are orgs, metadata, data, and users.",
           "arca": {
             "tags": [
@@ -2718,8 +2455,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "docker-mcp-gateway",
-            "source": "arca",
             "transport": "stdio"
           },
           "description": "Official Docker MCP gateway in default stdio mode. Requires Docker Desktop or the docker mcp CLI. The streaming mode that binds a port is not used.",
@@ -2756,8 +2491,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "clickhouse",
-            "source": "arca",
             "transport": "stdio"
           },
           "description": "Official ClickHouse MCP server via uv. Set CLICKHOUSE_HOST, CLICKHOUSE_USER, and CLICKHOUSE_PASSWORD for your server. TLS verification stays on. Do not disable auth or publish the server.",
@@ -2806,11 +2539,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "amplitude",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Amplitude organization MCP server for the US region. OAuth or a service account. EU accounts use https://mcp.eu.amplitude.com/mcp. The public docs MCP is a different server and is not included.",
           "arca": {
@@ -2842,11 +2571,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "clickup",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "arca": {
             "tags": [
@@ -2877,11 +2602,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "mixpanel",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Mixpanel MCP server for the US region. OAuth. EU and India use mcp-eu.mixpanel.com and mcp-in.mixpanel.com.",
           "arca": {
@@ -2917,9 +2638,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "newrelic",
-            "source": "arca",
-            "transport": "streamable-http",
             "auth": "oauth",
             "remote": 0
           },
@@ -2953,11 +2671,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "descope",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Descope MCP server for the US deployment. OAuth. Other regions use the hosts listed in the Descope docs, such as mcp.euc1.descope.com.",
           "arca": {
@@ -2989,11 +2703,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "shortcut",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "unknown",
-            "remote": 0
+            "auth": "unknown"
           },
           "description": "Official Shortcut MCP server. Copy the production URL from the Shortcut developer docs. Dev-environment workspaces use https://dev.shortcutco.com/api/mcp instead.",
           "arca": {
@@ -3025,11 +2735,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "klaviyo",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Klaviyo MCP server. OAuth, so no API key is stored. A read-only toolset can be selected with documented query parameters.",
           "arca": {
@@ -3070,11 +2776,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "next-devtools",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official Next.js devtools MCP bridge. Requires a running Next.js 16 or later dev server. The bridge discovers /_next/mcp on that server.",
           "arca": {
             "tags": [
@@ -3118,11 +2819,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "browser-use",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "description": "Official Browser Use hosted MCP server. Requires a Browser Use API key sent as an Authorization bearer. Documented cost is model tokens plus 0.06 USD per browser-hour.",
           "arca": {
@@ -3160,9 +2857,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "browserbase",
-            "source": "arca",
-            "transport": "streamable-http",
             "auth": "custom"
           },
           "description": "Official Browserbase MCP. Tool calls require the API key as the browserbaseApiKey query parameter. The ${BROWSERBASE_API_KEY} placeholder is not a real key. Optional modelName and modelApiKey are only for non-default models and are not included. Mcp-Session-Id is a client transport header, not part of this template. Clients that open a new MCP session per call must reuse the Browserbase sessionId returned by start.",
@@ -3200,11 +2894,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "apify",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "description": "Official Apify hosted MCP. OAuth is the recommended connection, and the documented config is this URL with no Authorization header. A bearer APIFY_TOKEN is an optional fallback that skips OAuth and is not preset. Local stdio is npx -y @apify/actors-mcp-server with APIFY_TOKEN. Actor runs are billed by Apify.",
           "arca": {
@@ -3235,11 +2925,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "deepwiki",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "none",
-            "remote": 0
+            "auth": "none"
           },
           "description": "Official DeepWiki MCP server for public repository wikis. The docs describe it as free. Streamable HTTP is /mcp; the legacy SSE path is not used.",
           "arca": {
@@ -3272,11 +2958,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "nuxt-ui",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "none",
-            "remote": 0
+            "auth": "none"
           },
           "arca": {
             "name": "nuxt-ui",
@@ -3332,11 +3014,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "reference-filesystem",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Reference implementation of a local filesystem MCP server from modelcontextprotocol/servers. Replace the directory argument with a directory you choose. The template starts read-only.",
           "arca": {
             "tags": [
@@ -3379,11 +3056,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "reference-sequential-thinking",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Reference implementation of the sequential-thinking MCP server from modelcontextprotocol/servers. Requires Node.js 24 or newer when launched with npx. It is not a hosted product.",
           "arca": {
             "tags": [
@@ -3420,11 +3092,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "reference-fetch",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Reference implementation of a web-fetch MCP server from modelcontextprotocol/servers. It refuses private and link-local addresses unless that guard is explicitly disabled. This template does not disable it. Requires Python 3.11.5 or newer via uvx.",
           "arca": {
             "tags": [
@@ -3471,11 +3138,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "reference-git",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Reference implementation of a local Git MCP server from modelcontextprotocol/servers. Replace the repository path. It is not the official GitHub remote server. The project describes itself as early development.",
           "arca": {
             "tags": [
@@ -3512,11 +3174,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "reference-time",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Reference implementation of a local time MCP server from modelcontextprotocol/servers. It is not a hosted product.",
           "arca": {
             "tags": [
@@ -3563,11 +3220,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "google-mcp-toolbox",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official Google MCP Toolbox server for databases. Point --config at a tools.yaml you create. Do not commit database passwords inside that file.",
           "arca": {
             "tags": [
@@ -3610,11 +3262,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "kubernetes-community",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Community Kubernetes MCP server by Flux159, not a CNCF product. Starts with ALLOW_ONLY_READONLY_TOOLS=true. Uses the local kubeconfig. Do not enable the unauthenticated HTTP transport.",
           "arca": {
             "tags": [
@@ -3657,11 +3304,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "desktop-commander",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Community Desktop Commander MCP server. It can run local shell commands and edit files. Install only if you accept that privilege. This is not a vendor-hosted server.",
           "arca": {
             "tags": [
@@ -3698,11 +3340,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "monday",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "custom",
-            "remote": 0
+            "auth": "custom"
           },
           "description": "Official monday.com platform MCP. Streamable HTTP. The documented client config sets Api-Version 2026-07 and does not preset Authorization. Compatible clients use OAuth 2.0. A personal API token bearer is only for clients that cannot do OAuth. SSE at /sse is deprecated. Tool calls count toward the daily API limit.",
           "arca": {
@@ -3734,11 +3372,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "squarespace",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "unknown",
-            "remote": 0
+            "auth": "unknown"
           },
           "description": "Official Squarespace MCP. Domain tools do not need an account. Commerce tools require a Squarespace sign-in and, in the current docs, appear in Claude and ChatGPT. Commerce changes are live on the website.",
           "arca": {
@@ -3770,11 +3404,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "steel",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "description": "Official Steel browser MCP. Clients that support OAuth use this URL with no header and pick a project at sign-in. Clients that cannot sign in, including the documented Cursor example and Gemini CLI, must add Authorization Bearer ${STEEL_API_KEY}. Presetting that header skips OAuth.",
           "arca": {
@@ -3825,11 +3455,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "upstash-redis",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official Upstash Redis MCP, separate from Context7. Copy UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN from the database REST API section. The token placeholder is empty. For TCP, set UPSTASH_REDIS_TCP_URL instead of the two REST variables.",
           "arca": {
             "tags": [
@@ -3860,11 +3485,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "intercom",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "description": "Official Intercom MCP for the US region. OAuth. EU workspaces use https://mcp.eu.intercom.com/mcp. A bearer token is a fallback for clients that cannot do OAuth and is not preset. SSE paths are not this template.",
           "arca": {
@@ -3896,11 +3517,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "semgrep",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "description": "Official Semgrep multi-tenant MCP. OAuth is recommended. An Authorization bearer with a Semgrep app token is the fallback and is not preset. Read-only access is https://semgrep.dev/api/mcp/read-only. Single-tenant hosts replace the subdomain.",
           "arca": {
@@ -3932,11 +3549,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "render",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "description": "Official Render MCP. OAuth. An API key bearer is documented for non-interactive clients and is not preset, because it replaces the OAuth login.",
           "arca": {
@@ -3968,11 +3581,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "twilio-docs",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "none",
-            "remote": 0
+            "auth": "none"
           },
           "description": "Official Twilio documentation MCP. No API key and no install. It searches Twilio docs and does not send messages or change a Twilio account.",
           "arca": {
@@ -4020,11 +3629,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "replicate",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official local Replicate MCP from the documented npm config. Set REPLICATE_API_TOKEN locally. Replicate also documents a hosted server at https://mcp.replicate.com; this template is the local package.",
           "arca": {
             "tags": [
@@ -4055,11 +3659,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "sanity",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "arca": {
             "tags": [
@@ -4094,11 +3694,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "resend",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "arca": {
             "tags": [
@@ -4132,11 +3728,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "draw-io",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "none",
-            "remote": 0
+            "auth": "none"
           },
           "description": "Official hosted draw.io MCP. No install. The local npm package is a separate option and is not this template.",
           "arca": {
@@ -4169,11 +3761,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "together-docs",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "none",
-            "remote": 0
+            "auth": "none"
           },
           "description": "Official Together AI documentation MCP. The documented HTTP install has no API key. It answers from Together docs and is not the inference API.",
           "arca": {
@@ -4225,11 +3813,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "pinecone",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "arca": {
             "tags": [
               "database",
@@ -4265,11 +3848,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "chroma",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official Chroma MCP in the documented ephemeral local mode. No API key. Persistent mode adds a data directory. Chroma Cloud needs the documented host, tenant, database, and API key and is not this template.",
           "arca": {
             "tags": [
@@ -4312,11 +3890,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "elevenlabs",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "arca": {
             "tags": [
               "ai",
@@ -4374,11 +3947,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "paypal",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official PayPal MCP npm server. The template uses the sandbox environment and the documented --tools=all flag. Set PAYPAL_ACCESS_TOKEN locally. Production is a different environment value and can move live money.",
           "arca": {
             "tags": [
@@ -4431,11 +3999,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "xero",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official Xero MCP for a custom connection. Set XERO_CLIENT_ID and XERO_CLIENT_SECRET locally. Scopes are optional and default to the server's documented accounting scopes. These are env placeholders the server reads.",
           "arca": {
             "tags": [
@@ -4515,11 +4078,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "elasticsearch",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official Elastic Elasticsearch MCP over stdio. Set ES_URL and ES_API_KEY locally. The container is not published on a port. Basic auth is an alternative documented by Elastic and is not included.",
           "arca": {
             "tags": [
@@ -4562,11 +4120,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "netlify",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official Netlify MCP. It uses the Netlify login or OAuth connection. A personal access token is a documented troubleshooting fallback and is not stored here. Node.js 22 or newer is recommended.",
           "arca": {
             "tags": [
@@ -4596,11 +4149,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "railway",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Railway MCP over HTTP so the client handles OAuth. The Railway CLI alternative is railway mcp, which proxies the same server over stdio. railway mcp local is a different in-process mode and is not this template.",
           "arca": {
@@ -4649,11 +4198,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "motherduck",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official MotherDuck MCP in the documented read-only local DuckDB file mode. Replace the path. The in-memory example enables read-write and database switching and is not this template.",
           "arca": {
             "tags": [
@@ -4681,8 +4225,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "prefect",
-            "source": "arca",
             "transport": "stdio"
           },
           "description": "Official Prefect MCP for Prefect Cloud. Replace YOUR_ACCOUNT_ID and YOUR_WORKSPACE_ID in PREFECT_API_URL and set PREFECT_API_KEY locally. Self-hosted basic auth uses a different variable and is not included.",
@@ -4723,8 +4265,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "deepgram",
-            "source": "arca",
             "transport": "stdio"
           },
           "description": "Official Deepgram MCP. Install the deepgram-mcp command, then set DEEPGRAM_API_KEY locally. The documented client config uses that command rather than npx.",
@@ -4784,11 +4324,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "confluent",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official Confluent Cloud MCP. Run npx @confluentinc/mcp-confluent --init-config, put connection details in that file, and do not commit secrets. This template points --config at ./config.yaml.",
           "arca": {
             "tags": [
@@ -4818,11 +4353,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "buildkite",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Buildkite remote MCP. OAuth is the recommended personal connection. A token-based server is documented separately and is not this URL.",
           "arca": {
@@ -4885,11 +4416,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "contentful",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official Contentful MCP. Set the management token and space id locally. The template uses the master environment and api.contentful.com. Another region is a documented CONTENTFUL_HOST change.",
           "arca": {
             "tags": [
@@ -4927,9 +4453,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "appwrite",
-            "source": "arca",
-            "transport": "streamable-http",
             "auth": "oauth",
             "remote": 0
           },
@@ -4962,11 +4485,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "langfuse-docs",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "none",
-            "remote": 0
+            "auth": "none"
           },
           "description": "Official Langfuse documentation MCP. The documented Claude install has no API key. It searches Langfuse docs and is not the Langfuse project API.",
           "arca": {
@@ -5018,11 +4537,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "convex",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "arca": {
             "tags": [
               "development",
@@ -5053,11 +4567,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "gitbook",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official GitBook MCP. OAuth through the browser. A personal access token header is optional and not preset. Opening the URL in a browser is not the connection.",
           "arca": {
@@ -5089,11 +4599,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "square",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Square remote MCP, documented as beta. OAuth, no manual token. A local test instance is a separate option and is not this template.",
           "arca": {
@@ -5125,11 +4631,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "planetscale",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official PlanetScale hosted MCP. OAuth is the default. Insights-only access without query execution is https://mcp.pscale.dev/mcp/planetscale-insights-only. A service token header is for clients that cannot do OAuth and is not preset.",
           "arca": {
@@ -5165,11 +4667,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "hostinger",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "description": "Official hosted Hostinger API MCP. OAuth. Setting HOSTINGER_API_TOKEN as an Authorization bearer bypasses OAuth and is not preset. The local server requires absolute node and script paths and is not this template.",
           "arca": {
@@ -5214,9 +4712,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "snowflake",
-            "source": "arca",
-            "transport": "streamable-http",
             "auth": "oauth"
           },
           "description": "Official Snowflake-managed MCP URL pattern. Replace YOUR_ACCOUNT, YOUR_DATABASE, YOUR_SCHEMA, and YOUR_SERVER with the account hostname and the MCP server object you created. Account hostnames use hyphens, not underscores. This is not a public shared server. OAuth and the privileges in the Snowflake docs are required.",
@@ -5226,10 +4721,7 @@
               "official"
             ],
             "repo": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-mcp",
-            "http": {
-              "type": "http",
-              "url": "https://YOUR_ACCOUNT.snowflakecomputing.com/api/v2/databases/YOUR_DATABASE/schemas/YOUR_SCHEMA/mcp-servers/YOUR_SERVER"
-            }
+            "remote": 0
           }
         }
       }
@@ -5257,9 +4749,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "n8n",
-            "source": "arca",
-            "transport": "streamable-http",
             "auth": "oauth"
           },
           "description": "Official n8n instance MCP. Enable MCP access, then replace YOUR_N8N_HOST with the host from Settings, Instance-level MCP. The documented server URL ends in /mcp-server/http. OAuth is the recommended connection. This placeholder is not a live n8n host.",
@@ -5269,10 +4758,7 @@
               "official"
             ],
             "repo": "https://docs.n8n.io/connect/connect-to-n8n-mcp-server",
-            "http": {
-              "type": "http",
-              "url": "https://YOUR_N8N_HOST/mcp-server/http"
-            }
+            "remote": 0
           }
         }
       }
@@ -5310,11 +4796,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "firebase",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official local Firebase MCP from firebase-tools. Sign in with the Firebase CLI. No API key is stored in this template.",
           "arca": {
             "tags": [
@@ -5346,11 +4827,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "calendly",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Calendly scheduling MCP. OAuth. The docs-search server at https://developer.calendly.com/_mcp/server is a separate endpoint and is not this template.",
           "arca": {
@@ -5383,11 +4860,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "circleci",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official hosted CircleCI MCP. OAuth2 is the documented connection. A personal API token is an alternative and is not preset. The older local npx server is deprecated and is not this template.",
           "arca": {
@@ -5434,11 +4907,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "mailgun",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "arca": {
             "tags": [
               "productivity",
@@ -5477,11 +4945,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "doppler",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official Doppler MCP. The documented config has no token. Run npx @dopplerhq/mcp-server login, or inject DOPPLER_TOKEN at runtime. Doppler recommends keeping that token out of the client config file.",
           "arca": {
             "tags": [
@@ -5512,11 +4975,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "inngest",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Inngest Cloud MCP. OAuth is recommended. An API key is a fallback and is not preset. The local Dev Server at http://127.0.0.1:8288/mcp is not used here because remote catalog URLs must be https.",
           "arca": {
@@ -5548,11 +5007,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "braintrust",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "description": "Official Braintrust MCP for the US data plane. OAuth is recommended and needs no API key or OAuth client secret. EU is https://api-eu.braintrust.dev/mcp. A bearer API key is the fallback and is not preset. Bring-your-own-cloud uses the data-plane URL from Braintrust settings.",
           "arca": {
@@ -5578,8 +5033,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "daytona",
-            "source": "arca",
             "transport": "stdio"
           },
           "description": "Official Daytona MCP command from the generated config: daytona-v0 mcp start. Run daytona-v0 login first. The vendor sample also sets HOME, PATH, and a macOS log path. Those machine-specific values are not copied here.",
@@ -5618,11 +5071,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "statsig",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Statsig MCP. OAuth. The organization must allow personal console API keys for that flow. An API key through a local proxy is the fallback and is not preset.",
           "arca": {
@@ -5648,8 +5097,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "1password",
-            "source": "arca",
             "transport": "stdio"
           },
           "description": "Official 1Password Environments MCP. The desktop app provides the 1password-mcp command over stdio. The server does not return secret values to the client.",
@@ -5700,11 +5147,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "21st-dev-magic",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "custom",
-            "remote": 0
+            "auth": "custom"
           },
           "description": "21st.dev UI component MCP. The Magic package is a compatibility proxy; the documented client config is the hosted 21st HTTP server. An API key from 21st.dev/mcp is sent as x-api-key.",
           "arca": {
@@ -5735,11 +5178,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "adobe",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "unknown",
-            "remote": 0
+            "auth": "unknown"
           },
           "description": "Adobe creativity connector for Acrobat, Photoshop, Lightroom, Illustrator, Firefly, Premiere, Express, InDesign, and Stock. The page lists the remote MCP URL and does not show request headers.",
           "arca": {
@@ -5771,11 +5210,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "ahrefs",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Ahrefs remote MCP for Lite plans and higher. Streamable HTTP. Connecting shows an authorization consent screen. No API key header is preset.",
           "arca": {
@@ -5807,11 +5242,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "airbyte",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Airbyte Cloud MCP. OAuth. The client connects to this URL and signs in through the browser. No API key is preset.",
           "arca": {
@@ -5843,11 +5274,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "airtable",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Airtable's MCP server lets an AI client read and change Airtable bases within the signed-in user's existing permissions. The support article points clients at https://mcp.airtable.com/mcp with OAuth.",
           "arca": {
@@ -5883,11 +5310,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "aiven",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Aiven MCP for PostgreSQL, Kafka, and other Aiven services. Remote OAuth at the hosted endpoint. A local npx mcp-aiven option also exists and takes AIVEN_TOKEN.",
           "arca": {
@@ -5922,11 +5345,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "alchemy",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Hosted Alchemy MCP for blockchain APIs and onchain data. Sign in with an Alchemy account. The README says @alchemy/mcp-server stops working on September 30, 2026.",
           "arca": {
@@ -5957,11 +5376,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "algolia",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Algolia Productivity MCP. Read-only, user-scoped search and analytics. Each user signs in; permissions follow the Algolia account. Enable it under Generative AI > MCP Servers > Productivity.",
           "arca": {
@@ -6022,11 +5437,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "alibaba-cloud-ops",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Alibaba Cloud Ops MCP for ECS, VPC, RDS, OSS, Cloud Monitor, and deployment. The same server can list a local directory and run a local shell script. Access keys are environment variables.",
           "arca": {
             "tags": [
@@ -6073,11 +5483,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "alibaba-devops",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "description": "Alibaba Cloud Yunxiao DevOps MCP for organization, code, project, pipeline, package, and test tools. Central Streamable HTTP uses a personal access token. Stdio via npx alibabacloud-devops-mcp-server is the self-host alternative.",
           "arca": {
@@ -6137,11 +5543,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "alpaca",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official Alpaca trading MCP. Requires Python 3.10+ and uv. ALPACA_PAPER_TRADE defaults to true; set it to false for live trading. The README says not to expose this server on the public internet.",
           "arca": {
             "tags": [
@@ -6196,11 +5597,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "anki",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Community Anki MCP. Requires the Anki desktop app and the AnkiConnect plugin. The documented stdio config sets ANKI_CONNECT_URL to http://localhost:8765. HTTP and tunnel modes are separate.",
           "arca": {
             "tags": [
@@ -6243,11 +5639,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "antv-chart",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "AntV chart MCP. Generates charts through @antv/mcp-server-chart. Default transport is stdio. VIS_REQUEST_SERVER defaults to the AntV chart service.",
           "arca": {
             "tags": [
@@ -6275,8 +5666,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "apache-doris",
-            "source": "arca",
             "transport": "stdio"
           },
           "description": "Apache Doris read-only MCP. Install doris-mcp-server and point it at a Doris FE MySQL endpoint. Streamable HTTP in the quick start binds 127.0.0.1.",
@@ -6325,11 +5714,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "apollo-io",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Apollo.io sales MCP for the authenticated user's workspace. Remote Streamable HTTP. No local runtime. Not Apollo GraphQL.",
           "arca": {
@@ -6360,11 +5745,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "ashby",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Ashby's MCP server lets an AI client query and update recruiting records the signed-in user can already see in Ashby. The docs include a Cursor config whose only server field is the HTTPS URL.",
           "arca": {
@@ -6411,11 +5792,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "auth0",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official Auth0 MCP server, documented as beta. The manual client config runs npx @auth0/auth0-mcp-server run and completes Auth0 device authorization. No secret is stored in this template.",
           "arca": {
             "tags": [
@@ -6450,11 +5826,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "axiom",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "unknown",
-            "remote": 0
+            "auth": "unknown"
           },
           "description": "Official hosted Axiom MCP for APL and metrics queries. US endpoint shown here; EU is https://mcp.eu.axiom.co/mcp. The axiomhq/mcp-server-axiom repository is archived and tells readers not to use the local binary.",
           "arca": {
@@ -6494,9 +5866,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "azure-devops",
-            "source": "arca",
-            "transport": "streamable-http",
             "auth": "unknown"
           },
           "description": "Official remote Azure DevOps MCP. Replace {organization} with the Azure DevOps organization name. https://mcp.dev.azure.com/ is the documented alternative when the organization is supplied on each tool call. The minimal mcp.json is this URL. Cursor and Claude Code need a separate Microsoft Entra app registration, which this template does not store.",
@@ -6535,11 +5904,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "blender",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Community MCP for Blender. Client command is uvx mcp-for-blender. Install the addon with uvx mcp-for-blender install-addon and enable Interface: MCP for Blender. The addon server starts when Blender opens.",
           "arca": {
             "tags": [
@@ -6595,9 +5959,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "booking",
-            "source": "arca",
-            "transport": "streamable-http",
             "auth": "custom",
             "remote": 0
           },
@@ -6631,11 +5992,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "brex",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "description": "Brex MCP for expenses, users, cards, banking, bills, and travel. Beta. An account admin enables it. API-token bearer auth is documented for clients that cannot use OAuth.",
           "arca": {
@@ -6677,9 +6034,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "bright-data",
-            "source": "arca",
-            "transport": "streamable-http",
             "auth": "custom"
           },
           "description": "Bright Data hosted MCP for search, scraping, browser automation, and business search. Token comes from the Bright Data account settings. Local npx @brightdata/mcp with API_TOKEN is the other documented option.",
@@ -6711,11 +6065,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "buddy",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "unknown",
-            "remote": 0
+            "auth": "unknown"
           },
           "description": "Buddy remote MCP for pipelines, deployments, sandboxes, packages, and domains. The sample uses the US URL. Europe is https://mcp.eu.buddy.works/mcp and Asia is https://mcp.asia.buddy.works/mcp.",
           "arca": {
@@ -6766,11 +6116,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "cal-com",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Cal.com MCP for bookings and event types. Requires a Cal.com API key. The project warning says it is in active development. --all-tools is optional and not included.",
           "arca": {
             "tags": [
@@ -6801,11 +6146,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "clerk",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Clerk MCP. OAuth. Clients that cannot complete browser sign-in can use npx mcp-remote against the same URL. This template is the remote URL with no header.",
           "arca": {
@@ -6837,11 +6178,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "coingecko",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "none",
-            "remote": 0
+            "auth": "none"
           },
           "description": "CoinGecko MCP for prices, markets, and onchain data. The free remote server needs no API key. https://mcp.pro-api.coingecko.com/mcp uses a CoinGecko API key through the browser flow. Local server is npx -y @coingecko/coingecko-mcp.",
           "arca": {
@@ -6907,11 +6244,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "couchbase",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official Couchbase operational MCP. Requires a cluster such as Capella. Password or client certificate authenticates. The operational-insights subcommand is a second server and is not this template.",
           "arca": {
             "tags": [
@@ -6968,11 +6300,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "crowdstrike",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "CrowdStrike Falcon MCP. uvx falcon-mcp talks to the Falcon API. Documented base URL is https://api.crowdstrike.com. The editor sample also accepts --env-file /path/to/.env.",
           "arca": {
             "tags": [
@@ -7011,9 +6338,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "dbt",
-            "source": "arca",
-            "transport": "streamable-http",
             "auth": "oauth"
           },
           "description": "Official dbt platform remote MCP, documented as public beta for Starter, Enterprise, and Enterprise+ accounts. Replace YOUR_DBT_HOST_URL. OAuth uses this URL only and does not put a client id or secret in the client JSON.",
@@ -7022,10 +6346,7 @@
               "data",
               "official"
             ],
-            "http": {
-              "type": "http",
-              "url": "https://YOUR_DBT_HOST_URL/api/ai/v1/mcp/"
-            }
+            "remote": 0
           }
         }
       }
@@ -7048,11 +6369,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "deepl",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "DeepL hosted MCP for translation, rewrite, documents, glossaries, and style rules. OAuth with the DeepL account. Plans include DeepL Free and seat-based plans.",
           "arca": {
@@ -7088,11 +6405,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "devcycle",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "unknown",
-            "remote": 0
+            "auth": "unknown"
           },
           "description": "DevCycle hosted MCP for feature flags, variables, and targeting. No local install for the hosted server. The Claude Desktop sample wraps the same URL with npx mcp-remote.",
           "arca": {
@@ -7121,8 +6434,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "docling",
-            "source": "arca",
             "transport": "stdio"
           },
           "description": "Docling MCP for document conversion and generation. The client snippet does not set a service URL. Remote mode uses DOCLING_MCP_SERVICE_URL and DOCLING_MCP_SERVICE_API_KEY. Local mode installs docling-mcp[local].",
@@ -7164,11 +6475,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "excalidraw",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "unknown",
-            "remote": 0
+            "auth": "unknown"
           },
           "description": "Excalidraw MCP app server for hand-drawn diagrams in clients that support MCP Apps. The hosted URL is given without an extra path. Self-hosted Vercel deploys use /mcp on the project host.",
           "arca": {
@@ -7199,11 +6506,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "expo",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "arca": {
             "tags": [
@@ -7234,11 +6537,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "fireflies",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "unknown",
-            "remote": 0
+            "auth": "unknown"
           },
           "description": "The Fireflies MCP server lets an AI tool ask questions about meeting transcripts, summaries, and action items in the connected Fireflies account. The remote URL is https://api.fireflies.ai/mcp over streamable HTTP.",
           "arca": {
@@ -7303,11 +6602,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "firefox-devtools",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Mozilla Firefox MCP for agent browsing and DevTools inspection. The config-file example adds --headless and a viewport. Requires Firefox 100+ and Node.js 20.19 or newer.",
           "arca": {
             "tags": [
@@ -7338,11 +6632,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "gamma",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Gamma hosted MCP for generating, reading, editing, and exporting presentations and documents. Clients that support OAuth dynamic client registration use https://mcp.gamma.app/mcp. A custom client registers redirect URIs first. REST API keys are a separate interface.",
           "arca": {
@@ -7372,8 +6662,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "gitkraken",
-            "source": "arca",
             "transport": "stdio"
           },
           "description": "GitKraken MCP from the GitKraken CLI. Provides git, GitHub, GitLab, Jira, and Azure DevOps tools. Install the gk CLI, then run gk mcp. Authenticate with gk.",
@@ -7422,9 +6710,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "gitmcp",
-            "source": "arca",
-            "transport": "streamable-http",
             "auth": "unknown"
           },
           "description": "Community GitMCP remote documentation server. Replace {owner} and {repo} with a GitHub project. The README also documents https://gitmcp.io/docs for any repository on demand.",
@@ -7460,11 +6745,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "globalping",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "description": "jsDelivr Globalping MCP for network measurements. Streamable HTTP. OAuth is handled in interactive clients. An API token can be sent as Authorization bearer instead.",
           "arca": {
@@ -7499,11 +6780,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "google-bigquery",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official remote BigQuery MCP. Enable the BigQuery API. Authenticate with Google Cloud credentials or OAuth. This template stores the documented endpoint and does not store an OAuth client id or secret.",
           "arca": {
@@ -7534,11 +6811,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "incident-io",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "incident.io's remote MCP server lets an AI client query incidents, alerts, and on-call data for the signed-in user. The setup page's direct client examples use https://mcp.incident.io/mcp. The older incidentio-mcp-golang repository is archived and points here.",
           "arca": {
@@ -7570,11 +6843,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "launchdarkly",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official LaunchDarkly hosted MCP server. OAuth. Federal and EU instances should use LaunchDarkly's local server instead of this URL.",
           "arca": {
@@ -7610,11 +6879,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "lucid",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Lucid's hosted MCP server lets an AI client search, summarize, edit, and create Lucid documents the user can access. The README lists streamable HTTP at https://mcp.lucid.app/mcp and OAuth 2.0 with dynamic client registration.",
           "arca": {
@@ -7657,11 +6922,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "mailchimp",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "description": "Official Mailchimp Transactional MCP. Send the Transactional API key as an Authorization bearer. The ${MAILCHIMP_API_KEY} placeholder is not a real key.",
           "arca": {
@@ -7706,11 +6967,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "obsidian",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Community Obsidian MCP for a vault exposed by the Local REST API plugin. Set OBSIDIAN_API_KEY. The server defaults OBSIDIAN_HOST to 127.0.0.1 and OBSIDIAN_PORT to 27124 when those variables are omitted.",
           "arca": {
             "tags": [
@@ -7738,8 +6994,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "snyk",
-            "source": "arca",
             "transport": "stdio"
           },
           "description": "Official local Snyk MCP through the Snyk CLI. Requires an authenticated snyk binary on PATH. The Studio installer may record that binary's absolute path instead of this command. Snyk does not publish a hosted scanning URL.",
@@ -7778,11 +7032,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "zoominfo",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "ZoomInfo's MCP server lets an AI client find companies and contacts, enrich records, and research accounts within the user's ZoomInfo license. The Cursor example is a URL-only entry for https://mcp.zoominfo.com/mcp followed by OAuth.",
           "arca": {
@@ -7818,11 +7068,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "growthbook",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official GrowthBook hosted MCP. The first tool call opens a GrowthBook sign-in. Self-hosted GrowthBook uses a different manual configuration and is not this template.",
           "arca": {
@@ -7853,11 +7099,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "lovable",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Lovable MCP. OAuth. Clients that complete login on localhost register automatically. No API key is preset.",
           "arca": {
@@ -7893,11 +7135,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "plane",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official hosted Plane MCP. OAuth on connect, so no API key is stored. The API-key HTTP path and the local uvx server are separate options and are not this template.",
           "arca": {
@@ -7932,11 +7170,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "postman",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Postman remote MCP in the documented default Minimal mode. OAuth, so no API key header is set. Code mode is /code and Full mode is /mcp on the same host. EU and the local npx server use an API key instead and are not this template.",
           "arca": {
@@ -7971,11 +7205,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "tableau",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official hosted Tableau MCP for Tableau Cloud. OAuth 2.1. Tableau Server and self-hosted installs use a different command and are not this template.",
           "arca": {
@@ -8010,11 +7240,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "todoist",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Todoist remote MCP. Streamable HTTP with OAuth. The local npx @todoist/mcp package is a separate option and is not this template.",
           "arca": {
@@ -8049,11 +7275,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "wix",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "unknown",
-            "remote": 0
+            "auth": "unknown"
           },
           "description": "Official Wix remote MCP. The documented client config is this HTTP URL. The legacy SSE path and the local @wix/mcp-remote bridge are not this template.",
           "arca": {
@@ -8082,8 +7304,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "google-analytics",
-            "source": "arca",
             "transport": "stdio"
           },
           "description": "Official Google Analytics MCP via pipx. Set GOOGLE_APPLICATION_CREDENTIALS to a service-account JSON path and GOOGLE_CLOUD_PROJECT to the project id. Both values are left empty here.",
@@ -8139,11 +7359,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "google-cloud-run",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official Cloud Run MCP server for deploying apps to Cloud Run. Uses the local gcloud credential environment.",
           "arca": {
             "tags": [
@@ -8174,11 +7389,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "google-compute-engine",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official remote Compute Engine MCP. The documented endpoint is this URL. Authenticate with Google Cloud credentials. This template does not store an OAuth client id or secret.",
           "arca": {
@@ -8211,11 +7422,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "granola",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "arca": {
             "tags": [
@@ -8247,11 +7454,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "hex",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Hex remote MCP server for an app.hex.tech workspace. OAuth. EU, single-tenant, and custom hosts replace app.hex.tech.",
           "arca": {
@@ -8283,11 +7486,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "hibp",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "arca": {
             "tags": [
@@ -8316,8 +7515,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "instana",
-            "source": "arca",
             "transport": "stdio"
           },
           "description": "Official Instana MCP server. Stdio. The base URL uses the documented instance host and the API token is an env var.",
@@ -8363,11 +7560,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "jitsu",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Jitsu Cloud remote MCP server. Browser OAuth. A self-hosted console uses that console origin plus /mcp.",
           "arca": {
@@ -8398,11 +7591,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "kaggle",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "description": "Official Kaggle remote MCP server for notebooks and Kaggle resources. Browser OAuth. A KGAT token can be sent as a bearer when the client cannot do OAuth.",
           "arca": {
@@ -8432,8 +7621,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "laravel-boost",
-            "source": "arca",
             "transport": "stdio"
           },
           "description": "Official Laravel Boost MCP. Run it from a Laravel application that has Boost installed. The command is php artisan boost:mcp.",
@@ -8476,11 +7663,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "make",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official hosted Make MCP. OAuth at this URL. The legacy @makehq/mcp-server package is not this template.",
           "arca": {
@@ -8509,8 +7692,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "markitdown",
-            "source": "arca",
             "transport": "stdio"
           },
           "description": "Official Microsoft MarkItDown MCP server for local file conversion to Markdown. Stdio. Install the markitdown-mcp package first.",
@@ -8544,11 +7725,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "mermaid-chart",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Mermaid Chart remote MCP server for creating and managing diagrams. Browser OAuth, or an Authorization token if the client cannot do OAuth.",
           "arca": {
@@ -8585,9 +7762,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "metabase",
-            "source": "arca",
-            "transport": "streamable-http",
             "auth": "unknown"
           },
           "description": "Official Metabase MCP on your instance. Replace {your-metabase.example.com} with the instance host. This placeholder is not a live Metabase host.",
@@ -8597,10 +7771,7 @@
               "official"
             ],
             "repo": "https://www.metabase.com/docs/latest/ai/mcp",
-            "http": {
-              "type": "http",
-              "url": "https://{your-metabase.example.com}/api/metabase-mcp"
-            }
+            "remote": 0
           }
         }
       }
@@ -8650,11 +7821,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "minimax",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official MiniMax MCP server for speech, image, and video tools. Stdio. Set the API key and choose the MiniMax API host.",
           "arca": {
             "tags": [
@@ -8688,9 +7854,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "miro",
-            "source": "arca",
-            "transport": "streamable-http",
             "auth": "oauth",
             "remote": 0
           },
@@ -8721,8 +7884,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "neo4j",
-            "source": "arca",
             "transport": "stdio"
           },
           "description": "Official Neo4j product MCP server. This template uses bolt://localhost:7687, the neo4j user, and an empty password. The Neo4j Labs bundle is a different project and is not this template.",
@@ -8766,11 +7927,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "onesignal",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official OneSignal MCP. The documented URL is the OAuth endpoint, and the docs say to leave the OAuth client id and secret blank.",
           "arca": {
@@ -8806,11 +7963,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "openzeppelin",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "unknown",
-            "remote": 0
+            "auth": "unknown"
           },
           "description": "Official hosted OpenZeppelin MCP for Solidity contracts. Other OpenZeppelin contract servers are separate URLs and are not this template.",
           "arca": {
@@ -8845,11 +7998,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "parallel-search",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "none",
-            "remote": 0
+            "auth": "none"
           },
           "arca": {
             "name": "parallel-search",
@@ -8884,9 +8033,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "plaid",
-            "source": "arca",
-            "transport": "streamable-http",
             "auth": "unknown",
             "remote": 0
           },
@@ -8936,11 +8082,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "razorpay",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "custom",
-            "remote": 0
+            "auth": "custom"
           },
           "arca": {
             "tags": [
@@ -8974,11 +8116,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "readwise",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "unknown",
-            "remote": 0
+            "auth": "unknown"
           },
           "description": "Official hosted Readwise MCP for highlights and Reader. The deprecated @readwise/readwise-mcp package is not this template.",
           "arca": {
@@ -9009,11 +8147,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "semrush",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Semrush remote MCP server. Streamable HTTP. Browser OAuth. An API key header is the fallback when the client cannot do OAuth.",
           "arca": {
@@ -9045,11 +8179,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "similarweb",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "arca": {
             "tags": [
@@ -9093,11 +8223,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "singlestore",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "arca": {
             "tags": [
               "database",
@@ -9134,9 +8259,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "skyvern",
-            "source": "arca",
-            "transport": "streamable-http",
             "auth": "oauth",
             "remote": 0
           },
@@ -9221,11 +8343,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "sonarqube",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official SonarQube MCP via Docker. Set SONARQUBE_TOKEN and SONARQUBE_ORG locally. The token value is empty.",
           "arca": {
             "tags": [
@@ -9253,8 +8370,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "starrocks",
-            "source": "arca",
             "transport": "stdio"
           },
           "description": "Official StarRocks MCP server. Stdio. Connection defaults to localhost port 9030 as user root with an empty password.",
@@ -9294,11 +8409,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "stytch",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "unknown",
-            "remote": 0
+            "auth": "unknown"
           },
           "arca": {
             "tags": [
@@ -9333,11 +8444,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "svelte",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "none",
-            "remote": 0
+            "auth": "none"
           },
           "description": "Official remote Svelte MCP server for Svelte documentation and tooling. No API key in the remote setup.",
           "arca": {
@@ -9373,11 +8480,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "tencent-cloudbase",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official Tencent CloudBase remote MCP server for the China site. Browser OAuth. The international endpoint is https://tcb-api.tencentcloud.com/mcp/v1.",
           "arca": {
@@ -9467,11 +8570,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "tencent-cos",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official Tencent Cloud COS MCP server for object storage and CI processing. Stdio. Region, bucket, secret id, secret key, and dataset name are placeholders.",
           "arca": {
             "tags": [
@@ -9515,11 +8613,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "tencent-edgeone",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official EdgeOne Makers MCP server for the international site. Stdio. An API token is optional and skips browser login. China adds --region china.",
           "arca": {
             "tags": [
@@ -9577,11 +8670,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "teradata",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "arca": {
             "tags": [
               "database",
@@ -9614,11 +8702,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "timescale-pg-aiguide",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "unknown",
-            "remote": 0
+            "auth": "unknown"
           },
           "description": "Official TigerData docs MCP for Postgres guidance. It answers from documentation and is not a connection to a private database.",
           "arca": {
@@ -9660,9 +8744,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "tinybird",
-            "source": "arca",
-            "transport": "streamable-http",
             "auth": "custom"
           },
           "description": "Official Tinybird MCP. Pass the workspace token as the token query parameter. ${TINYBIRD_TOKEN} is not a real token. The deprecated tinybirdco/mcp-tinybird repository is not this template.",
@@ -9698,11 +8779,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "tldraw",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "unknown",
-            "remote": 0
+            "auth": "unknown"
           },
           "arca": {
             "tags": [
@@ -9736,11 +8813,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "trello",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "description": "Official hosted Trello MCP server for boards, lists, and cards. Browser authorization for one Trello workspace.",
           "arca": {
@@ -9771,11 +8844,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "typeform",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "arca": {
             "tags": [
@@ -9792,9 +8861,9 @@
       "server": {
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
         "name": "com.scoheart/unleash",
-        "description": "Official Unleash admin MCP. Replace your-instance with the Unleash hostname. This placeholder is…",
+        "description": "Unleash admin MCP. Set UNLEASH_INSTANCE to the subdomain of your Unleash instance.",
         "title": "unleash",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "websiteUrl": "https://github.com/Unleash/unleash-mcp",
         "repository": {
           "url": "https://github.com/Unleash/unleash-mcp",
@@ -9803,19 +8872,20 @@
         "remotes": [
           {
             "type": "streamable-http",
-            "url": "https://your-instance.getunleash.io/api/admin/mcp"
+            "url": "https://{UNLEASH_INSTANCE}.getunleash.io/api/admin/mcp",
+            "variables": {
+              "UNLEASH_INSTANCE": {
+                "isRequired": true
+              }
+            }
           }
         ]
       },
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "unleash",
-            "source": "arca",
-            "transport": "streamable-http",
             "auth": "unknown"
           },
-          "description": "Official Unleash admin MCP. Replace your-instance with the Unleash hostname. This placeholder is not a live Unleash host.",
           "arca": {
             "tags": [
               "feature-flags",
@@ -9848,11 +8918,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "unstructured",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "unknown",
-            "remote": 0
+            "auth": "unknown"
           },
           "description": "Official Unstructured Transform remote MCP server for partitioning documents. The older UNS-MCP package is no longer the recommended server.",
           "arca": {
@@ -9883,11 +8949,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "uptimerobot",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "bearer",
-            "remote": 0
+            "auth": "bearer"
           },
           "description": "Official UptimeRobot remote MCP server. Browser OAuth. A main or read-only API key can be sent as a bearer instead.",
           "arca": {
@@ -9919,11 +8981,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "v0",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "arca": {
             "tags": [
@@ -9958,11 +9016,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "victoriametrics",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "none",
-            "remote": 0
+            "auth": "none"
           },
           "description": "Official VictoriaMetrics public playground MCP at the URL published in the project README. A private VictoriaMetrics instance uses a different host and is not this template.",
           "arca": {
@@ -10001,11 +9055,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "vizro",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "arca": {
             "tags": [
               "visualization",
@@ -10038,11 +9087,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "whimsical",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "oauth",
-            "remote": 0
+            "auth": "oauth"
           },
           "arca": {
             "tags": [
@@ -10072,11 +9117,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "wolfram",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "unknown",
-            "remote": 0
+            "auth": "unknown"
           },
           "arca": {
             "tags": [
@@ -10105,8 +9146,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "wordpress",
-            "source": "arca",
             "transport": "stdio"
           },
           "description": "Official WordPress MCP adapter CLI. Replace the --path value with the WordPress site directory and --user with a user on that site. This is separate from the WordPress.com remote server.",
@@ -10226,11 +9265,6 @@
       },
       "_meta": {
         "com.scoheart/catalog": {
-          "gateway": {
-            "id": "zenml",
-            "source": "arca",
-            "transport": "stdio"
-          },
           "description": "Official ZenML MCP server image. Docker stdio. The store URL, API key, and project id identify the ZenML server.",
           "arca": {
             "tags": [
@@ -10254,8 +9288,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "codex-desktop-artifact-session",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10273,8 +9305,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "codex-desktop-cua-repl",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10292,8 +9322,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "codex-desktop-node-repl",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10311,8 +9339,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "cursor-cli-computer-use",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10330,8 +9356,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "cursor-computer-use",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10349,8 +9373,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "cursor-ide-browser",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10362,16 +9384,19 @@
         "name": "com.scoheart/exa",
         "description": "Official Exa MCP server for advanced web search and AI research",
         "title": "Exa Advanced Search",
-        "version": "1.0.0",
-        "websiteUrl": "https://exa.ai/docs/reference/exa-mcp"
+        "version": "1.0.1",
+        "websiteUrl": "https://exa.ai/docs/reference/exa-mcp",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://mcp.exa.ai/mcp?tools=web_search_advanced_exa"
+          }
+        ]
       },
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "exa",
-            "source": "arca",
-            "transport": "streamable-http",
-            "auth": "unknown"
+            "auth": "none"
           }
         }
       }
@@ -10388,8 +9413,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "goose-cli-autovisualiser",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10407,8 +9430,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "goose-cli-computercontroller",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10426,8 +9447,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "goose-cli-memory",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10445,8 +9464,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "goose-cli-tutorial",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10464,8 +9481,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "goose-desktop-autovisualiser",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10483,8 +9498,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "goose-desktop-computercontroller",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10502,8 +9515,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "goose-desktop-memory",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10521,8 +9532,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "goose-desktop-tutorial",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10540,8 +9549,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "qoder-cn-browser-use",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10559,8 +9566,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "qoder-cn-builtin",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10578,8 +9583,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "qoder-cn-collaboration",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10597,8 +9600,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "qoder-cn-node-repl",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10616,8 +9617,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "qoder-cn-qoder-settings",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10635,8 +9634,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "qoder-cn-thin-ssh-workspace",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10654,8 +9651,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "qoder-desktop-browser-use",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10673,8 +9668,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "qoder-desktop-builtin",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10692,8 +9685,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "qoder-desktop-collaboration",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10711,8 +9702,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "qoder-desktop-node-repl",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10730,8 +9719,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "qoder-desktop-qoder-settings",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10749,8 +9736,6 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "qoder-desktop-thin-ssh-workspace",
-            "source": "arca",
             "transport": "embedded"
           }
         }
@@ -10774,11 +9759,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "amplitude-docs",
-            "source": "official",
-            "transport": "streamable-http",
-            "auth": "none",
-            "remote": 0
+            "auth": "none"
           }
         }
       }
@@ -10801,11 +9782,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "astro-docs",
-            "source": "official",
-            "transport": "streamable-http",
-            "auth": "none",
-            "remote": 0
+            "auth": "none"
           }
         }
       }
@@ -10828,11 +9805,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "docker-hardened-images",
-            "source": "official",
-            "transport": "streamable-http",
-            "auth": "none",
-            "remote": 0
+            "auth": "none"
           }
         }
       }
@@ -10855,11 +9828,7 @@
       "_meta": {
         "com.scoheart/catalog": {
           "gateway": {
-            "id": "mdn-docs",
-            "source": "official",
-            "transport": "streamable-http",
-            "auth": "none",
-            "remote": 0
+            "auth": "none"
           }
         }
       }

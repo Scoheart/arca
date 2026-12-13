@@ -110,7 +110,7 @@ for (const [id, provider] of Object.entries(catalog)) {
     return { id: item.id, name: item.name ?? null, context_length: item.context ?? null };
   });
   const bundledModels = Object.entries(provider.models).flatMap(([id, model]) => {
-    if (model.status === "deprecated" || model.type && model.type !== "language") return [];
+    if (model.status === "deprecated" || model.type && !["language", "chat"].includes(model.type)) return [];
     if (model.modalities?.output && !model.modalities.output.includes("text")) return [];
     return [{ id, name: model.name, context_length: model.limit?.context ?? null }];
   });
