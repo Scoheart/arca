@@ -1,4 +1,12 @@
 {
+  "strands-cli": {
+    "url": "https://github.com/strands-agents/harness-sdk/tree/main/strands-cli",
+    "label": "安装文档"
+  },
+  "freehand": {
+    "url": "https://github.com/microsoft/FreeHand#install",
+    "label": "安装文档"
+  },
   "agentkube": {
     "url": "https://agentkube.com/downloads",
     "label": "官方下载"

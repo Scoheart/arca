@@ -3,6 +3,38 @@
   "profiles": [
     {
       "agent_ids": [
+        "freehand"
+      ],
+      "sources": [
+        {
+          "id": "global",
+          "root": "~/.freehand",
+          "env": [
+            "FREEHAND_HOME"
+          ],
+          "files": [
+            "AGENTS.md"
+          ],
+          "selection": "first-existing",
+          "editable": true
+        }
+      ],
+      "reload": "new-session",
+      "verified_at": "2026-12-12",
+      "docs": [
+        "https://github.com/microsoft/FreeHand/blob/main/docs/usage.md"
+      ],
+      "native_notes": {
+        "freehand": "Freehand reads the user AGENTS.md at session start."
+      },
+      "create": {
+        "source": 0,
+        "name": "AGENTS.md",
+        "text": ""
+      }
+    },
+    {
+      "agent_ids": [
         "claude-code"
       ],
       "sources": [

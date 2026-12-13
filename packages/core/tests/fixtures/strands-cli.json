@@ -1,0 +1,16 @@
+{
+  "local": {
+    "command": "node",
+    "args": [
+      "a.js"
+    ],
+    "continueOnError": false
+  },
+  "remote": {
+    "type": "sse",
+    "url": "https://example.test/sse",
+    "disabled_tools": [
+      "remove"
+    ]
+  }
+}

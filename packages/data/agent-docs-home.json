@@ -1,4 +1,6 @@
 {
+  "strands-cli": "https://strandsagents.com/docs/user-guide/harness/quickstart/",
+  "freehand": "https://github.com/microsoft/FreeHand",
   "agentkube": "https://docs.agentkube.com/introduction",
   "amp": "https://ampcode.com/manual",
   "amazon-q": "https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/what-is.html",

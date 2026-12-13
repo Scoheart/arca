@@ -1,0 +1,18 @@
+{
+  "model": "fixture-model",
+  "mcp_servers": {
+    "local": {
+      "command": "node",
+      "args": [
+        "server.js"
+      ],
+      "persistent": true
+    },
+    "remote": {
+      "url": "https://example.test/mcp",
+      "headers": {
+        "X-Mode": "fixture"
+      }
+    }
+  }
+}

@@ -1,4 +1,18 @@
 {
+  "strands-cli": {
+    "kind": "cli",
+    "candidates": [
+      "strands"
+    ],
+    "args": []
+  },
+  "freehand": {
+    "kind": "cli",
+    "candidates": [
+      "freehand"
+    ],
+    "args": []
+  },
   "agentkube": {
     "kind": "app",
     "candidates": [

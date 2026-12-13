@@ -200,8 +200,9 @@ impl JsonAdapter {
         // Junie's current parser selects mcpServers when present, otherwise
         // the root map. Keep an existing direct map in place: introducing a
         // wrapper beside its entries would hide them from the native loader.
-        if self.codec == Codec::JunieCli && !self.key_path && self.key == "mcpServers"
+        if matches!(self.codec, Codec::JunieCli | Codec::Strands) && !self.key_path && self.key == "mcpServers"
             && root.get("mcpServers").is_none()
+            && (self.codec != Codec::Strands || root.get("projects").is_none())
             && (!create || !root.properties().is_empty()) {
             return Ok(Some(root));
         }
@@ -315,7 +316,7 @@ impl JsonAdapter {
         section: &CstObject,
         path: &Path,
     ) -> Result<(), String> {
-        if !matches!(self.codec, Codec::ChatMcp | Codec::IbmBob | Codec::JunieCli) {
+        if !matches!(self.codec, Codec::ChatMcp | Codec::IbmBob | Codec::JunieCli | Codec::Strands) {
             return Ok(());
         }
         if self.codec == Codec::JunieCli { self.validate_junie_section_schema(section)?; }
@@ -412,7 +413,7 @@ impl Adapter for JsonAdapter {
     }
 
     fn supports_native_enabled(&self) -> bool {
-        matches!(self.codec, Codec::WorkBuddy | Codec::Pi | Codec::Jan | Codec::JunieCli)
+        matches!(self.codec, Codec::WorkBuddy | Codec::Pi | Codec::Jan | Codec::JunieCli | Codec::Strands)
     }
 
     fn set_enabled(&self, path: &Path, name: &str, enabled: bool, snapshot: &Value) -> Result<(), String> {
@@ -435,6 +436,7 @@ impl Adapter for JsonAdapter {
         if current_enabled == enabled { return Ok(()); }
         let target = property.object_value().ok_or("MCP entry is not an object")?;
         let (field, value) = match self.codec {
+            Codec::Strands if current.get("enabled").is_some() && current.get("disabled").is_none() => ("enabled", enabled),
             Codec::Pi | Codec::JunieCli => ("enabled", enabled),
             Codec::Jan => ("active", enabled),
             _ => ("disabled", !enabled),
@@ -458,10 +460,13 @@ impl Adapter for JsonAdapter {
                 path.display()
             )
         })?;
-        if self.codec == Codec::JunieCli && !self.key_path && self.key == "mcpServers"
+        if matches!(self.codec, Codec::JunieCli | Codec::Strands) && !self.key_path && self.key == "mcpServers"
             && name == "mcpServers" && object.get("mcpServers").is_none()
             && !object.properties().is_empty() {
-            return Err("Junie CLI direct MCP map cannot use the reserved wrapper name 'mcpServers'".into());
+            return Err("Direct MCP map cannot use the reserved wrapper name 'mcpServers'".into());
+        }
+        if self.codec == Codec::Strands && name == "projects" && object.get("mcpServers").is_none() && !object.properties().is_empty() {
+            return Err("Strands direct MCP maps reserve the name projects".into());
         }
         if original.is_none() {
             for (field, value) in &self.root_defaults {

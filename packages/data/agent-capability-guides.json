@@ -1,4 +1,14 @@
 {
+  "strands-cli": {
+    "mcp": "https://github.com/strands-agents/harness-sdk/tree/main/strands-cli#mcp-configuration",
+    "skill": "https://github.com/strands-agents/harness-sdk/tree/main/strands-cli",
+    "model": "https://github.com/strands-agents/harness-sdk/tree/main/strands-cli"
+  },
+  "freehand": {
+    "mcp": "https://github.com/microsoft/FreeHand/blob/main/docs/usage.md#mcp-servers",
+    "skill": "https://github.com/microsoft/FreeHand/blob/main/docs/usage.md",
+    "model": "https://github.com/microsoft/FreeHand/blob/main/docs/config.md"
+  },
   "capy": {
     "mcp": "https://docs.capy.ai/integrations/mcp",
     "model": "https://docs.capy.ai/models-and-pricing",

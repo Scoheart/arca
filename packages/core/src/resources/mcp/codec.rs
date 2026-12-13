@@ -143,6 +143,7 @@ pub enum Codec {
     ExplicitType,
     UrlInferred,
     JunieCli,
+    Strands,
     Pi,
     VsCode,
     Codex,
@@ -198,6 +199,7 @@ pub fn for_agent(agent_id: &str) -> Codec {
         "claude-desktop" => Codec::ClaudeDesktop,
         "claude-code" | "amazon-q" => Codec::ExplicitType,
         "cursor" | "zed" | "kiro" | "kiro-cli" | "junie" => Codec::UrlInferred,
+        "strands-cli" => Codec::Strands,
         "junie-cli" => Codec::JunieCli,
         "pi" => Codec::Pi,
         "vscode" => Codec::VsCode,
@@ -232,6 +234,7 @@ pub fn from_name(name: Option<&str>, agent_id: &str) -> Codec {
         Some("claude_desktop") => Codec::ClaudeDesktop,
         Some("explicit_type") => Codec::ExplicitType,
         Some("url_inferred") => Codec::UrlInferred,
+        Some("strands") => Codec::Strands,
         Some("junie_cli") => Codec::JunieCli,
         Some("pi") => Codec::Pi,
         Some("vscode") => Codec::VsCode,
@@ -372,6 +375,23 @@ impl Codec {
                     return Err("Pi MCP supports stdio and Streamable HTTP, not legacy SSE".into());
                 }
             },
+            Codec::Strands => {
+                for key in ["enabled", "disabled"] {
+                    if object.get(key).is_some_and(|v| !v.is_boolean()) {
+                        return Err(format!("Strands MCP {key} must be boolean"));
+                    }
+                }
+                if ["auth", "http_headers", "env_http_headers"].iter().any(|key| object.contains_key(*key)) {
+                    return Err("Manage this authenticated MCP entry in Strands CLI".into());
+                }
+                let protocol = object.get("transport").or_else(|| object.get("type"));
+                if protocol.is_some_and(|v| !matches!(v.as_str(), Some("stdio" | "http" | "streamable-http" | "sse")))
+                    || (object.contains_key("command") && object.contains_key("url"))
+                    || (protocol.and_then(Value::as_str) == Some("stdio") && object.contains_key("url"))
+                    || (protocol.is_some_and(|v| v.as_str() != Some("stdio")) && object.contains_key("command")) {
+                    return Err("Unsupported or ambiguous Strands MCP transport".into());
+                }
+            }
             Codec::JunieCli => validate_junie_cli(object)?,
             Codec::QwenWork => {
                 validate_active_field(object.get("enabled"), true, "enabled")?;
@@ -410,6 +430,8 @@ impl Codec {
 
     pub fn decode_with_enabled(self, value: &Value) -> Option<(McpConfig, bool)> {
         let enabled = match self {
+            Codec::Strands => value.get("disabled").and_then(Value::as_bool).map(|flag| !flag)
+                .or_else(|| value.get("enabled").and_then(Value::as_bool)).unwrap_or(true),
             Codec::WorkBuddy | Codec::DeepseekHarness => !value.as_object()?.get("disabled")
                 .and_then(Value::as_bool).unwrap_or(false),
             Codec::Pi | Codec::JunieCli => value.as_object()?.get("enabled")
@@ -425,6 +447,9 @@ impl Codec {
 
     pub fn decode(self, value: &Value) -> Option<McpConfig> {
         self.validate_existing_entry(value).ok()?;
+        if self == Codec::Strands {
+            return self.decode_with_enabled(value).and_then(|(cfg, enabled)| enabled.then_some(cfg));
+        }
         if (matches!(self, Codec::WorkBuddy | Codec::DeepseekHarness) && value.get("disabled") == Some(&Value::Bool(true)))
             || (matches!(self, Codec::Pi | Codec::JunieCli | Codec::Goose) && value.get("enabled") == Some(&Value::Bool(false)))
             || (self == Codec::Jan && value.get("active") == Some(&Value::Bool(false))) {
@@ -534,6 +559,7 @@ impl Codec {
         };
         let url = object.get(url_key).and_then(Value::as_str)?.to_string();
         let raw_kind = match self {
+            Codec::Strands => object.get("transport").or_else(|| object.get("type")).and_then(Value::as_str),
             Codec::Kimi | Codec::Transport | Codec::DeepseekHarness | Codec::Tabnine | Codec::Vibe | Codec::AgentKube => {
                 object.get("transport").and_then(Value::as_str)
             }
@@ -645,7 +671,7 @@ impl Codec {
                 Codec::Warp => push_stdio_fields(&mut fields, stdio, "working_directory"),
                 Codec::VtCode => push_stdio_fields(&mut fields, stdio, "working_directory"),
                 Codec::Kimi => push_stdio_fields(&mut fields, stdio, "cwd"),
-                Codec::Transport | Codec::DeepseekHarness => {
+                Codec::Transport | Codec::Strands | Codec::DeepseekHarness => {
                     fields.push(("transport".into(), Value::String("stdio".into())));
                     push_stdio_fields(&mut fields, stdio, "cwd");
                     if self == Codec::DeepseekHarness && stdio.command.is_empty() {
@@ -869,7 +895,7 @@ impl Codec {
                     fields.push(("transport".into(), Value::String("streamable-http".into())));
                     push_http_fields(&mut fields, http, "url", "headers");
                 }
-                Codec::Transport => {
+                Codec::Transport | Codec::Strands => {
                     fields.push((
                         "transport".into(),
                         Value::String(if http.kind == "sse" { "sse" } else { "http" }.into()),
@@ -997,7 +1023,7 @@ impl Codec {
             Codec::Cline => CLINE_FIELDS,
             Codec::Warp => WARP_FIELDS,
             Codec::Kimi => KIMI_FIELDS,
-            Codec::Transport => TRANSPORT_FIELDS,
+            Codec::Transport | Codec::Strands => TRANSPORT_FIELDS,
             Codec::DeepseekHarness => DSH_FIELDS,
             Codec::Tabnine => TABNINE_FIELDS,
             Codec::Continue => CONTINUE_FIELDS,

@@ -1,5 +1,13 @@
 # Agent icon sources
 
+## Strands CLI — 2026-12-12
+
+- `strands-cli.svg` is the [official Strands site favicon](https://github.com/strands-agents/harness-sdk/blob/main/site/public/favicon.svg).
+
+## Freehand — 2026-12-12
+
+- `freehand.svg` is the [official Freehand web icon](https://github.com/microsoft/FreeHand/blob/67a968330f376e5b3791e2778caf27cd908c5781/src/freehand/web/favicon.svg).
+
 ## Omi CLI — 2026-11-24
 
 - `omi-cli.png`: the 180px Apple touch icon linked by <https://cli.builditomi.com/>, served from <https://builditomi.com/apple-touch-icon.png?v=omi5>. Omi CLI is a separate product from the BuildItOmi API. The mark is the parent brand icon that the CLI page declares.

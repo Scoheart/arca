@@ -23,6 +23,8 @@ fn temp_file(name: &str, extension: &str) -> PathBuf {
 fn fixture(name: &str) -> &'static str {
     match name {
         "mimo-code" => include_str!("fixtures/mimo-code.jsonc"),
+        "strands-cli" => include_str!("fixtures/strands-cli.json"),
+        "freehand" => include_str!("fixtures/freehand.json"),
         "jcode" => include_str!("fixtures/jcode.json"),
         "jan-desktop" | "jan-cli" => include_str!("fixtures/jan.json"),
         "anythingllm" => include_str!("fixtures/anythingllm.json"),
@@ -58,7 +60,7 @@ fn fixture(name: &str) -> &'static str {
 fn newly_audited_surfaces_preserve_non_connection_state_and_reject_unsafe_inputs() {
     let home = arca_core::testenv::TestHome::new("agent-gap-formats");
     let agents = builtin_agents();
-    for id in ["cline-cli", "kiro-cli", "junie-cli", "goose-desktop", "kilo-vscode", "kilo-desktop",
+    for id in ["strands-cli", "freehand", "cline-cli", "kiro-cli", "junie-cli", "goose-desktop", "kilo-vscode", "kilo-desktop",
         "codex-ide", "mimo-code", "jcode", "jan-cli", "jan-desktop", "anythingllm", "ibm-bob"] {
         let definition = &agents[id];
         let path = home.home.join(format!("{id}.{}", definition.format));
@@ -91,6 +93,8 @@ fn newly_audited_surfaces_preserve_non_connection_state_and_reject_unsafe_inputs
         }
         let after = std::fs::read_to_string(&path).unwrap();
         for preserved in match id {
+            "strands-cli" => vec!["continueOnError", "disabled_tools"],
+            "freehand" => vec!["fixture-model", "persistent"],
             "mimo-code" => vec!["// Model and permissions belong to MiMoCode.", "fixture-provider/fixture-model", "\"sampling\": \"ask\"", "\"oauth\": false"],
             "jcode" => vec!["\"shared\": false", "\"timeout_secs\": 90"],
             "jan-cli" | "jan-desktop" => vec!["\"active\": false", "\"enableSmartToolRouting\": true"],
