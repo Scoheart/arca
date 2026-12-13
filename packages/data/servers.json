@@ -9832,9 +9832,58 @@
           }
         }
       }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/mirabase",
+        "description": "Versioned files, extracted knowledge and long-term memory for AI agents over MCP.",
+        "title": "Mirabase",
+        "version": "1.0.0",
+        "websiteUrl": "https://mirabase.io/faq",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://api.mirabase.io/mcp",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {MIRABASE_API_KEY}",
+                "variables": {
+                  "MIRABASE_API_KEY": {
+                    "isRequired": true,
+                    "isSecret": true
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "repository": {
+          "url": "https://github.com/mirabase/mirabase",
+          "source": "github"
+        }
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "gateway": {
+            "auth": "bearer"
+          },
+          "description": "Context infrastructure for AI agents: one API and MCP server for versioned files, the knowledge extracted from them, and long-term memory. Authenticate with an API key as Authorization: Bearer; a lean six-tool endpoint is at https://api.mirabase.io/mcp/lean",
+          "arca": {
+            "name": "mirabase",
+            "tags": [
+              "ai",
+              "memory",
+              "storage"
+            ],
+            "remote": 0
+          }
+        }
+      }
     }
   ],
   "metadata": {
-    "count": 268
+    "count": 269
   }
 }

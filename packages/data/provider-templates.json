@@ -1,5 +1,5 @@
 {
-  "sha256": "696d33a34c1de0964ae22ea21f400b6d14bd31ab256ed2d521832453746a0e83",
+  "sha256": "99a4d2e84c0b30710cb506f59b3bcf6b96630aac2343faa1f9da9c69e906b7bd",
   "protocols": [
     {
       "id": "anthropic-messages",
@@ -89,6 +89,30 @@
         },
         "openai-responses": {
           "endpoint_path": "/v1/responses"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live"
+    },
+    {
+      "id": "100milionseek",
+      "catalog_id": "100milionseek",
+      "name": "100milionseek",
+      "aliases": [],
+      "docs_url": "https://100milionseek.top/docs",
+      "portal": {
+        "url": "https://100milionseek.top/",
+        "kind": "console"
+      },
+      "default_base_url": "https://100milionseek.top/v1",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://100milionseek.top/v1",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
         }
       },
       "category": "gateway",
@@ -323,19 +347,27 @@
       "aliases": [],
       "docs_url": "https://docs.adaptionlabs.ai/",
       "portal": {
-        "url": "https://docs.adaptionlabs.ai/",
-        "kind": "setup"
+        "url": "https://adaptionlabs.ai/app/settings?tab=api_keys",
+        "kind": "api-key"
       },
       "default_base_url": "https://api.prod.adaptionlabs.ai/api/v1",
       "default_protocol": "openai-completions",
-      "additional_endpoints": [],
+      "additional_endpoints": [
+        {
+          "protocol": "openai-responses",
+          "base_url": "https://api.prod.adaptionlabs.ai/api/v1"
+        }
+      ],
       "base_url": "https://api.prod.adaptionlabs.ai/api/v1",
       "protocols": {
         "openai-completions": {
           "endpoint_path": "/chat/completions"
+        },
+        "openai-responses": {
+          "endpoint_path": "/responses"
         }
       },
-      "category": "gateway",
+      "category": "official",
       "setup": null,
       "model_discovery_supported": true,
       "discovery": "live"
@@ -354,6 +386,30 @@
       "default_protocol": "openai-completions",
       "additional_endpoints": [],
       "base_url": "https://adzukiai.com/v1",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live"
+    },
+    {
+      "id": "aethercomputee",
+      "catalog_id": "aethercomputee",
+      "name": "AetherComputee",
+      "aliases": [],
+      "docs_url": "https://www.aethercomputee.com/docs",
+      "portal": {
+        "url": "https://www.aethercomputee.com/docs",
+        "kind": "setup"
+      },
+      "default_base_url": "https://api.aethercomputee.com/v1",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://api.aethercomputee.com/v1",
       "protocols": {
         "openai-completions": {
           "endpoint_path": "/chat/completions"
@@ -643,6 +699,30 @@
       "setup": null,
       "model_discovery_supported": false,
       "discovery": "manual"
+    },
+    {
+      "id": "aigateway",
+      "catalog_id": "aigateway",
+      "name": "AIgateway",
+      "aliases": [],
+      "docs_url": "https://aigateway.sh/docs",
+      "portal": {
+        "url": "https://aigateway.sh/signin",
+        "kind": "console"
+      },
+      "default_base_url": "https://api.aigateway.sh/v1",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://api.aigateway.sh/v1",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live"
     },
     {
       "id": "aigrow",
@@ -4359,6 +4439,38 @@
       "discovery": "manual"
     },
     {
+      "id": "debian-inference-portal",
+      "catalog_id": "debian-inference-portal",
+      "name": "Debian Inference Portal",
+      "aliases": [],
+      "docs_url": "https://inference.debian.net/doc",
+      "portal": {
+        "url": "https://inference.debian.net/",
+        "kind": "api-key"
+      },
+      "default_base_url": "https://inference.debian.net/v1",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [
+        {
+          "protocol": "openai-responses",
+          "base_url": "https://inference.debian.net/v1"
+        }
+      ],
+      "base_url": "https://inference.debian.net/v1",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        },
+        "openai-responses": {
+          "endpoint_path": "/responses"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live"
+    },
+    {
       "id": "decuff",
       "catalog_id": "decuff",
       "name": "decuff",
@@ -4689,6 +4801,30 @@
       "discovery": "live"
     },
     {
+      "id": "dreamprompting",
+      "catalog_id": "dreamprompting",
+      "name": "DreamPrompting",
+      "aliases": [],
+      "docs_url": "https://dreamprompting.com/api-docs",
+      "portal": {
+        "url": "https://dreamprompting.com/account",
+        "kind": "console"
+      },
+      "default_base_url": "https://dreamprompting.com/api/v1",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://dreamprompting.com/api/v1",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live"
+    },
+    {
       "id": "dreamvision",
       "catalog_id": "dreamvision",
       "name": "Dream Vision Invision",
@@ -4954,6 +5090,30 @@
       "setup": null,
       "model_discovery_supported": true,
       "discovery": "static"
+    },
+    {
+      "id": "embercloud",
+      "catalog_id": "embercloud",
+      "name": "EmberCloud",
+      "aliases": [],
+      "docs_url": "https://www.embercloud.ai/docs/quickstart",
+      "portal": {
+        "url": "https://www.embercloud.ai/sign-in",
+        "kind": "console"
+      },
+      "default_base_url": "https://api.embercloud.ai/v1",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://api.embercloud.ai/v1",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live"
     },
     {
       "id": "empero",
@@ -5610,6 +5770,30 @@
       "protocols": {
         "openai-completions": {
           "endpoint_path": "/chat/"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live"
+    },
+    {
+      "id": "freeaiapi",
+      "catalog_id": "freeaiapi",
+      "name": "freeaiapi.ai",
+      "aliases": [],
+      "docs_url": "https://freeaiapi.ai/docs",
+      "portal": {
+        "url": "https://console.freeaiapi.ai/sign-up",
+        "kind": "console"
+      },
+      "default_base_url": "https://api.freeaiapi.ai/v1",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://api.freeaiapi.ai/v1",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
         }
       },
       "category": "gateway",
@@ -6410,22 +6594,30 @@
       "aliases": [],
       "docs_url": "https://docs.hanzo.ai/docs/agents/",
       "portal": {
-        "url": "https://docs.hanzo.ai/docs/agents/",
-        "kind": "setup"
+        "url": "https://platform.hanzo.ai/api-keys",
+        "kind": "api-key"
       },
       "default_base_url": "https://api.hanzo.ai/v1",
       "default_protocol": "openai-completions",
-      "additional_endpoints": [],
+      "additional_endpoints": [
+        {
+          "protocol": "openai-responses",
+          "base_url": "https://api.hanzo.ai/v1"
+        }
+      ],
       "base_url": "https://api.hanzo.ai/v1",
       "protocols": {
         "openai-completions": {
           "endpoint_path": "/chat/completions"
+        },
+        "openai-responses": {
+          "endpoint_path": "/responses"
         }
       },
-      "category": "gateway",
+      "category": "official",
       "setup": null,
       "model_discovery_supported": true,
-      "discovery": "live"
+      "discovery": "static"
     },
     {
       "id": "haoai",
@@ -7243,19 +7435,34 @@
       "aliases": [],
       "docs_url": "https://docs.infercom.ai/api-reference/operations/createchatcompletion",
       "portal": {
-        "url": "https://docs.infercom.ai/api-reference/operations/createchatcompletion",
-        "kind": "setup"
+        "url": "https://cloud.infercom.ai/apis",
+        "kind": "api-key"
       },
       "default_base_url": "https://api.infercom.ai/v1",
       "default_protocol": "openai-completions",
-      "additional_endpoints": [],
-      "base_url": "https://api.infercom.ai/v1",
+      "additional_endpoints": [
+        {
+          "protocol": "anthropic-messages",
+          "base_url": "https://api.infercom.ai"
+        },
+        {
+          "protocol": "openai-responses",
+          "base_url": "https://api.infercom.ai/v1"
+        }
+      ],
+      "base_url": "https://api.infercom.ai",
       "protocols": {
+        "anthropic-messages": {
+          "endpoint_path": "/v1/messages"
+        },
         "openai-completions": {
-          "endpoint_path": "/chat/completions"
+          "endpoint_path": "/v1/chat/completions"
+        },
+        "openai-responses": {
+          "endpoint_path": "/v1/responses"
         }
       },
-      "category": "gateway",
+      "category": "official",
       "setup": null,
       "model_discovery_supported": true,
       "discovery": "live"
@@ -8115,6 +8322,30 @@
       "discovery": "manual"
     },
     {
+      "id": "keeprouter",
+      "catalog_id": "keeprouter",
+      "name": "KeepRouter",
+      "aliases": [],
+      "docs_url": "https://keeprouter.com/docs/quickstart",
+      "portal": {
+        "url": "https://keeprouter.com/docs/quickstart",
+        "kind": "setup"
+      },
+      "default_base_url": "https://keeprouter.com/v1",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://keeprouter.com/v1",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live"
+    },
+    {
       "id": "keln",
       "catalog_id": "keln",
       "name": "Keln",
@@ -8343,6 +8574,30 @@
       "setup": null,
       "model_discovery_supported": true,
       "discovery": "static"
+    },
+    {
+      "id": "klaatai",
+      "catalog_id": "klaatai",
+      "name": "KlaatAI",
+      "aliases": [],
+      "docs_url": "https://klaatai.com/docs",
+      "portal": {
+        "url": "https://klaatai.com/",
+        "kind": "console"
+      },
+      "default_base_url": "https://api.klaatai.com/v1",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://api.klaatai.com/v1",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live"
     },
     {
       "id": "klavo",
@@ -11028,6 +11283,30 @@
       "discovery": "static"
     },
     {
+      "id": "neura-compute",
+      "catalog_id": "neura-compute",
+      "name": "Neura Compute",
+      "aliases": [],
+      "docs_url": "https://app.neuracomputes.com/docs",
+      "portal": {
+        "url": "https://app.neuracomputes.com/console/api-keys",
+        "kind": "api-key"
+      },
+      "default_base_url": "https://app.neuracomputes.com/v1",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://app.neuracomputes.com/v1",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live"
+    },
+    {
       "id": "neuralgate",
       "catalog_id": "neuralgate",
       "name": "neuralgate.ru",
@@ -12100,6 +12379,30 @@
       "discovery": "live"
     },
     {
+      "id": "openllm",
+      "catalog_id": "openllm",
+      "name": "OpenLLM",
+      "aliases": [],
+      "docs_url": "https://docs.openllm.sh/api",
+      "portal": {
+        "url": "https://www.openllm.sh/sign-in",
+        "kind": "console"
+      },
+      "default_base_url": "https://www.openllm.sh/v1",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://www.openllm.sh/v1",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live"
+    },
+    {
       "id": "openreason",
       "catalog_id": "openreason",
       "name": "OpenReason",
@@ -12829,6 +13132,30 @@
       "setup": null,
       "model_discovery_supported": true,
       "discovery": "static"
+    },
+    {
+      "id": "plugsky",
+      "catalog_id": "plugsky",
+      "name": "Plugsky",
+      "aliases": [],
+      "docs_url": "https://plugsky.com/docs",
+      "portal": {
+        "url": "https://plugsky.com/dashboard",
+        "kind": "console"
+      },
+      "default_base_url": "https://api.plugsky.com/v1",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://api.plugsky.com/v1",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live"
     },
     {
       "id": "podstack",
@@ -13666,6 +13993,30 @@
       "setup": null,
       "model_discovery_supported": false,
       "discovery": "manual"
+    },
+    {
+      "id": "relaygpu",
+      "catalog_id": "relaygpu",
+      "name": "Relay",
+      "aliases": [],
+      "docs_url": "https://docs.relaygpu.com/endpoints/text",
+      "portal": {
+        "url": "https://dashboard.relaygpu.com/auth",
+        "kind": "console"
+      },
+      "default_base_url": "https://relaygpu.com/v2/openai/v1",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://relaygpu.com/v2/openai/v1",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live"
     },
     {
       "id": "reopenly",
@@ -14953,6 +15304,30 @@
       "discovery": "live"
     },
     {
+      "id": "slashmodel",
+      "catalog_id": "slashmodel",
+      "name": "slashmodel (/model)",
+      "aliases": [],
+      "docs_url": "https://slashmodel.com/guides",
+      "portal": {
+        "url": "https://slashmodel.com/guides",
+        "kind": "setup"
+      },
+      "default_base_url": "https://api.slashmodel.com/v1",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://api.slashmodel.com/v1",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live"
+    },
+    {
       "id": "smartoken",
       "catalog_id": "smartoken",
       "name": "SmarToken",
@@ -15886,15 +16261,15 @@
     {
       "id": "teleai",
       "catalog_id": "teleai",
-      "name": "TeleAI (中国电信星辰 MaaS)",
+      "name": "天翼AI开放平台",
       "aliases": [
         "天翼AI",
         "天翼AI开放平台"
       ],
       "docs_url": "https://www.teleai.com.cn/doc/gWIMlX7SG3URnprakWGF/zBu7z5IBYuEJwcDsFB8g",
       "portal": {
-        "url": "https://www.teleai.com.cn/doc/gWIMlX7SG3URnprakWGF/zBu7z5IBYuEJwcDsFB8g",
-        "kind": "setup"
+        "url": "https://console.teleai.com.cn/model-service-web/system-management/api-key",
+        "kind": "api-key"
       },
       "default_base_url": "https://api-maas.teleai.com.cn/v1",
       "default_protocol": "openai-completions",
@@ -17172,6 +17547,30 @@
       "discovery": "manual"
     },
     {
+      "id": "vaaya",
+      "catalog_id": "vaaya",
+      "name": "Vaaya",
+      "aliases": [],
+      "docs_url": "https://vaaya.ai/docs/reference/llm",
+      "portal": {
+        "url": "https://vaaya.ai/free-llm-api/key",
+        "kind": "console"
+      },
+      "default_base_url": "https://vaaya.ai/api/llm/v1",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://vaaya.ai/api/llm/v1",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live"
+    },
+    {
       "id": "vancine",
       "catalog_id": "vancine",
       "name": "Vancine",
@@ -17467,6 +17866,30 @@
       "setup": null,
       "model_discovery_supported": true,
       "discovery": "static"
+    },
+    {
+      "id": "vlm-run",
+      "catalog_id": "vlm-run",
+      "name": "VLM Run",
+      "aliases": [],
+      "docs_url": "https://docs.vlm.run/gateway/introduction",
+      "portal": {
+        "url": "https://app.vlm.run/dashboard/settings/api-keys",
+        "kind": "console"
+      },
+      "default_base_url": "https://gateway.vlm.run/openai",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://gateway.vlm.run/openai",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live"
     },
     {
       "id": "volcengine",
@@ -17781,6 +18204,30 @@
       "discovery": "static"
     },
     {
+      "id": "wiro",
+      "catalog_id": "wiro",
+      "name": "Wiro",
+      "aliases": [],
+      "docs_url": "https://wiro.ai/docs/completions-api",
+      "portal": {
+        "url": "https://wiro.ai/",
+        "kind": "console"
+      },
+      "default_base_url": "https://llm.wiro.ai/v1",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://llm.wiro.ai/v1",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live"
+    },
+    {
       "id": "workai",
       "catalog_id": "workai",
       "name": "WorkAI",
@@ -17824,6 +18271,30 @@
         }
       },
       "category": "official",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live"
+    },
+    {
+      "id": "xcoffee",
+      "catalog_id": "xcoffee",
+      "name": "XCoffee",
+      "aliases": [],
+      "docs_url": "https://api.xcoff.ee/guide",
+      "portal": {
+        "url": "https://api.xcoff.ee/sign-in",
+        "kind": "console"
+      },
+      "default_base_url": "https://api.xcoff.ee/v1",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://api.xcoff.ee/v1",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
       "setup": null,
       "model_discovery_supported": true,
       "discovery": "live"

@@ -51,6 +51,49 @@
       "deepseek-v4-flash"
     ]
   },
+  "adaption": {
+    "discovery": "live",
+    "category": "official",
+    "portal_kind": "api-key",
+    "seed": [
+      {
+        "id": "gemma-4-31b-it",
+        "context": 256000
+      },
+      {
+        "id": "glm-5.2",
+        "context": 786432
+      },
+      {
+        "id": "qwen3.5-397b",
+        "context": 131072
+      },
+      {
+        "id": "gemma-4-26b-a4b-it",
+        "context": 256000
+      },
+      {
+        "id": "qwen3.8-27b",
+        "context": 262144
+      },
+      {
+        "id": "deepseek-v4-flash",
+        "context": 1048576
+      },
+      {
+        "id": "glm-5.3-flash",
+        "context": 1048576
+      },
+      {
+        "id": "nemotron-SEA-LION-v4.8-120b-a12b",
+        "context": 262144
+      },
+      {
+        "id": "qwen-SEA-LION-v5-397b-a17b-plus",
+        "context": 262144
+      }
+    ]
+  },
   "adzuki": {
     "discovery": "live",
     "seed": [
@@ -849,6 +892,19 @@
   "deapi": {
     "discovery": "manual"
   },
+  "debian-inference-portal": {
+    "discovery": "live",
+    "portal_kind": "api-key",
+    "seed": [
+      "inferact/deepseek-v4.1-flash-1017",
+      "inferact/Kimi-K3.1",
+      "inferact/MiniMax-M3.1-Flash",
+      "scaleway/deepseek-v4-flash-0731",
+      "scaleway/deepseek-v4.1-flash",
+      "scaleway/glm-5.3",
+      "scaleway/qwen3.8-27b"
+    ]
+  },
   "deep": {
     "category": "official",
     "discovery": "static",
@@ -1167,6 +1223,20 @@
     "category": "official",
     "portal_kind": "api-key"
   },
+  "hanzo": {
+    "discovery": "static",
+    "category": "official",
+    "portal_kind": "api-key",
+    "seed": [
+      "enso-auto",
+      "enso-flash",
+      "enso-pro",
+      "enso-max",
+      "enso-ultra",
+      "zen6",
+      "zen6-flash"
+    ]
+  },
   "haoai": {
     "discovery": "static",
     "seed": [
@@ -1350,6 +1420,16 @@
       "auto"
     ]
   },
+  "infercom": {
+    "discovery": "live",
+    "category": "official",
+    "portal_kind": "api-key",
+    "seed": [
+      "gpt-oss-120b",
+      "gemma-4-31B-it",
+      "MiniMax-M3.1-Flash"
+    ]
+  },
   "inference": {
     "kind": "inference-net",
     "portal_kind": "setup"
@@ -1407,6 +1487,11 @@
     "seed": [
       "qwen/qwen3-8b"
     ]
+  },
+  "inferx": {
+    "base_paths": {
+      "openai-completions": "/v1"
+    }
   },
   "infery": {
     "discovery": "static",
@@ -2233,6 +2318,22 @@
     "discovery": "static",
     "seed": [
       "neosmith.intelligent-pro"
+    ]
+  },
+  "neura-compute": {
+    "discovery": "live",
+    "portal_kind": "api-key",
+    "seed": [
+      "MiniMaxAI/MiniMax-M3",
+      "Qwen/Qwen3.6-Plus",
+      "Qwen/Qwen3.8-2.4T-A95B",
+      "deepseek-ai/DeepSeek-V4-Pro-0813",
+      "deepseek-ai/DeepSeek-V4.1-Flash",
+      "meta-models/Muse-Spark-Open-816B-A42B",
+      "moonshotai/Kimi-K3",
+      "openai/gpt-oss-120b",
+      "zai-org/GLM-5.3",
+      "zai-org/GLM-5.3-Flash"
     ]
   },
   "neuralgate": {
@@ -3369,8 +3470,11 @@
     "seed": [
       "Xing4.1-Preview",
       "Xing4.0-29B-A4B",
+      "Xing4.0-29B-Intent",
       "TeleChat3-438B-A24B"
-    ]
+    ],
+    "portal_kind": "api-key",
+    "display_name": "天翼AI开放平台"
   },
   "telnyx": {
     "portal_kind": "api-key",
@@ -3842,10 +3946,5 @@
     "seed": [
       "zyphra/ZAYA1-8B"
     ]
-  },
-  "inferx": {
-    "base_paths": {
-      "openai-completions": "/v1"
-    }
   }
 }
