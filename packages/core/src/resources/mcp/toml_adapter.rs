@@ -9,7 +9,7 @@ use std::fs;
 use std::io::ErrorKind;
 use std::path::Path;
 use toml::Value as Toml;
-use toml_edit::{Document, Item, Table};
+use toml_edit::{DocumentMut as Document, Item, Table};
 
 pub struct TomlAdapter {
     pub key: String,

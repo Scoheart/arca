@@ -35,16 +35,16 @@ fn path(source: Source, codex_home: Option<&str>) -> CoreResult<PathBuf> {
     Ok(root.join(match source { Source::Native => "config.toml", Source::Arca => "arca.config.toml" }))
 }
 
-fn parse(text: &str) -> CoreResult<toml_edit::Document> {
+fn parse(text: &str) -> CoreResult<toml_edit::DocumentMut> {
     if text.len() as u64 > MAX_BYTES || text.contains('\0') {
         return Err(error("codex_config_limit", "配置文件需要是不超过 1 MiB 的 UTF-8 TOML 文本。"));
     }
-    text.trim_start_matches('\u{feff}').parse::<toml_edit::Document>().map_err(|e| {
+    text.trim_start_matches('\u{feff}').parse::<toml_edit::DocumentMut>().map_err(|e| {
         let line = e.span().map(|span| text.as_bytes()[..span.start.min(text.len())].iter().filter(|b| **b == b'\n').count() + 1).unwrap_or(1);
         error("codex_config_toml", &format!("TOML 格式无效，请检查第 {line} 行附近的内容。"))
     })
 }
-fn fields(document: &toml_edit::Document) -> BTreeMap<String, String> {
+fn fields(document: &toml_edit::DocumentMut) -> BTreeMap<String, String> {
     FIELDS.iter().filter_map(|key| match document.get(key) {
         None => Some(((*key).into(), String::new())),
         Some(item) => item.as_str().map(|value| ((*key).into(), value.into())),

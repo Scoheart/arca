@@ -5,7 +5,7 @@ use std::path::Path;
 use jsonc_parser::cst::{CstInputValue, CstObject, CstRootNode};
 use jsonc_parser::ParseOptions;
 use serde_json::Value;
-use toml_edit::{Document, Item, Table};
+use toml_edit::{DocumentMut as Document, Item, Table};
 
 use super::super::native_assets::TextFile;
 

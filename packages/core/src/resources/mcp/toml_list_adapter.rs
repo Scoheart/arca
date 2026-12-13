@@ -10,7 +10,7 @@ use std::fs;
 use std::io::ErrorKind;
 use std::path::Path;
 use toml::Value as Toml;
-use toml_edit::{ArrayOfTables, Document, Item, Table};
+use toml_edit::{ArrayOfTables, DocumentMut as Document, Item, Table};
 
 /// Lossless TOML adapter for `[[section]]` arrays whose entries are identified
 /// by a field such as `name` (Mistral Vibe).

@@ -72,7 +72,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 #[cfg(any(test, debug_assertions))]
 use std::sync::{LazyLock, Mutex};
-use toml_edit::{Array, Document, Item, Table};
+use toml_edit::{Array, DocumentMut as Document, Item, Table};
 use uuid::Uuid;
 use zeroize::{Zeroize, Zeroizing};
 

@@ -29,7 +29,7 @@ use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
-use toml_edit::{ArrayOfTables, Document, Item, Table};
+use toml_edit::{ArrayOfTables, DocumentMut as Document, Item, Table};
 use yaml_edit::{Document as YamlDocument, Mapping as YamlMapping, YamlFile, YamlNode};
 
 
