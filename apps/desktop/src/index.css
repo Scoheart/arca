@@ -1130,60 +1130,290 @@ body {
   color: var(--text-secondary); font: 650 10px/1 var(--font-mono); letter-spacing: .04em; text-overflow: ellipsis; white-space: nowrap;
 }
 :where(.arca-registry-workspace, .arca-models-workspace, .arca-skill-workspace) .arca-asset-list-status { display: flex; min-width: 0; flex: 0 0 auto; align-items: center; }
+/* MCP Cards: Plan A calm uniform-height cards (zero white void, neutral micro-tags, hover-reveal actions) */
 .arca-registry-workspace .arca-mcp-card { height: 100%; }
 .arca-registry-workspace .arca-mcp-list-row {
-  display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
-  height: 100%; min-height: 102px; gap: 9px; padding: 13px 14px 10px;
-  transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+  display: flex; flex-direction: column; align-items: stretch; justify-content: space-between;
+  height: 100%; min-height: 84px; gap: 10px; padding: 13px 14px 11px;
+  border-radius: 11px;
+  transition: border-color .14s ease, box-shadow .14s ease, transform .14s ease, background-color .14s ease;
 }
 .arca-registry-workspace .arca-mcp-list-row:hover {
   transform: translateY(-1px);
+  box-shadow: 0 6px 16px -6px rgba(15, 23, 42, .09), 0 1px 3px rgba(15, 23, 42, .04);
 }
-.arca-mcp-card:has(.arca-model-card-actions[data-count="2"]) .arca-mcp-list-row .arca-asset-list-identity {
-  padding-right: 60px;
+.dark .arca-registry-workspace .arca-mcp-list-row:hover {
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .55);
 }
-.arca-mcp-card:has(.arca-model-card-actions[data-count="1"]) .arca-mcp-list-row .arca-asset-list-identity {
-  padding-right: 32px;
+.arca-registry-workspace .arca-mcp-list-row[data-attention="shadowed"] {
+  background: var(--surface-hover);
 }
-.arca-mcp-card .arca-model-card-actions {
-  top: 11px; right: 11px; gap: 4px; opacity: .76; transition: opacity .14s ease;
+.arca-registry-workspace .arca-mcp-list-row[data-attention="shadowed"] .arca-mcp-card-top {
+  opacity: .7;
 }
-.arca-mcp-card .arca-model-card-action {
-  width: 26px; height: 26px; border-radius: 6px;
+.arca-mcp-card:has(.arca-mcp-card-actions[data-count="2"]) .arca-mcp-list-row .arca-asset-list-identity {
+  padding-right: 54px;
 }
-.arca-mcp-card:is(:hover, :focus-within) .arca-model-card-actions,
-.arca-mcp-card:has(.arca-mcp-list-row[data-selected="true"]) .arca-model-card-actions {
-  opacity: 1;
+.arca-mcp-card:has(.arca-mcp-card-actions[data-count="1"]) .arca-mcp-list-row .arca-asset-list-identity {
+  padding-right: 28px;
+}
+.arca-mcp-card .arca-mcp-card-actions {
+  top: 10px; right: 10px; gap: 2px; opacity: 0; pointer-events: none; transition: opacity .13s ease;
+}
+.arca-mcp-card .arca-mcp-card-actions .arca-model-card-action {
+  width: 26px; height: 26px; border: 0; border-radius: 6px; background: transparent;
+}
+.arca-mcp-card .arca-mcp-card-actions .arca-model-card-action:hover:not(:disabled) {
+  border-color: transparent; background: var(--surface-section); color: var(--text-primary);
+}
+.arca-mcp-card .arca-mcp-card-actions .arca-model-card-delete:hover:not(:disabled) {
+  border-color: transparent; background: color-mix(in srgb, var(--color-red) 11%, transparent); color: var(--color-red);
+}
+.arca-mcp-card:is(:hover, :focus-within) .arca-mcp-card-actions,
+.arca-mcp-card:has(.arca-mcp-list-row[data-selected="true"]) .arca-mcp-card-actions {
+  opacity: 1; pointer-events: auto;
 }
 .arca-mcp-card-top {
   display: flex; min-width: 0; align-items: flex-start; gap: 10px;
 }
 .arca-mcp-card-top .arca-asset-list-identity { flex: 1; min-width: 0; align-items: center; gap: 11px; }
-.arca-mcp-card-top .arca-asset-list-copy > code { color: var(--text-tertiary); font-size: 10.5px; margin-top: 2px; }
-.arca-mcp-card-tags {
-  display: flex; min-width: 0; flex-wrap: nowrap; align-items: center; gap: 5px;
-  overflow: hidden; margin-top: -1px;
+.arca-mcp-card-title-row {
+  display: flex; min-width: 0; align-items: center; gap: 7px;
 }
-.arca-mcp-tag-chip {
-  display: inline-flex; min-width: 0; max-width: 116px; height: 20px; align-items: center; padding: 0 7px;
-  border: 1px solid color-mix(in srgb, var(--color-blue) 18%, var(--border-subtle));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-blue) 7%, var(--surface-item));
-  color: var(--color-blue); font: 560 10.5px/1 var(--font-sans);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+.arca-mcp-card-title-row > strong {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--text-primary); font-size: 13px; font-weight: 630; line-height: 1.3;
 }
-.arca-mcp-tag-more {
-  flex: 0 0 auto; color: var(--text-tertiary); font: 550 10px/1 var(--font-sans); font-variant-numeric: tabular-nums;
+.arca-mcp-overridden-pill {
+  display: inline-flex; flex: 0 0 auto; height: 18px; align-items: center; padding: 0 6px;
+  border-radius: 5px; background: var(--surface-section); color: var(--text-secondary);
+  font-size: 10px; font-weight: 540; line-height: 1; white-space: nowrap;
+}
+.arca-mcp-card-top .arca-asset-list-copy > code {
+  color: var(--text-tertiary); font-size: 11px; margin-top: 2px;
 }
 .arca-mcp-card-meta {
   display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 10px;
-  margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border-subtle);
 }
 .arca-mcp-card-meta-left {
-  display: flex; min-width: 0; flex: 1; align-items: center; gap: 6px;
+  display: flex; min-width: 0; flex: 1 1 auto; align-items: center; gap: 6px;
 }
-.arca-mcp-card-dot { flex: 0 0 auto; color: var(--text-tertiary); font-size: 10px; }
+.arca-mcp-card-transport {
+  flex: 0 0 auto; color: var(--text-secondary);
+  font: 620 10px/1 var(--font-mono); letter-spacing: .04em;
+}
+.arca-mcp-card-dot { flex: 0 0 auto; color: var(--text-tertiary); opacity: .5; font-size: 10px; }
+.arca-mcp-card-tags {
+  display: flex; min-width: 0; flex: 0 1 auto; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 4px;
+  overflow: hidden;
+}
+.arca-mcp-tag-chip {
+  display: inline-flex; min-width: 0; max-width: 96px; height: 19px; align-items: center; padding: 0 6.5px;
+  border: 0; border-radius: 5px;
+  background: var(--surface-section); color: var(--text-secondary);
+  font: 500 10.5px/1 var(--font-sans);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.arca-mcp-tag-more {
+  flex: 0 0 auto; color: var(--text-tertiary); font: 540 10px/1 var(--font-sans); font-variant-numeric: tabular-nums;
+}
 .arca-mcp-card-agents { display: inline-flex; flex: 0 0 auto; align-items: center; }
+
+/* MCP Detail Dialog: continuous calm sheet, hover-editable avatar, inline tags, unified Connection + JSON panel */
+.arca-mcp-detail-dialog {
+  --mcp-syn-key: #475467;
+  --mcp-syn-str: #0F766E;
+  --mcp-syn-num: #2563EB;
+  --mcp-syn-punct: #98A2B3;
+  --mcp-syn-secret-bg: rgba(217, 119, 6, .11);
+  --mcp-syn-secret-fg: #B45309;
+  --mcp-code-bg: #F7F8FA;
+  --mcp-amber-bg: #FEF8EE;
+  --mcp-amber-fg: #B45309;
+  --mcp-amber-border: rgba(217, 119, 6, .22);
+}
+.dark .arca-mcp-detail-dialog {
+  --mcp-syn-key: #93C5FD;
+  --mcp-syn-str: #6EE7B7;
+  --mcp-syn-num: #C4B5FD;
+  --mcp-syn-punct: #555E70;
+  --mcp-syn-secret-bg: rgba(245, 158, 11, .16);
+  --mcp-syn-secret-fg: #FBBF24;
+  --mcp-code-bg: #11131B;
+  --mcp-amber-bg: rgba(245, 158, 11, .11);
+  --mcp-amber-fg: #FBBF24;
+  --mcp-amber-border: rgba(245, 158, 11, .24);
+}
+.arca-mcp-detail-dialog .arca-dialog-shell-header {
+  align-items: flex-start; gap: 14px; padding: 20px 22px 12px; border-bottom: 0;
+  background: var(--surface-overlay);
+}
+.arca-mcp-detail-dialog .arca-dialog-shell-leading {
+  width: 42px; height: 42px; flex: 0 0 42px;
+}
+.arca-mcp-detail-dialog .arca-dialog-shell-heading h2 {
+  font-size: 16.5px; font-weight: 660; letter-spacing: -.015em; line-height: 1.25;
+}
+.arca-mcp-detail-dialog .arca-dialog-shell-subtitle { margin-top: 4px; }
+.arca-mcp-detail-dialog .arca-dialog-shell-body { padding: 0 22px 22px; }
+.arca-mcp-detail-dialog .arca-dialog-shell-footer {
+  min-height: 52px; padding: 10px 22px; border-top-color: var(--border-subtle);
+}
+.arca-mcp-detail-avatar {
+  position: relative; display: inline-flex; width: 42px; height: 42px; padding: 0; border: 0;
+  border-radius: 11px; background: transparent; cursor: pointer; overflow: hidden;
+  transition: transform .12s ease;
+}
+.arca-mcp-detail-avatar:hover { transform: scale(1.03); }
+.arca-mcp-detail-avatar:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 2px; }
+.arca-mcp-detail-avatar-overlay {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  border-radius: inherit; background: rgba(15, 23, 42, .56); color: #FFFFFF;
+  opacity: 0; transition: opacity .13s ease;
+}
+.arca-mcp-detail-avatar:is(:hover, :focus-visible) .arca-mcp-detail-avatar-overlay { opacity: 1; }
+.arca-mcp-detail-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px;
+  color: var(--text-tertiary); font-size: 11.5px; line-height: 1.3;
+}
+.arca-mcp-detail-transport {
+  color: var(--text-secondary); font: 620 10.5px/1 var(--font-mono); letter-spacing: .04em;
+}
+.arca-mcp-detail-dot { opacity: .45; }
+.arca-mcp-detail-source { color: var(--text-tertiary); }
+.arca-mcp-detail-meta-link {
+  display: inline-flex; align-items: center; gap: 3px; padding: 0; border: 0; background: transparent;
+  color: var(--text-secondary); font-size: 11.5px; font-weight: 500; cursor: pointer;
+  transition: color .12s ease;
+}
+.arca-mcp-detail-meta-link:hover { color: var(--color-blue); }
+.arca-mcp-detail-body { display: flex; flex-direction: column; gap: 14px; }
+.arca-mcp-detail-overridden {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+  padding: 8px 12px; border: 1px solid var(--mcp-amber-border); border-radius: 9px;
+  background: var(--mcp-amber-bg); color: var(--mcp-amber-fg); font-size: 12px; line-height: 1.45;
+}
+.arca-mcp-detail-overridden-copy { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.arca-mcp-detail-overridden-dot {
+  width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: currentColor;
+}
+.arca-mcp-detail-jump {
+  padding: 0; border: 0; background: transparent; color: inherit;
+  font-size: 11.5px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.arca-mcp-detail-jump:hover { text-decoration: underline; }
+.arca-mcp-detail-desc {
+  margin: 0; color: var(--text-secondary); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere;
+}
+.arca-mcp-detail-tags-wrap { display: flex; flex-direction: column; gap: 8px; }
+.arca-mcp-detail-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.arca-mcp-detail-tag {
+  display: inline-flex; height: 24px; align-items: center; gap: 2px; padding: 0 8px;
+  border-radius: 6px; background: var(--surface-section); color: var(--text-secondary);
+  font-size: 11.5px; font-weight: 500; white-space: nowrap;
+  transition: color .12s ease, background-color .12s ease;
+}
+.arca-mcp-detail-tag:hover { color: var(--text-primary); }
+.arca-mcp-detail-tag-rm {
+  display: inline-flex; width: 0; height: 14px; align-items: center; justify-content: center;
+  padding: 0; border: 0; overflow: hidden; opacity: 0; background: transparent;
+  color: inherit; cursor: pointer;
+  transition: width .13s ease, opacity .13s ease, margin-left .13s ease;
+}
+.arca-mcp-detail-tag:is(:hover, :focus-within) .arca-mcp-detail-tag-rm {
+  width: 14px; margin-left: 2px; opacity: .65;
+}
+.arca-mcp-detail-tag-rm:hover { opacity: 1; }
+.arca-mcp-detail-tag-add {
+  display: inline-flex; height: 24px; align-items: center; gap: 4px; padding: 0 8px;
+  border: 1px dashed var(--border-hairline); border-radius: 6px; background: transparent;
+  color: var(--text-tertiary); font-size: 11.5px; font-weight: 500; cursor: pointer;
+  transition: border-color .12s ease, color .12s ease, background-color .12s ease;
+}
+.arca-mcp-detail-tag-add:hover:not(:disabled) {
+  border-color: var(--text-tertiary); background: var(--surface-hover); color: var(--text-primary);
+}
+.arca-mcp-detail-tag-input {
+  width: 120px; height: 24px; padding: 0 8px; border: 1px solid var(--color-blue); border-radius: 6px;
+  background: var(--surface-overlay); color: var(--text-primary); font-size: 11.5px; outline: 0;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-blue) 15%, transparent);
+}
+.arca-mcp-detail-tag-suggestions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+  color: var(--text-tertiary); font-size: 10.5px;
+}
+.arca-mcp-detail-tag-suggest {
+  height: 20px; padding: 0 7px; border: 0; border-radius: 5px;
+  background: var(--surface-section); color: var(--text-secondary);
+  font-size: 10.5px; font-weight: 500; cursor: pointer;
+}
+.arca-mcp-detail-tag-suggest:hover { background: var(--surface-item); color: var(--text-primary); }
+
+/* Unified Connection + JSON Panel */
+.arca-mcp-tech-panel {
+  overflow: hidden; border: 1px solid var(--border-hairline); border-radius: 11px;
+  background: var(--mcp-code-bg);
+}
+.arca-mcp-tech-endpoint {
+  display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 10px 9px 12px; border: 0; border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-overlay); text-align: left; cursor: pointer;
+  transition: background-color .12s ease;
+}
+.arca-mcp-tech-endpoint:hover { background: var(--surface-hover); }
+.arca-mcp-tech-endpoint:focus-visible { outline: 2px solid var(--color-blue); outline-offset: -2px; }
+.arca-mcp-tech-endpoint-main {
+  display: flex; min-width: 0; flex: 1 1 auto; align-items: center; gap: 8px;
+}
+.arca-mcp-tech-endpoint-icon {
+  display: inline-flex; flex: 0 0 auto; color: var(--text-tertiary); opacity: .7;
+}
+.arca-mcp-tech-endpoint-main > code {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--text-primary); font: 12px/1.35 var(--font-mono);
+}
+.arca-mcp-tech-endpoint-copy {
+  display: inline-flex; flex: 0 0 auto; height: 24px; align-items: center; gap: 4px; padding: 0 6px;
+  border-radius: 6px; color: var(--text-tertiary); font-size: 11px; font-weight: 500;
+}
+.arca-mcp-tech-endpoint:hover .arca-mcp-tech-endpoint-copy { color: var(--text-primary); }
+.arca-mcp-tech-endpoint-copy[data-copied="true"] { color: var(--color-green); }
+.arca-mcp-tech-code-wrap { position: relative; }
+.arca-mcp-tech-code-copy {
+  position: absolute; top: 8px; right: 8px;
+  display: inline-flex; height: 24px; align-items: center; gap: 4px; padding: 0 8px;
+  border: 1px solid var(--border-subtle); border-radius: 6px;
+  background: var(--surface-overlay); color: var(--text-tertiary);
+  font-size: 11px; font-weight: 520; cursor: pointer; opacity: .82;
+  transition: opacity .12s ease, border-color .12s ease, color .12s ease;
+}
+.arca-mcp-tech-code-wrap:hover .arca-mcp-tech-code-copy,
+.arca-mcp-tech-code-copy[data-copied="true"] {
+  opacity: 1; border-color: var(--border-hairline); color: var(--text-primary);
+}
+.arca-mcp-tech-code-copy[data-copied="true"] { color: var(--color-green); }
+.arca-mcp-tech-pre {
+  margin: 0; padding: 12px 84px 12px 14px; max-height: 260px; overflow: auto;
+  font: 11.5px/1.58 var(--font-mono); user-select: text;
+}
+.arca-syn-key { color: var(--mcp-syn-key); font-weight: 520; }
+.arca-syn-str { color: var(--mcp-syn-str); }
+.arca-syn-num { color: var(--mcp-syn-num); }
+.arca-syn-punct { color: var(--mcp-syn-punct); }
+.arca-syn-secret {
+  display: inline-block; padding: 0 5px; border-radius: 4px;
+  background: var(--mcp-syn-secret-bg); color: var(--mcp-syn-secret-fg); font-weight: 600;
+}
+.arca-mcp-detail-delete {
+  display: inline-flex; height: 30px; align-items: center; gap: 5px; padding: 0 10px;
+  border: 1px solid transparent; border-radius: 8px; background: transparent;
+  color: var(--color-red); font-size: 12px; font-weight: 520; cursor: pointer;
+  transition: background-color .12s ease;
+}
+.arca-mcp-detail-delete:hover { background: color-mix(in srgb, var(--color-red) 10%, transparent); }
+.arca-mcp-detail-edit {
+  height: 30px; min-height: 30px; padding: 0 12px; gap: 5px; border-radius: 8px; font-size: 12px;
+}
 /* Provider detail header + unified Models body */
 .arca-provider-header {
   display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 16px;

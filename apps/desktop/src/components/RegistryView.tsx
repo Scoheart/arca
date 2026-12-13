@@ -1,46 +1,45 @@
 import { ResourceIcon } from "./resourcePresentation";
-import { useState, useMemo, useCallback, useEffect, useRef, useDeferredValue } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef, useDeferredValue, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { InstallState } from "../hooks/useInstallState";
 import type { ConsumptionState } from "../hooks/useConsumptionState";
-import type { McpCatalogCategory, McpIconPreference, RegistryEntry, RegistryOrigin, CatalogItem, ResourceNavigationIntent } from "../lib/types";
-import { catalogCopyId, keyOf, resolveMcpTags, transportOf } from "../lib/mcp";
+import type { CatalogItem, McpCatalogCategory, McpIconPreference, RegistryEntry, RegistryOrigin, ResourceNavigationIntent } from "../lib/types";
+import { catalogCopyId, keyOf, MAX_MCP_TAG_LEN, MAX_MCP_TAGS_PER_ASSET, resolveMcpTags, transportOf } from "../lib/mcp";
 import { assetIdentity, observedAgentIndex } from "../lib/consumption";
 import { exportEffectiveDialog } from "../lib/api";
 import { useMcpIconPreferences } from "../hooks/useMcpIconPreferences";
 import { useMcpTags } from "../hooks/useMcpTags";
 import { formatError } from "../lib/format";
-import { redactSensitiveConfig } from "../lib/resourceWorkspace";
+import { REDACTED_VALUE, redactSensitiveConfig } from "../lib/resourceWorkspace";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { McpCategoryIcon, McpSidebar, McpSourcesDialog } from "./McpSidebar";
 import { FormSelect } from "./FormSelect";
-import { AgentGlyph, agentName } from "./brandIcons";
+import { agentName } from "./brandIcons";
 import {
+  CheckIcon,
   CopyIcon,
   EditIcon,
-  LinkIcon,
-  CloudIcon,
+  ExternalLinkIcon,
   DownloadIcon,
-  FolderIcon,
-  NetworkIcon,
+  LanguageIcon,
+  PlusIcon,
   SlidersIcon,
-  SparklesIcon,
   TagIcon,
   TerminalIcon,
   TrashIcon,
+  XIcon,
 } from "./icons";
-import { Badge, IconButton, TransportPill } from "./ui";
+import { DialogFrame } from "./DialogShell";
+import { ImeInput, isImeKey } from "./ImeInput";
+import { IconButton } from "./ui";
 import { McpAvatar } from "./McpIcon";
 import { McpIconPickerDialog } from "./McpIconPickerDialog";
-import { McpTagInput, McpTagManagerDialog, McpTagPickerDialog } from "./McpTagEditor";
+import { appendMcpTag, McpTagManagerDialog, McpTagPickerDialog } from "./McpTagEditor";
 import { ResourceState } from "./ResourceState";
 import { useToast } from "./Toast";
 import { AssetOperationReviewDialog } from "./AssetOperationReviewDialog";
 import { RegistryEditPage } from "./RegistryEditPage";
 import {
-  InspectorField,
-  InspectorSection,
-  ResourceInspector,
   ResourceOverview,
   ResourceWorkspace,
 } from "./ResourceWorkspace";
@@ -85,52 +84,56 @@ function endpointOf(entry: RegistryEntry): { text: string; link: boolean } {
   return { text: entry.description || "—", link: false };
 }
 
-/** Provenance indicator: 订阅:X (remote source) / 本地:X (local source) / 手动添加 /
- *  来自 {agent} (discovered). The category is provided by the catalog. */
-function OriginTag({
-  entry,
-  installedAgents,
-  sourceName,
-}: {
-  entry: RegistryEntry;
-  installedAgents: string[];
-  sourceName: (id: string) => string;
-}) {
-  const origin = entry.origin;
-  if (origin?.kind === "remote") {
-    return (
-      <span className="inline-flex items-center gap-1 min-w-0" title={`订阅：${origin.source ? sourceName(origin.source) : ""}`}>
-        <CloudIcon className="w-3.5 h-3.5 flex-shrink-0" style={{ color: "var(--text-accent)" }} />
-        <span className="text-[11px] truncate" style={{ color: "var(--text-secondary)" }}>
-          {origin.source ? sourceName(origin.source) : "订阅"}
-        </span>
-      </span>
-    );
+function repoLinkLabel(url: string, fallback: string): string {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    if (host === "github.com" || host.endsWith(".github.com")) return "GitHub";
+  } catch {
+    // Fall back to generic label for non-standard URLs.
   }
-  if (origin?.kind === "local") {
-    return (
-      <span className="inline-flex items-center gap-1 min-w-0" title={`本地：${origin.source ? sourceName(origin.source) : ""}`}>
-        <FolderIcon className="w-3.5 h-3.5 flex-shrink-0" style={{ color: "var(--text-secondary)" }} />
-        <span className="text-[11px] truncate" style={{ color: "var(--text-secondary)" }}>
-          {origin.source ? sourceName(origin.source) : "本地"}
-        </span>
-      </span>
-    );
+  return fallback;
+}
+
+function displayMcpConfig(entry: RegistryEntry): unknown {
+  if (entry.config.http) return redactSensitiveConfig(entry.config.http);
+  if (entry.config.stdio) return redactSensitiveConfig(entry.config.stdio);
+  return redactSensitiveConfig(entry.config);
+}
+
+function renderHighlightedJson(value: unknown): ReactNode[] {
+  const raw = JSON.stringify(value, null, 2) ?? "";
+  const tokenRegex = /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+  const nodes: ReactNode[] = [];
+  let cursor = 0;
+  let match: RegExpExecArray | null;
+  let idx = 0;
+
+  while ((match = tokenRegex.exec(raw)) !== null) {
+    if (match.index > cursor) {
+      nodes.push(<span key={`p-${idx++}`} className="arca-syn-punct">{raw.slice(cursor, match.index)}</span>);
+    }
+    const [full, quoted, colon, keyword] = match;
+    if (quoted && colon) {
+      nodes.push(<span key={`k-${idx++}`} className="arca-syn-key">{quoted}</span>);
+      nodes.push(<span key={`c-${idx++}`} className="arca-syn-punct">{colon}</span>);
+    } else if (quoted) {
+      if (quoted === `"${REDACTED_VALUE}"`) {
+        nodes.push(<span key={`sec-${idx++}`} className="arca-syn-secret">{REDACTED_VALUE}</span>);
+      } else {
+        nodes.push(<span key={`s-${idx++}`} className="arca-syn-str">{quoted}</span>);
+      }
+    } else if (keyword) {
+      nodes.push(<span key={`kw-${idx++}`} className="arca-syn-num">{keyword}</span>);
+    } else {
+      nodes.push(<span key={`n-${idx++}`} className="arca-syn-num">{full}</span>);
+    }
+    cursor = match.index + full.length;
   }
-  if (origin?.kind === "manual") return <Badge tone="info">手动</Badge>;
-  // discovered (recorded) or legacy custom: show the source app when known.
-  const agent = origin?.agent ?? installedAgents[0];
-  if (agent) {
-    return (
-      <span className="inline-flex items-center gap-1 min-w-0" title={`来自 ${agentName(agent)}`}>
-        <span className="flex-shrink-0 inline-flex"><AgentGlyph id={agent} size={16} /></span>
-        <span className="text-[11px] truncate" style={{ color: "var(--text-secondary)" }}>
-          {agentName(agent)}
-        </span>
-      </span>
-    );
+
+  if (cursor < raw.length) {
+    nodes.push(<span key={`p-${idx++}`} className="arca-syn-punct">{raw.slice(cursor)}</span>);
   }
-  return <Badge tone="neutral">探索</Badge>;
+  return nodes;
 }
 
 /** Short human label for an origin, for the "被『X』覆盖" tooltip. */
@@ -345,18 +348,6 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
     if (!stillExists) closeDetail();
   }, [catalog, detail, selectedId, state.loading, state.registryError, closeDetail]);
 
-  const copyConfig = useCallback(
-    (entry: RegistryEntry) => {
-      navigator.clipboard
-        .writeText(JSON.stringify({
-          mcpServers: { [entry.name]: entry.config.stdio ?? entry.config.http },
-        }, null, 2))
-        .then(() => toast.show({ kind: "success", msg: `已复制 ${entry.name} 配置` }))
-        .catch(() => toast.show({ kind: "error", msg: "复制失败" }));
-    },
-    [toast]
-  );
-
   const doExport = useCallback(async () => {
     try {
       const path = await exportEffectiveDialog();
@@ -455,6 +446,7 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
         ) : detail ? (
           <RegistryDetail
             entry={detail.entry}
+            inEffect={detail.in_effect}
             tags={resolveMcpTags(detail.entry, mcpTags.tagsByKey)}
             availableTags={availableTags}
             tagsSaving={mcpTags.busyKey === keyOf(detail.entry)}
@@ -464,10 +456,20 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
                 ? undefined
                 : originLabel(winningOriginByKey.get(keyOf(detail.entry)), sourceName)
             }
+            onOpenEffective={detail.in_effect ? undefined : (() => {
+              const activeItem = catalog.find(
+                (candidate) => keyOf(candidate.entry) === keyOf(detail.entry) && candidate.in_effect,
+              );
+              return activeItem ? () => {
+                setSelectedCategory(activeItem.category);
+                setSelectedTag(null);
+                setEditingDetail(false);
+                setDetail(activeItem);
+              } : undefined;
+            })()}
             installedAgents={agentsForServer(keyOf(detail.entry))}
             sourceName={sourceName}
             onClose={closeDetail}
-            onCopy={() => copyConfig(detail.entry)}
             onCustomizeIcon={() => setIconPickerEntry(detail.entry)}
             onSaveTags={async (nextTags) => {
               const targetKey = keyOf(detail.entry);
@@ -661,41 +663,39 @@ function RegistryCard({
       >
         <span className="arca-mcp-card-top">
           <span className="arca-asset-list-identity">
-            <McpAvatar assetKey={keyOf(entry)} entry={entry} preference={iconPreference} size={36} />
+            <McpAvatar assetKey={keyOf(entry)} entry={entry} preference={iconPreference} size={34} />
             <span className="arca-asset-list-copy">
-              <strong title={entry.name}>{entry.name}</strong>
+              <span className="arca-mcp-card-title-row">
+                <strong title={entry.name}>{entry.name}</strong>
+                {!item.in_effect && (
+                  <span className="arca-mcp-overridden-pill">{t("centralAssets.shadowed")}</span>
+                )}
+              </span>
               <code title={ep.text}>{ep.text}</code>
             </span>
           </span>
         </span>
-        {tags.length > 0 && (
-          <span className="arca-mcp-card-tags">
-            {tags.slice(0, 3).map((tag) => (
-              <span key={tag} className="arca-mcp-tag-chip" title={tag}>
-                {tag}
-              </span>
-            ))}
-            {tags.length > 3 && (
-              <span className="arca-mcp-tag-more">+{tags.length - 3}</span>
-            )}
-          </span>
-        )}
         <span className="arca-mcp-card-meta">
           <span className="arca-mcp-card-meta-left">
-            <span className="arca-asset-list-transport">{transport}</span>
+            <span className="arca-mcp-card-transport">{transport}</span>
             <span className="arca-mcp-card-dot" aria-hidden="true">·</span>
             <span className="arca-asset-list-source" title={source}>{source}</span>
           </span>
-          <span className="arca-asset-list-status">
-            <Badge tone={item.in_effect ? "success" : "info"}>
-              {item.in_effect
-                ? t("centralAssets.effective")
-                : t("centralAssets.shadowed")}
-            </Badge>
-          </span>
+          {tags.length > 0 && (
+            <span className="arca-mcp-card-tags">
+              {tags.slice(0, 2).map((tag) => (
+                <span key={tag} className="arca-mcp-tag-chip" title={tag}>
+                  {tag}
+                </span>
+              ))}
+              {tags.length > 2 && (
+                <span className="arca-mcp-tag-more">+{tags.length - 2}</span>
+              )}
+            </span>
+          )}
         </span>
       </button>
-      <div className="arca-model-card-actions" data-count={onDelete ? "2" : "1"}>
+      <div className="arca-model-card-actions arca-mcp-card-actions" data-count={onDelete ? "2" : "1"}>
         <button
           type="button"
           className="arca-model-card-action arca-mcp-card-tag-btn"
@@ -719,7 +719,7 @@ function RegistryCard({
               onDelete();
             }}
           >
-            <TrashIcon className="w-4 h-4" />
+            <TrashIcon className="w-3.5 h-3.5" />
           </button>
         )}
       </div>
@@ -729,30 +729,32 @@ function RegistryCard({
 
 function RegistryDetail({
   entry,
+  inEffect,
   tags,
   availableTags,
   tagsSaving,
   iconPreference,
   overriddenBy,
+  onOpenEffective,
   installedAgents,
   sourceName,
   onClose,
-  onCopy,
   onCustomizeIcon,
   onSaveTags,
   onEdit,
   onDelete,
 }: {
   entry: RegistryEntry;
+  inEffect: boolean;
   tags: string[];
   availableTags: string[];
   tagsSaving?: boolean;
   iconPreference?: McpIconPreference;
   overriddenBy?: string;
+  onOpenEffective?: () => void;
   installedAgents: string[];
   sourceName: (id: string) => string;
   onClose: () => void;
-  onCopy: () => void;
   onCustomizeIcon: () => void;
   onSaveTags: (nextTags: string[]) => Promise<void>;
   onEdit?: () => void;
@@ -760,115 +762,320 @@ function RegistryDetail({
 }) {
   const { t } = useTranslation();
   const toast = useToast();
+  const [addingTag, setAddingTag] = useState(false);
+  const [tagDraft, setTagDraft] = useState("");
+  const [copiedEp, setCopiedEp] = useState(false);
+  const [copiedJson, setCopiedJson] = useState(false);
+  const tagInputRef = useRef<HTMLInputElement>(null);
+
+  const assetKey = keyOf(entry);
   const endpoint = endpointOf(entry);
-  return (
-    <ResourceInspector
-      title={entry.name}
-      avatar={<McpAvatar assetKey={keyOf(entry)} entry={entry} preference={iconPreference} size={40} />}
-      subtitle={
-        <div className="flex items-center gap-1.5">
-          <TransportPill entry={entry} />
-          <OriginTag entry={entry} installedAgents={installedAgents} sourceName={sourceName} />
-        </div>
-      }
-      onClose={onClose}
-      footerStart={onDelete && (
-        <button onClick={onDelete} className="arca-btn-soft-danger" title="删除中央 MCP 资产">
-          <TrashIcon className="w-4 h-4" />
-          删除
-        </button>
-      )}
-      footer={
-        <>
-          <IconButton onClick={onCustomizeIcon} title={t("mcpIcons.action")}>
-            <SparklesIcon className="w-4 h-4" />
-          </IconButton>
-          <IconButton onClick={onCopy} title="复制配置">
-            <CopyIcon className="w-4 h-4" />
-          </IconButton>
-          {onEdit && (
-            <button onClick={onEdit} className="btn-primary">
-              <EditIcon className="w-4 h-4" />
-              编辑
-            </button>
-          )}
-        </>
-      }
+  const transport = transportOf(entry).toUpperCase();
+  const isHttp = transportOf(entry) === "http";
+  const discoveredAgent = entry.origin?.kind === "discovered" ? entry.origin.agent ?? installedAgents[0] : undefined;
+  const source = discoveredAgent
+    ? agentName(discoveredAgent)
+    : originLabel(entry.origin, sourceName);
+  const configValue = useMemo(() => displayMcpConfig(entry), [entry]);
+  const configText = useMemo(() => JSON.stringify(configValue, null, 2), [configValue]);
+  const highlightedJson = useMemo(() => renderHighlightedJson(configValue), [configValue]);
+
+  useEffect(() => {
+    setAddingTag(false);
+    setTagDraft("");
+    setCopiedEp(false);
+    setCopiedJson(false);
+  }, [assetKey, inEffect]);
+
+  useEffect(() => {
+    if (addingTag) {
+      requestAnimationFrame(() => tagInputRef.current?.focus());
+    }
+  }, [addingTag]);
+
+  const unusedSuggestions = useMemo(() => {
+    const existing = new Set(tags.map((item) => item.trim().toLowerCase()));
+    return availableTags.filter((candidate) => !existing.has(candidate.trim().toLowerCase())).slice(0, 6);
+  }, [availableTags, tags]);
+
+  const commitTag = async (raw: string, keepOpen = false) => {
+    if (tagsSaving) return;
+    const { next, added, error } = appendMcpTag(tags, raw);
+    if (error) {
+      toast.show({
+        kind: "warning",
+        msg: t("mcpTags.limitHint", { maxLen: MAX_MCP_TAG_LEN, maxCount: MAX_MCP_TAGS_PER_ASSET }),
+      });
+      return;
+    }
+    setTagDraft("");
+    if (!keepOpen) setAddingTag(false);
+    if (added && (next.length !== tags.length || next.some((v, idx) => v !== tags[idx]))) {
+      await onSaveTags(next);
+    }
+  };
+
+  const removeTag = async (target: string) => {
+    if (tagsSaving) return;
+    const folded = target.trim().toLowerCase();
+    await onSaveTags(tags.filter((item) => item.trim().toLowerCase() !== folded));
+  };
+
+  const copyEndpoint = () => {
+    void navigator.clipboard.writeText(endpoint.text)
+      .then(() => {
+        setCopiedEp(true);
+        toast.show({ kind: "success", msg: t("mcpDetail.endpointCopied") });
+        window.setTimeout(() => setCopiedEp(false), 1300);
+      })
+      .catch(() => toast.show({ kind: "error", msg: t("notifications.copyFailed") }));
+  };
+
+  const copyJson = () => {
+    void navigator.clipboard.writeText(configText)
+      .then(() => {
+        setCopiedJson(true);
+        toast.show({ kind: "success", msg: t("mcpDetail.jsonCopied") });
+        window.setTimeout(() => setCopiedJson(false), 1300);
+      })
+      .catch(() => toast.show({ kind: "error", msg: t("notifications.copyFailed") }));
+  };
+
+  const avatar = (
+    <button
+      type="button"
+      className="arca-mcp-detail-avatar"
+      onClick={onCustomizeIcon}
+      title={t("mcpDetail.changeIcon")}
+      aria-label={t("mcpDetail.changeIcon")}
     >
-      {overriddenBy && <p className="arca-inspector-description">已被覆盖 · 当前使用「{overriddenBy}」</p>}
+      <McpAvatar assetKey={assetKey} entry={entry} preference={iconPreference} size={42} />
+      <span className="arca-mcp-detail-avatar-overlay" aria-hidden="true">
+        <EditIcon className="w-3.5 h-3.5" />
+      </span>
+    </button>
+  );
 
-      {entry.description && <p className="arca-inspector-description">{entry.description}</p>}
+  const subtitle = (
+    <div className="arca-mcp-detail-meta">
+      {!inEffect && (
+        <span className="arca-mcp-overridden-pill">{t("centralAssets.shadowed")}</span>
+      )}
+      <span className="arca-mcp-detail-transport">{transport}</span>
+      <span className="arca-mcp-detail-dot" aria-hidden="true">·</span>
+      <span className="arca-mcp-detail-source">{source}</span>
+      {entry.source_url && (
+        <>
+          <span className="arca-mcp-detail-dot" aria-hidden="true">·</span>
+          <button
+            type="button"
+            className="arca-mcp-detail-meta-link"
+            title={entry.source_url}
+            onClick={() => void openUrl(entry.source_url!)}
+          >
+            <span>{t("mcpDetail.docs")}</span>
+            <ExternalLinkIcon className="w-3 h-3" />
+          </button>
+        </>
+      )}
+      {entry.repo && entry.repo !== entry.source_url && (
+        <>
+          <span className="arca-mcp-detail-dot" aria-hidden="true">·</span>
+          <button
+            type="button"
+            className="arca-mcp-detail-meta-link"
+            title={entry.repo}
+            onClick={() => void openUrl(entry.repo!)}
+          >
+            <span>{repoLinkLabel(entry.repo, t("mcpDetail.homepage"))}</span>
+            <ExternalLinkIcon className="w-3 h-3" />
+          </button>
+        </>
+      )}
+    </div>
+  );
 
-      <InspectorSection title="连接" icon={<LinkIcon className="w-4 h-4" />}>
-        <InspectorField
-          icon={<NetworkIcon className="w-4 h-4" />}
-          label="地址"
-          mono
-          action={
-            <IconButton
-              onClick={() => {
-                void navigator.clipboard.writeText(endpoint.text);
-                toast.show({ kind: "info", msg: "地址已复制到剪贴板" });
-              }}
-              title="复制地址"
-            >
-              <CopyIcon className="w-3.5 h-3.5" />
-            </IconButton>
-          }
+  return (
+    <DialogFrame
+      kind="detail"
+      className="arca-mcp-detail-dialog"
+      title={entry.name}
+      subtitle={subtitle}
+      leading={avatar}
+      label={t("desktop.resourceWorkspace.details", { value0: entry.name })}
+      closeLabel={t("desktop.resourceWorkspace.closeDetails")}
+      onClose={onClose}
+      footerStart={onDelete ? (
+        <button
+          type="button"
+          onClick={onDelete}
+          className="arca-mcp-detail-delete"
+          title={t("mcpDetail.deleteAsset")}
         >
-          {endpoint.text}
-        </InspectorField>
-        {entry.source_url && (
-          <InspectorField icon={<LinkIcon className="w-4 h-4" />} label="官方文档">
-            <button onClick={() => openUrl(entry.source_url!)} className="arca-inline-link" title="在浏览器中打开">
-              <LinkIcon className="w-3.5 h-3.5" />
-              {entry.source_url}
-            </button>
-          </InspectorField>
+          <TrashIcon className="w-3.5 h-3.5" />
+          <span>{t("common.delete")}</span>
+        </button>
+      ) : undefined}
+      footerEnd={onEdit ? (
+        <button type="button" onClick={onEdit} className="btn-primary arca-mcp-detail-edit">
+          <EditIcon className="w-3.5 h-3.5" />
+          <span>{t("mcpDetail.editConfig")}</span>
+        </button>
+      ) : undefined}
+    >
+      <div className="arca-mcp-detail-body">
+        {overriddenBy && (
+          <div className="arca-mcp-detail-overridden" role="status">
+            <span className="arca-mcp-detail-overridden-copy">
+              <span className="arca-mcp-detail-overridden-dot" aria-hidden="true" />
+              <span>{t("mcpDetail.overriddenBanner", { source: overriddenBy })}</span>
+            </span>
+            {onOpenEffective && (
+              <button
+                type="button"
+                className="arca-mcp-detail-jump"
+                onClick={onOpenEffective}
+              >
+                {t("mcpDetail.viewEffective")} →
+              </button>
+            )}
+          </div>
         )}
-        {entry.repo && entry.repo !== entry.source_url && (
-          <InspectorField icon={<LinkIcon className="w-4 h-4" />} label="主页">
-            <button onClick={() => openUrl(entry.repo!)} className="arca-inline-link" title="在浏览器中打开">
-              <LinkIcon className="w-3.5 h-3.5" />
-              {entry.repo}
-            </button>
-          </InspectorField>
+
+        {entry.description && (
+          <p className="arca-mcp-detail-desc">{entry.description}</p>
         )}
-      </InspectorSection>
 
-      <InspectorSection title={t("mcpTags.label")} icon={<TagIcon className="w-4 h-4" />}>
-        <McpTagInput
-          key={keyOf(entry)}
-          tags={tags}
-          availableTags={availableTags}
-          disabled={tagsSaving}
-          onChange={(next) => void onSaveTags(next)}
-        />
-      </InspectorSection>
+        <div className="arca-mcp-detail-tags-wrap" aria-label={t("mcpTags.label")}>
+          <div className="arca-mcp-detail-tags">
+            {tags.map((tag) => (
+              <span key={tag} className="arca-mcp-detail-tag">
+                <span>{tag}</span>
+                <button
+                  type="button"
+                  className="arca-mcp-detail-tag-rm"
+                  disabled={tagsSaving}
+                  aria-label={t("mcpTags.removeTag", { tag })}
+                  title={t("mcpTags.removeTag", { tag })}
+                  onClick={() => void removeTag(tag)}
+                >
+                  <XIcon className="w-2.5 h-2.5" />
+                </button>
+              </span>
+            ))}
+            {addingTag ? (
+              <ImeInput
+                ref={tagInputRef}
+                type="text"
+                className="arca-mcp-detail-tag-input"
+                value={tagDraft}
+                disabled={tagsSaving}
+                placeholder={t("mcpDetail.addTagPlaceholder")}
+                aria-label={t("mcpTags.addPlaceholder")}
+                onChange={(event) => setTagDraft(event.currentTarget.value)}
+                onKeyDown={(event) => {
+                  if (isImeKey(event.nativeEvent)) return;
+                  if (event.key === "Escape") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setTagDraft("");
+                    setAddingTag(false);
+                  } else if (event.key === "Enter") {
+                    event.preventDefault();
+                    if (tagDraft.trim()) void commitTag(tagDraft);
+                    else setAddingTag(false);
+                  }
+                }}
+                onBlur={() => {
+                  if (tagDraft.trim()) void commitTag(tagDraft);
+                  else setAddingTag(false);
+                }}
+              />
+            ) : tags.length < MAX_MCP_TAGS_PER_ASSET ? (
+              <button
+                type="button"
+                className="arca-mcp-detail-tag-add"
+                disabled={tagsSaving}
+                onClick={() => setAddingTag(true)}
+              >
+                <PlusIcon className="w-3 h-3" />
+                <span>{t("mcpDetail.addTagChip")}</span>
+              </button>
+            ) : null}
+          </div>
 
-      <InspectorSection title="配置" icon={<TerminalIcon className="w-4 h-4" />}>
-        <div className="arca-config-card">
-          <div className="arca-config-card-header">
-            <span className="arca-config-card-lang">JSON</span>
+          {addingTag && unusedSuggestions.length > 0 && (
+            <div className="arca-mcp-detail-tag-suggestions">
+              <span>{t("mcpDetail.commonTags")}</span>
+              {unusedSuggestions.map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  className="arca-mcp-detail-tag-suggest"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => {
+                    void commitTag(tag, true);
+                    tagInputRef.current?.focus();
+                  }}
+                >
+                  + {tag}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="arca-mcp-tech-panel">
+          <button
+            type="button"
+            className="arca-mcp-tech-endpoint"
+            title={t("mcpDetail.copyEndpoint")}
+            aria-label={t("mcpDetail.copyEndpoint")}
+            onClick={copyEndpoint}
+          >
+            <span className="arca-mcp-tech-endpoint-main">
+              <span className="arca-mcp-tech-endpoint-icon" aria-hidden="true">
+                {isHttp ? <LanguageIcon className="w-3.5 h-3.5" /> : <TerminalIcon className="w-3.5 h-3.5" />}
+              </span>
+              <code title={endpoint.text}>{endpoint.text}</code>
+            </span>
+            <span className="arca-mcp-tech-endpoint-copy" data-copied={copiedEp || undefined}>
+              {copiedEp ? (
+                <>
+                  <CheckIcon className="w-3.5 h-3.5" />
+                  <span>{t("notifications.copied")}</span>
+                </>
+              ) : (
+                <CopyIcon className="w-3.5 h-3.5" />
+              )}
+            </span>
+          </button>
+
+          <div className="arca-mcp-tech-code-wrap">
             <button
               type="button"
-              className="arca-config-card-copy"
-              onClick={() => {
-                const configText = JSON.stringify(redactSensitiveConfig(entry.config), null, 2);
-                void navigator.clipboard.writeText(configText);
-                toast.show({ kind: "info", msg: "配置已复制到剪贴板" });
-              }}
-              title="复制配置"
+              className="arca-mcp-tech-code-copy"
+              data-copied={copiedJson || undefined}
+              title={t("mcpDetail.copyJson")}
+              aria-label={t("mcpDetail.copyJson")}
+              onClick={copyJson}
             >
-              <CopyIcon className="w-3.5 h-3.5" />
-              <span>复制</span>
+              {copiedJson ? (
+                <>
+                  <CheckIcon className="w-3 h-3" />
+                  <span>{t("notifications.copied")}</span>
+                </>
+              ) : (
+                <>
+                  <CopyIcon className="w-3 h-3" />
+                  <span>JSON</span>
+                </>
+              )}
             </button>
+            <pre className="arca-mcp-tech-pre">{highlightedJson}</pre>
           </div>
-          <pre className="arca-config-preview">
-            {JSON.stringify(redactSensitiveConfig(entry.config), null, 2)}
-          </pre>
         </div>
-      </InspectorSection>
-    </ResourceInspector>
+      </div>
+    </DialogFrame>
   );
 }
