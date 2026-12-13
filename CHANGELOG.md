@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.9.2](https://github.com/Scoheart/arca/compare/v4.9.1...v4.9.2) (2026-12-13)
+
+### Changes
+
+* fix(catalog): sync verified provider and MCP snapshots and retain chat models ([4de14e6](https://github.com/Scoheart/arca/commit/4de14e677f4a614e8fde55d77725a2b3a9cd8538))
+
 ## [4.9.1](https://github.com/Scoheart/arca/compare/v4.9.0...v4.9.1) (2026-12-12)
 
 ### Changes
