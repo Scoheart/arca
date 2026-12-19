@@ -1276,10 +1276,7 @@
   },
   "hetzner-experiments": {
     "category": "official",
-    "discovery": "static",
-    "seed": [
-      "Qwen/Qwen3.6-35B-A3B-FP8"
-    ]
+    "discovery": "static"
   },
   "hiapi": {
     "portal_kind": "api-key",
@@ -1786,13 +1783,7 @@
   },
   "logfare": {
     "portal_kind": "api-key",
-    "discovery": "live",
-    "seed": [
-      "qwen-3.8-27b",
-      "gemma-4-31b-it",
-      "gemma-4-26b",
-      "economy/deepseek-v4.1-flash"
-    ]
+    "discovery": "live"
   },
   "logits": {
     "discovery": "live",
@@ -3539,10 +3530,7 @@
   },
   "thinkingmachines": {
     "category": "official",
-    "discovery": "static",
-    "seed": [
-      "thinkingmachines/Inkling"
-    ]
+    "discovery": "static"
   },
   "tinfoil": {
     "discovery": "static",

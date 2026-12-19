@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { catalogOptions, publishSnapshot, readSnapshot } from "./catalog-artifacts.mjs";
+import { catalogOptions, publishSnapshot } from "./catalog-artifacts.mjs";
+import { readProviderCatalog } from "./provider-packs.mjs";
 import { syncProviderIcons } from "./sync-provider-icons.mjs";
 
 const options = catalogOptions();
@@ -18,11 +19,19 @@ const protocols = {
   "bedrock-converse": "aws-bedrock-converse",
 };
 
-const { bytes, sha256 } = await readSnapshot(options, "models/model-providers.json");
+const { catalog, sha256 } = await readProviderCatalog(options);
 
-const catalog = JSON.parse(bytes);
-if (!catalog || typeof catalog !== "object" || Array.isArray(catalog) || !Object.keys(catalog).length) {
-  throw new Error("Expected a nonempty Models.dev provider map.");
+// Validate all configured seeds, including providers without a callable route.
+for (const [id, policy] of Object.entries(runtime)) {
+  const seen = new Set();
+  if (policy.seed !== undefined && !Array.isArray(policy.seed)) throw new Error("Invalid seed policy for " + id);
+  for (const seed of policy.seed ?? []) {
+    const key = typeof seed === "string" ? seed : seed?.id;
+    if (typeof key !== "string" || seen.has(key) || !Object.hasOwn(catalog[id]?.models ?? {}, key)) {
+      throw new Error("Missing or duplicate model seed for " + id);
+    }
+    seen.add(key);
+  }
 }
 
 function httpsUrl(value, endpoint = false) {
