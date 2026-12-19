@@ -4,6 +4,7 @@
 //! composing storage, recovery, adapters, or domain engines themselves.
 
 pub mod agents;
+pub mod agent_gateway;
 pub mod hooks;
 pub mod subagents;
 pub mod startup_agents;

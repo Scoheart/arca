@@ -7,6 +7,7 @@ mod codex_configuration;
 mod observation_watcher;
 mod file_editors;
 mod agent_launch;
+mod agent_gateway;
 mod trackpad_gestures;
 #[cfg(target_os = "macos")]
 mod window_lifecycle;
@@ -102,6 +103,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            agent_gateway::agent_gateway,
             trackpad_gestures::trackpad_gestures_available,
             agent_launch::get_agent_launch_info,
             agent_launch::get_agent_runtime_version,

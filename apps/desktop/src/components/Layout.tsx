@@ -28,6 +28,7 @@ import { FormSelect } from "./FormSelect";
 import { TerminalSelect } from "./TerminalSelect";
 import "./WorkspaceSettings.css";
 import { FileEditorSelect } from "./FileEditorSelect";
+import { AgentGatewayDialog } from "./AgentGatewayDialog";
 import { ProxySettingsDialog } from "./ProxySettingsDialog";
 import { MODAL_DIALOG_SELECTOR, pickerOptionLabels } from "./ui";
 import { StartupSyncBar } from "./StartupSyncBar";
@@ -75,6 +76,7 @@ export function Layout({
   const [rescanning, setRescanning] = useState(false);
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [version, setVersion] = useState("");
+  const [gatewayOpen, setGatewayOpen] = useState(false);
   const [proxySettingsOpen, setProxySettingsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const toast = useToast();
@@ -203,7 +205,8 @@ export function Layout({
         {children}
       </main>
 
-      {settingsOpen && !proxySettingsOpen && (
+      {gatewayOpen && <AgentGatewayDialog onClose={() => setGatewayOpen(false)} />}
+      {settingsOpen && !gatewayOpen && !proxySettingsOpen && (
         <DialogShell kind="editor" size="sm" title="设置" className="arca-workspace-settings" leading={<SlidersIcon className="w-5 h-5" />}
           onClose={() => setSettingsOpen(false)}>
           <div className="arca-settings-section">
@@ -219,6 +222,9 @@ export function Layout({
               <FormSelect ariaLabel={t("layout.language")} value={localeState.preference ?? "system"} disabled={localeState.saving}
                 options={[{ value: "system", label: t("layout.followSystem") }, { value: "zh-CN", label: t("layout.simplifiedChinese") }, { value: "en-US", label: t("layout.english") }]}
                 onChange={(value) => void selectLocale(value === "system" ? null : value as LocalePreference)} />
+            </div>
+            <div className="arca-settings-row"><span className="arca-settings-label"><NetworkIcon className="w-4 h-4" />远程控制</span>
+              <button type="button" className="arca-settings-value" onClick={() => setGatewayOpen(true)}>管理设备<span aria-hidden="true">›</span></button>
             </div>
             <div className="arca-settings-row"><span className="arca-settings-label"><NetworkIcon className="w-4 h-4" />{t("layout.networkProxy")}</span>
               <button type="button" className="arca-settings-value" disabled={proxySettingsLoading} onClick={() => setProxySettingsOpen(true)}><span className="arca-settings-status" data-active={Boolean(proxyUrl)} />{proxyUrl ? "已配置" : "未配置"}<span aria-hidden="true">›</span></button>
