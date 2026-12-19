@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.11.0](https://github.com/Scoheart/arca/compare/v4.10.0...v4.11.0) (2026-12-19)
+
+### Changes
+
+* feat(catalog): consume verified provider packs ([41b880c](https://github.com/Scoheart/arca/commit/41b880c13314729adc7f7d446e107841726defdf))
+
 ## [4.10.0](https://github.com/Scoheart/arca/compare/v4.9.2...v4.10.0) (2026-12-13)
 
 ### Changes
