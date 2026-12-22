@@ -32,7 +32,7 @@
 - 成功、失败、校验、恢复、启动同步和更新反馈统一使用 `ToastProvider` / `ToastNotice`：右上角通知条，从右向左进入，并位于所有 dialog 之上。禁止另建页面内提示框或底部横幅；持续进度使用稳定 noticeKey 更新同一条通知，普通操作反馈可打断后台进度。资源与请求自身的状态、操作计划和风险内容仍作为数据展示。
 - 顶层为 `MCPs`、`Models`、`Skills` 中央资产库；Agent 页面统一显示已添加资产与中央选择器，多模型 Agent 还需区分“已添加 / 已启用 / 当前模型”，三类状态由 core 的 desired/observed inventory 提供。UI 保持不透明、克制，并覆盖 `1200x820` 与 `900x600`。
 - 完成功能修改后从仓库根目录运行 `npm run dev:desktop` 做本地开发预览，默认使用真实 `HOME` 与 `~/.arca`，从而验证同一套 MCP、Model、Skill 和 Agent 配置；不得用空白临时数据冒充本地启动。只有自动化测试继续隔离 `HOME`/`ARCA_HOME`，或用户明确要求隔离环境时才覆盖这些路径。
-- 当前使用极速交付模式：除非用户在当前任务中明确要求，不运行 `cargo test`、`npm test`、fmt、clippy、图标检查、changed-surface validator 或 push preflight。修改后默认停在本地开发预览；提交、推送和发布由用户明确指定，见父仓 Standing Authorization 与本文件 Git 节。
+- 使用极速交付模式：除非用户要求，不运行 `cargo test`、`npm test`、fmt、clippy、图标检查、changed-surface validator 或 push preflight。完成实际修改后按父仓授权继续交付，本地开发预览用于功能检查。
 - 自动 Quality workflow 暂停。测试代码继续保留，便于用户明确要求时按需手动运行；生产编译、版本生成、签名、打包与 Release 资产发布仍属于交付必需步骤。
 - 本地开发预览用于发布前检查当前源码，并明确标注为开发版；正式发布后的安装验收只使用 `/Applications/Arca.app`，不得用开发预览或 mock 冒充正式安装版。
 
@@ -47,22 +47,22 @@
 
 在本独立仓执行 status、commit、tag 和 push；父仓不得跟踪其内部文件。提交使用 `<type>(<scope>): <summary>` 并在 body 解释原因。不要提交 `target/`、`dist/`、临时 App、截图或本机配置。
 
-用户持续授权（2026-10-20）：每次完成本仓库的任务修改后，自动提交本次相关改动、推送到 `main`，并执行 Direct Stable 发布；无需再次确认。该授权覆盖后续任务，除非用户明确要求暂不发布或撤回授权。按实际改动范围选择 patch/minor/major，跟进构建与正式发布结果；不包含无关改动，也不改变下述不可变 tag、签名、资产完整性和安装验收要求。此持续授权优先于本文件中默认停在开发预览、等待逐次发布指令的规则。
+交付授权以父仓 [Standing Authorization](../../../AGENTS.md#standing-authorization) 为唯一权威。适用授权下仅提交本次相关改动，推送 `main`，执行 Direct Stable 并验收。用户明确限制时遵守限制，显式选择 Remote PR 时走对应路线。本机安装或替换需要单独授权。
 
-Arca 交付授权与默认链路以父仓根 [`AGENTS.md — Standing Authorization`](../../../AGENTS.md#standing-authorization) 为准；按已授权链路执行，不重复询问，不因脏工作树或分叉切换链路：
+按父仓授权选择链路，使用以下流程：
 
 - 本地 commit & push：父仓 `arca-local-push`
 - Remote PR：父仓 `arca-remote-pr-delivery`
 - 功能 SHA 落到 `main` 之后的 Stable 观察、复验、重试、安装：父仓 `arca-release`
 
-- Arca Stable 发布由专用 Luna 后台发布 owner 连续负责。准确功能/合并 SHA 已在 `main` 且前置验证通过后，向它交接该 SHA、证据和当前约束；它负责唯一一次 Direct 触发、唯一 Build 观察、单次独立四资产验包/下载，以及最终源码、自动版本元数据、资产、tag/origin 审计，并按当前用户指定的 owner 协调自有预览收尾和独立 delivery checkout 同步。正常阶段与完成结果写入共享证据，主任务无需等待、复核或额外批准。仅在构建/验包失败、源码或资产身份冲突、`main` 或工作树意外变化、无法安全收尾、或需要扩大授权/版本范围时通知主任务。GUI 仍由用户当前指定的 6.1 Terra 执行；常规发布不增加 GUI 环节。此专用分工优先于通用 Skill 中主任务等待最终结果的默认流程，但不扩大用户授权或安装范围。
+- 由同一个 Luna 专用后台发布负责人从发布预检开始负责构建、部署、验收和证据记录。按用户指定的负责人协调清理自有预览及独立 delivery checkout 同步。对准确的功能或合并 SHA 只触发一次 Direct，观察同一次 Build，独立核验和下载一次四资产，审计源码、自动版本元数据、资产及 tag/origin。主会话协调 Terra 执行需要的界面步骤。异步运行时记录交接与运行状态，回收最终结果后才报告验收完成。异常或授权范围冲突及时报告主会话。
 - 接续已经启动的发布时，复用精确 run ID、阶段、verifier session、日志和产物记录，从首个未完成阶段继续；不得重复触发、观察或下载。若工具会话不可访问，依据共享证据定位同一执行，并从原持有会话回收最终结果，不重启 verifier。
 
 本地链路要求当前在 `main`，且 local `main` 已包含最新 `origin/main`。不满足则停在该链路内处理，不得因为工作树脏或分叉就改走 Remote PR。Remote PR 链路只在用户明确要求远端 commit / PR / 不移动本地 HEAD 时使用；脏或分叉只约束「不要改用户 checkout」。
 
-- 永久使用 Direct Stable：只有用户明确授权发布后，才从 `main` 显式派发 `direct-stable-release.yml` 并选择 `release_type=patch|minor|major`。普通 commit / push 不触发发布；workflow 只处理仍为当前 main head 的普通提交，由所选范围生成 release metadata、Draft 和不可变 Stable tag，拒绝从自动 release commit 再次升版。
+- 使用 Direct Stable 时，从 `main` 显式派发 `direct-stable-release.yml` 并选择 `release_type=patch|minor|major`。普通 commit / push 不触发发布；workflow 只处理仍为当前 main head 的普通提交，由所选范围生成 release metadata、Draft 和不可变 Stable tag，拒绝从自动 release commit 再次升版。
 - 自动 Quality 暂停。Direct Stable 在 tag/Draft 落地后从 `main` 显式派发唯一一次 macOS build，使发布构建连续复用 default-branch Rust cache。发布仍必须完成版本、签名、App/DMG、Updater、CLI、完整资产集合和 latest 语义版本顺序检查。
-- 用户明确要求暂不发布时，本地链路停止 push。交付授权不覆盖无关改动或 Stable tag 人工操作；本机安装授权按父仓根 `AGENTS.md` 判断。
+- 用户明确暂不发布时，本地链路停止 push，除非用户另有明确推送要求。其他交付限制同样遵守。交付授权不覆盖无关改动或 Stable tag 人工操作；本机安装需单独授权。
 - 功能提交不直接修改 `version.txt`、`CHANGELOG.md` 或 lockfile 版本；这些字段由自动 release commit 统一更新。npm lockfile 只能由 `release-version.mjs` 在无项目 `node_modules` 的临时目录更新；portable dependency closure 失败时不能绕过或手工补 JSON。
 - 版本按一次已授权发布所包含的改动范围选择，而不是按每个 commit 自动递增 patch：兼容的修复与细节优化用 patch，兼容的新能力或成组功能用 minor，破坏兼容的接口/配置契约变更用 major。先说明版本选择的理由，再通过 Direct Stable 的显式 `release_type` 执行发布。
 - 不手工创建、移动或覆盖 Stable tag，不直接发布 Draft，不以 `--clobber` 修复正式资产。发布缺陷使用新的 main commit 生成下一 patch。
