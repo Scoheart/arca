@@ -63,6 +63,7 @@ import {
 import { AssetOperationReviewDialog } from "./AssetOperationReviewDialog";
 import { ReviewDialog } from "./ReviewDialog";
 import { mergeAgentInfos } from "../lib/agentCapabilities";
+import { shouldAutoSelectSkillsTab } from "../lib/agentDeckData.ts";
 import { SkillReviewDialog } from "./SkillReviewDialog";
 import { useTranslation } from "react-i18next";
 import { McpAvatar } from "./McpIcon";
@@ -140,7 +141,7 @@ export function AgentView({
   skillsState,
   consumptionState,
   agentId,
-  initialTab = "mcps",
+  initialTab,
   externalModelCandidates = [],
   onOpenResource,
   onOpenCapture,
@@ -156,7 +157,7 @@ export function AgentView({
   const [modelAgents, setModelAgents] = useState<ModelAgentView[]>([]);
   const [modelsLoading, setModelsLoading] = useState(true);
   const [modelsError, setModelsError] = useState<string | null>(null);
-  const [resourceTab, setResourceTab] = useState<AgentResourceTab>(initialTab);
+  const [resourceTab, setResourceTab] = useState<AgentResourceTab>(initialTab ?? "mcps");
   const [mcpInspection, setMcpInspection] = useState<{ name: string; request: McpInspectionRequest } | null>(null);
   const [inspectedAsset, setInspectedAsset] = useState<(ConsumptionView & { nativeHook?: HookDefinition }) | null>(null);
   useEffect(() => {
@@ -203,10 +204,10 @@ export function AgentView({
   );
 
   useEffect(() => {
-    if (agent && !agent.has_global && agent.skills_global_dir) {
+    if (shouldAutoSelectSkillsTab(initialTab, Boolean(agent && !agent.has_global && agent.skills_global_dir))) {
       setResourceTab("skills");
     }
-  }, [agent?.has_global, agent?.id, agent?.skills_global_dir]);
+  }, [agent?.has_global, agent?.id, agent?.skills_global_dir, initialTab]);
 
   const modelRevision = useModelObservationRevision();
   const modelQueryGeneration = useRef(0);
@@ -569,7 +570,7 @@ export function AgentView({
             id: item.name,
             name: item.display_name || item.name,
             description: `${item.event} · ${item.description || item.command}`,
-            icon: <HookMarkIcon className="w-5 h-5 text-blue-500" />,
+            icon: <HookMarkIcon className="arca-neutral-icon" />,
             meta: <Badge tone={item.enabled ? "success" : "neutral"}>{item.event}</Badge>,
           })),
       };

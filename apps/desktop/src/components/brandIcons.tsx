@@ -23,6 +23,11 @@ function resolvedLogoKey(id: string): string {
   return ICON_ALIASES[id] ?? id;
 }
 
+/** URL of the locally bundled Agent logo after applying the shared aliases. */
+export function agentLogoUrl(id: string): string | undefined {
+  return LOGOS[resolvedLogoKey(id)];
+}
+
 /** Availability follows bundled assets, so adding a logo restores visibility. */
 export function hasAgentIcon(id: string): boolean {
   return Boolean(LOGOS[resolvedLogoKey(id)]);
@@ -38,7 +43,7 @@ export function isAgentEntryVisible(agent: { id: string; builtin: boolean }): bo
   return !agent.builtin || hasAgentIcon(agent.id);
 }
 
-function declaredSurface(id: string): AgentSurface | null {
+export function declaredSurface(id: string): AgentSurface | null {
   const value = AGENT_SURFACES[id];
   return SURFACE_VALUES.has(value) ? value as AgentSurface : null;
 }

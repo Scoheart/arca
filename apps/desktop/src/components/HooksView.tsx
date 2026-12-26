@@ -191,7 +191,7 @@ export function HooksView({
         selectedHook ? (
           <ResourceInspector
             avatar={
-              <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0">
+              <div className="arca-neutral-icon-tile w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
                 <HookMarkIcon className="w-6 h-6" />
               </div>
             }
@@ -318,7 +318,7 @@ export function HooksView({
               <div>
                 <div className="flex items-start justify-between gap-3 mb-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0">
+                    <div className="arca-neutral-icon-tile w-8 h-8 rounded-lg flex items-center justify-center shrink-0">
                       <HookMarkIcon className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">

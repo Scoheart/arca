@@ -1,7 +1,7 @@
 import { InstructionDraftGuard } from './components/InstructionDraftGuard';
 import { ToastNotice } from "./components/Toast";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { invalidateModelObservation } from "./lib/modelObservation";
+import { invalidateModelObservation, useModelObservationRevision } from "./lib/modelObservation";
 import { invalidatePreferences } from "./lib/preferenceObservation";
 import { Layout } from "./components/Layout";
 import { RegistryView } from "./components/RegistryView";
@@ -23,6 +23,7 @@ import {
 import type {
   BackendStatus,
   ModelAdoptionCandidate,
+  ModelProfileView,
   ResourceNavigationRequest,
   View,
 } from "./lib/types";
@@ -32,8 +33,19 @@ import {
   viewForResourceIntent,
 } from "./lib/resourceNavigation";
 import { mergeAgentInfos } from "./lib/agentCapabilities";
+import { loadModelLibrary } from "./lib/modelLibrary";
+import { readLocalSetting, writeLocalSetting } from "./lib/localSettings";
+import {
+  buildDeckAgentOrder,
+  resolveEffectiveDeckAgentId,
+  resolveDeckModelLabel,
+  summarizeDeckRelationships,
+} from "./lib/agentDeckData.ts";
+import { isAgentEntryVisible, agentLogoUrl } from "./components/brandIcons";
+import { usePinnedAgents } from "./hooks/usePinnedAgents";
+import { AgentDeck } from "./components/AgentDeck";
+import { ArrowLeftIcon, RefreshIcon } from "./components/icons";
 import { useStartupSync, type StartupTask } from "./hooks/useStartupSync";
-import { RefreshIcon } from "./components/icons";
 import { useTranslation } from "react-i18next";
 import { listen } from "@tauri-apps/api/event";
 import {
@@ -82,7 +94,7 @@ function ViewLoading() {
   return (
     <div className="arca-view-loading" role="status">
       <RefreshIcon data-spinning="true" />
-      正在打开视图…
+      Loading view…
     </div>
   );
 }
@@ -117,7 +129,13 @@ async function runRefreshes(
 
 function App() {
   const { t } = useTranslation();
-  const [view, setView] = useState<View>({ kind: "models" });
+  const [view, setView] = useState<View>({ kind: "deck" });
+  const [deckExpanded, setDeckExpanded] = useState(false);
+  const [deckSelectedId, setDeckSelectedId] = useState(() => readLocalSetting("arca.agentDeck.selectedAgentId") ?? "");
+  const [deckProfiles, setDeckProfiles] = useState<ModelProfileView[]>([]);
+  const [deckProfilesLoading, setDeckProfilesLoading] = useState(true);
+  const [deckProfilesError, setDeckProfilesError] = useState(false);
+  const pinnedAgents = usePinnedAgents();
   const [addAgentOpen, setAddAgentOpen] = useState(false);
   const [mcpEditorOpen, setMcpEditorOpen] = useState(false);
   const [externalModelCandidates, setExternalModelCandidates] = useState<ModelAdoptionCandidate[]>([]);
@@ -133,6 +151,7 @@ function App() {
   const skillsState = useSkillsState({ autoLoad: false });
   const consumptionState = useConsumptionState({ autoLoad: false });
   const networkSettings = useNetworkSettings();
+  const modelRevision = useModelObservationRevision();
   useEffect(() => {
     getBackendStatus()
       .then(setBackendStatus)
@@ -142,6 +161,103 @@ function App() {
     () => mergeAgentInfos(state.agents, consumptionState.agents),
     [consumptionState.agents, state.agents],
   );
+  const configuredAgentIds = useMemo(() => {
+    const detected = consumptionState.agents
+      .filter((agent) => agent.runtime_detected || agent.config_detected)
+      .map(({ identity }) => identity.id);
+    const related = [...(consumptionState.inventory?.consumptions ?? []), ...(consumptionState.inventory?.external ?? [])]
+      .filter((item) => item.desired || item.observed)
+      .map(({ agent_id }) => agent_id);
+    return [...new Set([...detected, ...related])];
+  }, [consumptionState.agents, consumptionState.inventory]);
+  const deckAgents = useMemo(
+    () => buildDeckAgentOrder(agents, pinnedAgents.agentIds, configuredAgentIds, isAgentEntryVisible,
+      agent => agentLogoUrl(agent.id) ?? agent.id),
+    [agents, configuredAgentIds, pinnedAgents.agentIds],
+  );
+  const effectiveDeckId = resolveEffectiveDeckAgentId(deckAgents.map(({ id }) => id), deckSelectedId);
+  const selectDeckAgent = useCallback((id: string) => {
+    setDeckSelectedId(id);
+    writeLocalSetting("arca.agentDeck.selectedAgentId", id || null);
+  }, []);
+  useEffect(() => {
+    if (view.kind !== "deck") return;
+    let current = true;
+    setDeckProfilesLoading(true);
+    setDeckProfilesError(false);
+    void loadModelLibrary()
+      .then(({ profiles }) => {
+        if (!current) return;
+        setDeckProfiles(profiles);
+        setDeckProfilesLoading(false);
+      })
+      .catch(() => {
+        if (current) {
+          setDeckProfiles([]);
+          setDeckProfilesError(true);
+          setDeckProfilesLoading(false);
+        }
+      });
+    return () => { current = false; };
+  }, [modelRevision, view.kind]);
+  const openAgentView = useCallback((id: string, tab?: Extract<View, { kind: "agent" }>["tab"]) => {
+    if (!id) return;
+    selectDeckAgent(id);
+    setView({ kind: "agent", id, ...(tab ? { tab } : {}) });
+  }, [selectDeckAgent]);
+  const deckSummary = useMemo(() => {
+    const agentId = effectiveDeckId;
+    const projection = consumptionState.agents.find(({ identity }) => identity.id === agentId);
+    const modelCapability = projection?.capabilities.model;
+    const rows = consumptionState.inventory?.consumptions ?? [];
+    const external = consumptionState.inventory?.external ?? [];
+    const modelRows = [...rows, ...external].filter((row) => row.agent_id === agentId && row.asset.domain === "model");
+    const currentExternalModel = modelRows.some((row) => row.ownership === "external" && row.observed);
+    const resolvedModel = resolveDeckModelLabel(
+      modelRows,
+      deckProfiles.map(({ id, name }) => ({ id, name })),
+      modelCapability?.active_profile,
+      {
+        loading: consumptionState.loading || deckProfilesLoading,
+        error: deckProfilesError,
+        installed: modelCapability?.installed,
+        supported: Boolean(modelCapability) || Boolean(projection?.capabilities.native_profiles?.length),
+      },
+    );
+    const model = modelCapability?.mode === "guided"
+      ? "Guided"
+      : !modelCapability && projection?.capabilities.native_profiles?.length
+        ? "Native"
+        : resolvedModel === "Not configured" && currentExternalModel
+          ? "External"
+          : resolvedModel;
+    const mcpRows = rows.filter((row) => row.agent_id === agentId && row.asset.domain === "mcp");
+    const skillRows = rows.filter((row) => row.agent_id === agentId && row.asset.domain === "skill");
+    const mcpExternalRows = external.filter((row) => row.agent_id === agentId && row.asset.domain === "mcp" && row.observed);
+    const skillExternalRows = external.filter((row) => row.agent_id === agentId && row.asset.domain === "skill" && row.observed);
+    const mcpCapability = projection?.capabilities.mcp;
+    const skillCapability = projection?.capabilities.skill;
+    const mcp = !mcpCapability && consumptionState.inventory?.native_plugin_agents.includes(agentId)
+      ? "Native"
+      : mcpRows.length === 0 && mcpExternalRows.length > 0
+        ? mcpExternalRows.some((row) => row.observed_enabled === true)
+          ? `External · ${mcpExternalRows.filter((row) => row.observed_enabled === true).length} on`
+          : "External"
+        : `${summarizeDeckRelationships(mcpRows, {
+          loading: consumptionState.loading,
+          supported: Boolean(mcpCapability),
+        })}${mcpCapability && !mcpCapability.writable ? " · read-only" : ""}`;
+    const skills = skillRows.length === 0 && skillExternalRows.length > 0
+      ? skillExternalRows.some((row) => row.observed_enabled === true)
+        ? `External · ${skillExternalRows.filter((row) => row.observed_enabled === true).length} on`
+        : "External"
+      : summarizeDeckRelationships(skillRows, {
+        loading: consumptionState.loading || skillsState.loading,
+        supported: Boolean(skillCapability),
+        installed: skillCapability?.installed,
+      });
+    return { model, mcps: mcp, skills };
+  }, [consumptionState.agents, consumptionState.inventory, consumptionState.loading, deckProfiles, deckProfilesError, deckProfilesLoading, effectiveDeckId, skillsState.loading]);
   const refreshExternalModels = useCallback(async () => {
     const generation = ++externalModelGeneration.current;
     const candidates = await listModelAdoptionCandidates();
@@ -186,6 +302,19 @@ function App() {
     deferred: deferredStartupTasks,
     foregroundConcurrency: 2,
   });
+  useEffect(() => {
+    if (!startupSync.settled || !pinnedAgents.ready) return;
+    if (deckAgents.length === 0) {
+      if (deckSelectedId) selectDeckAgent("");
+      return;
+    }
+    if (!deckAgents.some((agent) => agent.id === deckSelectedId)) selectDeckAgent(deckAgents[0].id);
+  }, [deckAgents, deckSelectedId, pinnedAgents.ready, selectDeckAgent, startupSync.settled]);
+  const selectFromNavigation = useCallback((id: string) => {
+    selectDeckAgent(id);
+    setView((current) => current.kind === "deck" ? current : { kind: "agent", id });
+  }, [selectDeckAgent]);
+  const returnToDeck = useCallback(() => setView({ kind: "deck" }), []);
   // Update checks are optional network activity, separate from local asset reads.
   const updatesEnabled = !import.meta.env.DEV;
   const updater = useUpdater(networkSettings.settings.proxy_url, {
@@ -311,14 +440,16 @@ function App() {
       proxySettingsLoading={networkSettings.loading}
       onSaveProxy={networkSettings.save}
       agents={agents}
+      selectedAgentId={effectiveDeckId}
       view={view}
+      onSelectHome={returnToDeck}
       onSelectRegistry={() => setView({ kind: "registry" })}
       onSelectModels={() => setView({ kind: "models" })}
       onSelectStartupAgents={() => setView({ kind: "startup_agents" })}
       onSelectSkills={() => setView({ kind: "skills" })}
       onSelectSubagents={() => setView({ kind: "subagents" })}
       onSelectHooks={() => setView({ kind: "hooks" })}
-      onSelectAgent={(id) => setView({ kind: "agent", id })}
+      onSelectAgent={selectFromNavigation}
       onAddAgent={() => setAddAgentOpen(true)}
       onRescan={async () => {
         const failures = await refreshObservedTasks(ALL_OBSERVATION_TASK_IDS);
@@ -328,10 +459,21 @@ function App() {
     >
       <InstructionDraftGuard />
       <Suspense fallback={<ViewLoading />}>
-        {view.kind === "traces" ? (<TraceView initialAgentId={view.agentId} />) : view.kind === "capture" ? (<CaptureView key={view.agentId} agents={agents} agentId={view.agentId} arcaProxy={networkSettings.settings.proxy_url} />) : view.kind === "skills" ? (
+        {view.kind === "deck" ? (
+          <AgentDeck
+            agents={deckAgents}
+            selectedId={effectiveDeckId}
+            expanded={deckExpanded}
+            onSelect={selectDeckAgent}
+            onExpandedChange={setDeckExpanded}
+            onOpen={(tab) => openAgentView(effectiveDeckId, tab)}
+            summary={deckSummary}
+            loading={!startupSync.settled && !deckAgents.length}
+          />
+        ) : view.kind === "traces" ? (<TraceView initialAgentId={view.agentId} />) : view.kind === "capture" ? (<CaptureView key={view.agentId} agents={agents} agentId={view.agentId} arcaProxy={networkSettings.settings.proxy_url} />) : view.kind === "skills" ? (
           <SkillsView
             state={skillsState}
-            onOpenAgent={(id) => setView({ kind: "agent", id, tab: "skills" })}
+            onOpenAgent={(id) => openAgentView(id, "skills")}
             intent={view.intent}
             onIntentConsumed={consumeResourceIntent}
           />
@@ -346,35 +488,42 @@ function App() {
             consumptionState={consumptionState}
             intent={view.intent}
             onIntentConsumed={consumeResourceIntent}
-            onOpenAgent={(id) => setView({ kind: "agent", id, tab: "agents" })}
+            onOpenAgent={(id) => openAgentView(id, "agents")}
           />
         ) : view.kind === "subagents" ? (
           <SubagentsView
             consumptionState={consumptionState}
             intent={view.intent}
             onIntentConsumed={consumeResourceIntent}
-            onOpenAgent={(id) => setView({ kind: "agent", id, tab: "subagents" })}
+            onOpenAgent={(id) => openAgentView(id, "subagents")}
           />
         ) : view.kind === "hooks" ? (
           <HooksView
             consumptionState={consumptionState}
             intent={view.intent}
             onIntentConsumed={consumeResourceIntent}
-            onOpenAgent={(id) => setView({ kind: "agent", id, tab: "hooks" })}
+            onOpenAgent={(id) => openAgentView(id, "hooks")}
           />
         ) : view.kind === "agent" ? (
-          <AgentView
-            key={view.id}
-            state={state}
-            skillsState={skillsState}
-            consumptionState={consumptionState}
-            agentId={view.id}
-            initialTab={view.tab}
-            externalModelCandidates={externalModelCandidates}
-            onOpenResource={openResource}
-            onOpenCapture={(agentId) => setView({ kind: "capture", agentId })}
-            onOpenTrace={(agentId) => setView({ kind: "traces", agentId })}
-          />
+          <section className="arca-agent-detail-page">
+            <button type="button" className="arca-agent-detail-home" onClick={returnToDeck} aria-label="Back to Agent hand" title="Back to Agent hand">
+              <ArrowLeftIcon className="w-4 h-4" /><span>Back to Agent hand</span>
+            </button>
+            <div className="arca-agent-detail-content">
+              <AgentView
+                key={view.id}
+                state={state}
+                skillsState={skillsState}
+                consumptionState={consumptionState}
+                agentId={view.id}
+                initialTab={view.tab}
+                externalModelCandidates={externalModelCandidates}
+                onOpenResource={openResource}
+                onOpenCapture={(agentId) => setView({ kind: "capture", agentId })}
+                onOpenTrace={(agentId) => setView({ kind: "traces", agentId })}
+              />
+            </div>
+          </section>
         ) : (
           <RegistryView
             state={state}

@@ -7,12 +7,13 @@ import type { AgentInfo } from "../lib/types";
 import { buildAgentPickerSections, MAX_PINNED_AGENTS } from "../lib/pinnedAgents";
 import { usePinnedAgents } from "../hooks/usePinnedAgents";
 import { AgentGlyph, isAgentVisible, isAgentEntryVisible } from "./brandIcons";
-import { AgentIcon, ChevronDownIcon } from "./icons";
+import { AgentIcon, ChevronDownIcon, SearchIcon } from "./icons";
 import { PinnedAgentDock } from "./PinnedAgentDock";
 import { MODAL_DIALOG_SELECTOR, pickerOptionLabels } from "./ui";
 import { AgentHandPicker } from "./AgentHandPicker";
 
-export function AgentNavigation({ agents, selectedAgentId, onSelectAgent, onAddAgent }: {
+export function AgentNavigation({ agents, selectedAgentId, onSelectAgent, onAddAgent, compact = false }: {
+  compact?: boolean;
   agents: AgentInfo[];
   selectedAgentId: string | null;
   onSelectAgent(id: string): void;
@@ -69,7 +70,7 @@ export function AgentNavigation({ agents, selectedAgentId, onSelectAgent, onAddA
   return <div className="arca-agent-navigation">
     <ToastNotice kind={notice.kind} message={announcement} />
     <div className="arca-agent-picker-cluster" ref={anchorRef}>
-      {pinnedIds.length > 0 && (
+      {!compact && pinnedIds.length > 0 && (
         <>
           <PinnedAgentDock
             agents={agents}
@@ -90,10 +91,12 @@ export function AgentNavigation({ agents, selectedAgentId, onSelectAgent, onAddA
             ? i18n.t("desktop.agentNavigation.chooseAgentCurrent", { value0: agentLabels.get(selected.id) ?? selected.name })
             : i18n.t("desktop.agentNavigation.chooseAgent")}
           aria-keyshortcuts="Meta+K Control+K" title={i18n.t("desktop.agentNavigation.chooseAgentKCtrlK")} onClick={() => setOpen(true)}>
+          {compact ? <SearchIcon className="w-5 h-5" /> : <>
           {selected ? <AgentGlyph id={selected.id} name={selected.name} size={22} hideSurfaceBadge={true} /> : <AgentIcon className="w-4 h-4 flex-shrink-0" />}
           <span className="arca-agent-picker-trigger-name">{selected?.name ?? i18n.t("desktop.agentNavigation.chooseAgent")}</span>
           <kbd className="arca-kbd" aria-hidden="true">⌘K</kbd>
           <ChevronDownIcon className="arca-agent-picker-chevron" />
+          </>}
         </button>
       </div>
     </div>

@@ -438,7 +438,7 @@ function buildHookPreview(
         {!centralExists && <Badge tone="neutral">{agentName} 本地</Badge>}
       </div>
     ),
-    leading: <HookMarkIcon className="w-5 h-5 text-blue-500" />,
+    leading: <HookMarkIcon className="arca-neutral-icon" />,
     body,
     canOpenDefinition: centralExists,
   };

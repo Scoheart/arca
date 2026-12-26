@@ -429,6 +429,7 @@ export type SkillNavigationIntent = Extract<ResourceNavigationIntent, { domain: 
 /** Top-level GUI view. Resource editors are overlays and intentionally remain
  *  outside navigation state so the app chrome never disappears. */
 export type View =
+  | { kind: "deck" }
   | { kind: "registry"; intent?: Extract<ResourceNavigationIntent, { domain: "mcp" }> }
   | { kind: "models"; intent?: Extract<ResourceNavigationIntent, { domain: "model" }> }
   | { kind: "skills"; intent?: SkillNavigationIntent }

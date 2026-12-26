@@ -1,0 +1,293 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, PointerEvent } from "react";
+import type { AgentInfo } from "../lib/types";
+import { agentLogoUrl, declaredSurface } from "./brandIcons";
+import { MODAL_DIALOG_SELECTOR } from "./ui";
+import { useDeckMotion } from "./useDeckMotion";
+import { cardPose, deckGeometry, isRestingCard, movingSlots, nearestIndex } from "./AgentDeckLayout";
+import "./AgentDeck.css";
+
+export type AgentDeckTab = "models" | "mcps" | "skills";
+
+export interface AgentDeckProps {
+  agents: AgentInfo[];
+  selectedId: string;
+  expanded: boolean;
+  onSelect(id: string): void;
+  onExpandedChange(next: boolean): void;
+  onOpen(tab?: AgentDeckTab): void;
+  summary: { model: string; mcps: string; skills: string };
+  loading?: boolean;
+}
+
+const surfaces = { cli: "CLI", desktop: "Desktop", ide: "IDE", plugin: "Extension", web: "Web" };
+const ink = "#45484e";
+const colors = new Map<string, string>();
+
+// Use only the visible ink in the bundled logo. Ignore white tiles and
+// antialiased edges, then average the winning color group, not the whole image.
+function pigment(image: HTMLImageElement) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 24;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return ink;
+  try {
+    ctx.drawImage(image, 0, 0, 24, 24);
+    const data = ctx.getImageData(0, 0, 24, 24).data;
+    const groups = new Map<number, number[]>();
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i], g = data[i+1], b = data[i+2];
+      if (data[i+3] < 140 || Math.max(r,g,b) - Math.min(r,g,b) < 24) continue;
+      const key = (r >> 5) * 64 + (g >> 5) * 8 + (b >> 5);
+      const group = groups.get(key) ?? [0,0,0,0];
+      group[0] += r; group[1] += g; group[2] += b; group[3]++;
+      groups.set(key, group);
+    }
+    const top = [...groups.values()].sort((a,b) => b[3] - a[3])[0];
+    if (!top || top[3] < 3) return ink;
+    return "rgb(" + top.slice(0,3).map(value => Math.round(value / top[3])).join(" ") + ")";
+  } catch {
+    return ink;
+  }
+}
+
+type Geometry = ReturnType<typeof deckGeometry>;
+type Slot = ReturnType<typeof movingSlots>[number];
+
+function AgentCard({ agent, slot, geometry, direction, selected, onClick }: {
+  agent: AgentInfo; slot: Slot; geometry: Geometry;
+  direction: number; selected: boolean; onClick(): void;
+}) {
+  const src = agentLogoUrl(agent.id);
+  const [color, setColor] = useState(() => src && colors.get(src) || ink);
+  const { x, y, angle, scale, depth, emphasis } = cardPose(geometry, slot.offset, direction);
+  const side = slot.offset > 0 ? 1 : 0;
+  const surface = declaredSurface(agent.id);
+  const label = surface ? surfaces[surface] : "";
+  const title = agent.name + (label ? " · " + label : "");
+  const right = side * (1 - emphasis);
+  const style = {
+    "--ink": color, "--emphasis": emphasis,
+    "--alignment": right * 100 + "%",
+    width: geometry.cardW, height: geometry.cardH,
+    opacity: slot.opacity, zIndex: depth,
+    transform: "translate3d(calc(-50% + " + x + "px),calc(-50% + " + y + "px),0) rotate(" + angle + "deg) scale(" + scale + ")",
+  } as CSSProperties;
+  return <button className="hand-card" style={style} type="button" data-side={side ? "right" : "left"}
+    aria-label={(selected ? "Open " : "Select ") + title} aria-current={selected || undefined}
+    aria-hidden={slot.opacity < .5 || undefined} tabIndex={slot.opacity < .5 ? -1 : 0} onClick={onClick}>
+    <span className="hand-mark" aria-hidden="true">
+      {src ? <img src={src} alt="" draggable={false} onLoad={event => {
+        const tone = colors.get(src) ?? pigment(event.currentTarget);
+        colors.set(src, tone);
+        setColor(tone);
+      }}/> : agent.name.slice(0, 1)}
+    </span>
+    <span className="hand-corner" aria-hidden="true" style={{ opacity: emphasis ** 4 }}>
+      <svg viewBox="0 0 20 20"><path d="M5 15 15 5M5.5 5H15v9.5" /></svg>
+    </span>
+    <span className="hand-identity" style={{ opacity: Math.max(0, emphasis * 2 - 1) }}>
+      <strong>{agent.name}</strong>
+      <span>Current agent{label && !agent.name.toLowerCase().endsWith(label.toLowerCase()) ? " · " + label : ""}</span>
+    </span>
+    <strong className="hand-edge" style={{ opacity: 1 - emphasis, width: geometry.sideLabelW }}>{agent.name}</strong>
+  </button>;
+}
+
+const assets = [
+  { tab: "models", key: "model", title: "Model", compact: "Model",
+    path: "M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3" },
+  { tab: "mcps", key: "mcps", title: "MCP Servers", compact: "MCP",
+    path: "m12 2 10 5.5-10 5.6L2 7.5 12 2Zm-10 10 10 5.6L22 12M2 16.5 12 22l10-5.5" },
+  { tab: "skills", key: "skills", title: "Skills", compact: "Skills",
+    path: "m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18" },
+] as const;
+
+function AssetDock({ geometry, progress, handoff, expanded, onOpen, onExpandedChange, summary }: Pick<AgentDeckProps,
+  "expanded" | "onOpen" | "onExpandedChange" | "summary"> & { geometry: Geometry; progress: number; handoff: number }) {
+  const { barW, reach, drop, anchor } = geometry;
+  const p = Math.min(1, Math.max(0, progress));
+  const segment = barW / 3;
+  const spread = Math.pow(p, 1.5);
+  const width = segment + (48 - segment) * Math.min(1, p * 1.45);
+  const height = 46 + 2 * p;
+  const items = assets.map((asset, index) => {
+    const side = index - 1;
+    const x = side * (segment + (reach - segment) * spread);
+    const y = 2 + (drop + (side === 0 ? 18 : 0) - 2) * p;
+    return { ...asset, x, y, end: Math.max(0, y - height / 2), status: summary[asset.key] };
+  });
+  return <div className="hand-dock" style={{ top: anchor, width: barW }} role="group" aria-label="Agent assets">
+    {p > 0 && <svg className="hand-lines" aria-hidden="true" style={{ opacity: Math.max(0, (p - .23) / .77) * (1 - handoff) }}>
+      {items.map(({ tab, x, end }) => <g key={tab}>
+        <path d={["M",0,0,"C",0,end * .59,x,end * .41,x,end].join(" ")} />
+        <circle cx={x} cy={end} r="2.6"/>
+      </g>)}
+    </svg>}
+    <span className="hand-glass" style={{ opacity: Math.max(0, 1 - p * 4), transform: "translateY(-50%) scaleX(" + (1 - .2*p) + ")" }}/>
+    {items.map(({ tab, title, compact, path, x, y, status }) => {
+      const amount = status.match(/^(\d+) of \d+ on$/)?.[1];
+      return <button key={tab} className="hand-asset" type="button"
+        style={{ width, height, transform: "translate3d(calc(-50% + " + x + "px),calc(-50% + " + y + "px),0)" }}
+        aria-label={expanded ? "Open " + title + ", " + status : "Expand agent assets, " + title}
+        aria-expanded={expanded} onClick={() => expanded ? onOpen(tab) : onExpandedChange(true)}>
+        <span className="hand-node" style={{ opacity: Math.min(1, p * 4) }}/>
+        <svg viewBox="0 0 24 24" width={17 + p * 4} height={17 + p * 4} aria-hidden="true"><path d={path} /></svg>
+        <span className="hand-short" style={{ maxWidth: Math.max(0, 84 * (1 - p * 2.7)), opacity: Math.max(0, 1 - p * 4) }}>
+          {compact}{amount && <span>{amount}</span>}
+        </span>
+        <span className="hand-label" style={{ opacity: Math.max(0, (p - .64) / .36), visibility: expanded ? "visible" : "hidden" }}>
+          <strong>{title}</strong><small title={status} style={{ opacity: 1 - .86 * handoff }}>{status}</small>
+        </span>
+      </button>;
+    })}
+    <button type="button" aria-label="Collapse assets" className="hand-fold" aria-hidden={!expanded}
+      style={{ opacity: p * (1 - handoff), pointerEvents: expanded ? "auto" : "none" }} tabIndex={expanded ? 0 : -1}
+      onClick={() => onExpandedChange(false)}>
+      <svg width="15" height="15" viewBox="0 0 16 16"><path d="m4 9.5 4-4 4 4"/></svg>
+    </button>
+  </div>;
+}
+
+interface Gesture {
+  origin: number;
+  start: number;
+  id: number;
+  moved: boolean;
+}
+
+export function AgentDeck({ agents, selectedId, loading, expanded, onSelect, onExpandedChange, onOpen, summary }: AgentDeckProps) {
+  const deckRef = useRef<HTMLElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const ids = useMemo(() => agents.map(a => a.id), [agents]);
+  const order = useMemo(() => ids.join("\0"), [ids]);
+  const selectedIndex = Math.max(0, ids.indexOf(selectedId));
+  const target = useRef(selectedIndex);
+  const lastOrder = useRef(order);
+  const direction = useRef(1);
+  const gesture = useRef<Gesture | null>(null);
+  const skipClick = useRef(false);
+  const { position, move, current } = useDeckMotion(selectedIndex, 15);
+  const dock = useDeckMotion(Number(expanded), 14);
+  const geometry = deckGeometry(size.width, size.height, dock.position);
+  // Fade the joint only while the two cards clear each other. The asset
+  // buttons stay at fixed hit targets, even on rapid changes of direction.
+  const handoff = Math.sin(Math.PI * position) ** 4;
+  const startTurn = useCallback((next: number) => {
+    // Reversing mid-gesture retraces the same arc instead of swapping heights.
+    const from = current.current.position;
+    if (Math.abs(from - Math.round(from)) < .035 && next !== from) {
+      direction.current = Math.sign(next - from);
+    }
+  }, [current]);
+
+  useLayoutEffect(() => {
+    const root = deckRef.current;
+    if (!root) return;
+    const measure = () => setSize({ width: root.clientWidth, height: root.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, []);
+  useLayoutEffect(() => {
+    if (lastOrder.current !== order || ids.length < 2) {
+      target.current = selectedIndex;
+      lastOrder.current = order;
+      move(selectedIndex, true);
+      return;
+    }
+    const next = nearestIndex(target.current, selectedIndex, ids.length);
+    if (next !== target.current) {
+      startTurn(next);
+      const jump = Math.abs(next - target.current) > 3;
+      target.current = next;
+      move(next, jump);
+    }
+  }, [selectedIndex, ids, order, move, startTurn]);
+  useLayoutEffect(() => dock.move(Number(expanded)), [expanded, dock.move]);
+
+  const choose = useCallback((next: number) => {
+    if (ids.length < 2) return;
+    startTurn(next);
+    target.current = next;
+    move(next);
+    onSelect(ids[(next % ids.length + ids.length) % ids.length]);
+  }, [ids, move, onSelect, startTurn]);
+  useEffect(() => {
+    const keyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.isComposing ||
+        document.querySelector(MODAL_DIALOG_SELECTOR + ',[role="menu"]') ||
+        (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable=true]"))) return;
+      if (event.key === "Escape" && expanded) {
+        event.preventDefault();
+        onExpandedChange(false);
+        return;
+      }
+      if (ids.length > 1 && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+        event.preventDefault();
+        choose(target.current + (event.key === "ArrowLeft" ? -1 : 1));
+      }
+    };
+    window.addEventListener("keydown", keyDown);
+    return () => window.removeEventListener("keydown", keyDown);
+  }, [expanded, ids, choose, onExpandedChange]);
+
+  const drag = (event: PointerEvent<HTMLDivElement>) => {
+    const active = gesture.current;
+    if (!active || active.id !== event.pointerId) return;
+    const dx = active.start - event.clientX;
+    if (!active.moved && Math.abs(dx) < 5) return;
+    if (!active.moved) event.currentTarget.setPointerCapture(event.pointerId);
+    active.moved = true;
+    skipClick.current = true;
+    const next = active.origin + dx / (geometry.cardW * .78);
+    startTurn(next);
+    move(next, true);
+  };
+  const settle = (event: PointerEvent<HTMLDivElement>) => {
+    const active = gesture.current;
+    if (!active || active.id !== event.pointerId) return;
+    gesture.current = null;
+    if (!active.moved) return;
+    const distance = (active.start - event.clientX) / (geometry.cardW * .78);
+    const step = Math.abs(distance) > .19 ? Math.sign(distance) * Math.max(1, Math.round(Math.abs(distance))) : 0;
+    choose(event.type === "pointercancel" ? target.current : Math.round(active.origin) + step);
+  };
+  return <section ref={deckRef} className="agent-hand" aria-label="Agents" aria-busy={loading}>
+    {!agents.length ? <p>{loading ? "Loading agents…" : "No agents yet. Use + to add an agent."}</p> :
+      size.width > 0 && <>
+        <div className="hand-fan" style={{ top: geometry.centerY, height: geometry.cardH }}
+          onPointerDown={event => {
+            if (!event.isPrimary || event.button !== 0 || ids.length < 2) return;
+            skipClick.current = false;
+            gesture.current = { id: event.pointerId, origin: position, start: event.clientX, moved: false };
+          }}
+          onPointerMove={drag} onPointerUp={settle} onPointerCancel={settle}
+          onClickCapture={event => {
+            if (skipClick.current && event.detail) {
+              event.stopPropagation();
+              skipClick.current = false;
+            }
+          }}>
+          {movingSlots(ids, position).map(slot => {
+            const agent = agents.find(a => a.id === slot.id)!;
+            const selected = slot.index === target.current && agent.id === selectedId;
+            return <AgentCard key={slot.index + ":" + agent.id} slot={slot} geometry={geometry}
+              agent={agent} direction={direction.current} selected={selected}
+              onClick={() => {
+                if (!selected) choose(slot.index);
+                else if (isRestingCard(slot.index, target.current, position)) onOpen();
+              }} />;
+          })}
+        </div>
+        {ids.length > 1 && [-1, 1].map(step => <button type="button" key={step} className="hand-step"
+          data-next={step > 0} style={{ top: geometry.centerY }} aria-label={step < 0 ? "Previous agent" : "Next agent"}
+          onClick={() => choose(target.current + step)}>
+          <svg viewBox="0 0 20 20" width="18" height="18"><path d="m12.5 4-6 6 6 6"/></svg>
+        </button>)}
+        <AssetDock geometry={geometry} progress={dock.position} handoff={handoff} expanded={expanded}
+          onOpen={onOpen} onExpandedChange={onExpandedChange} summary={summary}/>
+      </>}
+  </section>;
+}

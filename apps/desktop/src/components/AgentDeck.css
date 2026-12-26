@@ -1,0 +1,175 @@
+.agent-hand {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--surface-canvas);
+  color: var(--text-primary);
+  user-select: none;
+  -webkit-user-select: none;
+  font: 500 14px/1.3 var(--font-sans);
+}
+.agent-hand > p { position: absolute; inset: 47% 0 auto; text-align: center; color: var(--text-secondary); }
+.agent-hand button { padding: 0; border: 0; cursor: pointer; font-family: inherit; }
+.agent-hand button:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 4px; }
+.agent-hand svg {
+  stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8;
+  fill: none; flex-shrink: 0;
+}
+.hand-fan {
+  position: absolute;
+  width: 100%;
+  transform: translateY(-50%);
+  touch-action: pan-y;
+}
+.hand-card {
+  position: absolute;
+  left: 50%; top: 50%;
+  overflow: hidden;
+  isolation: isolate;
+  text-align: left;
+  border-radius: 6.7% / 11.16%;
+  background: linear-gradient(136deg, color-mix(in srgb, var(--ink) 13%, white), color-mix(in srgb, var(--ink) 38%, white));
+  color: #151519;
+  box-shadow: 0 1px 3px #10121a0c, 0 7px 19px -6px #15161a20, 0 18px 38px -18px #15161a34;
+  backface-visibility: hidden;
+  will-change: transform;
+  transition: box-shadow .26s ease;
+}
+.hand-card::before, .hand-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+}
+.hand-card::before {
+  background:
+    radial-gradient(ellipse 94% 130% at 100% 0%, #ffffff36, transparent 76%),
+    linear-gradient(55deg, color-mix(in srgb, var(--ink) 20%, #101114) 0%,
+      color-mix(in srgb, var(--ink) 53%, #25262a) 46%, color-mix(in srgb, var(--ink) 92%, #8f9096) 100%);
+  opacity: var(--emphasis);
+  will-change: opacity;
+}
+.hand-card::after {
+  box-shadow: inset 0 0 0 1px #1012180a, inset 0 1px 2px #ffffff85;
+  background: linear-gradient(155deg, #ffffff14, transparent 44%);
+}
+.hand-card[aria-current=true] { box-shadow: 0 2px 4px #11121412, 0 14px 32px -9px #0f111532, 0 25px 52px -24px #10111a45; }
+.hand-mark {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 12%; aspect-ratio: 1;
+  top: 9.5%;
+  left: calc(6% + var(--alignment) * .76);
+  overflow: hidden;
+  border-radius: 25%;
+  background: linear-gradient(145deg, white, #fcfcfd);
+  box-shadow: 0 1px 2px #15161a0d, 0 4px 9px #11131c19;
+  font-size: 22px;
+  font-weight: 650;
+}
+.hand-mark img { display: block; width: 79%; height: 79%; object-fit: contain; pointer-events: none; }
+.hand-corner {
+  position: absolute; top: 10%; right: 6%;
+  width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; color: white;
+  background: #ffffff1c;
+  box-shadow: inset 0 0 0 1px #ffffff26;
+}
+.hand-corner svg { width: 16px; height: 16px; transition: transform .2s; }
+.hand-card:hover .hand-corner svg { transform: translate(1px, -1px); }
+.hand-identity {
+  position: absolute;
+  bottom: 23%;
+  left: 6%; right: 6%;
+  display: grid; gap: 5px;
+  color: white;
+}
+.hand-identity strong {
+  font-size: clamp(24px, 2.5vw, 30px);
+  line-height: 1.13; letter-spacing: -.038em; font-weight: 650;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hand-identity > span { font-size: 13px; font-weight: 480; color: #ffffffc4; }
+.hand-edge {
+  position: absolute; bottom: 10%; left: 6%;
+  font-size: 17.5px; font-weight: 630; letter-spacing: -.025em; line-height: 1.13;
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow-wrap: anywhere; text-wrap: balance;
+}
+.hand-card[data-side=right] .hand-edge { right: 6%; left: auto; text-align: right; }
+.hand-step {
+  position: absolute; left: max(6px, calc(50% - 584px));
+  transform: translateY(-50%);
+  display: grid; place-items: center;
+  width: 31px; height: 36px;
+  color: var(--text-secondary); background: transparent; border-radius: 16px;
+  opacity: .48; transition: opacity .18s, background .18s;
+}
+.hand-step[data-next=true] { left: auto; right: max(6px, calc(50% - 584px)); transform: translateY(-50%) rotate(180deg); }
+.hand-step:hover, .hand-step:focus-visible { opacity: 1; background: var(--surface-item); }
+.hand-dock {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  height: 0;
+  z-index: 2;
+  --glass: linear-gradient(180deg, #ffffffcc, #fffffff7);
+  --edge: inset 0 0 0 1px #ffffffa1, 0 0 0 .5px #15171e14, 0 3px 6px -3px #14152117, 0 9px 24px -7px #11131a2b;
+}
+.dark .hand-dock {
+  --glass: linear-gradient(180deg, #363636ed, #242424fa);
+  --edge: inset 0 0 0 1px #ffffff1c, 0 6px 20px #0004;
+}
+.hand-glass, .hand-node {
+  position: absolute; inset: 0; border-radius: 25px;
+  background: var(--glass);
+  box-shadow: var(--edge);
+  -webkit-backdrop-filter: blur(22px) saturate(.75);
+  backdrop-filter: blur(22px) saturate(.75);
+  pointer-events: none;
+}
+.hand-glass { height: 46px; top: 2px; }
+.hand-glass::after {
+  content: ""; position: absolute; inset: 13px 33.333%;
+  border-inline: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.hand-asset {
+  position: absolute;
+  left: 50%; top: 0;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 24px; background: transparent; color: inherit;
+}
+.hand-asset > svg { position: relative; transition: transform .22s; }
+.hand-asset:hover > svg { transform: scale(1.1); }
+.hand-asset[aria-expanded=true]:hover .hand-node { background: var(--surface-item); }
+.hand-short {
+  position: relative; overflow: hidden; white-space: nowrap;
+  font-size: 13px; font-weight: 560; line-height: 20px; letter-spacing: -.02em;
+  text-indent: 7px;
+}
+.hand-short span { color: var(--text-secondary); font-variant-numeric: tabular-nums; margin-left: 5px; }
+.hand-label {
+  position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
+  width: min(18vw, 196px); display: grid; gap: 4px; text-align: center;
+  padding-top: 11px; letter-spacing: -.01em;
+}
+.hand-label strong { font-size: 14px; font-weight: 630; line-height: 18px; }
+.hand-label small { font-size: 12.5px; font-weight: 450; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hand-dock .hand-lines {
+  position: absolute; left: 50%; top: 0; width: 1px; height: 1px;
+  overflow: visible; pointer-events: none;
+  stroke: color-mix(in srgb, currentColor 30%, transparent); stroke-width: 1.25;
+}
+.hand-lines circle { fill: currentColor; stroke: var(--surface-canvas); stroke-width: 1.25; }
+.hand-fold {
+  position: absolute; left: 50%; top: 0; transform: translate(-50%,-50%);
+  display: grid; place-items: center;
+  width: 25px; height: 25px; border-radius: 50%;
+  background: var(--text-primary); color: var(--surface-canvas);
+  box-shadow: 0 0 0 1.5px var(--surface-canvas), 0 2px 6px #1112;
+}
+@media (prefers-reduced-motion: reduce) {
+  .agent-hand *, .agent-hand *::before { transition: none !important; }
+}

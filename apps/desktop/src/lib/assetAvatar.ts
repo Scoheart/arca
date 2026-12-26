@@ -1,16 +1,16 @@
 const ASSET_AVATAR_PALETTE = [
-  "#2563EB",
-  "#7C3AED",
-  "#C2410C",
-  "#047857",
-  "#B91C1C",
-  "#0E7490",
-  "#A21CAF",
-  "#4D7C0F",
-  "#4338CA",
-  "#BE123C",
-  "#0369A1",
-  "#6D28D9",
+  "#303030",
+  "#373737",
+  "#3E3E3E",
+  "#454545",
+  "#4C4C4C",
+  "#535353",
+  "#5A5A5A",
+  "#616161",
+  "#686868",
+  "#6F6F6F",
+  "#565656",
+  "#626262",
 ] as const;
 
 export function assetAvatarIndex(seed: string) {

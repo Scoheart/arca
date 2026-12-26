@@ -315,7 +315,7 @@ export function SubagentsView({
                 <InspectorField label="依赖的 MCP 服务">
                   <div className="flex flex-wrap gap-1.5">
                     {selectedSubagent.mcp_dependencies.map((dep) => (
-                      <span key={dep} className="arca-badge text-xs bg-indigo-500/10 text-indigo-400">
+                      <span key={dep} className="arca-badge text-xs arca-neutral-dependency-badge">
                         {dep}
                       </span>
                     ))}
