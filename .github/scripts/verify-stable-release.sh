@@ -105,7 +105,7 @@ if [[ -z "$SOURCE_ROOT" ]]; then
   SOURCE_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || true)
 fi
 
-[[ -n "$SOURCE_ROOT" && -f "$SOURCE_ROOT/version.txt" && -f "$SOURCE_ROOT/.github/scripts/verify-updater-signature.mjs" ]] || {
+[[ -n "$SOURCE_ROOT" && -f "$SOURCE_ROOT/version.txt" && -f "$SOURCE_ROOT/.github/scripts/verify-updater-signature.mjs" && -f "$SOURCE_ROOT/.github/scripts/verify-native-app.sh" ]] || {
   printf '%s\n' 'Provide --source-root pointing to the Arca repository.' >&2
   exit 1
 }
@@ -182,6 +182,22 @@ TAG_SHA=$(jq -r .object.sha "$WORK/tag.json")
     "$TAG_TYPE" "$TAG_SHA" "$TARGET" >&2
   exit 1
 }
+
+# Older immutable tags predate the Swift app and keep their four original
+# assets valid. Decide from the release's exact source commit, not a version
+# cutoff, whether the DMG must contain Agent Gateway.
+NATIVE_SOURCE_RESPONSE="$WORK/native-source-response.txt"
+gh api --include "repos/${REPOSITORY}/contents/apps/macos/Package.swift?ref=${TARGET}" \
+  >"$NATIVE_SOURCE_RESPONSE" 2>/dev/null || true
+NATIVE_SOURCE_STATUS=$(sed -n '1s#^HTTP/[^ ]* \([0-9][0-9][0-9]\).*#\1#p' "$NATIVE_SOURCE_RESPONSE")
+case "$NATIVE_SOURCE_STATUS" in
+  200) NATIVE_SOURCE_PRESENT=true ;;
+  404) NATIVE_SOURCE_PRESENT=false ;;
+  *)
+    echo "Could not determine native source presence for release target $TARGET (HTTP ${NATIVE_SOURCE_STATUS:-unknown})." >&2
+    exit 1
+    ;;
+esac
 
 [[ $(jq '.assets | length' "$RELEASE_JSON") -eq ${#EXPECTED_ASSETS[@]} ]] || {
   printf '%s\n' 'Stable Release does not contain the expected four assets:' >&2
@@ -284,9 +300,20 @@ verify_arca_app "$UPDATER_APP"
 hdiutil verify "$WORK/assets/$INSTALLER"
 MOUNT=$(mktemp -d "${TMPDIR:-/tmp}/arca-${TAG}-mount.XXXXXX")
 hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$MOUNT" "$WORK/assets/$INSTALLER" >/dev/null
-DMG_APP=$(find "$MOUNT" -maxdepth 1 -type d -name '*.app' -print -quit)
-[[ -n "$DMG_APP" ]] || { printf '%s\n' 'DMG contains no app.' >&2; exit 1; }
+DMG_APP="$MOUNT/Arca.app"
+[[ -d "$DMG_APP" ]] || { printf '%s\n' 'DMG does not contain the legacy Arca.app.' >&2; exit 1; }
 verify_arca_app "$DMG_APP"
+NATIVE_APP="$MOUNT/Agent Gateway.app"
+if [[ "$NATIVE_SOURCE_PRESENT" == true ]]; then
+  [[ -d "$NATIVE_APP" ]] || { printf '%s\n' 'DMG does not contain the Agent Gateway.app required by its source.' >&2; exit 1; }
+  [[ -L "$MOUNT/Applications" && "$(readlink "$MOUNT/Applications")" == /Applications ]] || {
+    printf '%s\n' 'The dual-app installer is missing its Applications shortcut.' >&2
+    exit 1
+  }
+  bash "$SOURCE_ROOT/.github/scripts/verify-native-app.sh" "$NATIVE_APP" "$VERSION" arm64
+else
+  [[ ! -e "$NATIVE_APP" ]] || { printf '%s\n' 'A pre-native release unexpectedly contains Agent Gateway.app.' >&2; exit 1; }
+fi
 hdiutil detach "$MOUNT" >/dev/null
 rmdir "$MOUNT"
 MOUNT=""

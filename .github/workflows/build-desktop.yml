@@ -18,7 +18,7 @@ concurrency:
 jobs:
   build-dmg:
     name: Build and publish
-    runs-on: macos-latest
+    runs-on: macos-26
     env:
       RELEASE_TAG: ${{ inputs.stable_tag }}
       # CLI and Tauri reuse one Cargo artifact directory across stable versions.
@@ -102,6 +102,14 @@ jobs:
         # dtolnay/rust-toolchain stable at implementation time
         uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
 
+      - name: Report the selected Xcode and macOS SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          swift --version
+          xcrun --sdk macosx --show-sdk-version
+
       - name: Cache Rust build
         # Swatinem/rust-cache v2
         uses: Swatinem/rust-cache@c8037a86dde8214a8310e9f54a8fc61ab362aa31
@@ -126,6 +134,43 @@ jobs:
         run: |
           rm -rf "$CARGO_TARGET_DIR/release/bundle"
           npm run tauri build -- --bundles app,dmg -- --locked
+
+      - name: Add Agent Gateway to the installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'NATIVE_RELEASE=false' >>"$GITHUB_ENV"
+          # Old immutable tags predate the native app. Retrying them must still
+          # produce their original Tauri-only installer without new source.
+          if [[ ! -f apps/macos/Package.swift ]]; then
+            echo 'This immutable release source predates Agent Gateway; keeping its Tauri-only installer.'
+            exit 0
+          fi
+
+          ARCH=$(uname -m)
+          case "$ARCH" in
+            arm64|aarch64) ARCH=arm64 ;;
+            x86_64) ARCH=x86_64 ;;
+            *) echo "unsupported macOS architecture: $ARCH" >&2; exit 1 ;;
+          esac
+          NATIVE_APP="$CARGO_TARGET_DIR/release/bundle/native/Agent Gateway.app"
+          mkdir -p "$(dirname "$NATIVE_APP")"
+          HELPER=.github/scripts/build-native-app.sh
+          VERIFY=.github/scripts/verify-native-app.sh
+          COMBINE=.github/scripts/build-dual-app-dmg.sh
+          [[ -f "$HELPER" && -f "$VERIFY" && -f "$COMBINE" ]]
+          bash "$HELPER" "$GITHUB_WORKSPACE" "$NATIVE_APP"
+
+          # Preserve the current project's ad-hoc signing policy. Sign the
+          # nested CLI first, then seal the complete app bundle.
+          /usr/bin/codesign --force --sign - --timestamp=none "$NATIVE_APP/Contents/MacOS/arca"
+          /usr/bin/codesign --force --sign - --timestamp=none "$NATIVE_APP"
+          bash "$VERIFY" "$NATIVE_APP" "$(tr -d '[:space:]' <version.txt)" "$ARCH"
+
+          DMG=$(find target/release/bundle/dmg -maxdepth 1 -type f -name '*.dmg' -print -quit)
+          test -n "$DMG"
+          bash "$COMBINE" "$DMG" "$NATIVE_APP"
+          echo 'NATIVE_RELEASE=true' >>"$GITHUB_ENV"
 
       - name: Verify macOS release artifacts
         shell: bash
@@ -158,9 +203,22 @@ jobs:
           }
           trap cleanup EXIT
           hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$MOUNT" "$DMG"
-          PACKAGED_APP=$(find "$MOUNT" -maxdepth 1 -type d -name '*.app' -print -quit)
-          test -n "$PACKAGED_APP"
+          PACKAGED_APP="$MOUNT/Arca.app"
+          test -d "$PACKAGED_APP"
           verify_app "$PACKAGED_APP"
+          if [[ "$NATIVE_RELEASE" == true ]]; then
+            PACKAGED_NATIVE_APP="$MOUNT/Agent Gateway.app"
+            test -d "$PACKAGED_NATIVE_APP"
+            test -L "$MOUNT/Applications"
+            test "$(readlink "$MOUNT/Applications")" = /Applications
+            ARCH=$(uname -m)
+            [[ "$ARCH" == arm64 || "$ARCH" == aarch64 ]] && ARCH=arm64
+            [[ "$ARCH" == x86_64 ]] || [[ "$ARCH" == arm64 ]]
+            bash .github/scripts/verify-native-app.sh \
+              "$PACKAGED_NATIVE_APP" "$EXPECTED" "$ARCH"
+          else
+            test ! -e "$MOUNT/Agent Gateway.app"
+          fi
           cleanup
           trap - EXIT
 

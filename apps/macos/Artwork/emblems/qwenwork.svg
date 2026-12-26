@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="70" viewBox="0 0 64 70">
+  <path id="arm" d="M24.5 3.6 29.5.8a5 5 0 0 1 5 0l25 14.4a5 5 0 0 1 2.5 4.3v5.8a5 5 0 0 1-2.5 4.3l-10.8 6.2a5 5 0 0 1-5 0l-5.2-3a5 5 0 0 1-2.5-4.3v-3a4 4 0 0 0-2-3l-9.5-5.6A5 5 0 0 1 22 12.6V7.9a5 5 0 0 1 2.5-4.3Z"/>
+  <use xlink:href="#arm" transform="rotate(120 32 35)"/>
+  <use xlink:href="#arm" transform="rotate(240 32 35)"/>
+</svg>

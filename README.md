@@ -14,7 +14,9 @@ Manage model providers, MCP servers, and skills for your AI agents from one plac
 
 ## Get started
 
-Download the Apple silicon installer and drag **Arca.app** to **Applications**. Add a connection under **Models → Add Provider**, then add a model. Open an agent in Arca and choose the models, MCP servers, and skills you want it to use.
+Download the Apple silicon installer and drag **Arca.app** to **Applications**. The same DMG includes **Agent Gateway.app**, a separate native app that requires macOS 26 or later. Install either app, or both. Agent Gateway reads your existing agents, Models, MCPs, and Skills without changing them; its view preferences are stored separately.
+
+Add a connection under **Models → Add Provider**, then add a model. Open an agent in Arca and choose the models, MCP servers, and skills you want it to use.
 
 The desktop app bundles the `arca` CLI, also available as a separate release download. Use it to manage agents and their assets, run model requests, or inspect traces and captures. Run `arca --help` for commands or `arca` for the interactive MCP workspace.
 
