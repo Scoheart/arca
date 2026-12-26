@@ -141,8 +141,6 @@ function AssetDock({ selectedId, geometry, progress, handoff, expanded, onOpen, 
   "selectedId" | "expanded" | "onOpen" | "onExpandedChange" | "summary"> & { geometry: Geometry; progress: number; handoff: number }) {
   const { barW, anchor } = geometry;
   const p = Math.min(1, Math.max(0, progress));
-  const segment = barW / 3;
-  const width = segment + (48 - segment) * Math.min(1, p * 1.45);
   const height = 46 + 2 * p;
   const { extras } = summary;
   const weights = {
@@ -151,17 +149,21 @@ function AssetDock({ selectedId, geometry, progress, handoff, expanded, onOpen, 
     agents: useNodeWeight(extras.agents),
   };
   const count = 3 + weights.subagents + weights.hooks + weights.agents;
-  const statuses = { ...summary, ...useNativeCounts(selectedId, expanded, extras) };
+  const segment = barW / count;
+  const width = segment + (48 - segment) * Math.min(1, p * 1.45);
+  const textAmount = Math.max(0, 1 - (count - 3) * 2.5);
+  const symbolSize = 22 - (1 - p) * (2 + 3 * textAmount);
+  const statuses = { ...summary, ...useNativeCounts(selectedId, extras) };
   let offset = 0;
   const items = assets.flatMap(asset => {
     const optional = asset.tab === "subagents" || asset.tab === "hooks" || asset.tab === "agents" ? asset.tab : null;
     const weight = optional ? weights[optional] : 1;
-    if (!weight || (optional && p === 0)) return [];
+    if (!weight) return [];
     const point = assetPosition(geometry, offset + (weight - 1) / 2, count, p);
     offset += weight;
-    const opacity = optional ? weight * Math.min(1, Math.max(0, (p - .44) / .36)) : 1;
-    const hidden = optional ? !expanded || !extras[optional] || opacity < .5 : false;
-    return [{ ...asset, ...point, opacity, hidden, end: Math.max(0, point.y - height / 2), status: statuses[asset.key] }];
+    const opacity = Math.max(0, weight * 1.5 - .5);
+    const hidden = optional ? !extras[optional] || opacity < .5 : false;
+    return [{ ...asset, ...point, opacity, weight, hidden, end: Math.max(0, point.y - height / 2), status: statuses[asset.key] }];
   });
   const scanning = expanded && p > .97 && handoff < .02;
   return <div className="hand-dock" data-scanning={scanning || undefined} style={{ top: anchor, width: barW }} role="group" aria-label="Agent assets">
@@ -181,18 +183,22 @@ function AssetDock({ selectedId, geometry, progress, handoff, expanded, onOpen, 
       })}
     </svg>}
     <span className="hand-glass" style={{ opacity: Math.max(0, 1 - p * 4), transform: "translateY(-50%) scaleX(" + (1 - .2*p) + ")" }}/>
-    {items.map(({ tab, title, compact, domain, x, y, status, labelWidth, opacity, hidden }) => {
+    {items.map(({ tab, title, compact, domain, x, y, status, labelWidth, opacity, weight, hidden }) => {
       const amount = status.match(/^(\d+) of \d+ on$/)?.[1];
       return <button key={tab} className="hand-asset" type="button"
         aria-hidden={hidden || undefined} tabIndex={hidden ? -1 : 0}
-        style={{ width, height, opacity, pointerEvents: hidden ? "none" : undefined, transform: "translate3d(calc(-50% + " + x + "px),calc(-50% + " + y + "px),0)" }}
-        aria-label={expanded ? "Open " + title + ", " + status : "Expand agent assets, " + title}
+        style={{ width: width * weight, height, opacity, pointerEvents: hidden ? "none" : undefined, transform: "translate3d(calc(-50% + " + x + "px),calc(-50% + " + y + "px),0)" }}
+        aria-label={(expanded ? "Open " : "Expand agent assets, ") + title + ", " + status}
         aria-expanded={expanded} onClick={() => expanded ? onOpen(tab) : onExpandedChange(true)}>
+        {tab !== "models" && <span className="hand-divider" style={{ opacity: Math.max(0, 1 - p * 5) }}/>}
+        {p === 0 && <span aria-hidden="true" className="hand-tip">
+          <strong>{title}</strong><span>{status}</span>
+        </span>}
         <span className="hand-node" style={{ opacity: Math.min(1, p * 4) }}/>
-        <span className="hand-symbol" style={{ width: 17 + p * 5, height: 17 + p * 5 }}>
+        <span className="hand-symbol" style={{ width: symbolSize, height: symbolSize }}>
           <ResourceIcon domain={domain} className="w-full h-full"/>
         </span>
-        <span className="hand-short" style={{ maxWidth: Math.max(0, 84 * (1 - p * 2.7)), opacity: Math.max(0, 1 - p * 4) }}>
+        <span className="hand-short" style={{ maxWidth: textAmount * Math.max(0, 84 * (1 - p * 2.7)), opacity: textAmount * Math.max(0, 1 - p * 4) }}>
           {compact}{amount && <span>{amount}</span>}
         </span>
         <span className="hand-label" style={{ width: labelWidth, opacity: Math.max(0, (p - .64) / .36), visibility: expanded ? "visible" : "hidden" }}>
@@ -370,11 +376,11 @@ function useRuntimeVersion(id: string, selected: boolean) {
 }
 
 // Read only the current Agent's native collections once its card settles.
-function useNativeCounts(id: string, expanded: boolean, { hooks, agents }: AgentDeckProps["summary"]["extras"]) {
+function useNativeCounts(id: string, { hooks, agents }: AgentDeckProps["summary"]["extras"]) {
   type Counts = { id: string; hooks?: string; agents?: string };
   const [counts, setCounts] = useState<Counts>({ id });
   useEffect(() => {
-    if (!expanded || (!hooks && !agents)) return;
+    if (!hooks && !agents) return;
     let cancelled = false;
     function update(key: "hooks" | "agents", count?: number) {
       if (cancelled) return;
@@ -386,6 +392,6 @@ function useNativeCounts(id: string, expanded: boolean, { hooks, agents }: Agent
       if (agents) void getAgentStartupAgentsState(id).then(state => update("agents", state.items.length), () => update("agents"));
     }, 240);
     return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [id, expanded, hooks, agents]);
+  }, [id, hooks, agents]);
   return { hooks: counts.id === id && counts.hooks || "Loading…", agents: counts.id === id && counts.agents || "Loading…" };
 }

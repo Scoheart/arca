@@ -187,7 +187,16 @@ for (const [w,h] of [[900,496], [1200,724], [1640,965]]) {
   for (const n of [3,4,5,6]) {
     const points = Array.from({length:n}, (_,i) => assetPosition(g,i,n,1));
     points.forEach((point,i) => {
-      if (i < 3) assert.equal(assetPosition(g,i,n,0).x,(i-1)*(g.barW/3));
+      const compact = assetPosition(g,i,n,0);
+      assert.ok(Math.abs(compact.x - ((i + .5) / n - .5) * g.barW) < .001,
+        "each available asset has its own evenly spaced slot before opening");
+      assert.equal(compact.y, 2);
+      assert.ok(g.barW/n >= 46, "six assets must retain distinct pointer targets");
+      if (n === 3) assert.equal(compact.x, (i-1)*(g.barW/3));
+      for (const p of [.1, .33, .65, .9]) {
+        const intermediate = assetPosition(g,i,n,p);
+        if (i > 0) assert.ok(intermediate.x - assetPosition(g,i-1,n,p).x >= 46, "neighboring icons never cross");
+      }
       assert.ok(Math.abs(point.x + points[n-1-i].x) < .001);
       assert.ok(Math.abs(point.x) + point.labelWidth / 2 + 12 < w / 2);
       assert.ok(point.labelWidth >= 128 && g.anchor + point.y + 78 < h-12);

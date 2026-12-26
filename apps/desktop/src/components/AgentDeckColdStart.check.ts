@@ -37,4 +37,8 @@ assert.ok(entry.includes("hand-detail") && entry.includes('aria-hidden="true"'),
 assert.ok(!entry.includes("M5 15 15 5"), "do not signal an external link for internal navigation");
 assert.match(style, /\.hand-identity:is\(:hover, :focus-visible\) .*hand-detail/);
 
+assert.ok(!source.includes("optional && p === 0"), "supported optional assets remain mounted in the compact bar");
+assert.ok(source.includes('className="hand-tip"') && style.includes(":focus-visible) .hand-tip"),
+  "compact asset names and states are available to both keyboard and pointer users");
+
 console.log("PASS Agent deck measurement, title action, artwork inset and workspace brand");

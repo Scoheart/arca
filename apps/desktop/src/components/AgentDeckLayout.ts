@@ -81,12 +81,12 @@ export function cardTextPosition(emphasis: number, progress: number, hasCaption:
   return { title: 11 + emphasis * (primary - 11), caption };
 }
 
-/** Additional nodes grow out of the trailing end of the three-part control.
- * Fractional indices let the wires track their nodes when capabilities change. */
+/** Each compact slot follows its own wire. Fractional indices let both the
+ * control and the open fan reflow smoothly when capabilities change. */
 export function assetPosition(g: ReturnType<typeof deckGeometry>, index: number, count: number, progress: number) {
   const step = Math.min(g.reach, 236 - 22 * (count - 3), (5 * g.reach - 32) / count);
   const offset = index - (count - 1) / 2;
-  const collapsed = (Math.min(index, 2) - 1) * (g.barW / 3);
+  const collapsed = offset * (g.barW / count);
   const spread = progress ** 1.5;
   const x = collapsed * (1 - spread) + offset * step * spread;
   const arch = 18 * (1 - (2 * offset / (count - 1)) ** 2);

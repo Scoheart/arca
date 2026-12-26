@@ -170,9 +170,22 @@
   pointer-events: none;
 }
 .hand-glass { height: 46px; top: 2px; }
-.hand-glass::after {
-  content: ""; position: absolute; inset: 13px 33.333%;
-  border-inline: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+.hand-divider {
+  position: absolute; top: 13px; bottom: 13px; left: 0; width: 1px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  pointer-events: none;
+}
+.hand-tip {
+  position: absolute; top: calc(100% + 9px); left: 50%; transform: translate(-50%, -3px);
+  display: flex; gap: 7px; align-items: baseline; width: max-content; max-width: 290px;
+  border-radius: 11px; padding: 7px 11px; background: var(--surface-canvas); box-shadow: var(--edge);
+  font: 500 12px/1.35 var(--font-sans); white-space: nowrap; opacity: 0; pointer-events: none;
+  transition: opacity .12s, transform .16s;
+}
+.hand-tip strong { font-weight: 610; }
+.hand-tip > span { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; }
+.hand-asset:is(:hover,:focus-visible) .hand-tip {
+  opacity: 1; transform: translate(-50%, 0); transition-delay: .18s;
 }
 .hand-asset {
   position: absolute;
