@@ -69,12 +69,19 @@
   opacity: calc(var(--emphasis) * var(--emphasis));
   filter: drop-shadow(0 5px 6px #08275135);
 }
+.agent-hand .hand-bolt {
+  width: 30%; left: calc(65% - var(--art-inset)); top: 9%;
+  filter: drop-shadow(0 4px 6px #74420f50);
+}
 .hand-relief {
   position: absolute; width: 81%; height: auto; left: calc(86% - var(--art-inset)); top: 39%;
   pointer-events: none; translate: calc(-50% + var(--art-pan)) calc(-50% + var(--art-shift));
   opacity: calc(var(--emphasis) * var(--emphasis));
   mask-image: linear-gradient(112deg, transparent 5%, black 40%, #000b 64%, transparent 93%);
   -webkit-mask-image: linear-gradient(112deg, transparent 5%, black 40%, #000b 64%, transparent 93%);
+}
+.hand-relief[data-detailed=true] {
+  left: calc(79% - var(--art-inset)); top: 44%;
 }
 .hand-card::after {
   box-shadow: inset 0 0 0 1px #1012180a, inset 0 1px 2px #ffffff85;
@@ -109,8 +116,22 @@
 }
 .hand-card[data-side=right] .hand-identity:disabled { text-align: right; }
 .hand-identity:disabled { pointer-events: none; opacity: 1; }
-.hand-identity svg { position: absolute; top: calc(50% - 9px); left: calc(100% + 6px); opacity: 0; transform: translate(-4px, 4px); transition: opacity .16s, transform .2s; }
-.hand-identity:is(:hover, :focus-visible) svg { opacity: .86; transform: translate(0, 0); }
+.hand-detail {
+  position: absolute; left: 100%; top: 0; bottom: 0; display: grid; place-items: center;
+  padding-left: 7px; opacity: 0; pointer-events: none;
+  transition: opacity .14s ease;
+}
+.hand-detail svg { overflow: visible; }
+.hand-detail svg > * {
+  transform-origin: 12px 17px; stroke: none; fill: currentColor;
+  transform: translate(-4px, 2px) scale(.72);
+  transition: transform .29s cubic-bezier(.22, .9, .24, 1.19);
+}
+.hand-detail-back { opacity: .42; }
+.hand-identity:is(:hover, :focus-visible) .hand-detail { opacity: .98; pointer-events: auto; }
+.hand-identity:is(:hover, :focus-visible) .hand-detail-back { transform: translate(-1px, 1px) rotate(-16deg); }
+.hand-identity:is(:hover, :focus-visible) .hand-detail-front { transform: translate(1px, -1px) rotate(5deg); }
+.hand-identity:active .hand-detail svg > * { transform: scale(.9); }
 .agent-hand .hand-identity:focus-visible { outline-color: white; }
 .hand-identity strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: -.032em; font-weight: 640; }
 .hand-identity:disabled strong { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; text-wrap: balance; }
@@ -159,8 +180,8 @@
   display: flex; align-items: center; justify-content: center;
   border-radius: 24px; background: transparent; color: inherit;
 }
-.hand-asset > svg { position: relative; transition: transform .22s; }
-.hand-asset:hover > svg { transform: scale(1.1); }
+.hand-symbol { flex: none; position: relative; transition: transform .22s; }
+.hand-asset:hover .hand-symbol { transform: scale(1.1); }
 .hand-asset[aria-expanded=true]:hover .hand-node { background: var(--surface-item); }
 .hand-short {
   position: relative; overflow: hidden; white-space: nowrap;
@@ -170,7 +191,7 @@
 .hand-short span { color: var(--text-secondary); font-variant-numeric: tabular-nums; margin-left: 5px; }
 .hand-label {
   position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
-  width: min(18vw, 196px); display: grid; gap: 4px; text-align: center;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; text-align: center;
   padding-top: 11px; letter-spacing: -.01em;
 }
 .hand-label strong { font-size: 14px; font-weight: 630; line-height: 18px; }
@@ -191,4 +212,51 @@
 @media (prefers-reduced-motion: reduce) {
   .agent-hand .hand-card { --art-pan: 0px !important; --art-shift: 0px !important; }
   .agent-hand *, .agent-hand *::before { transition: none !important; }
+}
+
+/* The pulse tip follows the same normalized curve as the stationary wire.
+   Each trailing segment ends at the tip even on the shorter center route. */
+.hand-signal { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hand-dock[data-scanning] { --period: 2.85s; }
+  .hand-dock[data-scanning] .hand-signal {
+    display: inline; stroke: currentColor;
+    animation: hand-signal-fade var(--period) linear infinite;
+  }
+  .hand-dock[data-scanning] .hand-signal path {
+    stroke-dasharray: var(--trail) 210;
+    animation: hand-scan var(--period) linear infinite;
+  }
+  .signal-tail { --trail: 21; stroke-width: 1.7; stroke-opacity: .22; }
+  .signal-body { --trail: 10; stroke-width: 1.8; stroke-opacity: .57; }
+  .signal-rim { --trail: .05; stroke: var(--surface-canvas); stroke-width: 6.5; }
+  .signal-head { --trail: .05; stroke-width: 4.3; }
+  .hand-dock[data-scanning] :is(.hand-fold,.hand-node)::after {
+    content: ""; position: absolute; inset: 0; border: 1px solid currentColor;
+    border-radius: 50%; opacity: 0; pointer-events: none;
+  }
+  .hand-dock[data-scanning] .hand-fold::after {
+    border-color: var(--text-primary);
+    animation: hand-emission var(--period) ease-out infinite;
+  }
+  .hand-dock[data-scanning] .hand-node::after {
+    animation: hand-arrival var(--period) ease-out infinite;
+  }
+  @keyframes hand-scan {
+    0% { stroke-dashoffset: var(--trail); }
+    62%, 100% { stroke-dashoffset: calc(var(--trail) - 100); }
+  }
+  @keyframes hand-signal-fade {
+    0%, 68%, 100% { opacity: 0; }
+    8%, 59% { opacity: .95; }
+  }
+  @keyframes hand-emission {
+    0% { transform: scale(1); opacity: .38; }
+    22%, 100% { transform: scale(2.05); opacity: 0; }
+  }
+  @keyframes hand-arrival {
+    0%, 59% { transform: scale(.96); opacity: 0; }
+    63% { transform: scale(1); opacity: .36; }
+    85%, 100% { transform: scale(1.38); opacity: 0; }
+  }
 }

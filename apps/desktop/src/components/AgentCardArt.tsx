@@ -78,35 +78,43 @@ const artwork = {
 
 const starPath = geminiContour(geminiSvg);
 
-function GeminiRelief({ path }: { path: string }) {
+// Trace the six vertices of the bolt inside the 128px macOS icon. Its white
+// rounded-square backplate and drop shadow are not part of the symbol.
+const boltPath = "M75.5 24 38.5 70.5H59L52 105 88.5 58.5H69Z";
+
+function VectorRelief({ path, bolt = false }: { path: string; bolt?: boolean }) {
   const id = useId().replace(/:/g, "");
-  return <svg className="hand-star" aria-hidden="true" viewBox="0 0 296 298">
+  const center = bolt ? "64 64" : "148 149";
+  const origin = bolt ? "-64 -64" : "-148 -149";
+  return <svg className={bolt ? "hand-star hand-bolt" : "hand-star"} aria-hidden="true"
+    viewBox={bolt ? "36 22 55 85" : "0 0 296 298"}>
     <defs>
       <linearGradient id={id+"edge"} x1=".1" y1=".05" x2=".86" y2=".96">
         <stop stopColor="#fff" stopOpacity=".53"/>
         <stop offset=".32" stopColor="#fff" stopOpacity=".98"/>
-        <stop offset=".63" stopColor="#cae6ff" stopOpacity=".66"/>
+        <stop offset=".63" stopColor={bolt ? "#ffe5a0" : "#cae6ff"} stopOpacity=".66"/>
         <stop offset="1" stopColor="white" stopOpacity=".96"/>
       </linearGradient>
       <linearGradient id={id+"face"} x1=".08" y1=".16" x2=".89" y2=".84">
-        <stop stopColor="#ffcdc0" stopOpacity=".35"/>
+        <stop stopColor={bolt ? "#fff1a6" : "#ffcdc0"} stopOpacity=".35"/>
         <stop offset=".36" stopColor="white" stopOpacity=".32"/>
-        <stop offset=".58" stopColor="#deeeff" stopOpacity=".06"/>
-        <stop offset=".93" stopColor="#9dffe0" stopOpacity=".24"/>
+        <stop offset=".58" stopColor={bolt ? "#fffac6" : "#deeeff"} stopOpacity=".06"/>
+        <stop offset=".93" stopColor={bolt ? "#ffbf69" : "#9dffe0"} stopOpacity=".24"/>
       </linearGradient>
     </defs>
     <g stroke="white" fill="none">
-      {[1.41, 1.245, 1.11].map((scale, i) => <path d={path} key={scale} strokeWidth={1.25}
-        opacity={[.12,.24,.41][i]} transform={"translate(148 149) scale("+scale+") translate(-148 -149)"}/>)}
+      {[1.41, 1.245, 1.11].map((scale, i) => <path d={path} key={scale} strokeWidth={bolt ? .43 : 1.25}
+        opacity={[.12,.24,.41][i]} transform={"translate("+center+") scale("+scale+") translate("+origin+")"}/>)}
     </g>
-    <path d={path} stroke={"url(#"+id+"edge)"} strokeWidth="2.15" fill={"url(#"+id+"face)"}/>
+    <path d={path} stroke={"url(#"+id+"edge)"} strokeWidth={bolt ? .72 : 2.15} fill={"url(#"+id+"face)"}/>
   </svg>;
 }
 
 interface ArtProps { logo: string; image: HTMLImageElement | null }
 
 export const AgentCardArt = memo(function AgentCardArt(props: ArtProps) {
-  if (props.logo === "gemini" && starPath) return <GeminiRelief path={starPath}/>;
+  if (props.logo === "gemini" && starPath) return <VectorRelief path={starPath}/>;
+  if (props.logo === "boltai") return <VectorRelief path={boltPath} bolt/>;
   return <LogoRelief {...props}/>;
 });
 
@@ -119,11 +127,14 @@ function LogoRelief({ logo, image }: ArtProps) {
     const node = layer.current;
     const ctx = node?.getContext("2d");
     if (!node || !ctx) { setFallback(true); return; }
-    const relief = image && markRelief(image);
+    const relief = image && markRelief(image, logo);
     ctx.clearRect(0, 0, reliefSize, reliefSize);
-    if (relief) ctx.drawImage(relief, 0, 0);
+    if (relief) {
+      node.dataset.detailed = relief.dataset.detailed;
+      ctx.drawImage(relief, 0, 0);
+    }
     setFallback(!relief);
-  }, [image]);
+  }, [image, logo]);
 
   return <>
     <canvas hidden={fallback} aria-hidden="true" className="hand-relief" ref={layer} width={reliefSize} height={reliefSize}

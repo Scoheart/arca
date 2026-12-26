@@ -2,7 +2,7 @@ import i18n from "../i18n";
 import { useTranslation } from "react-i18next";
 import { isImeKey } from "./ImeInput";
 import { ToastNotice } from "./Toast";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { AgentInfo } from "../lib/types";
 import { buildAgentPickerSections, MAX_PINNED_AGENTS } from "../lib/pinnedAgents";
 import { usePinnedAgents } from "../hooks/usePinnedAgents";
@@ -24,8 +24,6 @@ export function AgentNavigation({ agents, selectedAgentId, onSelectAgent, onAddA
   const [notice, setNotice] = useState<{ message: string; kind: "success" | "warning" }>({ message: "", kind: "success" });
   const announcement = notice.message;
   const setAnnouncement = (message: string, kind: "success" | "warning" = "success") => setNotice({ message, kind });
-  const anchorRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
   const pinned = usePinnedAgents();
   const sections = useMemo(() => buildAgentPickerSections(agents, pinned.agentIds, ""), [agents, pinned.agentIds]);
   const pinnedIds = useMemo(() => sections.pinned.map(({ id }) => id), [sections]);
@@ -69,7 +67,7 @@ export function AgentNavigation({ agents, selectedAgentId, onSelectAgent, onAddA
 
   return <div className="arca-agent-navigation">
     <ToastNotice kind={notice.kind} message={announcement} />
-    <div className="arca-agent-picker-cluster" ref={anchorRef}>
+    <div className="arca-agent-picker-cluster">
       {!compact && pinnedIds.length > 0 && (
         <>
           <PinnedAgentDock
@@ -85,7 +83,7 @@ export function AgentNavigation({ agents, selectedAgentId, onSelectAgent, onAddA
         </>
       )}
       <div className="arca-agent-picker-anchor">
-        <button ref={triggerRef} type="button" className="arca-agent-picker-trigger" data-active={selected ? "true" : undefined}
+        <button type="button" className="arca-agent-picker-trigger" data-active={selected ? "true" : undefined}
           data-open={open ? "true" : undefined} aria-haspopup="dialog" aria-expanded={open}
           aria-label={selected
             ? i18n.t("desktop.agentNavigation.chooseAgentCurrent", { value0: agentLabels.get(selected.id) ?? selected.name })
@@ -101,7 +99,7 @@ export function AgentNavigation({ agents, selectedAgentId, onSelectAgent, onAddA
       </div>
     </div>
     {open && <AgentHandPicker agents={available} agentLabels={agentLabels} pinnedIds={pinnedIds} selectedAgentId={selectedAgentId} ready={pinned.ready} saving={pinned.saving}
-      anchorRef={anchorRef} triggerRef={triggerRef} onSavePins={saveVisiblePins}
+      onSavePins={saveVisiblePins}
       onClose={() => setOpen(false)} onSelect={onSelectAgent}
       onAdd={onAddAgent ? () => { setOpen(false); onAddAgent(); } : undefined} />}
   </div>;

@@ -20,4 +20,21 @@ assert.match(brand, /aria-label="Agent Gateway home"/);
 const style = readFileSync(new URL("./AgentDeck.css", import.meta.url), "utf8");
 assert.match(style, /--art-inset:\s*5%;/, "keep art inset proportional to the card as the window changes");
 assert.ok((style.match(/var\(--art-inset\)/g) ?? []).length >= 3, "shift relief, vector and fallback together");
+
+assert.match(source, /d="M4 6l4 4 4-4"/, "the branch junction points down toward the assets");
+assert.match(source, /pathLength="100"/, "normalize traveling strokes across short and long paths");
+assert.match(style, /@media \(prefers-reduced-motion: no-preference\)[\s\S]*hand-scan/);
+assert.match(style, /@keyframes hand-arrival/);
+const artwork = readFileSync(new URL("./AgentCardArt.tsx", import.meta.url), "utf8");
+assert.match(artwork, /logo === "boltai"/, "BoltAI must use the lightning silhouette, not its app tile");
+
+const resources = readFileSync(new URL("./resourcePresentation.tsx", import.meta.url), "utf8");
+assert.match(source, /<ResourceIcon domain=\{domain\}/, "asset dock must use the shared domain marks");
+for (const mark of ["ModelMarkIcon", "McpMarkIcon", "SkillMarkIcon"]) assert.ok(resources.includes("Icon: " + mark));
+
+const entry = source.match(/<button[^>]*className="hand-identity"[\s\S]*?<\/button>/)?.[0] ?? "";
+assert.ok(entry.includes("hand-detail") && entry.includes('aria-hidden="true"'), "show a decorative detail preview inside the title action");
+assert.ok(!entry.includes("M5 15 15 5"), "do not signal an external link for internal navigation");
+assert.match(style, /\.hand-identity:is\(:hover, :focus-visible\) .*hand-detail/);
+
 console.log("PASS Agent deck measurement, title action, artwork inset and workspace brand");

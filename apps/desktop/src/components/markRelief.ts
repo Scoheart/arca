@@ -1,4 +1,4 @@
-import { markMask, smoothMask, contourStyle } from "./cardArtwork";
+import { markMask, smoothMask, contourStyle, innerEdges } from "./cardArtwork";
 
 // Keep a small set of finished surfaces, never recompute a contour per frame.
 const cache = new Map<string, HTMLCanvasElement | null>();
@@ -10,14 +10,14 @@ function surface(size: number) {
   return canvas.getContext("2d");
 }
 
-function render(image: HTMLImageElement) {
+function render(image: HTMLImageElement, logo: string) {
   const size = 384;
   const source = surface(size);
   const output = surface(reliefSize);
   if (!source || !output) return null;
   source.drawImage(image, 0, 0, size, size);
   const frame = source.getImageData(0, 0, size, size);
-  const mark = markMask(frame.data, size);
+  const mark = markMask(frame.data, size, logo);
   if (!mark) return null;
   const { bounds } = mark;
   const resolution = Math.min(image.naturalWidth, image.naturalHeight);
@@ -27,7 +27,11 @@ function render(image: HTMLImageElement) {
 
   // Keep the original aspect ratio when the file is rectangular or padded.
   const ratio = image.naturalWidth / image.naturalHeight;
-  const scale = 472 / Math.max(bounds.width * ratio, bounds.height);
+  const detail = innerEdges(frame.data, alpha, size);
+  const detailed = detail.reduce((total, edge) => total + edge, 0) > 255 * (bounds.width + bounds.height) * .28;
+  const tones = detailed ? new Uint8ClampedArray(alpha.length) : null;
+  output.canvas.dataset.detailed = String(detailed);
+  const scale = (detailed ? 390 : 472) / Math.max(bounds.width * ratio, bounds.height);
   const w = bounds.width * ratio * scale, h = bounds.height * scale;
   const center = reliefSize / 2;
   const stamp = (factor: number, opacity: number) => {
@@ -49,6 +53,7 @@ function render(image: HTMLImageElement) {
     if (x === size - 1) perimeter += a;
     if (i >= alpha.length - size) perimeter += a;
     const p = i * 4;
+    if (tones) tones[i] = .24 * frame.data[p] + .60 * frame.data[p+1] + .16 * frame.data[p+2];
     frame.data[p] = frame.data[p+1] = frame.data[p+2] = 255;
     frame.data[p+3] = rim;
   }
@@ -60,7 +65,9 @@ function render(image: HTMLImageElement) {
     const light = Math.cos(((i % size) + Math.floor(i/size)*.66) * .024);
     const shine = (1 + light) * .5;
     const edge = frame.data[i*4+3] * style.rim * (.57 + shine*.56);
-    frame.data[i*4+3] = edge + alpha[i] * style.face * (.47 + shine*shine*1.18);
+    const shade = tones ? .32 * (tones[i] / 255 - .34) : 0;
+    const face = Math.max(.04, style.face * (.47 + shine*shine*1.18) + shade);
+    frame.data[i*4+3] = edge + alpha[i] * face + detail[i] * .8;
   }
   source.putImageData(frame, 0, 0);
   output.shadowColor = "rgba(0,0,0,.36)";
@@ -70,12 +77,12 @@ function render(image: HTMLImageElement) {
   return output.canvas;
 }
 
-export function markRelief(image: HTMLImageElement) {
+export function markRelief(image: HTMLImageElement, logo: string) {
   const key = image.currentSrc || image.src;
   if (cache.has(key)) return cache.get(key);
   let result = null;
   try {
-    result = render(image);
+    result = render(image, logo);
   } catch {
     // An undecodable or unreadable icon should never block switching agents.
   }

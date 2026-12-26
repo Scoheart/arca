@@ -1,422 +1,83 @@
-/* Arca Agent Hand Picker — Elevated Command Studio */
-
-.arca-agent-hand-shell { --arca-picker-overflow-y: auto; }
-
-.arca-agent-hand-picker {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  min-width: 0;
-  color: var(--text-primary);
+.arca-modal-overlay[data-modal-layer="agent-hand"] {
+  background: #10121921;
+  -webkit-backdrop-filter: blur(7px) saturate(.86);
+  backdrop-filter: blur(7px) saturate(.86);
 }
-
-.arca-agent-hand-filters {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  height: 30px;
-  padding: 2px;
-  border: 1px solid var(--border-hairline);
-  border-radius: 8px;
-  background: var(--surface-section);
+.arca-modal-panel[data-modal-layer="agent-hand"] {
+  border-radius: 23px;
+  background: var(--surface-canvas);
+  box-shadow: 0 22px 62px -14px #10111946, 0 4px 12px #0d102012, 0 0 0 .6px #7774;
 }
-
-.arca-agent-hand-filters button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 24px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-secondary);
-  font: 580 11.5px/1.2 var(--font-sans);
-  cursor: pointer;
-  transition: background .12s ease, color .12s ease;
+.agent-finder {
+  --ink: var(--text-primary);
+  --soft: color-mix(in srgb, var(--ink) 5%, transparent);
+  --rule: color-mix(in srgb, var(--ink) 9%, transparent);
+  height: min(550px, calc(100dvh - 68px));
+  font: 480 13px/1.4 var(--font-sans);
+  color: var(--ink);
 }
-
-.arca-agent-hand-filters button:hover {
-  color: var(--text-primary);
+.agent-finder .arca-dialog-shell-header {
+  display: flex; padding: 0 17px 0 22px; gap: 10px; height: 65px;
+  border-bottom: 1px solid var(--rule); background: none;
 }
-
-.arca-agent-hand-filters button[aria-pressed="true"] {
-  background: var(--surface-raised);
-  color: var(--text-primary);
-  font-weight: 650;
-  box-shadow: var(--shadow-card);
+.agent-finder .arca-dialog-shell-spacer { display: none; }
+.agent-finder .arca-dialog-shell-header-center { flex: 1; }
+.agent-finder-field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 13px; color: var(--text-secondary); }
+.agent-finder .agent-finder-field input[type=search] {
+  min-width: 0; flex: 1; font: 490 18px/1.4 var(--font-sans); letter-spacing: -.02em;
+  color: var(--ink); background: transparent; padding: 0; outline: none; border: 0; box-shadow: none;
+  appearance: none; -webkit-appearance: none;
 }
-
-.dark .arca-agent-hand-filters button[aria-pressed="true"] {
-  background: var(--surface-control);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .5);
+.agent-finder-field input::-webkit-search-cancel-button { display: none; }
+.agent-finder-field:focus-within { color: var(--ink); }
+.agent-finder button { cursor: pointer; }
+.agent-finder :is(.arca-dialog-shell-close,.agent-finder-field button,.agent-finder-pin) {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  border: 0; background: transparent; color: var(--text-secondary); padding: 0;
 }
-
-/* Toolbar & Search */
-.arca-agent-hand-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  flex-shrink: 0;
+.agent-finder .arca-dialog-shell-close { background: var(--soft); }
+.agent-finder :is(.arca-dialog-shell-close,.agent-finder-field button,.agent-finder-pin):hover { background: var(--rule); color: var(--ink); }
+.agent-finder .arca-dialog-shell-body { padding: 0; position: relative; }
+.agent-finder-filters {
+  display: flex; align-items: center; gap: 3px; flex: none;
+  padding: 12px 21px 10px 15px;
 }
-
-.arca-agent-hand-search {
-  position: relative;
-  display: flex;
-  height: 32px;
-  width: min(220px, 100%);
-  align-items: center;
-  gap: 7px;
-  padding: 0 10px;
-  border: 1px solid var(--border-hairline);
-  border-radius: 8px;
-  background: var(--surface-control);
-  color: var(--text-secondary);
-  transition: border-color .15s ease, box-shadow .15s ease;
+.agent-finder-filters button {
+  padding: 5px 13px; background: transparent; color: var(--text-secondary); border: 0;
+  border-radius: 99px; font: 550 12px/1.5 var(--font-sans);
 }
-
-.arca-agent-hand-search:focus-within {
-  border-color: var(--color-blue);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-blue) 18%, transparent);
+.agent-finder-filters button:hover { background: var(--soft); }
+.agent-finder-filters button[aria-pressed=true] { background: var(--ink); color: var(--surface-canvas); }
+.agent-finder-filters > span { margin-left: auto; color: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+.agent-finder-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 11px 8px; }
+.agent-finder-row { display: flex; align-items: center; gap: 13px; padding-right: 10px; border-radius: 13px; min-width: 0; }
+.agent-finder-row:is([data-highlighted],:focus-within), .agent-finder-row:hover, .agent-finder-add:hover { background: var(--soft); }
+.agent-finder-list:has(.agent-finder-row:hover) .agent-finder-row[data-highlighted]:not(:hover,:focus-within) { background: transparent; }
+.agent-finder .arca-agent-hand-select {
+  display: flex; align-items: center; text-align: left; flex: 1; min-width: 0; height: 54px; gap: 12px;
+  border-radius: inherit; color: var(--ink); background: transparent; padding: 0 0 0 11px; border: 0;
 }
-
-.arca-agent-hand-search input {
-  width: 100%;
-  min-width: 0;
-  height: 100%;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--text-primary);
-  font: 12px/1.2 var(--font-sans);
+.agent-finder-identity { min-width: 0; flex: 1; }
+.agent-finder-identity > * { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.agent-finder-identity strong { font: 600 14px/1.45 var(--font-sans); letter-spacing: -.015em; }
+.agent-finder-identity small, .agent-finder-type { color: var(--text-secondary); font: 450 12px/1.4 var(--font-sans); }
+.agent-finder-type { flex: none; min-width: 48px; text-align: right; }
+.agent-finder .agent-finder-pin[aria-pressed=true] { color: var(--ink); }
+.agent-finder-pin[aria-pressed=false] { opacity: .36; }
+.agent-finder-row:is(:hover,[data-highlighted],:focus-within) .agent-finder-pin { opacity: 1; }
+.agent-finder .agent-finder-add { min-height: 44px; width: 100%; padding: 0 18px; border-radius: 12px; }
+.agent-finder .agent-finder-add:hover { background: var(--soft); }
+.agent-finder-empty { display: grid; place-items: center; height: 76%; color: var(--text-secondary); }
+.agent-finder .arca-dialog-shell-footer { padding: 10px 21px; flex: none; min-height: 52px; background: none; border-top: 1px solid var(--rule); }
+.agent-finder :is(.agent-finder-dock,.agent-finder-keys) {
+  display: flex; align-items: center; gap: 7px; font: 490 11.5px/1.35 var(--font-sans); color: var(--text-secondary);
 }
-
-.arca-agent-hand-search-kbd {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  height: 18px;
-  padding: 0 4px;
-  border: 1px solid var(--border-hairline);
-  border-radius: 4px;
-  background: var(--surface-item);
-  color: var(--text-tertiary);
-  font: 600 9.5px/1 var(--font-mono);
-}
-
-.arca-agent-hand-search-clear {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--surface-item);
-  color: var(--text-tertiary);
-  cursor: pointer;
-  padding: 0;
-  transition: background .12s ease, color .12s ease;
-}
-
-.arca-agent-hand-search-clear:hover {
-  background: var(--surface-raised);
-  color: var(--text-primary);
-}
-
-/* Card stage & board */
-.arca-agent-hand-stage {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  padding: 16px 20px;
-  box-sizing: border-box;
-}
-
-.arca-agent-hand-board {
-  position: relative;
-  width: 100%;
-  max-width: 820px;
-  min-height: 174px;
-  margin: 0 auto;
-}
-
-.arca-agent-hand-card {
-  position: absolute;
-  top: 0;
-  left: 0;
-  transition: transform .22s cubic-bezier(.2, .8, .2, 1);
-  will-change: transform;
-}
-
-.arca-agent-hand-tile {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border: 1px solid var(--border-hairline);
-  border-radius: 14px;
-  background: var(--surface-control);
-  box-shadow: var(--shadow-card);
-  transition: transform .18s cubic-bezier(.2, .8, .2, 1), border-color .18s ease, box-shadow .18s ease;
-  overflow: hidden;
-}
-
-.arca-agent-hand-card[data-highlighted] .arca-agent-hand-tile {
-  transform: translateY(-5px);
-  border-color: color-mix(in srgb, var(--color-blue) 45%, var(--border-hairline));
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
-}
-
-.dark .arca-agent-hand-card[data-highlighted] .arca-agent-hand-tile {
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), 0 0 0 1px color-mix(in srgb, var(--color-blue) 40%, transparent);
-}
-
-.arca-agent-hand-select {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  height: 100%;
-  padding: 18px 10px 14px;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  text-align: center;
-  color: var(--text-primary);
-  box-sizing: border-box;
-}
-
-.arca-agent-hand-select:focus-visible {
-  outline: 2px solid var(--color-blue);
-  outline-offset: -2px;
-}
-
-.arca-agent-hand-glyph-well {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: var(--surface-item);
-  border: 1px solid var(--border-hairline);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  flex-shrink: 0;
-}
-
-.arca-agent-hand-glyph-well > svg {
-  flex-shrink: 0;
-}
-
-.arca-agent-hand-card-meta {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  width: 100%;
-  min-width: 0;
-}
-
-.arca-agent-hand-card-meta strong {
-  display: block;
-  width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1.25;
-  color: var(--text-primary);
-}
-
-.arca-agent-hand-tag {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 17px;
-  padding: 0 6px;
-  border-radius: 4px;
-  background: var(--surface-item);
-  color: var(--text-tertiary);
-  font: 600 9.5px/1 var(--font-mono);
-  letter-spacing: .02em;
-  text-transform: uppercase;
-}
-
-.arca-agent-hand-tag-add {
-  background: color-mix(in srgb, var(--color-blue) 12%, transparent);
-  color: var(--color-blue);
-}
-
-.arca-agent-hand-pin {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-tertiary);
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity .14s ease, background .14s ease, color .14s ease;
-}
-
-.arca-agent-hand-card[data-highlighted] .arca-agent-hand-pin,
-.arca-agent-hand-pin[aria-pressed="true"],
-.arca-agent-hand-pin:focus-visible {
-  opacity: 1;
-}
-
-.arca-agent-hand-pin:hover {
-  background: var(--surface-section);
-  color: var(--color-blue);
-}
-
-.arca-agent-hand-pin[aria-pressed="true"] {
-  color: var(--color-blue);
-}
-
-/* Pagination arrows */
-.arca-agent-hand-page {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 20;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--border-hairline);
-  border-radius: 50%;
-  background: var(--surface-raised);
-  color: var(--text-secondary);
-  box-shadow: var(--shadow-card);
-  cursor: pointer;
-  transition: transform .14s ease, background .14s ease, color .14s ease;
-}
-
-.arca-agent-hand-page:hover:not(:disabled) {
-  background: var(--surface-control);
-  color: var(--color-blue);
-  border-color: color-mix(in srgb, var(--color-blue) 40%, var(--border-hairline));
-}
-
-.arca-agent-hand-page:disabled {
-  opacity: .35;
-  cursor: default;
-}
-
-.arca-agent-hand-page-prev { left: 4px; }
-.arca-agent-hand-page-next { right: 4px; }
-
-/* Empty state */
-.arca-agent-hand-empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 150px;
-  color: var(--text-secondary);
-  font-size: 13px;
-  text-align: center;
-  margin: 0;
-}
-
-/* Pagination and keyboard hints share the dialog footer. */
-.arca-agent-hand-footer-info {
-  display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 8px 16px;
-}
-
-.arca-agent-hand-shortcuts {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 11px;
-  color: var(--text-tertiary);
-}
-
-.arca-agent-hand-shortcuts kbd {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  margin-right: 3px;
-  border: 1px solid var(--border-hairline);
-  border-radius: 3px;
-  background: var(--surface-item);
-  color: var(--text-secondary);
-  font: 600 9.5px/1 var(--font-mono);
-}
-
-.arca-agent-hand-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.arca-agent-hand-pagination > nav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.arca-agent-hand-dot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.arca-agent-hand-dot::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--text-secondary);
-  opacity: .35;
-  transition: width .2s ease, opacity .2s ease, background .2s ease;
-}
-
-.arca-agent-hand-dot[aria-current="page"]::after {
-  width: 14px;
-  background: var(--color-blue);
-  opacity: 1;
-}
-
-.arca-agent-hand-pinned {
-  display: flex;
-  align-items: center;
-}
-
-.arca-agent-hand-announcement {
-  font-size: 11.5px;
-  color: var(--color-blue);
-  margin: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .arca-agent-hand-card,
-  .arca-agent-hand-tile,
-  .arca-agent-hand-page {
-    transition: none !important;
-  }
+.agent-finder-keys kbd { display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 5px; background: var(--soft); box-shadow: 0 .5px 1px #0002; font-size: 12px; }
+.agent-finder-keys kbd:nth-of-type(3) { margin-left: 6px; }
+.agent-finder-dock .arca-pinned-agent-bar { background: none; padding: 0; flex: none; gap: 2px; border: 0; }
+.agent-finder-replace { padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; background: var(--soft); font-size: 12px; }
+.agent-finder-replace button { border: none; background: transparent; font-weight: 600; color: var(--ink); }
+.agent-finder button:focus-visible { outline: 1.5px solid var(--ink); outline-offset: -2px; }
+@media (prefers-reduced-transparency: reduce) {
+  .arca-modal-overlay[data-modal-layer="agent-hand"] { backdrop-filter: none; -webkit-backdrop-filter: none; background: #10121947; }
 }

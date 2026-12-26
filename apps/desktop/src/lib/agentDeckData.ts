@@ -1,3 +1,20 @@
+import builtinAgents from "../../../../packages/data/agents.json" with { type: "json" };
+
+type AgentDeclaration = { subagents?: unknown; hooks?: unknown; startup_agents?: unknown };
+
+export function deckCapabilities(
+  agent: { id: string; builtin: boolean; has_subagents?: boolean; has_hooks?: boolean } | undefined,
+  hasSubagentProjection = false,
+) {
+  // Not all versions of the runtime projection expose hooks and startup agents.
+  const declared = agent?.builtin ? (builtinAgents as Record<string, AgentDeclaration>)[agent.id] : undefined;
+  return {
+    subagents: hasSubagentProjection || (agent?.has_subagents ?? Boolean(declared?.subagents)),
+    hooks: agent?.has_hooks ?? Boolean(declared?.hooks),
+    agents: Boolean(declared?.startup_agents),
+  };
+}
+
 export interface DeckAgentLike {
   id: string;
   name: string;

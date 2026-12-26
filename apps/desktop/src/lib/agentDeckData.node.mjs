@@ -93,3 +93,13 @@ test("observed external models do not require a managed profile name", () => {
     { active: true, ownership: "external", asset: { domain: "model", profile_id: "external-x" } },
   ], []), "External");
 });
+
+test("additional nodes follow the current Agent, including custom capabilities", async () => {
+  const { deckCapabilities } = await import("./agentDeckData.ts");
+  const capability = (id) => deckCapabilities({id,builtin:true});
+  assert.deepEqual(capability("claude-code"), {subagents:true, hooks:true, agents:true});
+  assert.deepEqual(capability("codex"), {subagents:false, hooks:true, agents:false});
+  assert.deepEqual(capability("opencode"), {subagents:false, hooks:false, agents:true});
+  assert.deepEqual(deckCapabilities({id:"claude-code",builtin:false}), {subagents:false, hooks:false, agents:false});
+  assert.deepEqual(deckCapabilities({id:"mine",builtin:false,has_hooks:true},true), {subagents:true, hooks:true, agents:false});
+});

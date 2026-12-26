@@ -37,6 +37,7 @@ import { loadModelLibrary } from "./lib/modelLibrary";
 import { readLocalSetting, writeLocalSetting } from "./lib/localSettings";
 import {
   buildDeckAgentOrder,
+  deckCapabilities,
   resolveEffectiveDeckAgentId,
   resolveDeckModelLabel,
   summarizeDeckRelationships,
@@ -256,8 +257,14 @@ function App() {
         supported: Boolean(skillCapability),
         installed: skillCapability?.installed,
       });
-    return { model, mcps: mcp, skills };
-  }, [consumptionState.agents, consumptionState.inventory, consumptionState.loading, deckProfiles, deckProfilesError, deckProfilesLoading, effectiveDeckId, skillsState.loading]);
+    const subagentCount = rows.filter(row => row.agent_id === agentId && row.asset.domain === "subagent" && row.desired).length
+      + external.filter(row => row.agent_id === agentId && row.asset.domain === "subagent").length;
+    const extras = deckCapabilities(deckAgents.find(agent => agent.id === agentId),
+      Boolean(projection?.capabilities.subagent) || subagentCount > 0);
+    return { model, mcps: mcp, skills, extras,
+      subagents: consumptionState.loading ? "Loading…" : !consumptionState.inventory ? "Unavailable"
+        : subagentCount ? subagentCount + " linked" : "Manage" };
+  }, [deckAgents, consumptionState.agents, consumptionState.inventory, consumptionState.loading, deckProfiles, deckProfilesError, deckProfilesLoading, effectiveDeckId, skillsState.loading]);
   const refreshExternalModels = useCallback(async () => {
     const generation = ++externalModelGeneration.current;
     const candidates = await listModelAdoptionCandidates();

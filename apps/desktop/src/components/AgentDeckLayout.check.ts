@@ -147,4 +147,55 @@ for (const progress of [0, .5, 1]) {
   assert.equal(cardTextPosition(1, progress, false).title, 27 - progress*7);
   assert.equal(cardTextPosition(0, progress, true).title, 11, "side cards keep their baseline");
 }
+
+const paddedTile = new Uint8ClampedArray(32*32*4);
+for (let x=4; x<28; x++) for (let y=4; y<28; y++) {
+  const ink = y >= 9 && y <= 22 && x >= 12 && x <= 19;
+  paddedTile.set(ink ? [236,145,0,255] : white, (y*32+x)*4);
+}
+assert.deepEqual(markMask(paddedTile, 32)?.bounds, { x:12, y:9, width:8, height:14 },
+  "ignore white app grounds surrounded by transparent padding");
+
+const layered = new Uint8ClampedArray(32*32*4);
+for (let y = 4; y < 28; y++) for (let x = 4; x < 28; x++) {
+  const pigment = x < 13 ? [220,40,40,255] : x < 20 ? [20,95,240,255] : white;
+  layered.set(pigment, (y*32+x)*4);
+}
+const surfaceMask = new Uint8ClampedArray(32*32).fill(255);
+const { innerEdges } = await import("./cardArtwork.ts");
+const edges = innerEdges(layered, surfaceMask, 32);
+assert.ok(edges[16*32+12] > 100, "preserve internal color boundaries even with identical alpha");
+assert.ok(edges[16*32+20] > 100, "preserve white symbols inside a filled logo");
+assert.equal(edges[16*32+8], 0, "flat color must not create texture");
+assert.equal(edges[16*32+3], 0, "an alpha edge is drawn only once");
+for (const logo of ["freehand","lmstudio","qwenwork","openhands"]) {
+  const plate = new Uint8ClampedArray(32*32*4);
+  for (let i = 0; i < 1024; i++) {
+    const x = i%32, y = Math.floor(i/32);
+    plate.set(x>10 && x<21 && y>9 && y<22 ? white : [x*5,50+y*4,210,255], i*4);
+  }
+  assert.deepEqual(markMask(plate, 32, logo)?.bounds,{x:11,y:10,width:10,height:12});
+}
+
+const pale = new Uint8ClampedArray(32*32*4);
+for (let i=0; i<1024; i++) pale.set(i%32 >= 11 && i%32 <= 20 ? [170,235,202,255] : [85,219,96,255], i*4);
+assert.equal(markMask(pale, 32, "qwenwork")?.bounds.width, 10, "retain the pale lower arrow on QwenWork's green ground");
+
+const { assetPosition } = await import("./AgentDeckLayout.ts");
+for (const [w,h] of [[900,496], [1200,724], [1640,965]]) {
+  const g = deckGeometry(w,h,1);
+  for (const n of [3,4,5,6]) {
+    const points = Array.from({length:n}, (_,i) => assetPosition(g,i,n,1));
+    points.forEach((point,i) => {
+      if (i < 3) assert.equal(assetPosition(g,i,n,0).x,(i-1)*(g.barW/3));
+      assert.ok(Math.abs(point.x + points[n-1-i].x) < .001);
+      assert.ok(Math.abs(point.x) + point.labelWidth / 2 + 12 < w / 2);
+      assert.ok(point.labelWidth >= 128 && g.anchor + point.y + 78 < h-12);
+      if (i > 0) assert.ok(point.x - points[i-1].x > point.labelWidth + 5);
+    });
+    assert.equal(points[0].y, g.drop);
+    if (n === 3) assert.equal(points[0].x, -g.reach);
+  }
+}
+
 console.log("PASS Agent hand sizing, cycling, handoff, captions and icon artwork");

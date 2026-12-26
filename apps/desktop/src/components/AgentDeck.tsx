@@ -1,3 +1,4 @@
+import { ResourceIcon, type ResourceCategoryId } from "./resourcePresentation";
 import { artworkPan } from "./cardArtwork";
 import { AgentCardArt } from "./AgentCardArt";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -7,10 +8,13 @@ import { agentLogoUrl, declaredSurface, resolvedLogoKey } from "./brandIcons";
 import { MODAL_DIALOG_SELECTOR } from "./ui";
 import { useDeckMotion } from "./useDeckMotion";
 import { getAgentRuntimeVersion } from "../lib/agentLaunch";
-import { cardCaption, cardAction, cardTextPosition, cardPose, deckGeometry, isRestingCard, movingSlots, nearestIndex } from "./AgentDeckLayout";
+import { getAgentStartupAgentsState, listAgentHooks } from "../lib/api";
+import type { deckCapabilities } from "../lib/agentDeckData";
+import { agentTypeLabel } from "../lib/agentSearch";
+import { assetPosition, cardCaption, cardAction, cardTextPosition, cardPose, deckGeometry, isRestingCard, movingSlots, nearestIndex } from "./AgentDeckLayout";
 import "./AgentDeck.css";
 
-export type AgentDeckTab = "models" | "mcps" | "skills";
+export type AgentDeckTab = ResourceCategoryId;
 
 export interface AgentDeckProps {
   agents: AgentInfo[];
@@ -19,11 +23,10 @@ export interface AgentDeckProps {
   onSelect(id: string): void;
   onExpandedChange(next: boolean): void;
   onOpen(tab?: AgentDeckTab): void;
-  summary: { model: string; mcps: string; skills: string };
+  summary: { model: string; mcps: string; skills: string; subagents: string; extras: ReturnType<typeof deckCapabilities> };
   loading?: boolean;
 }
 
-const surfaces = { cli: "CLI", desktop: "Desktop", ide: "IDE", plugin: "Extension", web: "Web" };
 const ink = "#45484e";
 const colors = new Map<string, string>();
 
@@ -67,7 +70,7 @@ function AgentCard({ agent, slot, geometry, direction, selected, expanded, progr
   const { x, y, angle, scale, depth, emphasis } = cardPose(geometry, slot.offset, direction);
   const side = slot.offset > 0 ? 1 : 0;
   const surface = declaredSurface(agent.id);
-  const label = surface ? surfaces[surface] : "";
+  const label = surface ? agentTypeLabel(surface) : "";
   const title = agent.name + (label ? " · " + label : "");
   const version = useRuntimeVersion(agent.id, selected);
   const caption = cardCaption(label, version);
@@ -82,7 +85,7 @@ function AgentCard({ agent, slot, geometry, direction, selected, expanded, progr
     "--align": -100 * right + "%",
     "--caption-bottom": text.caption + "%",
     "--title-bottom": text.title + "%",
-    "--name-limit": geometry.sideLabelW + (geometry.cardW * .84 - geometry.sideLabelW) * emphasis + "px",
+    "--name-limit": geometry.sideLabelW + (geometry.cardW * .82 - geometry.sideLabelW) * emphasis + "px",
     "--name-size": 18 + (Math.min(30,geometry.cardW * .081) - 18) * emphasis + "px",
     "--mark-size": 47 + (Math.min(53,geometry.cardW * .14) - 47) * emphasis + "px",
     width: geometry.cardW, height: geometry.cardH,
@@ -109,54 +112,90 @@ function AgentCard({ agent, slot, geometry, direction, selected, expanded, progr
       disabled={!selected} aria-hidden={!selected || undefined}
       aria-label={"Open " + title}>
       <strong>{agent.name}</strong>
-      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M5 15 15 5M5.5 5H15v9.5" /></svg>
+      <span className="hand-detail" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24">
+          <rect className="hand-detail-back" x="4" y="5" width="14" height="15" rx="3.5"/>
+          <path className="hand-detail-front" fillRule="evenodd" d="M9 4h9a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Zm.8 5a.8.8 0 0 0 0 1.6h7.4a.8.8 0 0 0 0-1.6Zm0 4a.8.8 0 0 0 0 1.6h4.3a.8.8 0 0 0 0-1.6Z"/>
+        </svg>
+      </span>
     </button>
   </div>;
 }
 
 const assets = [
-  { tab: "models", key: "model", title: "Model", compact: "Model",
-    path: "M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3" },
-  { tab: "mcps", key: "mcps", title: "MCP Servers", compact: "MCP",
-    path: "m12 2 10 5.5-10 5.6L2 7.5 12 2Zm-10 10 10 5.6L22 12M2 16.5 12 22l10-5.5" },
-  { tab: "skills", key: "skills", title: "Skills", compact: "Skills",
-    path: "m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18" },
+  { tab: "models", key: "model", domain: "model", title: "Model", compact: "Model" },
+  { tab: "mcps", key: "mcps", domain: "mcp", title: "MCP Servers", compact: "MCP" },
+  { tab: "skills", key: "skills", domain: "skill", title: "Skills", compact: "Skills" },
+  { tab: "subagents", key: "subagents", domain: "subagent", title: "Subagents", compact: "" },
+  { tab: "hooks", key: "hooks", domain: "hook", title: "Hooks", compact: "" },
+  { tab: "agents", key: "agents", domain: "startup_agent", title: "Startup Agents", compact: "" },
 ] as const;
 
-function AssetDock({ geometry, progress, handoff, expanded, onOpen, onExpandedChange, summary }: Pick<AgentDeckProps,
-  "expanded" | "onOpen" | "onExpandedChange" | "summary"> & { geometry: Geometry; progress: number; handoff: number }) {
-  const { barW, reach, drop, anchor } = geometry;
+function useNodeWeight(visible: boolean) {
+  const { position, move } = useDeckMotion(Number(visible), 18);
+  useLayoutEffect(() => move(Number(visible)), [visible, move]);
+  return Math.min(1, Math.max(0, position));
+}
+
+function AssetDock({ selectedId, geometry, progress, handoff, expanded, onOpen, onExpandedChange, summary }: Pick<AgentDeckProps,
+  "selectedId" | "expanded" | "onOpen" | "onExpandedChange" | "summary"> & { geometry: Geometry; progress: number; handoff: number }) {
+  const { barW, anchor } = geometry;
   const p = Math.min(1, Math.max(0, progress));
   const segment = barW / 3;
-  const spread = Math.pow(p, 1.5);
   const width = segment + (48 - segment) * Math.min(1, p * 1.45);
   const height = 46 + 2 * p;
-  const items = assets.map((asset, index) => {
-    const side = index - 1;
-    const x = side * (segment + (reach - segment) * spread);
-    const y = 2 + (drop + (side === 0 ? 18 : 0) - 2) * p;
-    return { ...asset, x, y, end: Math.max(0, y - height / 2), status: summary[asset.key] };
+  const { extras } = summary;
+  const weights = {
+    subagents: useNodeWeight(extras.subagents),
+    hooks: useNodeWeight(extras.hooks),
+    agents: useNodeWeight(extras.agents),
+  };
+  const count = 3 + weights.subagents + weights.hooks + weights.agents;
+  const statuses = { ...summary, ...useNativeCounts(selectedId, expanded, extras) };
+  let offset = 0;
+  const items = assets.flatMap(asset => {
+    const optional = asset.tab === "subagents" || asset.tab === "hooks" || asset.tab === "agents" ? asset.tab : null;
+    const weight = optional ? weights[optional] : 1;
+    if (!weight || (optional && p === 0)) return [];
+    const point = assetPosition(geometry, offset + (weight - 1) / 2, count, p);
+    offset += weight;
+    const opacity = optional ? weight * Math.min(1, Math.max(0, (p - .44) / .36)) : 1;
+    const hidden = optional ? !expanded || !extras[optional] || opacity < .5 : false;
+    return [{ ...asset, ...point, opacity, hidden, end: Math.max(0, point.y - height / 2), status: statuses[asset.key] }];
   });
-  return <div className="hand-dock" style={{ top: anchor, width: barW }} role="group" aria-label="Agent assets">
+  const scanning = expanded && p > .97 && handoff < .02;
+  return <div className="hand-dock" data-scanning={scanning || undefined} style={{ top: anchor, width: barW }} role="group" aria-label="Agent assets">
     {p > 0 && <svg className="hand-lines" aria-hidden="true" style={{ opacity: Math.max(0, (p - .23) / .77) * (1 - handoff) }}>
-      {items.map(({ tab, x, end }) => <g key={tab}>
-        <path d={["M",0,0,"C",0,end * .59,x,end * .41,x,end].join(" ")} />
-        <circle cx={x} cy={end} r="2.6"/>
-      </g>)}
+      {items.map(({ tab, x, end, opacity }) => {
+        const curve = ["M",0,0,"C",0,end * .59,x,end * .41,x,end].join(" ");
+        return <g key={tab} opacity={opacity}>
+          <path d={curve}/>
+          <g className="hand-signal">
+            <path d={curve} pathLength="100" className="signal-tail"/>
+            <path d={curve} pathLength="100" className="signal-body"/>
+            <path d={curve} pathLength="100" className="signal-rim"/>
+            <path d={curve} pathLength="100" className="signal-head"/>
+          </g>
+          <circle cx={x} cy={end} r="2.6"/>
+        </g>;
+      })}
     </svg>}
     <span className="hand-glass" style={{ opacity: Math.max(0, 1 - p * 4), transform: "translateY(-50%) scaleX(" + (1 - .2*p) + ")" }}/>
-    {items.map(({ tab, title, compact, path, x, y, status }) => {
+    {items.map(({ tab, title, compact, domain, x, y, status, labelWidth, opacity, hidden }) => {
       const amount = status.match(/^(\d+) of \d+ on$/)?.[1];
       return <button key={tab} className="hand-asset" type="button"
-        style={{ width, height, transform: "translate3d(calc(-50% + " + x + "px),calc(-50% + " + y + "px),0)" }}
+        aria-hidden={hidden || undefined} tabIndex={hidden ? -1 : 0}
+        style={{ width, height, opacity, pointerEvents: hidden ? "none" : undefined, transform: "translate3d(calc(-50% + " + x + "px),calc(-50% + " + y + "px),0)" }}
         aria-label={expanded ? "Open " + title + ", " + status : "Expand agent assets, " + title}
         aria-expanded={expanded} onClick={() => expanded ? onOpen(tab) : onExpandedChange(true)}>
         <span className="hand-node" style={{ opacity: Math.min(1, p * 4) }}/>
-        <svg viewBox="0 0 24 24" width={17 + p * 4} height={17 + p * 4} aria-hidden="true"><path d={path} /></svg>
+        <span className="hand-symbol" style={{ width: 17 + p * 5, height: 17 + p * 5 }}>
+          <ResourceIcon domain={domain} className="w-full h-full"/>
+        </span>
         <span className="hand-short" style={{ maxWidth: Math.max(0, 84 * (1 - p * 2.7)), opacity: Math.max(0, 1 - p * 4) }}>
           {compact}{amount && <span>{amount}</span>}
         </span>
-        <span className="hand-label" style={{ opacity: Math.max(0, (p - .64) / .36), visibility: expanded ? "visible" : "hidden" }}>
+        <span className="hand-label" style={{ width: labelWidth, opacity: Math.max(0, (p - .64) / .36), visibility: expanded ? "visible" : "hidden" }}>
           <strong>{title}</strong><small title={status} style={{ opacity: 1 - .86 * handoff }}>{status}</small>
         </span>
       </button>;
@@ -164,7 +203,7 @@ function AssetDock({ geometry, progress, handoff, expanded, onOpen, onExpandedCh
     <button type="button" aria-label="Collapse assets" className="hand-fold" aria-hidden={!expanded}
       style={{ opacity: p * (1 - handoff), pointerEvents: expanded ? "auto" : "none" }} tabIndex={expanded ? 0 : -1}
       onClick={() => onExpandedChange(false)}>
-      <svg width="15" height="15" viewBox="0 0 16 16"><path d="m4 9.5 4-4 4 4"/></svg>
+      <svg width="15" height="15" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>
     </button>
   </div>;
 }
@@ -310,7 +349,7 @@ export function AgentDeck({ agents, selectedId, loading, expanded, onSelect, onE
           onClick={() => choose(target.current + step)}>
           <svg viewBox="0 0 20 20" width="18" height="18"><path d="m12.5 4-6 6 6 6"/></svg>
         </button>)}
-        <AssetDock geometry={geometry} progress={dock.position} handoff={handoff} expanded={expanded}
+        <AssetDock selectedId={selectedId} geometry={geometry} progress={dock.position} handoff={handoff} expanded={expanded}
           onOpen={onOpen} onExpandedChange={onExpandedChange} summary={summary}/>
       </>}
   </section>;
@@ -328,4 +367,25 @@ function useRuntimeVersion(id: string, selected: boolean) {
     return () => { alive = false; window.clearTimeout(timer); };
   }, [selected, id]);
   return version;
+}
+
+// Read only the current Agent's native collections once its card settles.
+function useNativeCounts(id: string, expanded: boolean, { hooks, agents }: AgentDeckProps["summary"]["extras"]) {
+  type Counts = { id: string; hooks?: string; agents?: string };
+  const [counts, setCounts] = useState<Counts>({ id });
+  useEffect(() => {
+    if (!expanded || (!hooks && !agents)) return;
+    let cancelled = false;
+    function update(key: "hooks" | "agents", count?: number) {
+      if (cancelled) return;
+      const status = count == null ? "Unavailable" : count ? count + " linked" : "Not assigned";
+      setCounts(previous => ({ ...(previous.id === id ? previous : { id }), [key]: status }));
+    }
+    const timer = window.setTimeout(() => {
+      if (hooks) void listAgentHooks(id).then(items => update("hooks", items.length), () => update("hooks"));
+      if (agents) void getAgentStartupAgentsState(id).then(state => update("agents", state.items.length), () => update("agents"));
+    }, 240);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [id, expanded, hooks, agents]);
+  return { hooks: counts.id === id && counts.hooks || "Loading…", agents: counts.id === id && counts.agents || "Loading…" };
 }

@@ -13,13 +13,25 @@ export function McpMarkIcon({ className, style }: IconProps) {
   );
 }
 
-/** Agent Skills mark: sharp geometric capability hexagonal node. */
+/** An isometric solid and a skill document share the MCP mark's optical weight. */
+export function ModelMarkIcon({ className, style }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} style={style} fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m12 2 8.7 4.9v10.2L12 22l-8.7-4.9V6.9z"/>
+      <path d="m3.6 7.1 8.4 4.8 8.4-4.8M12 12v9.7"/>
+      <path d="m12 12 8-4.6v9.4l-8 4.5z" fill="currentColor" fillOpacity=".12" stroke="none"/>
+    </svg>
+  );
+}
+
 export function SkillMarkIcon({ className, style }: IconProps) {
   return (
-    <svg viewBox="0 0 24 24" className={className} style={style} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m12 2.5 8 4.6v9.8l-8 4.6-8-4.6V7.1z" />
-      <path d="m8.3 9.2 3.7-2.1 3.7 2.1v5.6L12 16.9l-3.7-2.1z" />
-      <path d="M12 2.5v4.6M20 7.1l-4.3 2.1M20 16.9l-4.3-2.1M12 21.5v-4.6M4 16.9l4.3-2.1M4 7.1l4.3 2.1" />
+    <svg viewBox="0 0 24 24" className={className} style={style} fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M11 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V13M8 12h3m-3 4h7"/>
+      <path d="M17.5 1.6c.6 3.2 1.5 4.1 4.6 4.8-3.1.6-4 1.5-4.6 4.6-.7-3.1-1.6-4-4.7-4.6 3.1-.7 4-1.6 4.7-4.8Z"
+        strokeWidth="1.35" fill="currentColor"/>
     </svg>
   );
 }

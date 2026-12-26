@@ -1,8 +1,8 @@
-import { AgentIcon, BrainIcon, HookMarkIcon, McpMarkIcon, SkillMarkIcon, SubagentMarkIcon } from "./icons";
+import { AgentIcon, ModelMarkIcon, HookMarkIcon, McpMarkIcon, SkillMarkIcon, SubagentMarkIcon } from "./icons";
 
 /** One presentation contract for resource navigation, settings and empty states. */
 export const RESOURCE_CATEGORIES = [
-  { id: "models", domain: "model", view: "models", label: "Models", Icon: BrainIcon },
+  { id: "models", domain: "model", view: "models", label: "Models", Icon: ModelMarkIcon },
   { id: "agents", domain: "startup_agent", view: "startup_agents", label: "Agents", Icon: AgentIcon },
   { id: "mcps", domain: "mcp", view: "registry", label: "MCPs", Icon: McpMarkIcon },
   { id: "skills", domain: "skill", view: "skills", label: "Skills", Icon: SkillMarkIcon },
