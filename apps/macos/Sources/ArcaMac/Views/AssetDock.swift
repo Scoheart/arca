@@ -89,7 +89,7 @@ private struct AssetDock: View {
     let sampleTime: Double?
     let switching, transitioning: Bool
     let toggle: () -> Void
-    private var motion = WorkspaceMotion()
+    var motion = WorkspaceMotion()
     @AppStorage("pulses") private var animate = true
     @State private var hover: AssetCategory?
 

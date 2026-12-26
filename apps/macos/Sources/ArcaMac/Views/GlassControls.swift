@@ -24,7 +24,7 @@ private struct GlassButton: View {
     let height: CGFloat
     let pressed: Bool
     @State private var hovering = false
-    private var motion = WorkspaceMotion()
+    var motion = WorkspaceMotion()
 
     var body: some View {
         label
@@ -56,7 +56,7 @@ private struct GlassGroupedIconButton: View {
     let size: CGFloat
     let pressed: Bool
     @State private var hovering = false
-    private var motion = WorkspaceMotion()
+    var motion = WorkspaceMotion()
 
     var body: some View {
         label

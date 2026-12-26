@@ -87,7 +87,7 @@ private struct InspectorAgent: View {
     let asset: Asset
     let agent: Agent
     @State private var hover = false
-    private var motion = WorkspaceMotion()
+    var motion = WorkspaceMotion()
 
     var body: some View {
         Button { store.open(agent.id, asset.category) } label: {
@@ -121,7 +121,7 @@ private struct AssetCover: View {
     let art: LibraryArt
     let asset: Asset
     @State private var relief: NSImage?
-    private var motion = WorkspaceMotion()
+    var motion = WorkspaceMotion()
 
     var body: some View {
         let (name, mark) = art.identity(asset)

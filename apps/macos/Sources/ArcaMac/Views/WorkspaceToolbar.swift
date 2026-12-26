@@ -2,7 +2,7 @@ import SwiftUI
 
 struct WorkspaceToolbar: ToolbarContent {
     let store: LibraryStore
-    private var motion = WorkspaceMotion()
+    var motion = WorkspaceMotion()
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .navigation) {
@@ -88,7 +88,7 @@ private struct SectionSwitch: View {
 
 private struct WorkspaceActions: View {
     let store: LibraryStore
-    private var motion = WorkspaceMotion()
+    var motion = WorkspaceMotion()
 
     var body: some View {
         HStack(spacing: 5) {

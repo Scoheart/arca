@@ -23,7 +23,7 @@ struct GlassTabStrip<Item: Hashable, Label: View>: View {
 
     @State private var hovered: Item?
     @FocusState private var focused: Item?
-    private var motion = WorkspaceMotion()
+    var motion = WorkspaceMotion()
 
     var body: some View {
         ZStack(alignment: .leading) {

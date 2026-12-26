@@ -3,7 +3,7 @@ import SwiftUI
 
 struct AgentHand: View {
     @Bindable var store: LibraryStore
-    private var motion = WorkspaceMotion()
+    var motion = WorkspaceMotion()
     @State private var position: Int
     @State private var travel: HandTravel?
     @State private var dragStart: Double?
@@ -209,7 +209,7 @@ private struct Face: View, Equatable {
     let prepare, active: Bool
     let action: () -> Void
     let detail: () -> Void
-    private var motion = WorkspaceMotion()
+    var motion = WorkspaceMotion()
     @State private var overFace = false
     @State private var hovering = false
     @FocusState private var focused: Bool

@@ -6,7 +6,7 @@ struct LibraryView: View {
     @AppStorage("grid") private var grid = false
     @FocusState private var searchFocused: Bool
     @State private var keyboardID: String?
-    private var motion = WorkspaceMotion()
+    var motion = WorkspaceMotion()
 
     private struct ResultsKey: Hashable {
         let category: AssetCategory
@@ -133,35 +133,7 @@ struct LibraryView: View {
             .contentShape(.capsule).onTapGesture { searchFocused = true }
 
             HStack(spacing: 8) {
-                Menu {
-                    Picker("Filter by agent", selection: $store.library.scope) {
-                        Text("All capabilities").tag(LibraryBrowser.Scope.all)
-                        Text("Linked").tag(LibraryBrowser.Scope.linked)
-                        Text("Unlinked").tag(LibraryBrowser.Scope.unlinked)
-                        if !agents.isEmpty { Divider() }
-                        ForEach(agents) { agent in
-                            Text(agent.name + " · " + agent.kind).tag(LibraryBrowser.Scope.agent(agent.id))
-                        }
-                    }.pickerStyle(.inline)
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "line.3.horizontal.decrease")
-                        Text(scopeTitle(agents)).lineLimit(1).truncationMode(.tail)
-                            .frame(maxWidth: 120).fixedSize(horizontal: false, vertical: true)
-                            .contentTransition(.opacity)
-                        Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold))
-                    }
-                    .font(.system(size: 12.5, weight: .medium))
-                    .contentShape(.rect)
-                    .animation(motion.panel, value: store.library.scope)
-                }
-                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                .padding(.horizontal, 12).frame(height: 34)
-                .contentShape(.rect)
-                .accessibilityLabel("Filter by connection or agent")
-                .accessibilityValue(scopeTitle(agents))
-                .help("Filter by connection or agent · " + scopeTitle(agents))
-
+                connectionFilterMenu(agents: agents)
                 Rectangle().fill(.black.opacity(0.12)).frame(width: 1, height: 18)
                     .accessibilityHidden(true)
 
@@ -191,6 +163,38 @@ struct LibraryView: View {
             }
             .fixedSize().accessibilityLabel("View mode")
         }
+    }
+
+    private func connectionFilterMenu(agents: [Agent]) -> some View {
+        Menu {
+            Picker("Filter by agent", selection: $store.library.scope) {
+                Text("All capabilities").tag(LibraryBrowser.Scope.all)
+                Text("Linked").tag(LibraryBrowser.Scope.linked)
+                Text("Unlinked").tag(LibraryBrowser.Scope.unlinked)
+                if !agents.isEmpty { Divider() }
+                ForEach(agents) { agent in
+                    let title: String = "\(agent.name) · \(agent.kind)"
+                    Text(verbatim: title).tag(LibraryBrowser.Scope.agent(agent.id))
+                }
+            }.pickerStyle(.inline)
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "line.3.horizontal.decrease")
+                Text(scopeTitle(agents)).lineLimit(1).truncationMode(.tail)
+                    .frame(maxWidth: 120).fixedSize(horizontal: false, vertical: true)
+                    .contentTransition(.opacity)
+                Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold))
+            }
+            .font(.system(size: 12.5, weight: .medium))
+            .contentShape(.rect)
+            .animation(motion.panel, value: store.library.scope)
+        }
+        .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+        .padding(.horizontal, 12).frame(height: 34)
+        .contentShape(.rect)
+        .accessibilityLabel("Filter by connection or agent")
+        .accessibilityValue(scopeTitle(agents))
+        .help("Filter by connection or agent · " + scopeTitle(agents))
     }
 
     private func scopeTitle(_ agents: [Agent]) -> String {
@@ -254,26 +258,7 @@ struct LibraryView: View {
         return ScrollView {
             Group {
                 if grid {
-                    LazyVStack(alignment: .leading, spacing: layout.spacing) {
-                        ForEach(0..<layout.rowCount(for: rows.count), id: \.self) { row in
-                            HStack(alignment: .top, spacing: layout.spacing) {
-                                let slots = layout.items(inRow: row, itemCount: rows.count).map { index in
-                                    (column: layout.column(for: index), index: index)
-                                }
-                                ForEach(slots, id: \.column) { slot in
-                                    let asset = rows[slot.index]
-                                    LibraryItem(store: store, asset: asset, grid: true,
-                                                selected: (selection ?? keyboardID) == asset.id) {
-                                        inspect(asset.id)
-                                    }
-                                    .frame(width: layout.itemWidth)
-                                    .transition(slotContentTransition)
-                                }
-                            }
-                            .id(row)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                    }
+                    gridResultRows(rows, selection: selection, layout: layout)
                 } else {
                     LazyVStack(spacing: 2) {
                         ForEach(rows) { asset in
@@ -324,6 +309,30 @@ struct LibraryView: View {
         }
         .onAppear {
             scrollSelectionIntoView(rows, selection: selection, layout: layout, grid: grid, scroll: scroll)
+        }
+    }
+
+    private func gridResultRows(_ rows: [Asset], selection: String?, layout: LibraryGridLayout) -> some View {
+        LazyVStack(alignment: .leading, spacing: layout.spacing) {
+            ForEach(0..<layout.rowCount(for: rows.count), id: \.self) { row in
+                HStack(alignment: .top, spacing: layout.spacing) {
+                    let slots = layout.items(inRow: row, itemCount: rows.count).map { index in
+                        (column: layout.column(for: index), index: index)
+                    }
+                    ForEach(slots, id: \.column) { slot in
+                        let asset: Asset = rows[slot.index]
+                        let isSelected: Bool = (selection ?? keyboardID) == asset.id
+                        LibraryItem(store: store, asset: asset, grid: true,
+                                    selected: isSelected) {
+                            inspect(asset.id)
+                        }
+                        .frame(width: layout.itemWidth)
+                        .transition(slotContentTransition)
+                    }
+                }
+                .id(row)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
     }
 

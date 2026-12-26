@@ -32,7 +32,7 @@ struct WorkspaceMotion: DynamicProperty {
 private struct PanelSwap<Key: Hashable>: ViewModifier {
     let key: Key
     let x, y: CGFloat
-    private var motion = WorkspaceMotion()
+    var motion = WorkspaceMotion()
 
     func body(content: Content) -> some View {
         ZStack(alignment: .topLeading) {

@@ -38,7 +38,7 @@ import ArcaCore
 
 struct ContentView: View {
     @Bindable var store: LibraryStore
-    private var motion = WorkspaceMotion()
+    var motion = WorkspaceMotion()
     var body: some View {
         ZStack {
             Color.white.ignoresSafeArea()

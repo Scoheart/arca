@@ -18,7 +18,7 @@ func agentDetailConnectionCounts<S: Sequence>(
 
 struct AgentDetail: View {
     @Bindable var store: LibraryStore
-    private var motion = WorkspaceMotion()
+    var motion = WorkspaceMotion()
 
     var body: some View {
         if let agent = store.selection {
@@ -66,7 +66,7 @@ private struct Connections: View {
     let category: AssetCategory
     @State private var query = ""
     @FocusState private var filterFocused: Bool
-    private var motion = WorkspaceMotion()
+    var motion = WorkspaceMotion()
 
     var body: some View {
         let allRows = store.snapshot.links(for: agent.id, in: category)

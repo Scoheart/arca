@@ -72,7 +72,7 @@ struct LibraryItem: View {
     let grid, selected: Bool
     let choose: () -> Void
     @State private var hover = false
-    private var motion = WorkspaceMotion()
+    var motion = WorkspaceMotion()
 
     private var contentSwap: AnyTransition {
         if !grid { return .identity }

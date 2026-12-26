@@ -32,7 +32,7 @@ struct AgentFinder: View {
     @State private var cursor = 0
     @State private var hovered: String?
     @FocusState private var search: Bool
-    private var motion = WorkspaceMotion()
+    var motion = WorkspaceMotion()
 
     private func choose(_ agent: Agent) {
         store.finding = false
