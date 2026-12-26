@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.14.1](https://github.com/Scoheart/arca/compare/v4.14.0...v4.14.1) (2026-12-26)
+
+### Changes
+
+* fix(macos): support release compiler initialization ([85ae13c](https://github.com/Scoheart/arca/commit/85ae13cd6f60d5fd656b7aa03af8c141feb4bf39))
+
 ## [4.14.0](https://github.com/Scoheart/arca/compare/v4.13.0...v4.14.0) (2026-12-26)
 
 ### Changes
