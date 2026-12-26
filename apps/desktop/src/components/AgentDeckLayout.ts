@@ -63,3 +63,20 @@ export function motionSample(position: number, velocity: number, target: number,
 export function isRestingCard(index: number, target: number, position: number) {
   return index === target && Math.abs(index - position) < .035;
 }
+
+export function cardAction(selected: boolean, resting: boolean) {
+  return !selected ? "select" : resting ? "toggle" : "wait";
+}
+
+export function cardCaption(surface: string, version?: string | null) {
+  const raw = version?.trim() ?? "";
+  const value = /^\d/.test(raw) ? "v" + raw : raw;
+  return [surface, value].filter(Boolean).join(" · ");
+}
+
+/** Percentages measured up from the face's bottom edge. */
+export function cardTextPosition(emphasis: number, progress: number, hasCaption: boolean) {
+  const caption = 26 - progress * 7;
+  const primary = caption + (hasCaption ? 10 : 1);
+  return { title: 11 + emphasis * (primary - 11), caption };
+}

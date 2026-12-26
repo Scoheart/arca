@@ -72,10 +72,21 @@ export function observedAgentIdsForAsset(
 
 /** Build once per inventory instead of scanning every relationship per card. */
 export function observedAgentIndex(inventory: ConsumptionInventory | null, domain: AssetRef["domain"]): Map<string, string[]> {
+  return agentIndex(inventory, domain, item => item.observed && item.enabled !== false);
+}
+
+/** An assignment survives switching off. External native entries are linked too.
+ * A missing inventory (or a failed domain read) cannot establish absence. */
+export function linkedAgentIndex(inventory: ConsumptionInventory | null, domain: "mcp" | "model") {
+  if (!inventory || inventory.capability_errors?.some(error => error.capability === domain)) return null;
+  return agentIndex(inventory, domain, item => item.desired || item.observed);
+}
+
+function agentIndex(inventory: ConsumptionInventory | null, domain: AssetRef["domain"], include: (item: ConsumptionView) => boolean) {
   const byAsset = new Map<string, Set<string>>();
   for (const rows of [inventory?.consumptions ?? [], inventory?.external ?? []]) {
     for (const item of rows) {
-      if (item.asset.domain !== domain || !item.observed || item.enabled === false) continue;
+      if (item.asset.domain !== domain || !include(item)) continue;
       const key = assetIdentity(item.asset);
       let agents = byAsset.get(key);
       if (!agents) byAsset.set(key, agents = new Set());

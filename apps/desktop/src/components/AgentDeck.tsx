@@ -1,10 +1,13 @@
+import { artworkPan } from "./cardArtwork";
+import { AgentCardArt } from "./AgentCardArt";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent } from "react";
 import type { AgentInfo } from "../lib/types";
-import { agentLogoUrl, declaredSurface } from "./brandIcons";
+import { agentLogoUrl, declaredSurface, resolvedLogoKey } from "./brandIcons";
 import { MODAL_DIALOG_SELECTOR } from "./ui";
 import { useDeckMotion } from "./useDeckMotion";
-import { cardPose, deckGeometry, isRestingCard, movingSlots, nearestIndex } from "./AgentDeckLayout";
+import { getAgentRuntimeVersion } from "../lib/agentLaunch";
+import { cardCaption, cardAction, cardTextPosition, cardPose, deckGeometry, isRestingCard, movingSlots, nearestIndex } from "./AgentDeckLayout";
 import "./AgentDeck.css";
 
 export type AgentDeckTab = "models" | "mcps" | "skills";
@@ -54,44 +57,61 @@ function pigment(image: HTMLImageElement) {
 type Geometry = ReturnType<typeof deckGeometry>;
 type Slot = ReturnType<typeof movingSlots>[number];
 
-function AgentCard({ agent, slot, geometry, direction, selected, onClick }: {
+function AgentCard({ agent, slot, geometry, direction, selected, expanded, progress, onOpen, onClick }: {
   agent: AgentInfo; slot: Slot; geometry: Geometry;
-  direction: number; selected: boolean; onClick(): void;
+  direction: number; selected: boolean; expanded: boolean; progress: number; onOpen(): void; onClick(): void;
 }) {
   const src = agentLogoUrl(agent.id);
+  const [logoImage, setLogoImage] = useState<HTMLImageElement | null>(null);
   const [color, setColor] = useState(() => src && colors.get(src) || ink);
   const { x, y, angle, scale, depth, emphasis } = cardPose(geometry, slot.offset, direction);
   const side = slot.offset > 0 ? 1 : 0;
   const surface = declaredSurface(agent.id);
   const label = surface ? surfaces[surface] : "";
   const title = agent.name + (label ? " · " + label : "");
+  const version = useRuntimeVersion(agent.id, selected);
+  const caption = cardCaption(label, version);
+  const text = cardTextPosition(emphasis, progress, Boolean(caption));
   const right = side * (1 - emphasis);
+  const pad = 6.6;
   const style = {
     "--ink": color, "--emphasis": emphasis,
-    "--alignment": right * 100 + "%",
+    "--art-pan": artworkPan(slot.offset) + "px",
+    "--art-shift": (1 - progress) * 10 + "px",
+    "--axis": pad + right * (100 - pad * 2) + "%",
+    "--align": -100 * right + "%",
+    "--caption-bottom": text.caption + "%",
+    "--title-bottom": text.title + "%",
+    "--name-limit": geometry.sideLabelW + (geometry.cardW * .84 - geometry.sideLabelW) * emphasis + "px",
+    "--name-size": 18 + (Math.min(30,geometry.cardW * .081) - 18) * emphasis + "px",
+    "--mark-size": 47 + (Math.min(53,geometry.cardW * .14) - 47) * emphasis + "px",
     width: geometry.cardW, height: geometry.cardH,
     opacity: slot.opacity, zIndex: depth,
     transform: "translate3d(calc(-50% + " + x + "px),calc(-50% + " + y + "px),0) rotate(" + angle + "deg) scale(" + scale + ")",
   } as CSSProperties;
-  return <button className="hand-card" style={style} type="button" data-side={side ? "right" : "left"}
-    aria-label={(selected ? "Open " : "Select ") + title} aria-current={selected || undefined}
-    aria-hidden={slot.opacity < .5 || undefined} tabIndex={slot.opacity < .5 ? -1 : 0} onClick={onClick}>
+  return <div className="hand-card" style={style} data-side={side ? "right" : "left"}
+    aria-current={selected || undefined} aria-hidden={slot.opacity < .5 || undefined}>
+    {emphasis > 0 && <AgentCardArt logo={resolvedLogoKey(agent.id)} image={logoImage}/>}
+    <button type="button" className="hand-face" aria-expanded={selected ? expanded : undefined}
+      aria-label={(!selected ? "Select " : expanded ? "Collapse assets for " : "Expand assets for ") + title}
+      tabIndex={slot.opacity < .5 ? -1 : 0} onClick={onClick}>
     <span className="hand-mark" aria-hidden="true">
       {src ? <img src={src} alt="" draggable={false} onLoad={event => {
+        setLogoImage(event.currentTarget);
         const tone = colors.get(src) ?? pigment(event.currentTarget);
         colors.set(src, tone);
         setColor(tone);
       }}/> : agent.name.slice(0, 1)}
     </span>
-    <span className="hand-corner" aria-hidden="true" style={{ opacity: emphasis ** 4 }}>
-      <svg viewBox="0 0 20 20"><path d="M5 15 15 5M5.5 5H15v9.5" /></svg>
-    </span>
-    <span className="hand-identity" style={{ opacity: Math.max(0, emphasis * 2 - 1) }}>
+    {caption && <span className="hand-caption" style={{ opacity: emphasis ** 4 }}>{caption}</span>}
+    </button>
+    <button type="button" className="hand-identity" onClick={onOpen}
+      disabled={!selected} aria-hidden={!selected || undefined}
+      aria-label={"Open " + title}>
       <strong>{agent.name}</strong>
-      <span>Current agent{label && !agent.name.toLowerCase().endsWith(label.toLowerCase()) ? " · " + label : ""}</span>
-    </span>
-    <strong className="hand-edge" style={{ opacity: 1 - emphasis, width: geometry.sideLabelW }}>{agent.name}</strong>
-  </button>;
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M5 15 15 5M5.5 5H15v9.5" /></svg>
+    </button>
+  </div>;
 }
 
 const assets = [
@@ -275,9 +295,13 @@ export function AgentDeck({ agents, selectedId, loading, expanded, onSelect, onE
             const selected = slot.index === target.current && agent.id === selectedId;
             return <AgentCard key={slot.index + ":" + agent.id} slot={slot} geometry={geometry}
               agent={agent} direction={direction.current} selected={selected}
+              expanded={expanded} progress={dock.position} onOpen={() => {
+                if (isRestingCard(slot.index, target.current, position)) onOpen();
+              }}
               onClick={() => {
-                if (!selected) choose(slot.index);
-                else if (isRestingCard(slot.index, target.current, position)) onOpen();
+                const action = cardAction(selected, isRestingCard(slot.index, target.current, position));
+                if (action === "select") choose(slot.index);
+                if (action === "toggle") onExpandedChange(!expanded);
               }} />;
           })}
         </div>
@@ -290,4 +314,18 @@ export function AgentDeck({ agents, selectedId, loading, expanded, onSelect, onE
           onOpen={onOpen} onExpandedChange={onExpandedChange} summary={summary}/>
       </>}
   </section>;
+}
+
+function useRuntimeVersion(id: string, selected: boolean) {
+  const [version, setVersion] = useState<string | null>(null);
+  useEffect(() => {
+    if (!selected) return;
+    let alive = true;
+    const timer = window.setTimeout(() => {
+      void getAgentRuntimeVersion(id).then(value => { if (alive) setVersion(value); })
+        .catch(() => { if (alive) setVersion(null); });
+    }, 260);
+    return () => { alive = false; window.clearTimeout(timer); };
+  }, [selected, id]);
+  return version;
 }

@@ -1,3 +1,4 @@
+import { useLibraryItems } from "./Library";
 import { ResourceIcon } from "./resourcePresentation";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import {
@@ -71,6 +72,8 @@ interface LifecycleReview {
   plan: OperationPlan;
 }
 
+const skillLinkKey = (item: { name: string }) => item.name;
+
 export function SkillsView({
   state,
   intent,
@@ -131,12 +134,14 @@ export function SkillsView({
     item, source: skillSourceGroup(item).id,
     text: `${item.name} ${item.description}`.toLowerCase(),
   })), [items]);
-  const filtered = useMemo(() => {
+  const visible = useMemo(() => {
     const needle = deferredQuery.trim().toLowerCase();
     return searchIndex.filter((row) =>
       (activeSource === "all" || row.source === activeSource) && (!needle || row.text.includes(needle)),
     ).map((row) => row.item);
   }, [searchIndex, activeSource, deferredQuery]);
+  const connections = useLibraryItems(visible, consumers, skillLinkKey);
+  const filtered = connections?.items ?? visible;
   const selected = selectedIdentity
     ? state.inventory?.items.find((item) => item.identity === selectedIdentity) ?? null
     : null;
@@ -563,8 +568,8 @@ export function SkillsView({
       <ToastNotice kind="warning" noticeKey="skill-recovery" message={recoveryRequired
         ? `${t("skillLibrary.recoveryTitle")} · ${t("skillLibrary.recoveryMessage")}` : null} details={recoveryRequired} />
       <ToastNotice message={navigationNotice} />
-      <ResourceWorkspace
-        overview={
+      <ResourceWorkspace connections={connections}
+        overview={(selectedSource || recoveryError || state.error) &&
           <ResourceOverview
             eyebrow={selectedSource
               ? `${t(`skillLibrary.${selectedSource.category}`)} · ${selectedSource.count} Skills`
@@ -609,7 +614,7 @@ export function SkillsView({
                 onClick={() => setInstallOpen(true)}
               >
                 <PlusIcon className="w-4 h-4" />
-                添加 Skills
+                Add skills
               </button>
             }
             footer={
@@ -656,6 +661,7 @@ export function SkillsView({
         inspector={
           selected ? (
             <SkillInspector
+              linkedIds={consumers.get(selected.name)}
               item={selected}
               copies={selectedCopies}
               onSelectCopy={setSelectedIdentity}

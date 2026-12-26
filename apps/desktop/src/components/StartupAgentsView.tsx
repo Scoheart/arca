@@ -1,3 +1,4 @@
+import { DefinitionEntry } from "./Library";
 import { useEffect, useMemo, useState } from "react";
 import type { StartupAgentDefinition, ResourceNavigationIntent } from "../lib/types";
 import * as api from "../lib/api";
@@ -16,7 +17,7 @@ import {
   TrashIcon,
   TerminalIcon,
 } from "./icons";
-import { Avatar, Badge } from "./ui";
+import { Avatar } from "./ui";
 import { StartupAgentEditorDialog } from "./StartupAgentEditorDialog";
 import { ReviewDialog } from "./ReviewDialog";
 import {
@@ -26,7 +27,6 @@ import {
   ResourceEmpty,
   ResourceGrid,
   ResourceInspector,
-  ResourceOverview,
   ResourceWorkspace,
   SidebarItem,
   SidebarSection,
@@ -159,27 +159,6 @@ export function StartupAgentsView({
   return (
     <>
       <ResourceWorkspace
-        overview={
-          <ResourceOverview
-            eyebrow="启动代理资产库"
-            title="Agents"
-            description="集中管理可用于启动时指定的 Agent 角色与规范定义，支持注入启动参数 (--agent) 或直接写入工具原生配置。"
-            icon={<ResourceIcon domain="startup_agent" className="w-6 h-6" />}
-            actions={
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={() => {
-                  setEditingAgent(null);
-                  setEditorOpen(true);
-                }}
-              >
-                <PlusIcon className="w-4 h-4" />
-                <span>新建 Agent</span>
-              </button>
-            }
-          />
-        }
         sidebar={
           <WorkspaceSidebar
             title="Agents"
@@ -194,22 +173,22 @@ export function StartupAgentsView({
                 }}
               >
                 <PlusIcon className="w-4 h-4" />
-                <span>新建</span>
+                <span>New startup agent</span>
               </button>
             }
           >
-            <SidebarSection title="分类">
+            <SidebarSection title="Access">
               <SidebarItem
                 active={filter === "all"}
                 icon={<ResourceIcon domain="startup_agent" className="w-3.5 h-3.5" />}
-                label="全部 Agents"
+                label="All Startup Agents"
                 count={startupAgents.length}
                 onClick={() => setFilter("all")}
               />
               <SidebarItem
                 active={filter === "readonly"}
                 icon={<SparklesIcon className="w-3.5 h-3.5" />}
-                label="只读模式"
+                label="Read only"
                 count={startupAgents.filter((s) => s.readonly).length}
                 onClick={() => setFilter("readonly")}
               />
@@ -218,7 +197,7 @@ export function StartupAgentsView({
         }
         query={query}
         onQueryChange={setQuery}
-        searchPlaceholder="搜索 Agents…"
+        searchPlaceholder="Search Startup Agents…"
         listLabel="Agents"
         resultCount={filteredAgents.length}
         inspector={
@@ -260,11 +239,11 @@ export function StartupAgentsView({
                   label="权限"
                   value={selectedAgent.readonly ? "只读沙盒" : "标准"}
                 />
-                <InspectorMetric
+                {activeConsumers.length > 0 && <InspectorMetric
                   icon={<AgentIcon className="w-4 h-4" />}
                   label="工具投射"
                   value={`${activeConsumers.length} 个`}
-                />
+                />}
               </InspectorMetrics>
 
               {selectedAgent.description && (
@@ -275,9 +254,8 @@ export function StartupAgentsView({
                 </InspectorField>
               )}
 
-              <InspectorField label="工具投射状态">
-                {activeConsumers.length > 0 ? (
-                  <div className="flex flex-wrap gap-2">
+              {activeConsumers.length > 0 && <InspectorField label="Linked agents">
+                <div className="flex flex-wrap gap-2">
                     {activeConsumers.map((c) => (
                       <button
                         key={c.agent_id}
@@ -292,12 +270,7 @@ export function StartupAgentsView({
                       </button>
                     ))}
                   </div>
-                ) : (
-                  <p className="text-xs text-muted">
-                    尚未投射到任何工具。在工具详情页的 Agents 标签页中可直接启用或设为默认启动身份。
-                  </p>
-                )}
-              </InspectorField>
+              </InspectorField>}
 
               <InspectorField
                 label="CLI 启动示例"
@@ -358,95 +331,20 @@ export function StartupAgentsView({
         ) : filteredAgents.length === 0 ? (
           <ResourceEmpty
             icon={<AgentIcon className="w-8 h-8" />}
-            title={query ? "没有匹配的 Agent" : "暂无 Agent 资产"}
-            detail={query ? "尝试调整搜索关键词" : "点击右上角新建第一个可在启动时使用的 Agent"}
-            action={
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={() => {
-                  setEditingAgent(null);
-                  setEditorOpen(true);
-                }}
-              >
-                <PlusIcon className="w-4 h-4" />
-                <span>新建 Agent</span>
-              </button>
-            }
+            title={query || filter !== "all" ? "No matches" : "No startup agents yet"}
+            detail={query || filter !== "all" ? "Try another search or clear the filters." : "Save a role and instructions for the start of a session."}
+            action={query || filter !== "all" ? (
+              <button type="button" className="btn-secondary" onClick={() => { setQuery(""); setFilter("all"); }}>Clear filters</button>
+            ) : undefined}
           />
         ) : (
           <ResourceGrid>
-            {filteredAgents.map((item) => (
-              <div
-                key={item.name}
-                role="button"
-                tabIndex={0}
-                aria-label={`查看 ${item.display_name || item.name} 详情`}
-                className="arca-card cursor-pointer group hover:border-primary transition-colors p-4 flex flex-col justify-between"
-                data-active={selectedAgent?.name === item.name ? "true" : undefined}
-                onClick={() => setSelectedName(item.name)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    setSelectedName(item.name);
-                  }
-                }}
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-3 mb-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <Avatar seed={item.name} kind="startup_agent" size={32} />
-                      <div className="min-w-0">
-                        <h4 className="font-semibold text-sm truncate">
-                          {item.display_name || item.name}
-                        </h4>
-                        <span className="text-xs text-muted font-mono truncate block">
-                          {item.name}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {item.model && (
-                        <Badge tone="neutral">
-                          {item.model}
-                        </Badge>
-                      )}
-                      <button
-                        type="button"
-                        className="arca-model-card-action arca-model-card-delete"
-                        aria-label={`删除 ${item.display_name || item.name}`}
-                        title={`删除 ${item.display_name || item.name}`}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          setDeletingAgent(item);
-                        }}
-                      >
-                        <TrashIcon className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                  {item.description && (
-                    <p className="text-xs text-muted line-clamp-2 mt-2 leading-relaxed">
-                      {item.description}
-                    </p>
-                  )}
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-subtle flex items-center justify-between text-xs text-muted">
-                  <div className="flex items-center gap-1.5">
-                    {item.readonly && <Badge tone="warning">只读</Badge>}
-                    {item.mode && <Badge tone="neutral">{item.mode}</Badge>}
-                  </div>
-                  <span className="text-[11px]">
-                    {consumersForAsset(consumptionState.inventory, {
-                      domain: "startup_agent",
-                      name: item.name,
-                    }).length}{" "}
-                    个工具投射
-                  </span>
-                </div>
-              </div>
-            ))}
+            {filteredAgents.map(item => <DefinitionEntry key={item.name}
+              title={item.display_name || item.name} caption={item.description || item.name}
+              icon={<Avatar seed={item.name} kind="startup_agent" size={30} />} meta={[item.model, item.readonly && "Read only", item.mode].filter(Boolean).join(" · ")}
+              selected={selectedAgent?.name === item.name}
+              onOpen={() => setSelectedName(item.name)}
+              onRemove={() => setDeletingAgent(item)} />)}
           </ResourceGrid>
         )}
       </ResourceWorkspace>

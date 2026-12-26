@@ -1,3 +1,6 @@
+import { createPortal } from "react-dom";
+import { LibraryCategories, LibraryContext, LibraryFilter, LibraryMode, libraryTitle, type LibraryFilters } from "./Library";
+import { libraryLayout } from "../lib/libraryIndex";
 import { readLocalSetting, writeLocalSetting } from "../lib/localSettings";
 import { useTranslation } from "react-i18next";
 import {
@@ -31,6 +34,7 @@ interface SidebarResizeSession {
 }
 
 interface WorkspaceResizeContextValue {
+  actionHost: HTMLElement | null;
   isResizing: boolean;
   sidebarWidth: number;
   onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => void;
@@ -41,6 +45,7 @@ const WorkspaceResizeContext = createContext<WorkspaceResizeContextValue | null>
 
 export function ResourceWorkspace({
   sidebar,
+  connections,
   title,
   description,
   overview,
@@ -56,6 +61,7 @@ export function ResourceWorkspace({
   onInspectorClose,
 }: {
   sidebar?: ReactNode;
+  connections?: LibraryFilters;
   title?: string;
   description?: string;
   overview?: ReactNode;
@@ -70,6 +76,9 @@ export function ResourceWorkspace({
   inspector?: ReactNode;
   onInspectorClose?: () => void;
 }) {
+  const library = useContext(LibraryContext);
+  const [actionHost, setActionHost] = useState<HTMLDivElement | null>(null);
+  const [mode, setMode] = useState(() => libraryLayout(readLocalSetting("arca.library.layout")));
   const hasSidebar = sidebar !== null && sidebar !== undefined;
   const [sidebarWidth, setSidebarWidth] = useState(() =>
     hasSidebar
@@ -164,6 +173,7 @@ export function ResourceWorkspace({
       value={
         hasSidebar
           ? {
+              actionHost,
               isResizing,
               sidebarWidth,
               onPointerDown: onResizePointerDown,
@@ -174,6 +184,8 @@ export function ResourceWorkspace({
     >
       <div
         className="arca-workspace"
+        data-library={library?.active}
+        data-layout={mode}
         data-sidebar={hasSidebar ? "true" : "false"}
         style={
           hasSidebar
@@ -183,6 +195,10 @@ export function ResourceWorkspace({
       >
         {sidebar}
         <section className="arca-workspace-stage">
+          {library && <header className="library-header">
+            <h1>{libraryTitle(library.active)}<span>{resultCount}</span></h1>
+            <div className="library-primary" ref={setActionHost}/>
+          </header>}
           {overview ?? (title && (
             <header className="arca-workspace-intro">
               <div>
@@ -192,7 +208,7 @@ export function ResourceWorkspace({
             </header>
           ))}
           <div className="arca-workspace-toolbar">
-            {listLabel && <h2 className="arca-workspace-list-heading">
+            {!library && listLabel && <h2 className="arca-workspace-list-heading">
               {listLabel}
               {typeof resultCount === "number" && <span>{resultCount}</span>}
             </h2>}
@@ -204,6 +220,11 @@ export function ResourceWorkspace({
             ) : (
               <SearchBar value={query} onChange={onQueryChange} placeholder={searchPlaceholder} />
             )}
+            {connections && <LibraryFilter data={connections}/>}
+            {library && <LibraryMode mode={mode} change={next => {
+              setMode(next);
+              writeLocalSetting("arca.library.layout", next);
+            }}/>}
             {toolbarActions && <div className="arca-workspace-actions">{toolbarActions}</div>}
           </div>
           <div className="arca-workspace-content">
@@ -214,7 +235,10 @@ export function ResourceWorkspace({
               aria-hidden={isInspectorOpen || undefined}
               inert={isInspectorOpen || undefined}
             >
-              {children}
+              {connections && connections.total > 0 && connections.value !== "" && resultCount === 0
+                ? <ResourceEmpty title="No matching assets" detail="Try another agent or clear the agent filter."
+                    action={<button type="button" className="btn-secondary" onClick={() => connections.set("")}>Show all agents</button>} />
+                : children}
             </div>
             {inspector && (
               <Modal
@@ -246,14 +270,15 @@ export function WorkspaceSidebar({
   children: ReactNode;
 }) {
   const resize = useContext(WorkspaceResizeContext);
+  const library = useContext(LibraryContext);
 
   return (
     <aside className="arca-workspace-sidebar">
-      <div className="arca-workspace-sidebar-head">
-        <strong>{title}</strong>
-        <span>{`${count} 项`}</span>
-      </div>
-      {actions && <div className="arca-workspace-sidebar-actions">{actions}</div>}
+      {library ? <LibraryCategories/> : <div className="arca-workspace-sidebar-head">
+        <strong>{title}</strong><span>{count}</span>
+      </div>}
+      {actions && (library && resize?.actionHost ? createPortal(actions, resize.actionHost)
+        : <div className="arca-workspace-sidebar-actions">{actions}</div>)}
       <div className="arca-workspace-sidebar-scroll">{children}</div>
       {footer && <div className="arca-workspace-sidebar-footer">{footer}</div>}
       {resize && (
@@ -381,7 +406,7 @@ export function SidebarItem({
 }
 
 export function ResourceGrid({ children }: { children: ReactNode }) {
-  return <div className="arca-resource-grid">{children}</div>;
+  return <div className="arca-resource-grid" role="list">{children}</div>;
 }
 
 export function ResourceEmpty({

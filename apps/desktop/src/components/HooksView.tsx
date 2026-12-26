@@ -1,3 +1,4 @@
+import { DefinitionEntry } from "./Library";
 import { useEffect, useMemo, useState } from "react";
 import type { HookDefinition, ResourceNavigationIntent } from "../lib/types";
 import * as api from "../lib/api";
@@ -14,7 +15,6 @@ import {
   SparklesIcon,
   TrashIcon,
 } from "./icons";
-import { Badge } from "./ui";
 import { HookEditorDialog } from "./HookEditorDialog";
 import { ReviewDialog } from "./ReviewDialog";
 import {
@@ -38,7 +38,6 @@ interface HooksViewProps {
 }
 
 export function HooksView({
-  consumptionState: _consumptionState,
   intent,
   onIntentConsumed,
   onOpenAgent: _onOpenAgent,
@@ -142,6 +141,7 @@ export function HooksView({
   };
 
   return (
+    <>
     <ResourceWorkspace
       sidebar={
         <WorkspaceSidebar
@@ -157,15 +157,15 @@ export function HooksView({
               }}
             >
               <PlusIcon className="w-4 h-4" />
-              <span>新建</span>
+              <span>New hook</span>
             </button>
           }
         >
-          <SidebarSection title="分类">
+          <SidebarSection title="Events">
             <SidebarItem
               active={eventFilter === "all"}
               icon={<ResourceIcon domain="hook" className="w-3.5 h-3.5" />}
-              label="全部 Hooks"
+              label="All Hooks"
               count={hooks.length}
               onClick={() => setEventFilter("all")}
             />
@@ -184,7 +184,7 @@ export function HooksView({
       }
       query={query}
       onQueryChange={setQuery}
-      searchPlaceholder="搜索 Hooks…"
+      searchPlaceholder="Search Hooks…"
       listLabel="Hooks"
       resultCount={filteredHooks.length}
       inspector={
@@ -280,88 +280,25 @@ export function HooksView({
         <div className="p-8 text-center text-sm text-muted">正在加载 Hooks…</div>
       ) : filteredHooks.length === 0 ? (
         <ResourceEmpty
-          icon={<HookMarkIcon className="w-8 h-8" />}
-          title={query ? "没有匹配的 Hook" : "暂无 Hook 资产"}
-          detail={query ? "尝试调整搜索关键词" : "点击右上角新建第一个事件钩子"}
-          action={
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={() => {
-                setEditingHook(null);
-                setEditorOpen(true);
-              }}
-            >
-              <PlusIcon className="w-4 h-4" />
-              <span>新建 Hook</span>
-            </button>
-          }
-        />
+            icon={<HookMarkIcon className="w-8 h-8" />}
+            title={query || eventFilter !== "all" ? "No matches" : "No hooks yet"}
+            detail={query || eventFilter !== "all" ? "Try another search or clear the filters." : "Run a command when an agent event occurs."}
+            action={query || eventFilter !== "all" ? (
+              <button type="button" className="btn-secondary" onClick={() => { setQuery(""); setEventFilter("all"); }}>Clear filters</button>
+            ) : undefined}
+          />
       ) : (
         <ResourceGrid>
-          {filteredHooks.map((item) => (
-            <div
-              key={item.name}
-              role="button"
-              tabIndex={0}
-              aria-label={`查看 ${item.display_name || item.name} 详情`}
-              className="arca-card cursor-pointer group hover:border-primary transition-colors p-4 flex flex-col justify-between"
-              data-active={selectedHook?.name === item.name ? "true" : undefined}
-              onClick={() => setSelectedName(item.name)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault();
-                  setSelectedName(item.name);
-                }
-              }}
-            >
-              <div>
-                <div className="flex items-start justify-between gap-3 mb-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="arca-neutral-icon-tile w-8 h-8 rounded-lg flex items-center justify-center shrink-0">
-                      <HookMarkIcon className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="font-semibold text-sm truncate">
-                        {item.display_name || item.name}
-                      </h4>
-                      <span className="text-xs text-muted font-mono truncate block">
-                        {item.name}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <Badge tone={item.enabled ? "success" : "neutral"}>
-                      {item.event}
-                    </Badge>
-                    <button
-                      type="button"
-                      className="arca-model-card-action arca-model-card-delete"
-                      aria-label={`删除 ${item.display_name || item.name}`}
-                      title={`删除 ${item.display_name || item.name}`}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        setDeletingHook(item);
-                      }}
-                    >
-                      <TrashIcon className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-                {item.description && (
-                  <p className="text-xs text-muted line-clamp-2 mt-2 leading-relaxed">
-                    {item.description}
-                  </p>
-                )}
-                <div className="mt-2 text-xs font-mono text-neutral-400 bg-neutral-900/50 p-1.5 rounded truncate">
-                  {item.command}
-                </div>
-              </div>
-            </div>
-          ))}
-        </ResourceGrid>
+            {filteredHooks.map(item => <DefinitionEntry key={item.name}
+              title={item.display_name || item.name} caption={item.description || item.name}
+              icon={<HookMarkIcon className="w-5 h-5" />} meta={<>{item.event} · {item.enabled ? "On" : "Off"}</>}
+              selected={selectedHook?.name === item.name}
+              onOpen={() => setSelectedName(item.name)}
+              onRemove={() => setDeletingHook(item)} />)}
+          </ResourceGrid>
       )}
 
+    </ResourceWorkspace>
       {editorOpen && (
         <HookEditorDialog
           hook={editingHook}
@@ -387,6 +324,6 @@ export function HooksView({
           </p>
         </ReviewDialog>
       )}
-    </ResourceWorkspace>
+    </>
   );
 }

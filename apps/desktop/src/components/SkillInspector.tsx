@@ -1,3 +1,4 @@
+import { LinkedAgents } from "./Library";
 import { ToastNotice } from "./Toast";
 import { useEffect, useState } from "react";
 import type { PlanRepairRequest, SkillCommandError, SkillDetail, SkillInventoryItem } from "../lib/types";
@@ -41,9 +42,11 @@ export function skillBody(text: string) {
 }
 
 export function SkillInspector({
+  linkedIds,
   item, copies = [item], onSelectCopy, detail, loading, error, onClose,
   onPlan, planning = false, readOnly = false,
 }: {
+  linkedIds?: string[];
   item: SkillInventoryItem;
   copies?: SkillInventoryItem[];
   onSelectCopy?: (identity: string) => void;
@@ -92,6 +95,7 @@ export function SkillInspector({
       </> : undefined}
     >
       <article className="arca-skill-reading" key={item.identity}>
+        <LinkedAgents ids={linkedIds} detail/>
         {onSelectCopy && visibleCopies.length > 1 && <FormSelect ariaLabel="Skill 位置" value={item.identity}
           disabled={planning} options={visibleCopies.map((copy) => ({ value: copy.identity,
             label: copy.location.kind === "central" ? "中央副本" : copy.location.global_dir }))}

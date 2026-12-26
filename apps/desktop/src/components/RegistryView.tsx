@@ -1,3 +1,4 @@
+import { LinkedAgents, useLibraryItems } from "./Library";
 import { ResourceIcon } from "./resourcePresentation";
 import { useState, useMemo, useCallback, useEffect, useRef, useDeferredValue, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -5,7 +6,7 @@ import type { InstallState } from "../hooks/useInstallState";
 import type { ConsumptionState } from "../hooks/useConsumptionState";
 import type { CatalogItem, McpCatalogCategory, McpIconPreference, RegistryEntry, RegistryOrigin, ResourceNavigationIntent } from "../lib/types";
 import { catalogCopyId, keyOf, MAX_MCP_TAG_LEN, MAX_MCP_TAGS_PER_ASSET, resolveMcpTags, transportOf } from "../lib/mcp";
-import { assetIdentity, observedAgentIndex } from "../lib/consumption";
+import { linkedAgentIndex, observedAgentIndex } from "../lib/consumption";
 import { exportEffectiveDialog } from "../lib/api";
 import { useMcpIconPreferences } from "../hooks/useMcpIconPreferences";
 import { useMcpTags } from "../hooks/useMcpTags";
@@ -145,6 +146,8 @@ function originLabel(origin: RegistryOrigin | undefined, sourceName: (id: string
   return label || (origin.kind === "remote" ? "订阅" : "本地");
 }
 
+const serverLinkKey = (item: CatalogItem) => item.in_effect ? keyOf(item.entry) : undefined;
+
 export function RegistryView({ state, consumptionState, intent, onIntentConsumed, onCreate, suppressOperationReview = false, onRetryLoad, retryLoadDisabled = false }: RegistryViewProps) {
   const { t } = useTranslation();
   const { catalog, entries, sources } = state;
@@ -170,8 +173,10 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
     () => observedAgentIndex(consumptionState?.inventory ?? null, "mcp"),
     [consumptionState?.inventory],
   );
-  const agentsForServer = useCallback((key: string) =>
-    observedAgents.get(assetIdentity({ domain: "mcp", key })) ?? [], [observedAgents]);
+  const linked = useMemo(
+    () => linkedAgentIndex(consumptionState?.inventory ?? null, "mcp"),
+    [consumptionState?.inventory],
+  );
 
   const sourceName = useCallback(
     (id: string) => id === "builtin" ? t("mcpLibrary.builtin") : sources.find((s) => s.id === id)?.name ?? id,
@@ -260,11 +265,13 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
     [consumptionState, deletable, toast]
   );
 
-  const filtered = useMemo(() => {
+  const visible = useMemo(() => {
     const needle = deferredQuery.trim().toLowerCase();
     return searchIndex.filter((row) => (selectedTag === null || row.tags.includes(selectedTag)) &&
       (!needle || row.text.includes(needle))).map((row) => row.item);
   }, [deferredQuery, searchIndex, selectedTag]);
+  const connections = useLibraryItems(visible, linked, serverLinkKey);
+  const filtered = connections?.items ?? visible;
   const selectedId = detail ? catalogCopyId(detail.entry) : null;
   const cards = useMemo(() => filtered.map((item) => {
     const assetKey = keyOf(item.entry);
@@ -275,7 +282,8 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
           tags={resolveMcpTags(item.entry, mcpTags.tagsByKey)}
           iconPreference={mcpIcons.preferences[assetKey]}
           selected={selectedId === catalogCopyId(item.entry)}
-          installedAgents={agentsForServer(assetKey)}
+          installedAgents={item.in_effect ? observedAgents.get(assetKey) ?? [] : []}
+          linkedAgents={linked && item.in_effect ? linked.get(assetKey) ?? [] : undefined}
           sourceName={sourceName}
           onOpen={() => { setEditingDetail(false); setDetail(item); }}
           onEditTags={() => setTagPickerEntry(item.entry)}
@@ -283,7 +291,7 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
         />
       </div>
     );
-  }), [filtered, mcpTags.tagsByKey, mcpIcons.preferences, selectedId, agentsForServer, sourceName, consumptionState, deletable, deleteEntry]);
+  }), [filtered, mcpTags.tagsByKey, mcpIcons.preferences, selectedId, observedAgents, linked, sourceName, consumptionState, deletable, deleteEntry]);
 
   useEffect(() => {
     if (!intent || state.loading || lastConsumedIntentId.current === intent.id) return;
@@ -363,8 +371,8 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
 
   return (
     <div className="arca-registry-workspace">
-      <ResourceWorkspace
-      overview={
+      <ResourceWorkspace connections={connections}
+      overview={selectedCategory &&
         <ResourceOverview
           title={t(selectedCategory === null ? "mcpLibrary.allMCPs" : `mcpLibrary.${selectedCategory}MCPs`)}
           description={
@@ -467,7 +475,8 @@ export function RegistryView({ state, consumptionState, intent, onIntentConsumed
                 setDetail(activeItem);
               } : undefined;
             })()}
-            installedAgents={agentsForServer(keyOf(detail.entry))}
+            installedAgents={observedAgents.get(keyOf(detail.entry)) ?? []}
+            linkedAgents={linked?.get(keyOf(detail.entry))}
             sourceName={sourceName}
             onClose={closeDetail}
             onCustomizeIcon={() => setIconPickerEntry(detail.entry)}
@@ -626,6 +635,7 @@ function RegistryCard({
   iconPreference,
   selected,
   installedAgents,
+  linkedAgents,
   sourceName,
   onOpen,
   onEditTags,
@@ -636,6 +646,7 @@ function RegistryCard({
   iconPreference?: McpIconPreference;
   selected: boolean;
   installedAgents: string[];
+  linkedAgents?: string[];
   sourceName: (id: string) => string;
   onOpen: () => void;
   onEditTags: () => void;
@@ -695,6 +706,7 @@ function RegistryCard({
           )}
         </span>
       </button>
+      {linkedAgents && <LinkedAgents ids={linkedAgents}/>}
       <div className="arca-model-card-actions arca-mcp-card-actions" data-count={onDelete ? "2" : "1"}>
         <button
           type="button"
@@ -737,6 +749,7 @@ function RegistryDetail({
   overriddenBy,
   onOpenEffective,
   installedAgents,
+  linkedAgents,
   sourceName,
   onClose,
   onCustomizeIcon,
@@ -753,6 +766,7 @@ function RegistryDetail({
   overriddenBy?: string;
   onOpenEffective?: () => void;
   installedAgents: string[];
+  linkedAgents?: string[];
   sourceName: (id: string) => string;
   onClose: () => void;
   onCustomizeIcon: () => void;
@@ -924,6 +938,7 @@ function RegistryDetail({
       ) : undefined}
     >
       <div className="arca-mcp-detail-body">
+        {!overriddenBy && <LinkedAgents ids={linkedAgents} detail/>}
         {overriddenBy && (
           <div className="arca-mcp-detail-overridden" role="status">
             <span className="arca-mcp-detail-overridden-copy">

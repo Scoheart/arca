@@ -19,7 +19,7 @@ const ICON_ALIASES: Record<string, string> = iconAliases;
 const SURFACE_VALUES = new Set<string>(AGENT_SURFACE_TYPES);
 const AGENT_SURFACES: Record<string, string> = agentSurfaces;
 
-function resolvedLogoKey(id: string): string {
+export function resolvedLogoKey(id: string): string {
   return ICON_ALIASES[id] ?? id;
 }
 

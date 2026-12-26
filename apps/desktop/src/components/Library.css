@@ -1,0 +1,192 @@
+.arca-workspace[data-library] {
+  --line: color-mix(in srgb, var(--text-primary) 9%, transparent);
+  --soft: color-mix(in srgb, var(--text-primary) 4%, var(--surface-canvas));
+  background: var(--surface-canvas);
+  padding: 4px 16px 16px;
+  gap: 8px;
+}
+[data-library] .arca-workspace-sidebar {
+  background: color-mix(in srgb, var(--text-primary) 3.5%, var(--surface-canvas));
+  border: 0; border-radius: 19px; box-shadow: inset 0 0 0 1px var(--line);
+  padding-top: 5px;
+}
+.library-categories {
+  display: grid; gap: 2px;
+  border-bottom: 1px solid var(--line);
+  padding: 7px 0 13px;
+  margin: 0 11px 12px;
+}
+.library-categories h2, [data-library] .arca-sidebar-section-head {
+  margin: 0; padding: 5px 10px 7px; font-size: 11px;
+  font-weight: 600; color: var(--text-secondary); letter-spacing: 0; text-transform: none;
+}
+.library-categories button {
+  display: flex; align-items: center; gap: 10px; height: 33px;
+  border-radius: 9px; border: none; color: var(--text-primary);
+  padding: 0 10px; text-align: left; font-size: 13px;
+  font-weight: 510; background: transparent; cursor: pointer;
+}
+.library-categories button:hover { background: var(--line); }
+.library-categories button[aria-current] {
+  background: var(--text-primary); color: var(--surface-canvas);
+  font-weight: 590; box-shadow: 0 2px 5px #10101010;
+}
+[data-library] .arca-workspace-sidebar-scroll { padding: 0 11px 14px; }
+[data-library] .arca-sidebar-item { height: 31px; padding: 0 10px; border-radius: 9px; }
+[data-library] .arca-sidebar-item[data-active="true"] { background: var(--surface-control); box-shadow: 0 1px 4px #0001, inset 0 0 0 .5px var(--line); }
+[data-library] .arca-workspace-sidebar-footer { padding-block: 8px; }
+[data-library] .arca-workspace-sidebar-footer > button { background: none; border: none; box-shadow: none; font-size: 12px; height: 28px; }
+[data-library] .arca-workspace-sidebar-footer > button:hover { background: var(--line); }
+[data-library] .arca-workspace-stage { background: transparent; container-type: inline-size; }
+.library-header {
+  padding: 8px 12px 12px 20px;
+  display: flex; align-items: center; justify-content: space-between; flex: none; min-height: 54px;
+}
+.library-header h1 { display: inline-flex; align-items: center; gap: 10px; font: 660 25px/1.2 var(--font-sans); letter-spacing: -.035em; }
+.library-header h1 > span { color: var(--text-secondary); font-size: 13px; font-weight: 520; letter-spacing: 0; background: var(--soft); padding: 3px 8px; border-radius: 12px; }
+.library-primary .btn-primary, [data-library] .arca-workspace-actions .btn-primary { height: 32px; padding-inline: 14px; border-radius: 17px; font-weight: 540; font-size: 12.5px; white-space: nowrap; }
+.arca-workspace[data-library] .arca-workspace-toolbar {
+  display: flex; align-items: center; gap: 9px; padding: 2px 12px 15px 20px;
+  flex: none; min-width: 0; min-height: 0; border: 0; background: transparent;
+}
+.arca-workspace[data-library] .arca-workspace-toolbar > :is(.arca-search,.arca-workspace-search-group) {
+  flex: 1; width: auto; max-width: none; min-width: 0; margin: 0;
+}
+.arca-workspace[data-library] .arca-workspace-toolbar input[type=search] {
+  border: none; border-radius: 11px; height: 34px; background: var(--soft);
+  box-shadow: none; font-size: 13px;
+}
+.arca-workspace[data-library] .arca-workspace-toolbar input[type=search]:focus { outline: 1px solid var(--text-secondary); }
+.library-mode, .library-filter { display: flex; align-items: center; flex: none; height: 34px; background: var(--soft); border-radius: 11px; padding: 3px; }
+.library-mode button {
+  border: 0; background: transparent; height: 28px; width: 34px; border-radius: 8px;
+  display: grid; place-items: center; color: var(--text-secondary); cursor: pointer;
+}
+.library-mode button[aria-pressed=true] { color: var(--text-primary); background: var(--surface-control); box-shadow: 0 1px 4px #0002; }
+.library-filter {
+  gap: 8px; max-width: 180px; padding-inline: 12px; cursor: pointer; border: 0; color: var(--text-primary); font: 510 12.5px var(--font-sans);
+}
+.library-filter > span { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.library-filter[data-filtered=true] { box-shadow: inset 0 0 0 1px var(--text-primary); }
+.library-popup { z-index: 201; }
+.library-popup [role=menu] {
+  padding: 6px; width: 206px; max-height: min(330px, var(--available-height, 330px));
+  overflow-y: auto; background: var(--surface-popover); color: var(--text-primary); border-radius: 14px;
+  box-shadow: 0 10px 40px #0002, 0 2px 8px #0001, 0 0 0 .5px #8885; outline: 0;
+}
+.library-popup [role=menuitem] { display: flex; gap: 9px; align-items: center; min-height: 32px; padding: 6px 9px; border-radius: 8px; font-size: 12.5px; cursor: pointer; outline: 0; }
+.library-popup [role=menuitem] small { margin-left: auto; color: var(--text-secondary); }
+.library-popup [data-highlighted], .library-popup [data-selected] { background: var(--surface-item); }
+.arca-workspace[data-library] .arca-workspace-scroll { padding: 0 12px 24px 20px; }
+@media (max-height: 690px) {
+  .library-categories { padding: 2px 0 8px; margin-bottom: 8px; }
+  .library-categories button { height: 27px; }
+  [data-library] .arca-workspace-sidebar-footer { padding-block: 5px; }
+}
+@media (max-width: 980px) {
+  .arca-workspace[data-library] { grid-template-columns: min(var(--arca-workspace-sidebar-width), 206px) minmax(0, 1fr); padding-inline: 10px; gap: 3px; }
+}
+/* The same asset identity and action targets survive both presentations. */
+[data-library] :is(.arca-asset-list,.arca-resource-grid,.arca-skill-card-grid) {
+  width: 100%; max-width: none; margin: 0; display: grid;
+}
+[data-library] :is(.arca-asset-list,.arca-resource-grid,.arca-skill-card-grid) > [role=listitem] {
+  min-width: 0; position: relative;
+}
+[data-library] :is(.arca-model-card,.arca-skill-card,.library-definition) .arca-model-card-actions {
+  opacity: 0; transition: opacity .15s;
+}
+[data-library] :is(.arca-model-card,.arca-skill-card,.library-definition):is(:focus-within,:hover) .arca-model-card-actions { opacity: 1; }
+[data-library] .arca-model-card-actions .arca-model-card-action { box-shadow: none; background: transparent; border: none; color: var(--text-secondary); }
+[data-library] .arca-model-card-actions .arca-model-card-action:hover { background: var(--line); }
+[data-library] .arca-model-card-actions .arca-model-card-delete:hover { color: #ce392d; }
+[data-library] :is(.arca-asset-list-copy strong,.arca-skill-card-main h2,.library-definition-copy strong) {
+  color: var(--text-primary); font: 590 14px/1.4 var(--font-sans); letter-spacing: -.012em;
+}
+[data-library] :is(.arca-asset-list-copy code,.arca-skill-card-description,.library-definition-copy small) {
+  color: var(--text-secondary); font: 420 12px/1.5 var(--font-sans); margin-top: 2px;
+}
+.library-linked, .library-linked-detail { display: flex; align-items: center; flex-shrink: 0; }
+.library-linked > button, .library-linked-detail > button {
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  border: 0; background: var(--surface-control); color: var(--text-primary);
+  border-radius: 9px; padding: 2px; margin-left: -5px;
+  width: 28px; height: 28px; box-shadow: 0 1px 4px #0001, 0 0 0 .7px #8883;
+  transition: transform .18s;
+}
+.library-linked > button:hover { position: relative; z-index: 3; transform: translateY(-3px); }
+.library-linked > button:first-child { margin-left: 0; }
+.library-linked .library-more { font-size: 11px; font-weight: 620; }
+.library-linked-detail { gap: 7px; flex-wrap: wrap; padding: 4px 0 13px; }
+.library-linked-detail strong { font-size: 12px; margin-right: 4px; color: var(--text-secondary); }
+.library-linked-detail > button { gap: 5px; margin: 0; width: auto; padding: 3px 9px 3px 4px; font-size: 12px; }
+.library-linked-detail > button:hover { background: var(--surface-item); }
+.library-unlinked, [data-library] .arca-skill-unassigned { font-size: 11.5px; color: var(--text-tertiary); }
+.library-definition { position: relative; min-width: 0; }
+.library-definition-open {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  min-width: 0; border: 0; background: transparent; color: var(--text-primary); cursor: pointer;
+}
+.library-definition-icon { display: grid; place-items: center; flex: none; width: 32px; aspect-ratio: 1; border-radius: 10px; background: var(--soft); }
+.library-definition-copy { min-width: 0; flex: 1; }
+.library-definition-copy > *, .library-definition-meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; }
+.library-definition-meta { color: var(--text-secondary); font-size: 12px; max-width: 37%; }
+[data-library][data-layout=list] :is(.arca-asset-list,.arca-resource-grid,.arca-skill-card-grid) {
+  grid-template-columns: minmax(0,1fr); gap: 0;
+}
+[data-library][data-layout=list] :is(.arca-model-card,.arca-skill-card,.library-definition) {
+  display: flex; flex-direction: row; align-items: center; gap: 14px; width: 100%;
+  padding: 0 10px; min-height: 67px; border: 0; border-radius: 11px;
+  background: transparent; box-shadow: none; transform: none; overflow: visible;
+}
+[data-library][data-layout=list] :is(.arca-model-card,.arca-skill-card,.library-definition)::after {
+  position: absolute; inset: auto 10px 0; height: 1px; background: var(--line); content: ""; pointer-events: none;
+}
+[data-library][data-layout=list] :is(.arca-model-card,.arca-skill-card,.library-definition):is(:hover,:focus-within) { background: var(--soft); }
+[data-library][data-layout=list] :is(.arca-model-card-actions,.arca-skill-card .arca-model-card-actions) { position: static; flex-shrink: 0; width: 59px; justify-content: flex-end; }
+[data-library][data-layout=list] :is(.arca-asset-list-row,.arca-skill-card-main,.library-definition-open) {
+  background: none; transform: none; border: 0; box-shadow: none; display: flex; flex-direction: row;
+  min-width: 0; flex: 1; align-items: center; padding: 9px 0; gap: 14px; height: auto; min-height: 65px;
+}
+[data-library][data-layout=list] .arca-skill-card-main { flex-direction: column; align-items: stretch; justify-content: center; gap: 0; }
+[data-library][data-layout=list] .arca-skill-card-footer { order: 1; min-width: 120px; padding: 0; border: 0; flex-direction: row-reverse; }
+[data-library][data-layout=list] .arca-skill-card-hand-wrap { margin-left: auto; }
+[data-library][data-layout=list] .arca-skill-card .arca-model-card-actions { order: 2; width: 30px; }
+[data-library][data-layout=list] :is(.arca-mcp-card-top,.arca-model-list-identity) { min-width: 0; flex: 1; padding: 0; }
+[data-library][data-layout=list] .arca-mcp-list-row .arca-asset-list-identity { padding: 0; }
+[data-library][data-layout=list] :is(.arca-model-card-footer,.arca-mcp-card-meta) {
+  flex: 0 0 34%; min-width: 0; width: auto; margin: 0; padding: 0; border: 0;
+}
+[data-library][data-layout=list] .arca-model-card-footer { align-items: flex-start; justify-content: center; flex-direction: column; gap: 3px; }
+[data-library][data-layout=list] .library-linked { width: 100px; justify-content: flex-end; }
+[data-library][data-layout=list] :is(.arca-model-protocol-pill,.arca-model-list-context) {
+  background: none; padding: 0; border: 0; color: var(--text-secondary); font: 440 12px/1.35 var(--font-sans);
+  max-width: 100%; overflow: hidden;
+}
+[data-library][data-layout=grid] :is(.arca-asset-list,.arca-resource-grid,.arca-skill-card-grid) {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 286px),1fr)); gap: 13px;
+}
+[data-library][data-layout=grid] :is(.arca-model-card,.arca-skill-card,.library-definition) {
+  background: var(--surface-control); border: 1px solid var(--line); box-shadow: 0 2px 5px #00000006;
+  border-radius: 16px; padding: 15px; min-height: 138px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+}
+[data-library][data-layout=grid] :is(.arca-model-card,.arca-skill-card,.library-definition):hover { border-color: var(--border-hairline); background: var(--soft); }
+[data-library][data-layout=grid] :is(.arca-asset-list-row,.arca-skill-card-main,.library-definition-open) {
+  display: flex; flex-direction: column; border: 0; border-radius: 0; min-height: 0; padding: 0;
+  flex: 1; transform: none; background: transparent; width: 100%; box-shadow: none; align-items: stretch; gap: 9px;
+}
+[data-library][data-layout=grid] :is(.arca-model-card-footer,.arca-skill-card-footer) { margin: 0; padding: 0; border: none; }
+[data-library][data-layout=grid] .library-definition-meta { max-width: 100%; }
+[data-library][data-layout=grid] .arca-skill-card-main h2 { padding-right: 30px; }
+[data-library][data-layout=grid] .arca-skill-card-description { -webkit-line-clamp: 2; margin-top: 0; }
+[data-library] .arca-workspace-content { background: transparent; }
+[data-library] .arca-resource-overview { padding: 6px 16px 16px 20px; border: 0; }
+[data-library] .arca-resource-overview h1 { font-size: 16px; }
+[data-library] :is(.arca-resource-empty,.arca-resource-state) { border: 0; box-shadow: none; background: transparent; }
+@container (max-width: 715px) {
+  [data-library][data-layout=list] .arca-mcp-card-tags { display: none; }
+  [data-library][data-layout=list] :is(.arca-model-card,.arca-skill-card,.library-definition) { gap: 8px; padding-inline: 5px; }
+  [data-library][data-layout=list] .library-linked { width: 92px; }
+  [data-library] .library-filter { max-width: 124px; }
+  [data-library] .arca-mcp-tag-filter { max-width: 145px; }
+}

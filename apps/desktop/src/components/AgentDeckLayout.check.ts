@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { cardPose, deckGeometry, isRestingCard, motionSample, movingSlots, nearestIndex } from "./AgentDeckLayout.ts";
+import { readFileSync } from "node:fs";
+import { cardAction, cardCaption, cardTextPosition, cardPose, deckGeometry, isRestingCard, motionSample, movingSlots, nearestIndex } from "./AgentDeckLayout.ts";
+import { cardArtwork, markMask, smoothMask, contourStyle, artworkPan, geminiContour } from "./cardArtwork.ts";
 
 const buildAgentDeckSlots = (ids: string[], selected: string) => movingSlots(ids, Math.max(0, ids.indexOf(selected)));
 
@@ -78,4 +80,71 @@ for (const offset of [1, 2]) {
 assert.equal(isRestingCard(1, 1, .64), false, "a second press in flight should not open details");
 assert.equal(isRestingCard(1, 1, 1), true);
 assert.equal(isRestingCard(2, 1, 1), false);
-console.log("PASS Agent hand sizing, cycling, handoff and reversal");
+
+assert.equal(cardAction(false,false), "select");
+assert.equal(cardAction(true,false), "wait");
+assert.equal(cardAction(true,true), "toggle");
+
+assert.equal(cardCaption("Desktop","1.4.0"),"Desktop · v1.4.0");
+assert.equal(cardCaption("CLI","v2.1.3"),"CLI · v2.1.3");
+assert.equal(cardCaption("",null),"");
+assert.equal(cardCaption("Desktop",undefined),"Desktop");
+
+for (const [logo, motif] of Object.entries({
+  claude: "sunburst", openai: "weave", cursor: "facets", opencode: "frames",
+  continue: "silk", pi: "pixels", gemini: "spark", "deepseek-harness": "tide",
+})) {
+  assert.equal(cardArtwork(logo).motif, motif);
+}
+assert.deepEqual(cardArtwork("my-agent"), cardArtwork("my-agent"), "custom artwork survives a re-render");
+assert.notDeepEqual(cardArtwork("my-agent"), cardArtwork("new-agent"), "unmapped agents get individual variations");
+
+// Use synthetic marks so the test is independent of catalog or asset changes.
+function swatch(bg: number[], symbol: number[]) {
+  const pixels = new Uint8ClampedArray(32*32*4);
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+    const inBox = (x >= 9 && x < 23 && y >= 7 && y < 25);
+    const hole = (x >= 13 && x < 19 && y >= 11 && y < 21);
+    pixels.set(inBox && !hole ? symbol : bg, (32*y+x)*4);
+  }
+  return markMask(pixels, 32);
+}
+const black = [0,0,0,255], white = [255,255,255,255], clear = [0,0,0,0];
+for (const [bg, fg] of [[clear, black], [white, black], [black, white], [clear, [225,82,30,255]]]) {
+  const mark = swatch(bg, fg)!;
+  assert.ok(mark, "extract a real icon before using the generic artwork");
+  assert.equal(mark.alpha[0], 0, "the square icon tile must not enter the artwork");
+  assert.equal(mark.alpha[16*32 + 16], 0, "preserve negative space");
+  assert.equal(mark.alpha[16*32 + 10], 255, "retain the stroke");
+  assert.deepEqual(mark.bounds, { x: 9, y: 7, width: 14, height: 18 });
+}
+assert.equal(swatch(black, black), null, "flat tiles have no mark");
+assert.equal(swatch(clear, clear), null, "empty icons use the fallback");
+// Low-resolution tiles include pixel-sized specks. Preserve their main stroke.
+const noisy = new Uint8ClampedArray(32*32);
+for (let y = 8; y < 24; y++) noisy.fill(255, y*32+8, y*32+24);
+noisy[3*32+3] = 255;
+const clean = smoothMask(noisy, 32, 2);
+assert.equal(clean[3*32+3], 0);
+assert.equal(clean[16*32+16], 255);
+assert.ok(clean[16*32+8] > clean[16*32+7]);
+const fine = contourStyle(2400, 200, 200);
+const simple = contourStyle(800, 200, 200);
+assert.ok(simple.echo > fine.echo && simple.rim > fine.rim);
+assert.deepEqual(contourStyle(4800, 400, 400), fine, "density must be invariant to raster size");
+assert.equal(artworkPan(0), 0);
+assert.equal(artworkPan(.4), -artworkPan(-.4));
+assert.ok(Math.abs(artworkPan(.4)) > 0 && Math.abs(artworkPan(.4)) <= 15);
+const geminiSvg = readFileSync(new URL("../assets/agents/gemini.svg", import.meta.url), "utf8");
+const star = geminiContour(geminiSvg);
+assert.ok(star && star.startsWith("M") && star.endsWith("Z"), "use the closed vector silhouette, not the blurred color layers");
+assert.equal(geminiContour("<svg><path d='something'/></svg>"), undefined);
+assert.ok(geminiSvg.split("</mask>")[0].includes(star));
+for (const progress of [0, .5, 1]) {
+  const text = cardTextPosition(1, progress, true);
+  assert.equal(text.title, 36 - progress*7);
+  assert.equal(text.title - text.caption, 10, "keep the version spacing steady");
+  assert.equal(cardTextPosition(1, progress, false).title, 27 - progress*7);
+  assert.equal(cardTextPosition(0, progress, true).title, 11, "side cards keep their baseline");
+}
+console.log("PASS Agent hand sizing, cycling, handoff, captions and icon artwork");

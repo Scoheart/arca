@@ -1,3 +1,4 @@
+import { DefinitionEntry } from "./Library";
 import { useEffect, useMemo, useState } from "react";
 import type { SubagentDefinition, ResourceNavigationIntent } from "../lib/types";
 import * as api from "../lib/api";
@@ -16,7 +17,7 @@ import {
   SubagentMarkIcon,
   TrashIcon,
 } from "./icons";
-import { Avatar, Badge } from "./ui";
+import { Avatar } from "./ui";
 import { SubagentEditorDialog } from "./SubagentEditorDialog";
 import { ReviewDialog } from "./ReviewDialog";
 import {
@@ -26,7 +27,6 @@ import {
   ResourceEmpty,
   ResourceGrid,
   ResourceInspector,
-  ResourceOverview,
   ResourceWorkspace,
   SidebarItem,
   SidebarSection,
@@ -159,27 +159,6 @@ export function SubagentsView({
   return (
     <>
       <ResourceWorkspace
-        overview={
-          <ResourceOverview
-            eyebrow="子代理资产库"
-            title="Subagents"
-            description="跨 Agent 集中管理的独立子代理角色与能力定义，支持物理投射至 Claude Code、Google Antigravity 等宿主环境。"
-            icon={<ResourceIcon domain="subagent" className="w-6 h-6" />}
-            actions={
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={() => {
-                  setEditingSubagent(null);
-                  setEditorOpen(true);
-                }}
-              >
-                <PlusIcon className="w-4 h-4" />
-                <span>新建 Subagent</span>
-              </button>
-            }
-          />
-        }
         sidebar={
           <WorkspaceSidebar
             title="Subagents"
@@ -194,15 +173,15 @@ export function SubagentsView({
                 }}
               >
                 <PlusIcon className="w-4 h-4" />
-                <span>新建</span>
+                <span>New subagent</span>
               </button>
             }
           >
-            <SidebarSection title="分类">
+            <SidebarSection title="Access">
               <SidebarItem
                 active={filter === "all"}
                 icon={<ResourceIcon domain="subagent" className="w-3.5 h-3.5" />}
-                label="全部 Subagents"
+                label="All Subagents"
                 count={subagents.length}
                 onClick={() => setFilter("all")}
               />
@@ -218,7 +197,7 @@ export function SubagentsView({
         }
         query={query}
         onQueryChange={setQuery}
-        searchPlaceholder="搜索 Subagents…"
+        searchPlaceholder="Search Subagents…"
         listLabel="Subagents"
         resultCount={filteredSubagents.length}
         inspector={
@@ -260,11 +239,11 @@ export function SubagentsView({
                   label="衍生权限"
                   value={selectedSubagent.allow_subagents ? "允许" : "禁止"}
                 />
-                <InspectorMetric
+                {activeConsumers.length > 0 && <InspectorMetric
                   icon={<SubagentMarkIcon className="w-4 h-4" />}
                   label="宿主投射"
                   value={`${activeConsumers.length} 个`}
-                />
+                />}
               </InspectorMetrics>
 
               {selectedSubagent.description && (
@@ -275,9 +254,8 @@ export function SubagentsView({
                 </InspectorField>
               )}
 
-              <InspectorField label="宿主 Agent 投射状态">
-                {activeConsumers.length > 0 ? (
-                  <div className="flex flex-wrap gap-2">
+              {activeConsumers.length > 0 && <InspectorField label="Linked agents">
+                <div className="flex flex-wrap gap-2">
                     {activeConsumers.map((c) => (
                       <button
                         key={c.agent_id}
@@ -292,12 +270,7 @@ export function SubagentsView({
                       </button>
                     ))}
                   </div>
-                ) : (
-                  <p className="text-xs text-muted">
-                    尚未分配给任何 Agent。进入 Claude Code 或 Antigravity 详情页的 Subagents 选项卡即可一键添加。
-                  </p>
-                )}
-              </InspectorField>
+              </InspectorField>}
 
               {selectedSubagent.tools && selectedSubagent.tools.length > 0 && (
                 <InspectorField label="允许调用的工具 (Tool Whitelist)">
@@ -350,95 +323,20 @@ export function SubagentsView({
         ) : filteredSubagents.length === 0 ? (
           <ResourceEmpty
             icon={<SubagentMarkIcon className="w-8 h-8" />}
-            title={query ? "没有匹配的 Subagent" : "暂无 Subagent 资产"}
-            detail={query ? "尝试调整搜索关键词" : "点击右上角新建第一个跨 Agent 子代理"}
-            action={
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={() => {
-                  setEditingSubagent(null);
-                  setEditorOpen(true);
-                }}
-              >
-                <PlusIcon className="w-4 h-4" />
-                <span>新建 Subagent</span>
-              </button>
-            }
+            title={query || filter !== "all" ? "No matches" : "No subagents yet"}
+            detail={query || filter !== "all" ? "Try another search or clear the filters." : "Create a reusable specialist with its own prompt, model and tools."}
+            action={query || filter !== "all" ? (
+              <button type="button" className="btn-secondary" onClick={() => { setQuery(""); setFilter("all"); }}>Clear filters</button>
+            ) : undefined}
           />
         ) : (
           <ResourceGrid>
-            {filteredSubagents.map((item) => (
-              <div
-                key={item.name}
-                role="button"
-                tabIndex={0}
-                aria-label={`查看 ${item.display_name || item.name} 详情`}
-                className="arca-card cursor-pointer group hover:border-primary transition-colors p-4 flex flex-col justify-between"
-                data-active={selectedSubagent?.name === item.name ? "true" : undefined}
-                onClick={() => setSelectedName(item.name)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    setSelectedName(item.name);
-                  }
-                }}
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-3 mb-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <Avatar seed={item.name} kind="subagent" size={32} />
-                      <div className="min-w-0">
-                        <h4 className="font-semibold text-sm truncate">
-                          {item.display_name || item.name}
-                        </h4>
-                        <span className="text-xs text-muted font-mono truncate block">
-                          {item.name}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {item.model && (
-                        <Badge tone="neutral">
-                          {item.model}
-                        </Badge>
-                      )}
-                      <button
-                        type="button"
-                        className="arca-model-card-action arca-model-card-delete"
-                        aria-label={`删除 ${item.display_name || item.name}`}
-                        title={`删除 ${item.display_name || item.name}`}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          setDeletingSubagent(item);
-                        }}
-                      >
-                        <TrashIcon className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                  {item.description && (
-                    <p className="text-xs text-muted line-clamp-2 mt-2 leading-relaxed">
-                      {item.description}
-                    </p>
-                  )}
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-subtle flex items-center justify-between text-xs text-muted">
-                  <div className="flex items-center gap-1.5">
-                    {item.readonly && <Badge tone="warning">只读沙盒</Badge>}
-                    {item.allow_subagents && <Badge tone="neutral">允许衍生</Badge>}
-                  </div>
-                  <span className="text-[11px]">
-                    {consumersForAsset(consumptionState.inventory, {
-                      domain: "subagent",
-                      name: item.name,
-                    }).length}{" "}
-                    个 Agent 投射
-                  </span>
-                </div>
-              </div>
-            ))}
+            {filteredSubagents.map(item => <DefinitionEntry key={item.name}
+              title={item.display_name || item.name} caption={item.description || item.name}
+              icon={<Avatar seed={item.name} kind="subagent" size={30} />} meta={[item.model, item.readonly && "Read only", item.allow_subagents && "Can delegate"].filter(Boolean).join(" · ")}
+              selected={selectedSubagent?.name === item.name}
+              onOpen={() => setSelectedName(item.name)}
+              onRemove={() => setDeletingSubagent(item)} />)}
           </ResourceGrid>
         )}
       </ResourceWorkspace>

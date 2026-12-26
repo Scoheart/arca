@@ -312,7 +312,13 @@ function App() {
   }, [deckAgents, deckSelectedId, pinnedAgents.ready, selectDeckAgent, startupSync.settled]);
   const selectFromNavigation = useCallback((id: string) => {
     selectDeckAgent(id);
-    setView((current) => current.kind === "deck" ? current : { kind: "agent", id });
+    setView((current) => {
+      if (current.kind === "deck") return current;
+      const tab = current.kind === "registry" ? "mcps" : current.kind === "startup_agents" ? "agents"
+        : current.kind === "models" || current.kind === "skills" || current.kind === "hooks" || current.kind === "subagents"
+        ? current.kind : undefined;
+      return { kind: "agent", id, tab };
+    });
   }, [selectDeckAgent]);
   const returnToDeck = useCallback(() => setView({ kind: "deck" }), []);
   // Update checks are optional network activity, separate from local asset reads.

@@ -1,13 +1,12 @@
-import { Menu } from "@base-ui/react/menu";
+import { LibraryContext } from "./Library";
 import "./WorkspaceBar.css";
 import { isImeKey } from "./ImeInput";
-import { RESOURCE_CATEGORIES } from "./resourcePresentation";
+import { RESOURCE_CATEGORIES, type ResourceCategoryId } from "./resourcePresentation";
 import { ReactNode, useEffect, useState } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 import { useTranslation } from "react-i18next";
 import type { AgentInfo, ProxySettings, View } from "../lib/types";
 import {
-  ChevronDownIcon,
   PlusIcon,
   DownloadIcon,
   LanguageIcon,
@@ -91,6 +90,14 @@ export function Layout({
   const { t } = useTranslation();
   const localeState = useLocale();
   const activeResource = RESOURCE_CATEGORIES.find((resource) => resource.view === view.kind);
+  const [lastCategory, setLastCategory] = useState<ResourceCategoryId>("models");
+  useEffect(() => {
+    if (activeResource) setLastCategory(activeResource.id);
+  }, [activeResource]);
+  const navigate = (id: ResourceCategoryId) => {
+    ({ models: onSelectModels, agents: onSelectStartupAgents, mcps: onSelectRegistry,
+      skills: onSelectSkills, subagents: onSelectSubagents, hooks: onSelectHooks })[id]?.();
+  };
   const workspaceLabel = activeResource
     ? t("desktop.layout.library", { value0: activeResource.label })
     : view.kind === "deck"
@@ -156,40 +163,23 @@ export function Layout({
   return (
     <AgentLauncherProvider><div className="flex flex-col h-full">
       <header className="workspace-bar">
-        <button className="workspace-brand" type="button" onClick={onSelectHome} title="Agent home" aria-label="Arca home">
+        <button className="workspace-brand" type="button" onClick={onSelectHome} title="Agent Gateway home" aria-label="Agent Gateway home">
           <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
             <rect x="1.7" y="5.4" width="12.5" height="16.5" rx="3.2" transform="rotate(-16 8 13)" opacity=".34"/>
             <rect x="5.8" y="3.1" width="12.8" height="17.5" rx="3.2" transform="rotate(-4 12 12)" opacity=".64"/>
             <rect x="9.7" y="2.3" width="12.5" height="17.6" rx="3.4" transform="rotate(10 16 11)"/>
           </svg>
-          Arca
+          Agent Gateway
         </button>
         <nav className="workspace-mode" aria-label="Workspace">
           <button type="button" aria-pressed={!activeResource} onClick={onSelectHome}>Agents</button>
-          <Menu.Root modal={false}>
-            <Menu.Trigger aria-pressed={Boolean(activeResource)} aria-label="Library">
-              Library <ChevronDownIcon className="w-3 h-3"/>
-            </Menu.Trigger>
-            <Menu.Portal>
-              <Menu.Positioner className="workspace-catalog" sideOffset={8} align="center">
-                <Menu.Popup aria-label={t("desktop.layout.centralResources")}>
-                  {RESOURCE_CATEGORIES.map(resource => <Menu.Item key={resource.id}
-                    data-current={view.kind === resource.view || undefined}
-                    onClick={{ models: onSelectModels, agents: onSelectStartupAgents, mcps: onSelectRegistry,
-                      skills: onSelectSkills, subagents: onSelectSubagents, hooks: onSelectHooks }[resource.id]}>
-                    <resource.Icon className="w-4 h-4" />
-                    {resource.id === "agents" ? "Startup Agents" : resource.label}
-                    {view.kind === resource.view && <span aria-hidden="true">✓</span>}
-                  </Menu.Item>)}
-                </Menu.Popup>
-              </Menu.Positioner>
-            </Menu.Portal>
-          </Menu.Root>
+          <button type="button" aria-pressed={Boolean(activeResource)}
+            onClick={() => { if (!activeResource) navigate(lastCategory); }}>Library</button>
         </nav>
         <div className="workspace-tools">
           <AgentNavigation compact agents={agents} selectedAgentId={view.kind === "agent" ? view.id : selectedAgentId || null}
             onSelectAgent={onSelectAgent} onAddAgent={onAddAgent} />
-          {onAddAgent && <button type="button" aria-label="Add Agent" title="Add Agent" onClick={onAddAgent}>
+          {!activeResource && onAddAgent && <button type="button" aria-label="Add Agent" title="Add Agent" onClick={onAddAgent}>
             <PlusIcon className="w-5 h-5"/>
           </button>}
           <button type="button" aria-label="Settings" title="Settings" aria-haspopup="dialog"
@@ -203,7 +193,10 @@ export function Layout({
       {startupSync && <StartupSyncBar state={startupSync} />}
 
       <main aria-label={workspaceLabel} className="flex-1 min-h-0 overflow-hidden">
-        {children}
+        <LibraryContext.Provider value={activeResource ? {
+          active: activeResource.id, navigate, openAgent: onSelectAgent,
+          names: new Map(agents.map(agent => [agent.id, agent.name])),
+        } : null}>{children}</LibraryContext.Provider>
       </main>
 
       {gatewayOpen && <AgentGatewayDialog onClose={() => setGatewayOpen(false)} />}

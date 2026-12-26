@@ -1,3 +1,5 @@
+import { LinkedAgents, useLibraryItems } from "./Library";
+import { linkedAgentIndex } from "../lib/consumption";
 import { ResourceIcon } from "./resourcePresentation";
 import protocolDefinitions from "../../../../packages/data/model-protocols.json";
 import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -72,7 +74,6 @@ import {
   InspectorMetric,
   InspectorMetrics,
   ResourceInspector,
-  ResourceOverview,
   ResourceWorkspace,
   SidebarItem,
   SidebarSection,
@@ -356,6 +357,8 @@ function readableModelName(
   return ((!profileName || isProviderPlaceholder ? metadata?.name : profileName) || profileName || profile.model);
 }
 
+const modelLinkKey = (profile: ModelProfileView) => profile.id;
+
 export function ModelsView({
   consumptionState,
   intent,
@@ -458,13 +461,16 @@ export function ModelsView({
         .join(" ")
         .toLocaleLowerCase() }));
   }, [profiles, providerInstances, providers]);
-  const filteredProfiles = useMemo(() => {
+  const visibleProfiles = useMemo(() => {
     const needle = deferredQuery.trim().toLocaleLowerCase();
     return searchIndex.filter(({ profile, text }) =>
       (!providerFilter || profile.provider_id === providerFilter) && (!needle || text.includes(needle)),
     ).map(({ profile }) => profile);
   }, [searchIndex, providerFilter, deferredQuery]);
 
+  const linked = useMemo(() => linkedAgentIndex(consumptionState?.inventory ?? null, "model"), [consumptionState?.inventory]);
+  const connections = useLibraryItems(visibleProfiles, linked, modelLinkKey);
+  const filteredProfiles = connections?.items ?? visibleProfiles;
   const refreshAfterSave = () => {
     void refresh(true).catch((error) => {
       setReadError(formatErrorDetails(error));
@@ -582,7 +588,7 @@ export function ModelsView({
 
   return (
     <div className="arca-models-workspace">
-      <ResourceWorkspace
+      <ResourceWorkspace connections={connections}
         overview={selectedProvider ? (
           <ProviderOverview
             provider={selectedProvider}
@@ -603,14 +609,7 @@ export function ModelsView({
               }
             } : undefined}
           />
-        ) : (
-          <ResourceOverview
-            eyebrow={`${profiles.length} Models · ${providerInstances.length} Providers`}
-            title={t("models.allModels")}
-            description={t("models.description")}
-            icon={<ResourceIcon domain="model" className="w-6 h-6" />}
-          />
-        )}
+        ) : undefined}
         sidebar={
           <WorkspaceSidebar title={t("models.title")} count={profiles.length}
             actions={
@@ -699,6 +698,7 @@ export function ModelsView({
           />
         ) : selectedProfile ? (
           <ModelInspector
+            agentIds={linked?.get(selectedProfile.id)}
             profile={selectedProfile}
             providerName={profileProviderName(selectedProfile, providerInstances, providers)}
             provider={providerInstances.find((provider) => provider.id === selectedProfile.provider_id) ?? null}
@@ -768,7 +768,7 @@ export function ModelsView({
               )}
             </div>
           ) : (
-            <ModelList
+            <ModelList linked={linked}
               profiles={filteredProfiles}
               providerInstances={providerInstances}
               providers={providers}
@@ -793,7 +793,7 @@ export function ModelsView({
             )}
           />
         ) : (
-          <ModelList
+          <ModelList linked={linked}
             profiles={filteredProfiles}
             providerInstances={providerInstances}
             providers={providers}
@@ -1169,6 +1169,7 @@ function ProviderOverview({
 }
 
 const ModelList = memo(function ModelList({
+  linked,
   profiles,
   providerInstances,
   providers,
@@ -1178,6 +1179,7 @@ const ModelList = memo(function ModelList({
   onOpen,
   onDelete,
 }: {
+  linked: ReadonlyMap<string, string[]> | null;
   profiles: ModelProfileView[];
   providerInstances: ModelProviderInstanceView[];
   providers: ModelProviderView[];
@@ -1252,6 +1254,7 @@ const ModelList = memo(function ModelList({
                 )}
               </div>
             </button>
+            {linked && <LinkedAgents ids={linked.get(profile.id)}/>}
             <div className="arca-model-card-actions">
               <button type="button" className="arca-model-card-action"
                 aria-label={copyLabel} title={copyLabel}
@@ -1275,6 +1278,7 @@ const ModelList = memo(function ModelList({
 });
 
 function ModelInspector({
+  agentIds,
   profile,
   providerName,
   provider,
@@ -1282,6 +1286,7 @@ function ModelInspector({
   onClose,
   onEdit,
 }: {
+  agentIds?: string[];
   profile: ModelProfileView;
   providerName: string;
   provider: ModelProviderInstanceView | null;
@@ -1340,6 +1345,7 @@ function ModelInspector({
           </button>
       }
     >
+      <LinkedAgents ids={agentIds} detail/>
       {(contextWindow || maxOutputTokens || capabilities.length > 0 || priceSummary) && (
         <InspectorMetrics>
           {contextWindow && (
