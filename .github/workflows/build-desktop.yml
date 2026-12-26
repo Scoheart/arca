@@ -112,7 +112,7 @@ jobs:
 
       - name: Cache Rust build
         # Swatinem/rust-cache v2
-        uses: Swatinem/rust-cache@c8037a86dde8214a8310e9f54a8fc61ab362aa31
+        uses: Swatinem/rust-cache@770a4141d216c808f6a0edd5ce7e70f2a7731e2f
         with:
           shared-key: stable-desktop
           workspaces: . -> target
