@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.13.0](https://github.com/Scoheart/arca/compare/v4.12.0...v4.13.0) (2026-12-26)
+
+### Changes
+
+* feat(desktop): connect the asset library to the Agent Gateway deck ([d80ed7c](https://github.com/Scoheart/arca/commit/d80ed7c1946e9dc6a6c76916488f60cb32df3ac6))
+* feat(desktop): adapt Agent nodes and search to the active hand ([40a0fc0](https://github.com/Scoheart/arca/commit/40a0fc004b96bd035b9dd815594305d7c761843c))
+* fix(desktop): show every available node in the compact Agent bar ([addd21b](https://github.com/Scoheart/arca/commit/addd21b62f2429b90c119e9c8286144b6a3775fb))
+
 ## [4.12.0](https://github.com/Scoheart/arca/compare/v4.11.0...v4.12.0) (2026-12-26)
 
 ### Changes
