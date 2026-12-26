@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.14.0](https://github.com/Scoheart/arca/compare/v4.13.0...v4.14.0) (2026-12-26)
+
+### Changes
+
+* feat(macos): add native Agent Gateway installer ([233730c](https://github.com/Scoheart/arca/commit/233730c12c6d600ce71be5d2182a143a18f172c3))
+
 ## [4.13.0](https://github.com/Scoheart/arca/compare/v4.12.0...v4.13.0) (2026-12-26)
 
 ### Changes
