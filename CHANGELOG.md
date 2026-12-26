@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.12.0](https://github.com/Scoheart/arca/compare/v4.11.0...v4.12.0) (2026-12-26)
+
+### Changes
+
+* feat(agent-gateway): add device management dialog ([7bf0d7f](https://github.com/Scoheart/arca/commit/7bf0d7f915bc944f0b60804fb008cb7797e2b133))
+* docs(agents): align Stable delivery with workspace authorization ([0a76280](https://github.com/Scoheart/arca/commit/0a76280b40fea14b0770f0c48fcf4a977ce364b2))
+* feat(desktop): put the active Agent and its connected assets on the home screen ([feaf616](https://github.com/Scoheart/arca/commit/feaf616a76f4d451947344e1a6c57c04a760910c))
+
 ## [4.11.0](https://github.com/Scoheart/arca/compare/v4.10.0...v4.11.0) (2026-12-19)
 
 ### Changes
