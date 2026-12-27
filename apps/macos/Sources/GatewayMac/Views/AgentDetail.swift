@@ -16,10 +16,53 @@ func agentDetailConnectionCounts<S: Sequence>(
     return counts
 }
 
+func agentDetailAllowsAssignment(_ category: AssetCategory) -> Bool {
+    category == .models || category == .mcp || category == .skills
+}
+
+func agentDetailAssignableAssets(in workspace: Workspace, agentID: String, category: AssetCategory) -> [Asset] {
+    guard agentDetailAllowsAssignment(category) else { return [] }
+    return workspace.assets.filter {
+        $0.category == category && $0.source == .central &&
+        $0.connections[agentID] == nil && !$0.externalAgents.contains(agentID)
+    }
+}
+
+func agentDetailShowsAssignmentEmpty(category: AssetCategory, connections: [Connection]) -> Bool {
+    agentDetailAllowsAssignment(category) && connections.isEmpty
+}
+
+func agentDetailSkillsNeedApply(
+    category: AssetCategory, agentID: String, locallyChanged: Bool, connections: [Connection],
+    projectionFailed: Bool
+) -> Bool {
+    category == .skills && (locallyChanged || projectionFailed || connections.contains {
+        $0.pending || $0.asset.changed.contains(agentID)
+    })
+}
+
+func agentDetailApplyNeedsRetry(_ outcomes: [WriteOutcome]) -> Bool {
+    outcomes.contains { $0.disposition == .pending || $0.disposition == .failed || $0.disposition == .unsupported }
+}
+
+func agentDetailAssignmentNeedsApply(category: AssetCategory, outcome: WriteOutcome?) -> Bool {
+    category == .skills && (outcome?.disposition == .applied || outcome?.disposition == .pending)
+}
+
+func agentDetailPrepareLibrary(_ browser: inout LibraryBrowser, category: AssetCategory) {
+    browser.category = category
+    browser.clearFilters()
+    browser.selectedID = nil
+}
+
 struct AgentDetail: View {
     @Bindable var store: LibraryStore
     @State private var launchAgent: Agent?
     @State private var instructionsAgent: Agent?
+    @State private var skillsNeedingApply = Set<String>()
+    @State private var skillProjectionOutcomes: [String: [WriteOutcome]] = [:]
+    @State private var skillProjectionFailures: [String: String] = [:]
+    @State private var skillProjectionGeneration: [String: Int] = [:]
     var motion = WorkspaceMotion()
 
     var body: some View {
@@ -29,39 +72,71 @@ struct AgentDetail: View {
                 categories: agent.categories,
                 connections: store.snapshot.assets.lazy.map { ($0.category, $0.connections[agent.id]) }
             )
-            VStack(alignment: .leading, spacing: 16) {
+            let category = store.detailCategory
+            VStack(alignment: .leading, spacing: 17) {
                 HStack(spacing: 16) {
                     HStack(spacing: 16) {
                         AgentGlyph(agent: agent, cache: store.marks, size: 50)
                         VStack(alignment: .leading, spacing: 5) {
-                            Text(agent.name).font(.system(size: 20, weight: .bold))
+                            Text(agent.name).font(.system(size: 20, weight: .semibold)).tracking(-0.45)
                             Text([agent.kind, agent.version].compactMap { $0 }.joined(separator: " · "))
                                 .foregroundStyle(.secondary)
                         }
                     }
                     .panelSwap(agent.id, x: 8)
-                    Spacer()
+                    Spacer(minLength: 8)
+                    Button { store.pin(agent.id) } label: {
+                        Image(systemName: pinned ? "pin.fill" : "pin")
+                            .font(.system(size: 13, weight: .medium)).frame(width: 30, height: 30)
+                    }
+                    .buttonStyle(PressFeedback(scale: 0.94))
+                    .foregroundStyle(pinned ? .primary : .secondary)
+                    .accessibilityLabel(pinned ? "Unpin \(agent.name)" : "Pin \(agent.name)")
+                    .help(pinned ? "Unpin \(agent.name)" : "Pin \(agent.name)")
+                    .contentTransition(.symbolEffect(.replace))
+                    .animation(motion.feedback, value: pinned)
                     Menu {
+                        Button("Open in Remote", systemImage: "antenna.radiowaves.left.and.right") {
+                            Task { await store.openRemote(for: agent.id) }
+                        }
                         Button("Launch…", systemImage: "arrow.up.right.square") { launchAgent = agent }
                         Button("Instructions…", systemImage: "text.alignleft") { instructionsAgent = agent }
+                        if category == .skills {
+                            Divider()
+                            Button("Apply Skills…", systemImage: "arrow.clockwise") { applySkills(for: agent.id) }
+                        }
                     } label: {
-                        Image(systemName: "ellipsis")
+                        Image(systemName: "ellipsis").font(.system(size: 14, weight: .medium))
+                            .frame(width: 30, height: 30).contentShape(Circle())
                     }
+                    .menuStyle(.borderlessButton)
                     .buttonStyle(GlassButtonStyle(width: 34, height: 31))
                     .accessibilityLabel("More Agent actions")
-                    Button("Remote", systemImage: "antenna.radiowaves.left.and.right") {
-                        Task { await store.openRemote(for: agent.id) }
-                    }
-                    .buttonStyle(GlassButtonStyle(width: 86))
-                    .help("Open Remote for this Agent")
-                    Button(pinned ? "Unpin" : "Pin", systemImage: pinned ? "pin.slash" : "pin") {
-                        store.pin(agent.id)
-                    }
-                    .buttonStyle(GlassButtonStyle(width: 76))
-                    .contentTransition(.opacity)
-                    .animation(motion.feedback, value: pinned)
+                    .help("More Agent actions")
                 }
-                Connections(store: store, agent: agent, category: store.detailCategory)
+                Connections(
+                    store: store, agent: agent, category: category,
+                    skillsNeedApply: Binding(
+                        get: { skillsNeedingApply.contains(agent.id) },
+                        set: { value in
+                            if value { skillsNeedingApply.insert(agent.id) }
+                            else { skillsNeedingApply.remove(agent.id) }
+                        }
+                    ),
+                    projectionOutcomes: Binding(
+                        get: { skillProjectionOutcomes[agent.id, default: []] },
+                        set: { skillProjectionOutcomes[agent.id] = $0 }
+                    ),
+                    projectionFailure: Binding(
+                        get: { skillProjectionFailures[agent.id] },
+                        set: { skillProjectionFailures[agent.id] = $0 }
+                    ),
+                    projectionGeneration: Binding(
+                        get: { skillProjectionGeneration[agent.id, default: 0] },
+                        set: { skillProjectionGeneration[agent.id] = $0 }
+                    ),
+                    onApplySkills: { applySkills(for: agent.id) }
+                )
             }
             .padding(.horizontal, 32)
             .padding(.top, 22)
@@ -75,196 +150,488 @@ struct AgentDetail: View {
             .sheet(item: $instructionsAgent) { AgentInstructionsSheet(agent: $0) }
         }
     }
+
+    private func applySkills(for agentID: String) {
+        guard !store.writing else { return }
+        skillProjectionGeneration[agentID, default: 0] += 1
+        skillProjectionFailures[agentID] = nil
+        skillProjectionOutcomes[agentID] = []
+        Task {
+            guard let outcomes = await store.projectNativeTarget(agentID: agentID, capability: .skills) else {
+                skillProjectionFailures[agentID] = store.operationMessage ?? "Skill projection failed."
+                skillsNeedingApply.insert(agentID)
+                return
+            }
+            skillProjectionOutcomes[agentID] = outcomes
+            let failures = outcomes.filter { $0.disposition == .failed || $0.disposition == .unsupported }
+            if let failure = failures.first {
+                skillProjectionFailures[agentID] = failure.detail ?? store.operationMessage ?? "Skill projection failed."
+                skillsNeedingApply.insert(agentID)
+            } else if agentDetailApplyNeedsRetry(outcomes) {
+                skillsNeedingApply.insert(agentID)
+            } else {
+                skillProjectionFailures[agentID] = nil
+                skillsNeedingApply.remove(agentID)
+            }
+        }
+    }
 }
 
 private struct Connections: View {
     let store: LibraryStore
     let agent: Agent
     let category: AssetCategory
+    @Binding var skillsNeedApply: Bool
+    @Binding var projectionOutcomes: [WriteOutcome]
+    @Binding var projectionFailure: String?
+    @Binding var projectionGeneration: Int
+    let onApplySkills: () -> Void
     @State private var query = ""
+    @State private var assignmentQuery = ""
+    @State private var filterOpen = false
+    @State private var assignerOpen = false
+    @State private var receiptDetailsOpen = false
     @FocusState private var filterFocused: Bool
-    @State private var projectionOutcomes: [WriteOutcome] = []
-    @State private var projectionFailure: String?
+    @FocusState private var assignmentFocused: Bool
+    @State private var scopedOperationMessage: String?
     var motion = WorkspaceMotion()
 
     var body: some View {
         let allRows = store.snapshot.links(for: agent.id, in: category)
         let rows = allRows.filter {
-            query.isEmpty || $0.title.localizedCaseInsensitiveContains(query)
+            query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) ||
+                $0.asset.detail.localizedCaseInsensitiveContains(query)
         }
+        let assignable = agentDetailAssignableAssets(in: store.snapshot, agentID: agent.id, category: category)
+        let showAssignmentEmpty = agentDetailShowsAssignmentEmpty(category: category, connections: allRows)
+        let skillNeedsApply = agentDetailSkillsNeedApply(
+            category: category, agentID: agent.id, locallyChanged: skillsNeedApply, connections: allRows,
+            projectionFailed: projectionFailure != nil || agentDetailApplyNeedsRetry(projectionOutcomes)
+        )
+
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
-                HStack(spacing: 8) {
-                    Text(category.title).font(.system(size: 16, weight: .semibold)).tracking(-0.25)
-                        .contentTransition(.opacity)
-                    Text(query.isEmpty ? "\(allRows.count)" : "\(rows.count)/\(allRows.count)")
-                        .font(.system(size: 12.5, weight: .medium).monospacedDigit())
-                        .foregroundStyle(.secondary)
-                        .contentTransition(motion.number)
+            if showAssignmentEmpty {
+                VStack(spacing: 12) {
+                    if let scopedOperationMessage, !(category == .skills && projectionFailure != nil) {
+                        Text(scopedOperationMessage).font(.system(size: 11.5, weight: .medium)).foregroundStyle(.secondary)
+                            .accessibilityAddTraits(.updatesFrequently)
+                    }
+                    if category == .skills && skillNeedsApply { skillsStatusRow(allRows: allRows, pending: true) }
+                    skillReceipts
+                    assignmentEmpty(candidates: assignable, pending: category == .skills && skillNeedsApply)
                 }
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                HStack(spacing: 9) {
-                    if category == .models || category == .mcp || category == .skills {
-                        Menu {
-                            let available = store.snapshot.assets.filter { $0.category == category && $0.source == .central
-                                && $0.connections[agent.id] == nil && !$0.externalAgents.contains(agent.id) }
-                            if available.isEmpty {
-                                Text("No unassigned central items")
-                            } else {
-                                ForEach(available) { asset in
-                                    Button(asset.title, systemImage: asset.category.symbol) {
-                                        Task { await store.setAssignment(asset: asset, agentID: agent.id, assigned: true) }
-                                    }
-                                }
-                            }
-                        } label: {
-                            Label("Assign", systemImage: "plus").font(.system(size: 12.5, weight: .medium))
-                        }
-                        .buttonStyle(GlassButtonStyle(height: 31))
-                        .disabled(store.writing)
-                    }
-                    if category == .skills {
-                        Button(projectionOutcomes.isEmpty ? "Apply" : "Retry", systemImage: "arrow.clockwise") {
-                            Task {
-                                projectionFailure = nil
-                                if let outcomes = await store.projectNativeTarget(agentID: agent.id, capability: .skills) {
-                                    projectionOutcomes = outcomes
-                                } else {
-                                    projectionFailure = store.operationMessage ?? "Projection failed."
-                                }
-                            }
-                        }
-                        .buttonStyle(GlassButtonStyle(height: 31))
-                        .disabled(store.writing)
-                        .help("Apply this Agent’s current Skill assignments to its declared user target, including removals.")
-                    }
-                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                    TextField("Filter " + category.title, text: $query).textFieldStyle(.plain)
-                        .accessibilityLabel("Filter " + category.title)
-                        .focused($filterFocused)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .transition(motion.reveal(y: 5))
+            } else if allRows.isEmpty {
+                readOnlyEmpty
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .transition(motion.reveal(y: 5))
+            } else {
+                toolbar(candidates: assignable, allCount: allRows.count, filteredCount: rows.count)
+                if let scopedOperationMessage, !(category == .skills && projectionFailure != nil) {
+                    Text(scopedOperationMessage).font(.system(size: 11.5, weight: .medium)).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    if !query.isEmpty {
-                        Button("Clear filter", systemImage: "xmark") {
-                            query = ""
-                            filterFocused = true
-                        }
-                        .labelStyle(.iconOnly).buttonStyle(PressFeedback(scale: 0.92))
-                        .foregroundStyle(.secondary).accessibilityLabel("Clear filter")
-                    }
+                        .accessibilityAddTraits(.updatesFrequently)
                 }
-                .glassSearchFieldSurface()
-                .overlay(Capsule().strokeBorder(.black.opacity(filterFocused ? 0.24 : 0), lineWidth: 0.8))
-                .frame(width: 282)
-                .contentShape(.capsule)
-                .onTapGesture { filterFocused = true }
-                .animation(motion.feedback, value: filterFocused)
-                Button {
-                    store.library.category = category
-                    store.route = .library
-                } label: {
-                    HStack(spacing: 6) {
-                        Text("View \(Route.library.title)")
-                        Image(systemName: "arrow.up.right").font(.system(size: 10, weight: .semibold))
-                    }
+                if category == .skills && skillNeedsApply {
+                    skillsStatusRow(allRows: allRows, pending: skillNeedsApply)
                 }
-                .buttonStyle(GlassButtonStyle(height: 31))
-                .accessibilityLabel("View \(Route.library.title)")
-            }
-            if let message = store.operationMessage {
-                Text(message).font(.system(size: 11.5, weight: .medium)).foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityAddTraits(.updatesFrequently)
-            }
-            if let projectionFailure {
-                Label("Fail · \(projectionFailure)", systemImage: "exclamationmark.triangle")
-                    .font(.system(size: 11.5)).foregroundStyle(.secondary)
-            }
-            ForEach(Array(projectionOutcomes.enumerated()), id: \.offset) { _, outcome in
-                HStack(alignment: .firstTextBaseline, spacing: 7) {
-                    Text(outcome.disposition.rawValue.capitalized).font(.system(size: 11, weight: .semibold))
-                    Text(outcome.target).font(.system(size: 10.5, design: .monospaced)).lineLimit(1).textSelection(.enabled)
-                    if let detail = outcome.detail {
-                        Text(detail).font(.system(size: 10.5)).foregroundStyle(.secondary).lineLimit(2)
-                    }
-                }
-                .accessibilityElement(children: .combine)
-            }
-            ZStack {
+                skillReceipts
                 if rows.isEmpty {
-                    ContentUnavailableView(
-                        allRows.isEmpty ? "No \(category.title.lowercased()) connected" : "No matching \(category.title.lowercased()) found",
-                        systemImage: category.symbol,
-                        description: Text(allRows.isEmpty ? "This agent has no connected capabilities in this category." : "Try a different filter."))
-                        .transition(motion.reveal(y: 5))
+                    VStack(spacing: 8) {
+                        Text("No matching \(category.title.lowercased()) found").font(.system(size: 13, weight: .medium))
+                        Button("Clear filter", systemImage: "xmark") { query = ""; filterFocused = true }
+                            .labelStyle(.titleAndIcon).buttonStyle(PressFeedback(scale: 0.96)).foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .transition(motion.reveal(y: 5))
                 } else {
                     ScrollView {
                         LazyVStack(spacing: 0) {
                             ForEach(rows) { entry in
-                                VStack(spacing: 0) {
-                                    row(entry)
-                                    Divider()
-                                }
-                                .transition(.opacity)
+                                connectionRow(entry)
+                                Divider()
                             }
                         }
                         .animation(motion.fade, value: rows.map(\.id))
                     }
+                    .scrollIndicators(.hidden)
                     .transition(.opacity)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .panelSwap(AgentDetailPage(agentID: agent.id, category: category), y: 7)
-            .animation(motion.feedback, value: rows.isEmpty)
         }
-        .onChange(of: category) { query = "" }
-        .onChange(of: agent.id) { query = "" }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: showAssignmentEmpty ? .center : .topLeading)
+        .panelSwap(AgentDetailPage(agentID: agent.id, category: category), y: 7)
+        .animation(motion.panel, value: showAssignmentEmpty)
+        .onChange(of: category) { resetTransientState() }
+        .onChange(of: agent.id) { resetTransientState() }
+        .onChange(of: projectionGeneration) { scopedOperationMessage = nil }
+        .onExitCommand {
+            if assignerOpen { assignerOpen = false; assignmentQuery = ""; assignmentFocused = false }
+            else if filterOpen { query = ""; filterOpen = false; filterFocused = false }
+        }
     }
 
-    private func row(_ entry: Connection) -> some View {
-        HStack(spacing: 12) {
-            ResourceMark(kind: category)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(entry.title).font(.headline)
-                if !entry.asset.detail.isEmpty && entry.asset.detail != "External" {
-                    Text(entry.asset.detail).foregroundStyle(.secondary).lineLimit(1)
-                }
+    @ViewBuilder private func toolbar(candidates: [Asset], allCount: Int, filteredCount: Int) -> some View {
+        HStack(spacing: 9) {
+            HStack(spacing: 8) {
+                Text(category.title).font(.system(size: 16, weight: .semibold)).tracking(-0.25)
+                    .contentTransition(.opacity)
+                Text(query.isEmpty ? "\(allCount)" : "\(filteredCount)/\(allCount)")
+                    .font(.system(size: 12, weight: .medium).monospacedDigit()).foregroundStyle(.secondary)
+                    .contentTransition(motion.number)
             }
-            Spacer()
-            Group {
-                if entry.pending {
-                    Text("Pending projection").foregroundStyle(.secondary)
-                } else if entry.asset.changed.contains(agent.id) {
-                    Text("External change").foregroundStyle(.secondary)
-                } else if entry.current {
-                    Label("Current", systemImage: "checkmark.circle.fill")
-                } else if entry.asset.externalAgents.contains(agent.id) {
-                    Text("External").foregroundStyle(.secondary)
-                } else {
-                    Text(entry.observedEnabled == true ? "On" : entry.observedEnabled == false ? "Off" : "Not projected")
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .contentTransition(.opacity)
-            .animation(motion.feedback, value: entry.asset.linkStatus(for: agent.id))
-            if entry.asset.source == .central && !entry.asset.externalAgents.contains(agent.id) {
-                if category == .models, !entry.current {
-                    Button("Set current model", systemImage: "checkmark.circle") {
-                        Task { await store.setCurrentModel(asset: entry.asset, agentID: agent.id) }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            if filterOpen {
+                HStack(spacing: 7) {
+                    Image(systemName: "magnifyingglass").font(.system(size: 11)).foregroundStyle(.secondary)
+                    TextField("Filter \(category.title)", text: $query).textFieldStyle(.plain)
+                        .accessibilityLabel("Filter \(category.title)").focused($filterFocused)
+                        .onKeyPress(.escape) {
+                            query = ""; filterOpen = false; filterFocused = false
+                            return .handled
+                        }
+                    if query.isEmpty {
+                        Button("Close filter", systemImage: "xmark") { filterOpen = false; filterFocused = false }
+                            .labelStyle(.iconOnly).buttonStyle(PressFeedback(scale: 0.92)).foregroundStyle(.tertiary)
+                    } else {
+                        Button("Clear filter", systemImage: "xmark.circle.fill") { query = ""; filterFocused = true }
+                            .labelStyle(.iconOnly).buttonStyle(PressFeedback(scale: 0.92)).foregroundStyle(.tertiary)
                     }
-                    .labelStyle(.iconOnly).buttonStyle(PressFeedback(scale: 0.94))
-                    .accessibilityLabel("Set \(entry.title) as current model")
-                    .disabled(store.writing)
                 }
-                Button("Unassign", systemImage: "minus.circle") {
-                    Task { await store.setAssignment(asset: entry.asset, agentID: agent.id, assigned: false) }
+                .padding(.horizontal, 10).frame(width: 235, height: 31)
+                .glassSearchFieldSurface()
+                .overlay(Capsule().strokeBorder(.black.opacity(filterFocused ? 0.22 : 0), lineWidth: 0.8))
+                .transition(motion.reveal(x: 8))
+                .onAppear { filterFocused = true }
+                .animation(motion.feedback, value: filterFocused)
+            } else {
+                Button("Filter \(category.title)", systemImage: "magnifyingglass") {
+                    filterOpen = true; filterFocused = true
                 }
-                .labelStyle(.iconOnly).buttonStyle(PressFeedback(scale: 0.94))
-                .accessibilityLabel("Unassign \(entry.title) from \(agent.name)")
+                .labelStyle(.iconOnly).buttonStyle(PressFeedback(scale: 0.92))
+                .foregroundStyle(.secondary).help("Filter \(category.title) (⌘F)")
+                .keyboardShortcut("f", modifiers: .command)
+                .transition(motion.reveal(x: -8))
+            }
+            if agentDetailAllowsAssignment(category) && !candidates.isEmpty {
+                Button { assignmentQuery = ""; assignerOpen = true } label: {
+                    Label("Assign", systemImage: "plus").font(.system(size: 12, weight: .semibold))
+                }
+                .buttonStyle(GlassButtonStyle(height: 31))
+                .disabled(store.writing)
+                .help("Assign a \(category == .models ? "model" : category == .mcp ? "server" : "skill")")
+                .popover(isPresented: $assignerOpen, arrowEdge: .bottom) {
+                    assignmentPopover(candidates: candidates)
+                }
+            } else {
+                Button("Browse \(category.title)", systemImage: "arrow.up.right") { browseCategory() }
+                    .buttonStyle(GlassButtonStyle(height: 31))
+            }
+        }
+        .animation(motion.feedback, value: filterOpen)
+    }
+
+    private func assignmentPopover(candidates: [Asset]) -> some View {
+        let matches = candidates.filter {
+            assignmentQuery.isEmpty || $0.title.localizedCaseInsensitiveContains(assignmentQuery) ||
+                $0.detail.localizedCaseInsensitiveContains(assignmentQuery)
+        }
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Assign \(category == .models ? "a model" : category == .mcp ? "an MCP server" : "a Skill")")
+                .font(.system(size: 13, weight: .semibold))
+            HStack(spacing: 7) {
+                Image(systemName: "magnifyingglass").font(.system(size: 11)).foregroundStyle(.secondary)
+                TextField("Search by name or provider", text: $assignmentQuery).textFieldStyle(.plain)
+                    .font(.system(size: 12)).focused($assignmentFocused)
+                    .onKeyPress(.escape) {
+                        assignmentQuery = ""; assignerOpen = false; assignmentFocused = false
+                        return .handled
+                    }
+                if !assignmentQuery.isEmpty {
+                    Button("Clear search", systemImage: "xmark.circle.fill") { assignmentQuery = ""; assignmentFocused = true }
+                        .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.tertiary)
+                }
+            }
+            .padding(.horizontal, 9).frame(height: 31)
+            .background(.black.opacity(0.045), in: RoundedRectangle(cornerRadius: 8))
+            if matches.isEmpty {
+                ContentUnavailableView("No matching capabilities", systemImage: category.symbol,
+                                       description: Text("Try another name or provider."))
+                    .frame(width: 320, height: 150)
+            } else {
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(matches) { asset in
+                            Button { performAssignment(asset, assigned: true) } label: {
+                                HStack(spacing: 10) {
+                                    AssetIcon(asset: asset, mark: store.assetArt.identity(asset).1, size: 31)
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(asset.title).font(.system(size: 12, weight: .medium)).lineLimit(1).truncationMode(.middle)
+                                        if !asset.detail.isEmpty && asset.detail != "External" {
+                                            Text(asset.detail).font(.system(size: 10.5)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                                        }
+                                    }
+                                    Spacer(minLength: 6)
+                                    Image(systemName: "plus").font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary)
+                                }
+                                .padding(.horizontal, 2).frame(minHeight: 45).contentShape(Rectangle())
+                            }
+                            .buttonStyle(PressFeedback(scale: 0.985)).disabled(store.writing)
+                            Divider()
+                        }
+                    }
+                }
+                .frame(width: 320).frame(maxHeight: 285)
+                .scrollIndicators(.hidden)
+            }
+            Divider()
+            Button("Browse \(category.title)", systemImage: "arrow.up.right") { browseCategory() }
+                .buttonStyle(.plain).foregroundStyle(.secondary).font(.system(size: 11.5, weight: .medium))
+        }
+        .padding(14).frame(width: 348).background(.regularMaterial)
+        .onAppear { assignmentFocused = true }
+    }
+
+    private func assignmentEmpty(candidates: [Asset], pending: Bool) -> some View {
+        VStack(spacing: 11) {
+            ResourceMark(kind: category, size: 28).foregroundStyle(.black.opacity(0.48))
+            Text(emptyTitle).font(.system(size: 16, weight: .medium)).tracking(-0.2)
+            if !candidates.isEmpty {
+                Button { assignmentQuery = ""; assignerOpen = true } label: {
+                    Label("Assign \(category == .models ? "Model" : category == .mcp ? "Server" : "Skill")", systemImage: "plus")
+                        .font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
+                        .padding(.horizontal, 15).frame(height: 35)
+                        .background(.black.opacity(pending ? 0.78 : 1), in: Capsule())
+                }
+                .buttonStyle(PressFeedback(scale: 0.975))
+                .disabled(store.writing)
+                .popover(isPresented: $assignerOpen, arrowEdge: .bottom) { assignmentPopover(candidates: candidates) }
+                Button { browseCategory() } label: { browseLabel }
+                    .buttonStyle(.plain).foregroundStyle(.secondary)
+            } else {
+                Button { browseCategory() } label: {
+                    browseLabel.font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
+                        .padding(.horizontal, 14).frame(height: 34).background(.black, in: Capsule())
+                }
+                .buttonStyle(PressFeedback(scale: 0.975))
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityElement(children: .contain)
+    }
+
+    private var readOnlyEmpty: some View {
+        VStack(spacing: 10) {
+            ResourceMark(kind: category, size: 26).foregroundStyle(.secondary)
+            Text("No \(category.title.lowercased()) connected").font(.system(size: 14, weight: .medium))
+            Button("Browse \(category.title)", systemImage: "arrow.up.right") { browseCategory() }
+                .buttonStyle(GlassButtonStyle(height: 31))
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var emptyTitle: String {
+        switch category {
+        case .models: "No models assigned"
+        case .mcp: "No MCP servers assigned"
+        case .skills: "No Skills assigned"
+        default: "No \(category.title.lowercased()) connected"
+        }
+    }
+
+    private var browseLabel: some View {
+        HStack(spacing: 5) {
+            Text("Browse \(category.title)")
+            Image(systemName: "arrow.up.right").font(.system(size: 9, weight: .semibold))
+        }
+    }
+
+    private func skillsStatusRow(allRows: [Connection], pending: Bool) -> some View {
+        HStack(spacing: 9) {
+            Image(systemName: projectionFailure == nil ? "circle.dashed" : "exclamationmark.circle")
+                .font(.system(size: 12)).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(statusMessage(allRows: allRows)).font(.system(size: 11.5, weight: .medium)).foregroundStyle(.secondary)
+                if let projectionFailure {
+                    Text(projectionFailure).font(.system(size: 10.5)).foregroundStyle(.tertiary).lineLimit(2)
+                }
+            }
+            if !allRows.isEmpty && allRows.contains(where: \.pending) {
+                Text("· Pending projection").font(.system(size: 10.5)).foregroundStyle(.tertiary)
+            }
+            Spacer(minLength: 4)
+            Button(projectionFailure == nil ? "Apply" : "Retry", systemImage: "arrow.clockwise") { onApplySkills() }
+                .buttonStyle(GlassButtonStyle(height: 28)).disabled(store.writing)
+        }
+        .padding(.horizontal, 11).frame(minHeight: 36)
+        .background(.black.opacity(0.035), in: RoundedRectangle(cornerRadius: 9))
+        .transition(motion.reveal(y: 3))
+        .animation(motion.feedback, value: pending)
+    }
+
+    private func statusMessage(allRows: [Connection]) -> String {
+        if projectionFailure != nil { return "Skill projection needs attention" }
+        if allRows.contains(where: { $0.asset.changed.contains(agent.id) }) { return "External Skill changes need review" }
+        return "Skills have unapplied changes"
+    }
+
+    @ViewBuilder private var skillReceipts: some View {
+        if category == .skills, !projectionOutcomes.isEmpty {
+            HStack(spacing: 6) {
+                Image(systemName: agentDetailApplyNeedsRetry(projectionOutcomes) ? "info.circle" : "checkmark.circle")
+                    .foregroundStyle(.secondary)
+                Text("\(projectionOutcomes.count) target \(projectionOutcomes.count == 1 ? "result" : "results")")
+                    .foregroundStyle(.secondary)
+                Button("Show Details") { receiptDetailsOpen = true }
+                    .buttonStyle(.plain).fontWeight(.medium)
+                    .popover(isPresented: $receiptDetailsOpen, arrowEdge: .top) {
+                        ScrollView {
+                            LazyVStack(alignment: .leading, spacing: 10) {
+                                ForEach(Array(projectionOutcomes.enumerated()), id: \.offset) { _, outcome in
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        HStack(alignment: .firstTextBaseline, spacing: 7) {
+                                            Text(outcome.disposition.rawValue.capitalized)
+                                                .font(.system(size: 10.5, weight: .semibold))
+                                            Text(outcome.target).font(.system(size: 10, design: .monospaced))
+                                                .lineLimit(1).textSelection(.enabled)
+                                        }
+                                        if let detail = outcome.detail, !detail.isEmpty {
+                                            Text(detail).font(.system(size: 10.5)).foregroundStyle(.secondary)
+                                                .fixedSize(horizontal: false, vertical: true)
+                                        }
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .accessibilityElement(children: .combine)
+                                    if outcome != projectionOutcomes.last { Divider() }
+                                }
+                            }
+                            .padding(12)
+                        }
+                        .frame(width: 340).frame(maxHeight: 250)
+                    }
+                Spacer(minLength: 0)
+            }
+            .font(.system(size: 10.5))
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func connectionRow(_ entry: Connection) -> some View {
+        HStack(spacing: 12) {
+            AssetIcon(asset: entry.asset, mark: store.assetArt.identity(entry.asset).1, size: 31)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(entry.title).font(.system(size: 13, weight: .medium)).lineLimit(1).truncationMode(.middle)
+                if !entry.asset.detail.isEmpty && entry.asset.detail != "External" {
+                    Text(entry.asset.detail).font(.system(size: 11)).foregroundStyle(.secondary)
+                        .lineLimit(1).truncationMode(.middle)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            connectionStatus(entry)
+            if entry.asset.source == .central && !entry.asset.externalAgents.contains(agent.id) {
+                Menu {
+                    if category == .models && !entry.current {
+                        Button("Set as current model", systemImage: "checkmark.circle") {
+                            performCurrentModel(entry.asset)
+                        }
+                    }
+                    Button("Unassign", systemImage: "minus.circle", role: .destructive) {
+                        performAssignment(entry.asset, assigned: false)
+                    }
+                } label: {
+                    Image(systemName: "ellipsis").font(.system(size: 12, weight: .medium))
+                        .frame(width: 27, height: 28).contentShape(Circle())
+                }
+                .menuStyle(.borderlessButton).buttonStyle(PressFeedback(scale: 0.94))
+                .accessibilityLabel("Actions for \(entry.title)")
                 .disabled(store.writing)
             }
         }
-        .padding(.vertical, 13)
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
+    }
+
+    private func connectionStatus(_ entry: Connection) -> some View {
+        Group {
+            if entry.pending {
+                Text("Pending projection")
+            } else if entry.asset.changed.contains(agent.id) {
+                Text("External change")
+            } else if entry.current {
+                Label("Current", systemImage: "checkmark.circle.fill")
+            } else if entry.asset.externalAgents.contains(agent.id) {
+                Text("External")
+            } else {
+                Text(entry.observedEnabled == true ? "On" : entry.observedEnabled == false ? "Off" : "Not projected")
+            }
+        }
+        .font(.system(size: 11, weight: entry.current ? .medium : .regular))
+        .foregroundStyle(entry.current ? Color.primary : Color.secondary)
+        .lineLimit(1).minimumScaleFactor(0.8)
+        .accessibilityLabel(entry.asset.externalAgents.contains(agent.id) ? "External, read only" : statusAccessibilityLabel(entry))
+        .contentTransition(.opacity)
+        .animation(motion.feedback, value: entry.asset.linkStatus(for: agent.id))
+    }
+
+    private func statusAccessibilityLabel(_ entry: Connection) -> String {
+        if entry.pending { return "Pending projection" }
+        if entry.asset.changed.contains(agent.id) { return "External change" }
+        if entry.current { return "Current" }
+        if let enabled = entry.observedEnabled { return enabled ? "On" : "Off" }
+        return "Not projected"
+    }
+
+    private func performAssignment(_ asset: Asset, assigned: Bool) {
+        guard !store.writing else { return }
+        let targetAgentID = agent.id
+        let targetCategory = category
+        if assigned { assignerOpen = false; assignmentQuery = "" }
+        Task {
+            let outcome = await store.setAssignment(asset: asset, agentID: targetAgentID, assigned: assigned)
+            guard store.selection?.id == targetAgentID, store.detailCategory == targetCategory else { return }
+            if outcome?.disposition == .applied || outcome?.disposition == .pending {
+                if agentDetailAssignmentNeedsApply(category: targetCategory, outcome: outcome) {
+                    skillsNeedApply = true
+                    projectionOutcomes = []
+                }
+                scopedOperationMessage = nil
+                return
+            }
+            scopedOperationMessage = store.operationMessage
+        }
+    }
+
+    private func performCurrentModel(_ asset: Asset) {
+        guard !store.writing else { return }
+        let targetAgentID = agent.id
+        let targetCategory = category
+        Task {
+            _ = await store.setCurrentModel(asset: asset, agentID: targetAgentID)
+            guard store.selection?.id == targetAgentID, store.detailCategory == targetCategory else { return }
+            scopedOperationMessage = store.operationMessage
+        }
+    }
+
+    private func browseCategory() {
+        agentDetailPrepareLibrary(&store.library, category: category)
+        store.route = .library
+        assignerOpen = false
+        assignmentQuery = ""
+        filterOpen = false
+        filterFocused = false
+    }
+
+    private func resetTransientState() {
+        query = ""
+        assignmentQuery = ""
+        filterOpen = false
+        assignerOpen = false
+        receiptDetailsOpen = false
+        filterFocused = false
+        assignmentFocused = false
+        scopedOperationMessage = nil
     }
 }
