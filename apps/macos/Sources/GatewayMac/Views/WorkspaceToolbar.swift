@@ -16,7 +16,7 @@ struct WorkspaceToolbar: ToolbarContent {
                             .help(destination)
                             .transition(motion.reveal(x: 5))
                     } else {
-                        HandMark().frame(width: 30, height: 28).accessibilityHidden(true)
+                        GatewayMark().accessibilityHidden(true)
                             .transition(motion.reveal(x: -5))
                     }
                 }
@@ -44,19 +44,16 @@ struct WorkspaceToolbar: ToolbarContent {
     }
 }
 
-private struct HandMark: View {
+private struct GatewayMark: View {
+    private static let icon: NSImage = Bundle.main.url(forResource: "AgentGateway", withExtension: "icns")
+        .flatMap { NSImage(contentsOf: $0) } ?? NSApplication.shared.applicationIconImage
+
     var body: some View {
-        ZStack {
-            ForEach(-1...1, id: \.self) { index in
-                RoundedRectangle(cornerRadius: 3.5, style: .continuous)
-                    .fill(Color(white: 0.42 - Double(index) * 0.34))
-                    .overlay(RoundedRectangle(cornerRadius: 3.5, style: .continuous)
-                        .strokeBorder(.white.opacity(0.44), lineWidth: 0.65))
-                    .frame(width: 13.5, height: 18)
-                    .rotationEffect(.degrees(Double(index) * 13))
-                    .offset(x: CGFloat(index) * 5.5, y: CGFloat(-index) * 1.4)
-            }
-        }
+        Image(nsImage: Self.icon)
+            .renderingMode(.original)
+            .resizable()
+            .interpolation(.high)
+            .frame(width: 31, height: 31)
     }
 }
 

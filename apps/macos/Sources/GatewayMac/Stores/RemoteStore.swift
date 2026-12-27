@@ -16,6 +16,9 @@ enum RemoteConfirmation: Identifiable {
 
 @MainActor @Observable final class RemoteStore {
     private let client: RemoteGatewayClient
+    private let defaults: UserDefaults
+    private let localNamesKey = "agentGateway.remote.localNames.v1"
+    private(set) var localNames: [String: String]
     var snapshot: RemoteJSON?
     var error: String?
     var loading = false
@@ -31,7 +34,15 @@ enum RemoteConfirmation: Identifiable {
     var modelsError: String?
     private var generation: UInt64 = 0
 
-    init(client: RemoteGatewayClient = RemoteGatewayClient()) { self.client = client }
+    init(client: RemoteGatewayClient = RemoteGatewayClient(), defaults: UserDefaults = .standard) {
+        self.client = client
+        self.defaults = defaults
+        let stored = defaults.dictionary(forKey: "agentGateway.remote.localNames.v1") as? [String: String] ?? [:]
+        self.localNames = stored.reduce(into: [:]) { names, entry in
+            let value = entry.value.trimmingCharacters(in: .whitespacesAndNewlines)
+            if RemoteGatewayClient.validID(entry.key), !value.isEmpty { names[entry.key] = value }
+        }
+    }
 
     var hosts: [RemoteJSON] { snapshot?["agents"]?.arrayValue ?? [] }
     var selected: RemoteJSON? { hosts.first { $0["id"]?.stringValue == selectedID } }
@@ -44,6 +55,35 @@ enum RemoteConfirmation: Identifiable {
         guard let pairing, let expiry = pairing["expiresAt"]?.intValue,
               expiry > Int64(Date().timeIntervalSince1970) else { return nil }
         return pairing
+    }
+
+    func localName(for hostID: String) -> String? {
+        guard RemoteGatewayClient.validID(hostID) else { return nil }
+        return localNames[hostID]
+    }
+
+    func setLocalName(_ name: String, for hostID: String, defaultName: String? = nil) {
+        guard RemoteGatewayClient.validID(hostID) else { return }
+        let value = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        var updated = localNames
+        if value.isEmpty || value == defaultName {
+            updated.removeValue(forKey: hostID)
+        } else {
+            updated[hostID] = value
+        }
+        guard updated != localNames else { return }
+        localNames = updated
+        if updated.isEmpty { defaults.removeObject(forKey: localNamesKey) }
+        else { defaults.set(updated, forKey: localNamesKey) }
+    }
+
+    func identity(for host: RemoteJSON, agents: [Agent]) -> RemoteAgentIdentity? {
+        RemoteAgentResolver.identity(for: host, agents: agents, hosts: hosts)
+    }
+
+    func displayName(for identity: RemoteAgentIdentity?) -> String {
+        guard let identity else { return "Agent" }
+        return localName(for: identity.originalProfileID) ?? identity.displayName
     }
 
     func refresh() async {

@@ -126,12 +126,14 @@ enum Route: Hashable {
     }
     func openRemote(for agentID: String) async {
         guard let agent = snapshot.agents.first(where: { $0.id == agentID }) else { return }
+        let previouslySelectedHostID = remote.selectedID
         await remote.refresh()
-        guard remote.hosts.contains(where: { $0["id"]?.stringValue == agent.id }) else {
-            problem = "No Remote profile matches the stable ID for \(agent.name)."
+        guard let hostID = RemoteAgentResolver.remoteHostID(forAgentID: agentID, hosts: remote.hosts,
+                                                            selectedHostID: previouslySelectedHostID) else {
+            problem = "No unique Remote profile maps to \(agent.name). Choose a matching profile in Remote first."
             return
         }
-        await remote.select(agent.id)
+        await remote.select(hostID)
         problem = nil
         route = .remote
     }

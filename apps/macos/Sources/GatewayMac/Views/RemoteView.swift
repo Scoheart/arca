@@ -5,12 +5,18 @@ struct RemoteView: View {
     @Bindable var store: LibraryStore
     var motion = WorkspaceMotion()
     @State private var bindingTarget: RemoteModelBindingTarget?
+    @State private var nameTarget: RemoteAgentNameTarget?
 
     var body: some View {
         HStack(spacing: 0) {
             instanceList
                 .frame(width: 268)
                 .background(.white.opacity(0.56))
+                .sheet(item: $nameTarget) { target in
+                    RemoteAgentNameSheet(initialName: target.initialName, hasAlias: target.hasAlias) { value in
+                        store.remote.setLocalName(value, for: target.id, defaultName: target.defaultName)
+                    }
+                }
             Rectangle().fill(.black.opacity(0.06)).frame(width: 1)
             detail
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -36,7 +42,7 @@ struct RemoteView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Instances").font(.system(size: 15, weight: .semibold))
+                    Text("Agents").font(.system(size: 15, weight: .semibold))
                     Text(store.remote.isOnline ? "\(store.remote.hosts.count) local profiles" : "Agent Gateway")
                         .font(.system(size: 11.5)).foregroundStyle(.secondary)
                 }
@@ -58,16 +64,17 @@ struct RemoteView: View {
                     ForEach(Array(store.remote.hosts.enumerated()), id: \.offset) { _, host in
                         let id = host["id"]?.stringValue ?? ""
                         let picked = id == store.remote.selectedID
+                        let identity = store.remote.identity(for: host, agents: store.snapshot.agents)
+                        let displayName = store.remote.displayName(for: identity)
                         Button { Task { await store.remote.select(id) } } label: {
-                            HStack(spacing: 10) {
-                                Circle().fill(statusColor(host["status"]?.stringValue))
-                                    .frame(width: 8, height: 8)
+                            HStack(spacing: 9) {
+                                agentIcon(host, identity: identity, size: 30)
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(host["name"]?.stringValue ?? id)
+                                    Text(displayName)
                                         .font(.system(size: 12.5, weight: picked ? .semibold : .medium))
                                         .lineLimit(1)
                                         .frame(maxWidth: .infinity, alignment: .leading)
-                                    Text(hostState(host))
+                                    Text(identity?.instanceHint.map { "\(hostState(host)) · \($0)" } ?? hostState(host))
                                         .font(.system(size: 10.5)).foregroundStyle(.secondary).lineLimit(1)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                 }
@@ -80,6 +87,15 @@ struct RemoteView: View {
                         }
                         .buttonStyle(.plain)
                         .disabled(store.remote.loading || store.remote.operating)
+                        .help(identity?.originalDescription ?? "Remote profile identity unavailable")
+                        .contextMenu {
+                            Button("Rename…", systemImage: "pencil") { beginRename(host) }
+                            if store.remote.localName(for: id) != nil {
+                                Button("Restore Default Name", systemImage: "arrow.uturn.backward") {
+                                    store.remote.setLocalName("", for: id)
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -137,13 +153,30 @@ struct RemoteView: View {
     }
 
     private func hostHeader(_ host: RemoteJSON) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let identity = store.remote.identity(for: host, agents: store.snapshot.agents)
+        let displayName = store.remote.displayName(for: identity)
+        let rawProfileName = identity?.originalProfileName?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let profileName = rawProfileName.flatMap { $0.isEmpty ? nil : $0 }
+            ?? identity?.originalProfileID ?? "Unknown profile"
+        let duplicateHint = identity?.instanceHint.flatMap { $0 == profileName ? nil : $0 }
+        let profileSummary = ([profileName, hostState(host)] + (duplicateHint.map { [$0] } ?? [])).joined(separator: " · ")
+        return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
+                agentIcon(host, identity: identity, size: 42)
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(host["name"]?.stringValue ?? host["id"]?.stringValue ?? "Instance")
-                        .font(.system(size: 20, weight: .bold)).tracking(-0.45).lineLimit(1)
-                    Text("\(host["backend"]?.stringValue ?? "Agent") · \(hostState(host))")
-                        .font(.system(size: 12)).foregroundStyle(.secondary)
+                    HStack(spacing: 6) {
+                        Text(displayName)
+                            .font(.system(size: 20, weight: .bold)).tracking(-0.45).lineLimit(1)
+                        Button { beginRename(host) } label: {
+                            Image(systemName: "pencil")
+                        }
+                        .buttonStyle(GlassButtonStyle(width: 27, height: 27))
+                        .help("Rename on this Mac")
+                        .accessibilityLabel("Rename Agent on this Mac")
+                    }
+                    Text(profileSummary)
+                        .font(.system(size: 11.5)).foregroundStyle(.secondary).lineLimit(1)
+                        .help(identity?.originalDescription ?? "Remote profile identity unavailable")
                 }
                 Spacer(minLength: 8)
                 Button(host["enabled"]?.boolValue == true ? "Disable" : "Enable") {
@@ -359,8 +392,36 @@ struct RemoteView: View {
     }
 
     private func agentMatch(_ host: RemoteJSON) -> Agent? {
-        guard let id = host["id"]?.stringValue, RemoteGatewayClient.validID(id) else { return nil }
-        return store.snapshot.agents.first { $0.id == id }
+        store.remote.identity(for: host, agents: store.snapshot.agents)?.agent
+    }
+
+    @ViewBuilder private func agentIcon(_ host: RemoteJSON, identity: RemoteAgentIdentity?, size: CGFloat) -> some View {
+        ZStack(alignment: .bottomTrailing) {
+            if let agent = identity?.agent {
+                AgentGlyph(agent: agent, cache: store.marks, size: size)
+            } else {
+                RoundedRectangle(cornerRadius: size * 0.245, style: .continuous)
+                    .fill(.white)
+                    .overlay(Image(systemName: "person.crop.square.dashed")
+                        .font(.system(size: size * 0.52, weight: .regular)).foregroundStyle(.secondary))
+                    .frame(width: size, height: size)
+            }
+            Circle()
+                .fill(statusColor(host["status"]?.stringValue))
+                .frame(width: 8.5, height: 8.5)
+                .overlay(Circle().strokeBorder(.white, lineWidth: 1.5))
+                .offset(x: 1.5, y: 1.5)
+        }
+        .frame(width: size, height: size)
+        .accessibilityLabel("\(identity?.displayName ?? "Agent"), \(hostState(host))")
+    }
+
+    private func beginRename(_ host: RemoteJSON) {
+        guard let identity = store.remote.identity(for: host, agents: store.snapshot.agents) else { return }
+        let defaultName = identity.displayName
+        let alias = store.remote.localName(for: identity.originalProfileID)
+        nameTarget = RemoteAgentNameTarget(id: identity.originalProfileID, initialName: alias ?? defaultName,
+                                           defaultName: defaultName, hasAlias: alias != nil)
     }
 
     private func hostState(_ host: RemoteJSON) -> String {
@@ -405,12 +466,72 @@ struct RemoteView: View {
     }
     private var confirmationMessage: String {
         switch store.remote.confirmation {
-        case .enable: "This enables the selected local Agent Gateway profile. It does not connect a phone."
-        case .disable: "This stops the selected local profile and its remote sessions."
-        case .pair: "A short lived QR code will be requested and shown only in this window."
-        case .revoke: "The selected paired device will lose access to this profile."
-        case nil: ""
+        case .enable: return "This enables the selected local Agent Gateway profile. It does not connect a phone."
+        case .disable: return "This stops the selected local profile and its remote sessions."
+        case .pair(let id):
+            if let host = store.remote.hosts.first(where: { $0["id"]?.stringValue == id }) {
+                let identity = store.remote.identity(for: host, agents: store.snapshot.agents)
+                return "A short lived QR code will be requested for \(identity?.originalDescription ?? "Remote profile ID \(id)") and shown only in this window. The local nickname does not change the paired profile."
+            } else {
+                return "A short lived QR code will be requested and shown only in this window."
+            }
+        case .revoke: return "The selected paired device will lose access to this profile."
+        case nil: return ""
         }
+    }
+}
+
+private struct RemoteAgentNameTarget: Identifiable {
+    let id: String
+    let initialName: String
+    let defaultName: String
+    let hasAlias: Bool
+}
+
+private struct RemoteAgentNameSheet: View {
+    let hasAlias: Bool
+    let save: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @FocusState private var focused: Bool
+    @State private var name: String
+
+    init(initialName: String, hasAlias: Bool, save: @escaping (String) -> Void) {
+        self.hasAlias = hasAlias
+        self.save = save
+        _name = State(initialValue: initialName)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 13) {
+            Text("Rename Agent").font(.system(size: 15, weight: .semibold))
+            TextField("Agent name", text: $name)
+                .textFieldStyle(.roundedBorder)
+                .focused($focused)
+                .onSubmit(commit)
+            Text("Only on this Mac. Clear the name to use the default.")
+                .font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            HStack {
+                if hasAlias {
+                    Button("Restore Default") {
+                        save("")
+                        dismiss()
+                    }
+                }
+                Spacer()
+                Button("Cancel", role: .cancel) { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button("Save") { commit() }
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(18)
+        .frame(width: 360)
+        .onAppear { focused = true }
+    }
+
+    private func commit() {
+        save(name.trimmingCharacters(in: .whitespacesAndNewlines))
+        dismiss()
     }
 }
 
