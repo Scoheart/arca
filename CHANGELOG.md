@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.0.0](https://github.com/Scoheart/arca/compare/v4.14.1...v5.0.0) (2026-12-27)
+
+### Changes
+
+* feat(agent-gateway): replace legacy app with native Swift gateway ([24d1517](https://github.com/Scoheart/arca/commit/24d1517b57fc851767d80c59118f7ae5f5e3db06))
+
 ## [4.14.1](https://github.com/Scoheart/arca/compare/v4.14.0...v4.14.1) (2026-12-26)
 
 ### Changes
