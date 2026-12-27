@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.1.1](https://github.com/Scoheart/arca/compare/v5.1.0...v5.1.1) (2026-12-27)
+
+### Changes
+
+* fix(macos): simplify Agent detail assignment controls ([e63b156](https://github.com/Scoheart/arca/commit/e63b1564d5c836310f40788318b8db9d894c95be))
+
 ## [5.1.0](https://github.com/Scoheart/arca/compare/v5.0.0...v5.1.0) (2026-12-27)
 
 ### Changes
