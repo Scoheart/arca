@@ -56,6 +56,8 @@ test("native stable build creates only the Swift app, native CLI and four new as
   assert.match(workflow, /agent-gateway_\$\{RELEASE_TAG\}_\$\{triple\}\.tar\.gz/);
   assert.match(workflow, /TAURI_SIGNING_PRIVATE_KEY:\s*\$\{\{ secrets\.TAURI_SIGNING_PRIVATE_KEY \}\}/);
   assert.match(workflow, /TAURI_SIGNING_PRIVATE_KEY_PASSWORD:\s*\$\{\{ secrets\.TAURI_SIGNING_PRIVATE_KEY_PASSWORD \}\}/);
+  assert.match(workflow, /test -n "\$TAURI_SIGNING_PRIVATE_KEY"/);
+  assert.doesNotMatch(workflow, /test -n "\$TAURI_SIGNING_PRIVATE_KEY_PASSWORD"/);
   assert.match(workflow, /--app-version "\$VERSION"/);
   assert.doesNotMatch(workflow, /--private-key|--password|tauri build|latest\.json|apps\/desktop\/node_modules/);
   assert.match(workflow, /npm ci --prefix \.github\/updater-signer/);
