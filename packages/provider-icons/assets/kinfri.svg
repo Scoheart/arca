@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <rect width="100" height="100" rx="24" fill="#1c1c1c"></rect>
+  <text x="38" y="50" text-anchor="middle" dominant-baseline="central" font-family="&#39;Wanted Sans&#39;, system-ui, -apple-system, &#39;Segoe UI&#39;, Arial, sans-serif" font-size="76" font-weight="800" fill="#ffffff">k</text>
+  <circle cx="74" cy="72" r="7" fill="#CD2E3A"></circle>
+</svg>

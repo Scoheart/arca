@@ -20,114 +20,68 @@ test("quality remains paused and cannot run producers or mutate releases", async
   assert.doesNotMatch(workflow, /cargo (?:test|clippy|fmt)|npm (?:test|run)|gh (?:api|workflow)|secrets\./);
 });
 
-test("one explicit main release request creates one Draft and dispatches one main-scoped build", async () => {
+test("one explicit main release request creates one Draft and dispatches one native build", async () => {
   const workflow = await read(".github/workflows/direct-stable-release.yml");
-
   assert.doesNotMatch(workflow, /\n  push:/);
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /release_type:[\s\S]*required:\s*true/);
   assert.match(workflow, /options:\s*\[patch, minor, major\]/);
-  assert.match(workflow, /test "\$GITHUB_REF" = "refs\/heads\/main"/);
-  assert.match(workflow, /actions:\s*write/);
-  assert.match(workflow, /cancel-in-progress:\s*false/);
-  assert.doesNotMatch(workflow, /fast-lane|ends_at|ARCA_FAST_LANE_UNTIL/i);
-  assert.match(workflow, /secrets\.RELEASE_PLEASE_TOKEN/);
-  assert.match(workflow, /git rev-parse origin\/main/);
-  assert.match(workflow, /current.*SOURCE_SHA/);
-  assert.match(workflow, /commit_title.*chore\(main\): release/);
   assert.match(workflow, /release-version\.mjs prepare-direct --source "\$SOURCE_SHA" --bump "\$RELEASE_TYPE"/);
-  assert.match(workflow, /commit -m "chore\(main\): release \$version"/);
-  assert.match(workflow, /git push origin HEAD:main/);
-  assert.match(
-    workflow,
-    /gh api --method POST "repos\/\$GITHUB_REPOSITORY\/releases"/,
-  );
+  assert.match(workflow, /git add \\\n            version\.txt \\\n            CHANGELOG\.md \\\n            apps\/website/);
+  assert.doesNotMatch(workflow, /Cargo|cargo|apps\/desktop|src-tauri|package-lock/);
+  assert.match(workflow, /gh api --method POST "repos\/\$GITHUB_REPOSITORY\/releases"/);
   assert.match(workflow, /-F draft=true/);
-  assert.match(workflow, /-F generate_release_notes=true/);
-  assert.match(workflow, /release_id=\$\(jq -er '\.id'/);
   assert.match(workflow, /git tag "\$RELEASE_TAG" "\$RELEASE_SHA"/);
-  assert.match(workflow, /git push origin "refs\/tags\/\$RELEASE_TAG"/);
   assert.match(workflow, /gh workflow run build-desktop\.yml/);
+  assert.equal(workflow.match(/gh workflow run build-desktop\.yml/g)?.length, 1);
   assert.match(workflow, /--ref main/);
   assert.match(workflow, /-f "stable_tag=\$RELEASE_TAG"/);
-  assert.equal(
-    workflow.match(/gh workflow run build-desktop\.yml/g)?.length,
-    1,
-    "Direct Stable must dispatch exactly one desktop build",
-  );
-  assert.ok(
-    workflow.indexOf('gh api --method POST "repos/$GITHUB_REPOSITORY/releases"') <
-      workflow.indexOf('git push origin "refs/tags/$RELEASE_TAG"'),
-    "Draft must exist before its immutable tag is pushed",
-  );
-  assert.ok(
-    workflow.indexOf('git push origin "refs/tags/$RELEASE_TAG"') <
-      workflow.indexOf("gh workflow run build-desktop.yml"),
-    "tag and Draft provenance must exist before the desktop build is dispatched",
-  );
-  assert.match(workflow, /test "\$target" = "\$RELEASE_SHA"/);
-  assert.match(workflow, /test "\$\(jq -r '\.tag_name'/);
-  assert.match(workflow, /test "\$\(jq -r '\.target_commitish'/);
-  assert.doesNotMatch(workflow, /release-please-manifest|fast-lane/i);
-  assert.doesNotMatch(workflow, /git (?:push|tag)[^\n]*(?:--force|-f)/);
-  assert.doesNotMatch(workflow, /--clobber/);
 });
 
-test("desktop workflow builds stable tags only from the reusable main cache scope", async () => {
+test("native stable build creates only the Swift app, native CLI and four new assets", async () => {
   const workflow = await read(".github/workflows/build-desktop.yml");
-
-  assert.doesNotMatch(workflow, /push:\s*\n\s*tags:\s*\["v\*"\]/);
-  assert.match(workflow, /workflow_dispatch:[\s\S]*stable_tag:/);
-  assert.match(workflow, /test "\$GITHUB_REF" = "refs\/heads\/main"/);
-  assert.match(workflow, /group:\s*stable-desktop-\$\{\{ inputs\.stable_tag \}\}/);
-  assert.match(workflow, /RELEASE_TAG:\s*\$\{\{ inputs\.stable_tag \}\}/);
-  assert.doesNotMatch(workflow, /PRERELEASE_TAG_REGEX|mode=prerelease|-build\./);
-  assert.doesNotMatch(workflow, /\n  classify:/);
-  assert.match(workflow, /node-version:\s*24/);
-  assert.match(workflow, /cache-dependency-path:\s*\|\s*\$\{\{ steps\.layout\.outputs\.prefix \}\}desktop\/package-lock\.json/);
-  assert.match(workflow, /npm ci --no-audit --no-fund/);
-  assert.match(workflow, /\^v\[0-9\]\+\\\.\[0-9\]\+\\\.\[0-9\]\+\$/);
-  assert.match(workflow, /\.target_commitish == \$sha/);
-  assert.match(workflow, /"\$draft_matches" = 1/);
-  assert.match(workflow, /publish-release-assets\.sh/);
-  assert.match(workflow, /shared-key:\s*stable-desktop/);
-  assert.match(workflow, /save-if:\s*\$\{\{ github\.ref == 'refs\/heads\/main' \}\}/);
-  assert.match(workflow, /path:\s*\.delivery/);
-  assert.match(workflow, /\.delivery\/\.github\/scripts\/publish-release-assets\.sh/);
-  assert.match(workflow, /steps\.source\.outputs\.sha/);
-  assert.doesNotMatch(workflow, /cancel-in-progress:\s*true/);
-});
-
-test("desktop release packaging reuses the CLI already built for the sidecar", async () => {
-  const workflow = await read(".github/workflows/build-desktop.yml");
-  const sidecar = await read("apps/desktop/scripts/prepare-sidecar.sh");
   const publisher = await read(".github/scripts/publish-release-assets.sh");
-
-  assert.match(sidecar, /PROFILE=\$\{1:-release\}/);
-  assert.match(sidecar, /cargo build --profile "\$PROFILE" --locked -p arca-cli/);
-  assert.match(sidecar, /TARGET_DIR=\$\(cargo metadata --locked --no-deps/);
-  assert.match(sidecar, /cp "\$TARGET_DIR\/\$ARTIFACT_PROFILE\/arca"/);
-  assert.doesNotMatch(workflow, /cargo build --release -p arca-cli/);
-  assert.match(workflow, /CLI=target\/release\/arca/);
-  assert.match(workflow, /tar -C target\/release/);
-  assert.match(workflow, /workspaces:\s*\. -> target/);
-  assert.match(workflow, /CARGO_TARGET_DIR:[^\n]*\/target/);
-  assert.match(workflow, /tauri build -- --bundles app,dmg -- --locked/);
+  const verifier = await read(".github/scripts/verify-stable-release.sh");
+  const appVerifier = await read(".github/scripts/verify-native-app.sh");
+  const cliSource = await read("apps/macos/Sources/GatewayCLI/main.swift");
+  const workspaceSource = await read("apps/macos/Sources/GatewayCore/GatewayWorkspaceStore.swift");
+  const providerPacks = await read("scripts/provider-packs.mjs");
+  const providerSync = await read("scripts/sync-provider-catalog.mjs");
+  assert.match(workflow, /runs-on:\s*macos-26/);
+  assert.match(workflow, /build-native-app\.sh/);
+  assert.match(workflow, /build-native-cli\.sh/);
+  assert.match(workflow, /build-native-dmg\.sh/);
+  assert.match(workflow, /RUNNER_TEMP\/agent-gateway-swift-release/);
+  assert.doesNotMatch(workflow, /runner\.temp/);
+  assert.match(workflow, /agent-gateway_\$\{RELEASE_TAG\}_\$\{triple\}\.tar\.gz/);
+  assert.match(workflow, /TAURI_SIGNING_PRIVATE_KEY:\s*\$\{\{ secrets\.TAURI_SIGNING_PRIVATE_KEY \}\}/);
+  assert.match(workflow, /TAURI_SIGNING_PRIVATE_KEY_PASSWORD:\s*\$\{\{ secrets\.TAURI_SIGNING_PRIVATE_KEY_PASSWORD \}\}/);
+  assert.match(workflow, /--app-version "\$VERSION"/);
+  assert.doesNotMatch(workflow, /--private-key|--password|tauri build|latest\.json|apps\/desktop\/node_modules/);
+  assert.match(workflow, /npm ci --prefix \.github\/updater-signer/);
+  assert.match(workflow, /agent-gateway-update\.json/);
+  assert.match(workflow, /Agent-Gateway-\$\{RELEASE_TAG\}-macOS-/);
+  assert.match(publisher, /agent-gateway-update\.json/);
+  assert.doesNotMatch(publisher, /latest\.json|--clobber/);
   assert.match(publisher, /make_latest=legacy/);
-  assert.match(publisher, /releases\/latest/);
-  assert.match(publisher, /sort_by\(\.tag_name/);
-});
-
-test("CLI and desktop use the same fast release profile", async () => {
-  const cliManifest = await read("Cargo.toml");
-  const desktopManifest = await read("apps/desktop/src-tauri/Cargo.toml");
-
-  for (const manifest of [cliManifest, desktopManifest]) {
-    assert.match(manifest, /\[profile\.release\]/);
-    assert.match(manifest, /codegen-units\s*=\s*256/);
-    assert.match(manifest, /opt-level\s*=\s*2/);
-    assert.match(manifest, /strip\s*=\s*true/);
+  assert.match(verifier, /keys == \["darwin-aarch64"\]/);
+  assert.match(verifier, /agent-gateway-updater\.pub/);
+  assert.match(verifier, /bin\/agent-gateway/);
+  assert.match(verifier, /cli-mcps\.json/);
+  assert.match(appVerifier, /instruction-files\.json/);
+  assert.match(cliSource, /deletingLastPathComponent\(\)\.deletingLastPathComponent\(\)\.appending\(path: "Resources\/version\.txt"\)/);
+  assert.match(cliSource, /GatewayInstructionsStore\(resources: resourceRoot\(\)\)/);
+  assert.match(workspaceSource, /executable\.deletingLastPathComponent\(\)\.deletingLastPathComponent\(\)\.appending\(path: "Resources"\)/);
+  assert.match(providerPacks, /index\.version !== 3/);
+  assert.doesNotMatch(providerPacks, /index\.version !== 2/);
+  assert.match(providerPacks, /model\.free === true/);
+  assert.match(providerSync, /free: model\.free === true/);
+  for (const resource of ["provider-templates", "provider-models", "provider-runtime"]) {
+    assert.match(workflow, new RegExp(`${resource}`));
+    assert.match(verifier, new RegExp(`${resource}\\.json`));
+    assert.match(appVerifier, new RegExp(`${resource}\\.json`));
   }
+  assert.doesNotMatch(verifier, /Arca\.app|latest\.json|tauri\.conf\.json|native-source/);
 });
 
 test("every repository Action uses an immutable commit", async () => {

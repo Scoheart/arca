@@ -1,0 +1,9 @@
+{
+  "name": "agent-gateway-updater-signer",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Locked official Tauri minisign-compatible updater signer",
+  "dependencies": {
+    "@tauri-apps/cli": "2.13.0"
+  }
+}

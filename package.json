@@ -2,7 +2,7 @@
   "name": "arca",
   "private": true,
   "scripts": {
-    "dev:desktop": "cd apps/desktop && bash scripts/prepare-sidecar.sh dev && npm run tauri dev --",
+    "dev:desktop": "bash apps/macos/script/build_and_run.sh",
     "dev:web": "npm --prefix apps/web run dev --",
     "build:cli": "cargo build --locked -p arca-cli",
     "build:desktop-ui": "npm --prefix apps/desktop run build",

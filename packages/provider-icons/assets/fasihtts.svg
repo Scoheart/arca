@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="FasihTTS">
+  <rect width="512" height="512" rx="96" fill="#f8f5ff"/>
+  <path d="M104 304c42 0 63-19 63-57v-87h42v90c0 31 15 54 48 54 36 0 55-21 55-61v-83h42v86c0 35 14 58 45 58h9v40h-11c-31 0-53-12-67-34-18 23-43 34-75 34-33 0-57-12-73-36-17 24-44 36-80 36H88v-40h16Z" fill="#7c3aed"/>
+  <path d="M151 392h210" stroke="#f59e0b" stroke-width="34" stroke-linecap="round"/>
+</svg>

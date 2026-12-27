@@ -1,4 +1,4 @@
-name: Build desktop (macOS dmg)
+name: Build Agent Gateway (macOS)
 
 on:
   workflow_dispatch:
@@ -12,33 +12,24 @@ permissions:
   contents: write
 
 concurrency:
-  group: stable-desktop-${{ inputs.stable_tag }}
+  group: stable-agent-gateway-${{ inputs.stable_tag }}
   cancel-in-progress: false
 
 jobs:
-  build-dmg:
-    name: Build and publish
+  build:
+    name: Build and publish Agent Gateway
     runs-on: macos-26
     env:
       RELEASE_TAG: ${{ inputs.stable_tag }}
-      # CLI and Tauri reuse one Cargo artifact directory across stable versions.
-      CARGO_TARGET_DIR: ${{ github.workspace }}/target
     steps:
       - name: Validate stable release trigger
         shell: bash
         run: |
           set -euo pipefail
-          test "$GITHUB_REF" = "refs/heads/main" || {
-            echo "stable desktop builds must be dispatched from main" >&2
-            exit 1
-          }
-          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
-            echo "stable release requires a vX.Y.Z tag" >&2
-            exit 1
-          }
+          test "$GITHUB_REF" = "refs/heads/main"
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
 
       - name: Checkout release tag
-        # actions/checkout v5.0.0
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ env.RELEASE_TAG }}
@@ -57,248 +48,129 @@ jobs:
           test "$RELEASE_TAG" = "v$expected_version"
           releases=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100")
           draft_matches=$(jq -r --arg tag "$RELEASE_TAG" --arg sha "$source_sha" '
-            [.[][] | select(
-              .tag_name == $tag and
-              .target_commitish == $sha and
-              .draft == true and
-              .prerelease == false
-            )] | length
+            [.[][] | select(.tag_name == $tag and .target_commitish == $sha and .draft == true and .prerelease == false)] | length
           ' <<<"$releases")
           test "$draft_matches" = 1
           echo "sha=$source_sha" >>"$GITHUB_OUTPUT"
 
-      - name: Checkout current delivery helpers
-        # actions/checkout v5.0.0
+      - name: Checkout current release helpers
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
           path: .delivery
           sparse-checkout: .github/scripts
 
-      - name: Locate release app directories
-        id: layout
-        shell: bash
-        run: |
-          app_prefix=
-          if [[ -f apps/desktop/src-tauri/tauri.conf.json ]]; then
-            app_prefix=apps/
-          fi
-          test -f "${app_prefix}desktop/package-lock.json"
-          test -f "${app_prefix}playground/package-lock.json"
-          printf 'prefix=%s\n' "$app_prefix" >> "$GITHUB_OUTPUT"
-          printf 'ARCA_DESKTOP_DIR=%sdesktop\n' "$app_prefix" >> "$GITHUB_ENV"
-
-      - name: Setup Node
-        # actions/setup-node v5.0.0
+      - name: Setup Node for the pinned updater signer
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: |
-            ${{ steps.layout.outputs.prefix }}desktop/package-lock.json
-            ${{ steps.layout.outputs.prefix }}playground/package-lock.json
+          cache-dependency-path: .github/updater-signer/package-lock.json
 
-      - name: Setup Rust
-        # dtolnay/rust-toolchain stable at implementation time
-        uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
-
-      - name: Report the selected Xcode and macOS SDK
-        shell: bash
+      - name: Report toolchain
         run: |
-          set -euo pipefail
           xcodebuild -version
           swift --version
           xcrun --sdk macosx --show-sdk-version
-
-      - name: Cache Rust build
-        # Swatinem/rust-cache v2
-        uses: Swatinem/rust-cache@c8037a86dde8214a8310e9f54a8fc61ab362aa31
-        with:
-          shared-key: stable-desktop
-          workspaces: . -> target
-          cache-on-failure: true
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          node --version
 
       - name: Check release version metadata
         run: node scripts/release-version.mjs check --tag "$RELEASE_TAG"
 
-      - name: Install frontend dependencies
-        working-directory: ${{ env.ARCA_DESKTOP_DIR }}
-        run: npm ci --no-audit --no-fund
-
-      - name: Build .dmg
-        working-directory: ${{ env.ARCA_DESKTOP_DIR }}
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: |
-          rm -rf "$CARGO_TARGET_DIR/release/bundle"
-          npm run tauri build -- --bundles app,dmg -- --locked
-
-      - name: Add Agent Gateway to the installer
+      - name: Build native app and CLI
         shell: bash
         run: |
           set -euo pipefail
-          echo 'NATIVE_RELEASE=false' >>"$GITHUB_ENV"
-          # Old immutable tags predate the native app. Retrying them must still
-          # produce their original Tauri-only installer without new source.
-          if [[ ! -f apps/macos/Package.swift ]]; then
-            echo 'This immutable release source predates Agent Gateway; keeping its Tauri-only installer.'
-            exit 0
-          fi
-
-          ARCH=$(uname -m)
-          case "$ARCH" in
-            arm64|aarch64) ARCH=arm64 ;;
-            x86_64) ARCH=x86_64 ;;
-            *) echo "unsupported macOS architecture: $ARCH" >&2; exit 1 ;;
-          esac
-          NATIVE_APP="$CARGO_TARGET_DIR/release/bundle/native/Agent Gateway.app"
-          mkdir -p "$(dirname "$NATIVE_APP")"
-          HELPER=.github/scripts/build-native-app.sh
-          VERIFY=.github/scripts/verify-native-app.sh
-          COMBINE=.github/scripts/build-dual-app-dmg.sh
-          [[ -f "$HELPER" && -f "$VERIFY" && -f "$COMBINE" ]]
-          bash "$HELPER" "$GITHUB_WORKSPACE" "$NATIVE_APP"
-
-          # Preserve the current project's ad-hoc signing policy. Sign the
-          # nested CLI first, then seal the complete app bundle.
-          /usr/bin/codesign --force --sign - --timestamp=none "$NATIVE_APP/Contents/MacOS/arca"
-          /usr/bin/codesign --force --sign - --timestamp=none "$NATIVE_APP"
-          bash "$VERIFY" "$NATIVE_APP" "$(tr -d '[:space:]' <version.txt)" "$ARCH"
-
-          DMG=$(find target/release/bundle/dmg -maxdepth 1 -type f -name '*.dmg' -print -quit)
-          test -n "$DMG"
-          bash "$COMBINE" "$DMG" "$NATIVE_APP"
-          echo 'NATIVE_RELEASE=true' >>"$GITHUB_ENV"
-
-      - name: Verify macOS release artifacts
-        shell: bash
-        run: |
-          set -euo pipefail
-          APP=$(find target/release/bundle/macos -maxdepth 1 -type d -name '*.app' -print -quit)
-          DMG=$(find target/release/bundle/dmg -maxdepth 1 -type f -name '*.dmg' -print -quit)
-          test -n "$APP"
-          test -n "$DMG"
-
-          EXPECTED=$(jq -r .version "$ARCA_DESKTOP_DIR/src-tauri/tauri.conf.json")
-          test "$RELEASE_TAG" = "v$EXPECTED"
-
-          verify_app() {
-            local app=$1 actual
-            test -d "$app"
-            actual=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")
-            test "$actual" = "$EXPECTED"
-            test "$("$app/Contents/MacOS/arca" --version)" = "arca $EXPECTED"
-            codesign --verify --deep --strict --verbose=2 "$app"
-          }
-
-          verify_app "$APP"
-          hdiutil verify "$DMG"
-
-          MOUNT=$(mktemp -d)
-          cleanup() {
-            hdiutil detach "$MOUNT" >/dev/null 2>&1 || true
-            rmdir "$MOUNT" >/dev/null 2>&1 || true
-          }
-          trap cleanup EXIT
-          hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$MOUNT" "$DMG"
-          PACKAGED_APP="$MOUNT/Arca.app"
-          test -d "$PACKAGED_APP"
-          verify_app "$PACKAGED_APP"
-          if [[ "$NATIVE_RELEASE" == true ]]; then
-            PACKAGED_NATIVE_APP="$MOUNT/Agent Gateway.app"
-            test -d "$PACKAGED_NATIVE_APP"
-            test -L "$MOUNT/Applications"
-            test "$(readlink "$MOUNT/Applications")" = /Applications
-            ARCH=$(uname -m)
-            [[ "$ARCH" == arm64 || "$ARCH" == aarch64 ]] && ARCH=arm64
-            [[ "$ARCH" == x86_64 ]] || [[ "$ARCH" == arm64 ]]
-            bash .github/scripts/verify-native-app.sh \
-              "$PACKAGED_NATIVE_APP" "$EXPECTED" "$ARCH"
-          else
-            test ! -e "$MOUNT/Agent Gateway.app"
-          fi
-          cleanup
-          trap - EXIT
-
-      - name: Package CLI
-        id: cli
-        shell: bash
-        run: |
-          set -euo pipefail
-          CLI=target/release/arca
-          EXPECTED=$(tr -d '[:space:]' <version.txt)
-          test -x "$CLI"
-          test "$("$CLI" --version)" = "arca $EXPECTED"
+          export GATEWAY_SWIFT_SCRATCH_PATH="$RUNNER_TEMP/agent-gateway-swift-release/app"
+          export GATEWAY_CLI_SWIFT_SCRATCH_PATH="$RUNNER_TEMP/agent-gateway-swift-release/cli"
+          version=$(tr -d '[:space:]' <version.txt)
           case "$(uname -m)" in
-            arm64|aarch64) TRIPLE=aarch64-apple-darwin ;;
-            x86_64) TRIPLE=x86_64-apple-darwin ;;
-            *) echo "unsupported macOS architecture" >&2; exit 1 ;;
+            arm64|aarch64) arch=arm64; target_arch=aarch64; arch_label=Apple-Silicon; triple=aarch64-apple-darwin ;;
+            x86_64) arch=x86_64; target_arch=x86_64; arch_label=Intel; triple=x86_64-apple-darwin ;;
+            *) echo "unsupported macOS architecture: $(uname -m)" >&2; exit 1 ;;
           esac
-          OUT="arca_${RELEASE_TAG}_${TRIPLE}.tar.gz"
-          tar -C target/release -czf "$OUT" arca
-          echo "path=$OUT" >>"$GITHUB_OUTPUT"
+          mkdir -p target/release/bundle
+          app="$GITHUB_WORKSPACE/target/release/bundle/Agent Gateway.app"
+          cli="$GITHUB_WORKSPACE/target/release/agent-gateway-cli"
+          bash .github/scripts/build-native-app.sh "$GITHUB_WORKSPACE" "$app"
+          bash .github/scripts/build-native-cli.sh "$GITHUB_WORKSPACE" "$cli"
+          /usr/bin/codesign --force --sign - --timestamp=none "$app/Contents/MacOS/agent-gateway"
+          /usr/bin/codesign --force --sign - --timestamp=none "$app"
+          /usr/bin/codesign --force --sign - --timestamp=none "$cli/bin/agent-gateway"
+          bash .github/scripts/verify-native-app.sh "$app" "$version" "$arch"
+          test -x "$cli/bin/agent-gateway"
+          test "$($cli/bin/agent-gateway --version)" = "agent-gateway $version"
+          /usr/bin/codesign --verify --strict "$cli/bin/agent-gateway"
+          test -s "$cli/Resources/agents.json"
+          test -s "$cli/Resources/agent-catalog.json"
+          test -s "$cli/Resources/instruction-files.json"
+          for resource in agents agent-catalog agent-launchers instruction-files provider-templates provider-models provider-runtime servers; do
+            cmp "packages/data/$resource.json" "$app/Contents/Resources/$resource.json"
+            cmp "packages/data/$resource.json" "$cli/Resources/$resource.json"
+          done
+          CLI_ARCHIVE="$GITHUB_WORKSPACE/agent-gateway_${RELEASE_TAG}_${triple}.tar.gz"
+          [[ ! -e "$CLI_ARCHIVE" ]]
+          /usr/bin/tar -czf "$CLI_ARCHIVE" -C "$cli" bin Resources
+          echo "VERSION=$version" >>"$GITHUB_ENV"
+          echo "ARCH=$arch" >>"$GITHUB_ENV"
+          echo "TARGET_ARCH=$target_arch" >>"$GITHUB_ENV"
+          echo "ARCH_LABEL=$arch_label" >>"$GITHUB_ENV"
+          echo "CLI_ARCHIVE=$CLI_ARCHIVE" >>"$GITHUB_ENV"
+          echo "APP=$app" >>"$GITHUB_ENV"
 
-      - name: Name desktop installer
+      - name: Package and verify installer
         id: installer
         shell: bash
         run: |
           set -euo pipefail
-          SRC=$(find target/release/bundle/dmg -maxdepth 1 -type f -name '*.dmg' -print -quit)
-          case "$(uname -m)" in
-            arm64|aarch64) ARCH_LABEL=Apple-Silicon ;;
-            x86_64) ARCH_LABEL=Intel ;;
-            *) echo "unsupported macOS architecture" >&2; exit 1 ;;
-          esac
-          DEST="target/release/bundle/dmg/Arca-Desktop-Installer-${RELEASE_TAG}-macOS-${ARCH_LABEL}.dmg"
-          mv "$SRC" "$DEST"
-          echo "path=$DEST" >>"$GITHUB_OUTPUT"
+          installer="Agent-Gateway-${RELEASE_TAG}-macOS-${ARCH_LABEL}.dmg"
+          bash .github/scripts/build-native-dmg.sh "$APP" "target/release/bundle/$installer"
+          hdiutil verify "target/release/bundle/$installer"
+          echo "path=target/release/bundle/$installer" >>"$GITHUB_OUTPUT"
 
-      - name: Package updater payload and manifest
+      - name: Install the isolated locked official updater signer
+        run: npm ci --prefix .github/updater-signer --no-audit --no-fund
+
+      - name: Package and sign updater payload
         id: updater
         shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          case "$(uname -m)" in
-            arm64|aarch64) ARCH=aarch64; ARCH_LABEL=Apple-Silicon ;;
-            x86_64) ARCH=x86_64; ARCH_LABEL=Intel ;;
-            *) echo "unsupported macOS architecture" >&2; exit 1 ;;
-          esac
-          TAR=$(find target/release/bundle/macos -maxdepth 1 -type f -name '*.app.tar.gz' -print -quit)
-          test -n "$TAR"
-          test -s "${TAR}.sig"
-          SIG=$(cat "${TAR}.sig")
-          VER=$(jq -r .version "$ARCA_DESKTOP_DIR/src-tauri/tauri.conf.json")
-          ASSET="Arca-Desktop-AutoUpdate-${RELEASE_TAG}-macOS-${ARCH_LABEL}.app.tar.gz"
-          cp "$TAR" "$ASSET"
+          test -n "$TAURI_SIGNING_PRIVATE_KEY"
+          test -n "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD"
+          asset="Agent-Gateway-AutoUpdate-${RELEASE_TAG}-macOS-${ARCH_LABEL}.app.tar.gz"
+          [[ ! -e "$asset" && ! -e "$asset.sig" && ! -e agent-gateway-update.json ]]
+          tar -czf "$asset" -C target/release/bundle "$(basename "$APP")"
+          .github/updater-signer/node_modules/.bin/tauri signer sign \
+            --app-version "$VERSION" "$asset"
+          test -s "$asset.sig"
           PUB_DATE=$(git show -s --format=%cI "${{ steps.source.outputs.sha }}")
-          cat >latest.json <<EOF
+          cat >agent-gateway-update.json <<EOF
           {
-            "version": "${VER}",
-            "notes": "Arca ${RELEASE_TAG} — https://github.com/${GITHUB_REPOSITORY}/releases/tag/${RELEASE_TAG}",
+            "version": "${VERSION}",
+            "notes": "Agent Gateway ${RELEASE_TAG} — https://github.com/${GITHUB_REPOSITORY}/releases/tag/${RELEASE_TAG}",
             "pub_date": "${PUB_DATE}",
             "platforms": {
-              "darwin-${ARCH}": {
-                "signature": "${SIG}",
-                "url": "https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/${ASSET}"
+              "darwin-${TARGET_ARCH}": {
+                "signature": "$(cat "$asset.sig")",
+                "url": "https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/${asset}"
               }
             }
           }
           EOF
-          jq -e . latest.json >/dev/null
-          echo "asset=$ASSET" >>"$GITHUB_OUTPUT"
+          jq -e . agent-gateway-update.json >/dev/null
+          node .github/scripts/verify-updater-signature.mjs \
+            agent-gateway-update.json .github/agent-gateway-updater.pub "$asset"
+          echo "asset=$asset" >>"$GITHUB_OUTPUT"
 
       - name: Complete and publish stable Draft
         env:
           GH_TOKEN: ${{ github.token }}
           INSTALLER: ${{ steps.installer.outputs.path }}
-          CLI_ARCHIVE: ${{ steps.cli.outputs.path }}
           UPDATER: ${{ steps.updater.outputs.asset }}
         run: |
-          PUBLISHER=.github/scripts/publish-release-assets.sh
-          if [[ -f .delivery/.github/scripts/publish-release-assets.sh ]]; then
-            PUBLISHER=.delivery/.github/scripts/publish-release-assets.sh
-          fi
-          bash "$PUBLISHER" \
-            "$RELEASE_TAG" "$INSTALLER" "$CLI_ARCHIVE" "$UPDATER" latest.json
+          bash .delivery/.github/scripts/publish-release-assets.sh \
+            "$RELEASE_TAG" "$INSTALLER" "$CLI_ARCHIVE" "$UPDATER" agent-gateway-update.json

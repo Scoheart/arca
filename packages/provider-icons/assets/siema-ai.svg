@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="200" height="240">
+	<title>siema-ai</title>
+	<g transform="translate(0 6) rotate(-10 100 130)" fill="#FFFFFF" stroke="#16110F" stroke-width="12" stroke-linejoin="round" stroke-linecap="round">
+		<rect x="70" y="182" width="60" height="40" rx="6"/>
+		<path d="M85 182 V222 M100 182 V222 M115 182 V222" fill="none"/>
+		<g transform="rotate(-14 78 112)">
+			<rect x="71" y="34" width="14" height="24" rx="3"/>
+			<rect x="71" y="72" width="14" height="24" rx="3"/>
+			<rect x="64" y="90" width="28" height="32" rx="6"/>
+			<rect x="64" y="52" width="28" height="26" rx="6"/>
+			<rect x="64" y="10" width="28" height="30" rx="12"/>
+		</g>
+		<g transform="rotate(10 112 112)">
+			<rect x="105" y="28" width="14" height="24" rx="3"/>
+			<rect x="105" y="66" width="14" height="24" rx="3"/>
+			<rect x="98" y="84" width="28" height="38" rx="6"/>
+			<rect x="98" y="46" width="28" height="26" rx="6"/>
+			<rect x="98" y="4" width="28" height="30" rx="12"/>
+		</g>
+		<rect x="52" y="106" width="96" height="80" rx="16" fill="#D3202A"/>
+		<rect x="114" y="112" width="17" height="26" rx="5"/>
+		<rect x="131" y="114" width="17" height="24" rx="5"/>
+		<g transform="translate(56 162) rotate(-18)">
+			<rect x="26" y="-7" width="16" height="14" rx="3"/>
+			<rect x="0" y="-12" width="30" height="24" rx="6"/>
+			<rect x="38" y="-12" width="34" height="24" rx="10"/>
+		</g>
+		<path d="M116 168 H136 M116 177 H136" fill="none"/>
+	</g>
+</svg>

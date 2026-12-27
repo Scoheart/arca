@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- registration-mark motif, D-011 palette on paper -->
+  <rect width="32" height="32" fill="#DCE6F2"/>
+  <line x1="16" y1="2" x2="16" y2="30" stroke="#4A7BA6" stroke-width="1.5"/>
+  <line x1="2" y1="16" x2="30" y2="16" stroke="#4A7BA6" stroke-width="1.5"/>
+  <circle cx="16" cy="16" r="6" fill="none" stroke="#0E1420" stroke-width="2"/>
+</svg>

@@ -5,19 +5,20 @@ import { createHash, createPublicKey, verify } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 
-const [manifestPath, configPath, payloadPath] = process.argv.slice(2);
-if (!payloadPath) throw new Error('Usage: verify-updater-signature.mjs <latest.json> <tauri.conf.json> <updater>');
+const [manifestPath, publicKeyPath, payloadPath] = process.argv.slice(2);
+if (!payloadPath) throw new Error('Usage: verify-updater-signature.mjs <agent-gateway-update.json> <minisign-public-key> <updater>');
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-const config = JSON.parse(await readFile(configPath, 'utf8'));
+const publicKey = await readFile(publicKeyPath, 'utf8');
 function decode(value) {
   if (typeof value !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(value) || value.length % 4) throw new Error('Invalid base64');
   const result = Buffer.from(value, 'base64');
   if (result.toString('base64') !== value) throw new Error('Noncanonical base64');
   return result;
 }
-const publicLines = decode(config.plugins.updater.pubkey).toString('utf8').trimEnd().split(/\r?\n/);
+const publicLines = publicKey.trimEnd().split(/\r?\n/);
 const signatureLines = decode(manifest.platforms['darwin-aarch64'].signature).toString('utf8').trimEnd().split(/\r?\n/);
 if (publicLines.length !== 2 || signatureLines.length !== 4 || !signatureLines[2].startsWith('trusted comment: ')) throw new Error('Invalid minisign packet');
+if (typeof manifest.version !== 'string' || !signatureLines[2].endsWith(`\tversion:${manifest.version}`)) throw new Error('Updater signature does not bind the manifest version');
 const publicPacket = decode(publicLines[1]);
 const packet = decode(signatureLines[1]);
 const globalSignature = decode(signatureLines[3]);

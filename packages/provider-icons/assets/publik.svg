@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="publik">
+  <!--
+    The tab icon (founder, 2026-12-17: "make the tab icon white bground not blue"): the dark P with the Iris eye on a
+    white tile. On a light tab bar only the P shows; on a dark one the tile shows. Geometry is the same 122x140 mark as
+    components/Logo.tsx and components/PublikEye.tsx, scaled to fit.
+  -->
+  <rect width="512" height="512" rx="112" fill="#ffffff" />
+  <g transform="translate(109.2 106) scale(2.1428)">
+    <path d="M18 4 H66 C98 4 119 26 119 56 C119 86 98 108 66 108 H50 V136 H18 Z" fill="#0B0C10" />
+    <g transform="translate(69.5 56) rotate(-8)">
+      <clipPath id="publik-eye"><path d="M-30 0 Q0 -44.6 30 0 Q0 44.6 -30 0Z"/></clipPath>
+      <path d="M-30 0 Q0 -44.6 30 0 Q0 44.6 -30 0Z" fill="#F6F7FB"/>
+      <g clip-path="url(#publik-eye)">
+        <circle cx="7" cy="-5" r="16.8" fill="#315CF5"/><circle cx="7" cy="-5" r="1.176" fill="#8CA9FF"/><circle cx="7" cy="-5" r="3.276" fill="none" stroke="#8CA9FF" stroke-width="1.176"/><circle cx="7" cy="-5" r="5.964" fill="none" stroke="#8CA9FF" stroke-width="1.176"/><circle cx="7" cy="-5" r="8.652" fill="none" stroke="#8CA9FF" stroke-width="1.176"/><circle cx="7" cy="-5" r="11.340" fill="none" stroke="#8CA9FF" stroke-width="1.176"/><circle cx="7" cy="-5" r="14.028" fill="none" stroke="#8CA9FF" stroke-width="1.176"/>
+        <circle cx="7" cy="-5" r="16.464" fill="none" stroke="#8CA9FF" stroke-width="0.672"/>
+        <circle cx="7" cy="-5" r="16.3" fill="none" stroke="#151824" stroke-opacity="0.28" stroke-width="1"/>
+        <circle cx="10.36" cy="-13.4" r="2" fill="#fff" fill-opacity="0.8"/>
+        <circle cx="7" cy="-5" r="7.9" fill="#090A0D"/><circle cx="11.35" cy="-9.5" r="2.76" fill="#fff"/>
+      </g>
+      <path d="M-30 0 Q0 -44.6 30 0 Q0 44.6 -30 0Z" fill="none" stroke="#090A0D" stroke-width="2.7" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Arwa Gateway">
+  <defs>
+    <linearGradient id="arwa-a" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#C94700"/>
+      <stop offset=".6" stop-color="#FC5C02"/>
+      <stop offset="1" stop-color="#FF8A3D"/>
+    </linearGradient>
+    <linearGradient id="arwa-orbit" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7C6B51" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#7C6B51"/>
+      <stop offset="1" stop-color="#FC5C02"/>
+    </linearGradient>
+  </defs>
+  <!-- the Arwahyn "A" peak -->
+  <path d="M8.5 41 21.6 9.2c.9-2.2 3.9-2.2 4.8 0L39.5 41" fill="none" stroke="url(#arwa-a)" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- voice: sound bars instead of the crossbar -->
+  <path d="M18.2 31.5v-4M24 34.5v-10M29.8 31.5v-4" fill="none" stroke="url(#arwa-a)" stroke-width="3.3" stroke-linecap="round"/>
+  <!-- orbit swoosh, echoing the Arwahyn logo -->
+  <path d="M3.5 30.5C13 18.5 33 14 45 19.5" fill="none" stroke="url(#arwa-orbit)" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

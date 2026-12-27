@@ -13,26 +13,36 @@ function fixture(t) {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, "packs"));
   const providers = {};
-  const pack = [];
+  const rows = {};
   for (const id of ["alpha", "beta2"]) {
     const provider = { id, name: id, aliases: [id + "-alias"],
-      models: { model: { id: "model", name: "Model", type: "chat", canonical_model_id: "lab/model" } } };
-    const bytes = Buffer.from(JSON.stringify(provider) + "\n");
-    providers[id] = { id, name: id, aliases: provider.aliases, hash: hash(bytes), bytes: bytes.length,
-      model_count: 1, types: ["chat"], pack: "8" };
-    pack.push(bytes);
+      models: { model: { id: "model", name: "Model", type: "chat", canonical_model_id: "lab/model", ...(id === "alpha" ? { free: true } : {}) } } };
+    rows[id] = { ...provider, has_free_models: id === "alpha", free_model_count: id === "alpha" ? 1 : 0,
+      all_models_free: id === "alpha" };
+    providers[id] = { id, name: id, aliases: provider.aliases, model_count: 1, types: ["chat"], pack: "8",
+      has_free_models: id === "alpha", free_model_count: id === "alpha" ? 1 : 0, all_models_free: id === "alpha",
+      hash: "0".repeat(64), bytes: 1 };
   }
   const source = join(root, "index.json");
-  const index = { version: 2, providers };
+  const index = { version: 3, providers };
   const packFile = join(root, "packs", "8.jsonl");
   const saveIndex = () => {
     const bytes = Buffer.from(JSON.stringify(index) + "\n");
     writeFileSync(source, bytes);
     writeFileSync(source + ".sha256", hash(bytes) + "\n");
   };
-  saveIndex();
-  writeFileSync(packFile, Buffer.concat(pack));
-  return { source, index, packFile, pack, saveIndex };
+  const savePack = () => {
+    const pack = ["alpha", "beta2"].map(id => Buffer.from(JSON.stringify(rows[id]) + "\n"));
+    for (const id of ["alpha", "beta2"]) {
+      index.providers[id].hash = hash(Buffer.from(JSON.stringify(rows[id]) + "\n"));
+      index.providers[id].bytes = Buffer.byteLength(JSON.stringify(rows[id]) + "\n");
+    }
+    writeFileSync(packFile, Buffer.concat(pack));
+    saveIndex();
+  };
+  savePack();
+  const pack = ["alpha", "beta2"].map(id => Buffer.from(JSON.stringify(rows[id]) + "\n"));
+  return { source, index, rows, packFile, pack, saveIndex, savePack };
 }
 
 test("reads validated provider packs and uses the index checksum as provenance", async t => {
@@ -40,12 +50,29 @@ test("reads validated provider packs and uses the index checksum as provenance",
   const { catalog, sha256 } = await readProviderCatalog({ source: f.source });
   assert.deepEqual(Object.keys(catalog), ["alpha", "beta2"]);
   assert.equal(catalog.alpha.models.model.canonical_model_id, "lab/model");
+  assert.equal(catalog.alpha.free_model_count, 1);
+  assert.equal(catalog.alpha.models.model.free, true);
   assert.equal(sha256, hash(readFileSync(f.source)));
+});
+
+test("rejects free-model aggregates that disagree with index, packs, or model flags", async t => {
+  for (const change of [
+    f => { f.index.providers.alpha.has_free_models = false; f.saveIndex(); },
+    f => { f.index.providers.alpha.free_model_count = 0; f.saveIndex(); },
+    f => { f.index.providers.alpha.all_models_free = false; f.saveIndex(); },
+    f => { f.rows.alpha.free_model_count = 0; f.savePack(); },
+    f => { f.rows.alpha.models.model.free = false; f.savePack(); },
+    f => { f.rows.beta2.models.model.free = "false"; f.savePack(); },
+  ]) {
+    const f = fixture(t);
+    change(f);
+    await assert.rejects(readProviderCatalog({ source: f.source }));
+  }
 });
 
 test("rejects incompatible or unsafe indexes", async t => {
   for (const change of [
-    f => { f.index.version = 1; },
+    f => { f.index.version = 2; },
     f => { f.index.providers.alpha.id = "../alpha"; },
     f => { f.index.providers.alpha.pack = "../a"; },
     f => { f.index.providers.alpha.pack = "7"; },

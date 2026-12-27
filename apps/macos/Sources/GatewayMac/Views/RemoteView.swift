@@ -1,0 +1,452 @@
+import SwiftUI
+import GatewayCore
+
+struct RemoteView: View {
+    @Bindable var store: LibraryStore
+    var motion = WorkspaceMotion()
+    @State private var bindingTarget: RemoteModelBindingTarget?
+
+    var body: some View {
+        HStack(spacing: 0) {
+            instanceList
+                .frame(width: 268)
+                .background(.white.opacity(0.56))
+            Rectangle().fill(.black.opacity(0.06)).frame(width: 1)
+            detail
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .background(Color(white: 0.965))
+        .confirmationDialog(confirmationTitle, isPresented: Binding(
+            get: { store.remote.confirmation != nil },
+            set: { if !$0 { store.remote.confirmation = nil } }
+        ), titleVisibility: .visible) {
+            if let action = store.remote.confirmation {
+                Button(confirmationButton, role: actionRole) { Task { await store.remote.confirm(action) } }
+                Button("Cancel", role: .cancel) { store.remote.confirmation = nil }
+            }
+        } message: { Text(confirmationMessage) }
+        .sheet(item: $bindingTarget) { target in
+            RemoteModelBindingSheet(store: store, target: target) {
+                Task { await store.remote.refresh() }
+            }
+        }
+    }
+
+    private var instanceList: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Instances").font(.system(size: 15, weight: .semibold))
+                    Text(store.remote.isOnline ? "\(store.remote.hosts.count) local profiles" : "Agent Gateway")
+                        .font(.system(size: 11.5)).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 6)
+                Button { Task { await store.remote.refresh() } } label: {
+                    Image(systemName: "arrow.clockwise")
+                        .symbolEffect(.rotate, options: .repeating, isActive: store.remote.loading)
+                }
+                .buttonStyle(GlassButtonStyle(width: 31, height: 31))
+                .help("Retry local Agent Gateway status")
+                .disabled(store.remote.loading || store.remote.operating)
+            }
+            if let error = store.remote.error {
+                Label(error, systemImage: "wifi.exclamationmark")
+                    .font(.system(size: 11.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            ScrollView {
+                LazyVStack(spacing: 5) {
+                    ForEach(Array(store.remote.hosts.enumerated()), id: \.offset) { _, host in
+                        let id = host["id"]?.stringValue ?? ""
+                        let picked = id == store.remote.selectedID
+                        Button { Task { await store.remote.select(id) } } label: {
+                            HStack(spacing: 10) {
+                                Circle().fill(statusColor(host["status"]?.stringValue))
+                                    .frame(width: 8, height: 8)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(host["name"]?.stringValue ?? id)
+                                        .font(.system(size: 12.5, weight: picked ? .semibold : .medium))
+                                        .lineLimit(1)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                    Text(hostState(host))
+                                        .font(.system(size: 10.5)).foregroundStyle(.secondary).lineLimit(1)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                }
+                                if picked { Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(.tertiary) }
+                            }
+                            .padding(.horizontal, 10).padding(.vertical, 9)
+                            .contentShape(.rect(cornerRadius: 11))
+                            .background(picked ? .white.opacity(0.9) : .clear, in: RoundedRectangle(cornerRadius: 11))
+                            .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(.black.opacity(picked ? 0.06 : 0)))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(store.remote.loading || store.remote.operating)
+                    }
+                }
+            }
+            if store.remote.hosts.isEmpty && store.remote.error == nil {
+                ContentUnavailableView("No instances", systemImage: "server.rack", description: Text("No local profiles were returned."))
+                    .font(.system(size: 12))
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .frame(maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    @ViewBuilder private var detail: some View {
+        if let host = store.remote.selected {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    hostHeader(host)
+                    if let pairing = store.remote.validPairing {
+                        pairingCard(pairing, host: host)
+                    }
+                    if let error = store.remote.error {
+                        Label(error, systemImage: "exclamationmark.triangle.fill")
+                            .font(.system(size: 12)).foregroundStyle(.secondary)
+                    }
+                    modelCard
+                    modelBindingCard(host)
+                    sessionsCard
+                    clientsCard(host)
+                    if let matchedAgent = agentMatch(host) {
+                        Button {
+                            store.open(matchedAgent.id)
+                        } label: {
+                            Label("Open \(matchedAgent.name) details", systemImage: "arrow.up.right.square")
+                        }
+                        .buttonStyle(GlassButtonStyle(height: 34))
+                        .padding(.top, 2)
+                    }
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 20)
+                .padding(.bottom, 22)
+                .frame(maxWidth: 760, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .center)
+            }
+            .transition(motion.reveal(x: 10))
+        } else if store.remote.loading {
+            ProgressView("Reading local Agent Gateway…")
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            ContentUnavailableView("Agent Gateway unavailable", systemImage: "network.slash",
+                                   description: Text(store.remote.error ?? "Retry to read the local service."))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    private func hostHeader(_ host: RemoteJSON) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(host["name"]?.stringValue ?? host["id"]?.stringValue ?? "Instance")
+                        .font(.system(size: 20, weight: .bold)).tracking(-0.45).lineLimit(1)
+                    Text("\(host["backend"]?.stringValue ?? "Agent") · \(hostState(host))")
+                        .font(.system(size: 12)).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                Button(host["enabled"]?.boolValue == true ? "Disable" : "Enable") {
+                    guard let id = host["id"]?.stringValue else { return }
+                    store.remote.confirmation = host["enabled"]?.boolValue == true ? .disable(id) : .enable(id)
+                }
+                .buttonStyle(GlassButtonStyle(height: 32))
+                .disabled(store.remote.operating || (host["enabled"]?.boolValue != true && host["available"]?.boolValue != true))
+            }
+            HStack(spacing: 8) {
+                metric("Running", value: "\(host["active"]?.intValue ?? 0)")
+                metric("Paired", value: "\(host["clients"]?.intValue ?? 0)")
+                metric("Availability", value: host["available"]?.boolValue == true ? "Ready" : "Missing")
+            }
+            HStack(spacing: 9) {
+                Button("Pair device", systemImage: "qrcode") {
+                    guard let id = host["id"]?.stringValue else { return }
+                    store.remote.confirmation = .pair(id)
+                }
+                .buttonStyle(GlassButtonStyle(height: 33))
+                .disabled(host["enabled"]?.boolValue != true || host["status"]?.stringValue != "connected" || store.remote.operating)
+                if store.remote.pairing != nil {
+                    Button("Hide pairing code", systemImage: "eye.slash") { store.remote.clearPairing() }
+                        .buttonStyle(GlassButtonStyle(height: 33))
+                }
+                Spacer(minLength: 0)
+                if store.remote.loading || store.remote.operating { ProgressView().controlSize(.small) }
+            }
+            Text("The status count is separate from the detailed devices listed below.")
+                .font(.system(size: 10.5)).foregroundStyle(.tertiary)
+        }
+        .padding(15)
+        .background(.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 17).strokeBorder(.black.opacity(0.055)))
+    }
+
+    private func metric(_ name: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(name).font(.system(size: 10.5)).foregroundStyle(.secondary)
+            Text(value).font(.system(size: 12.5, weight: .semibold).monospacedDigit())
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 10).padding(.vertical, 8)
+        .background(Color(white: 0.965), in: RoundedRectangle(cornerRadius: 10))
+    }
+
+    private func pairingCard(_ pairing: RemoteJSON, host: RemoteJSON) -> some View {
+        let rows = (pairing["qr"]?.arrayValue ?? []).map { row in (row.arrayValue ?? []).map { $0.boolValue == true } }
+        let name = host["name"]?.stringValue ?? "This instance"
+        let expiry = pairing["expiresAt"]?.intValue ?? 0
+        return VStack(alignment: .leading, spacing: 9) {
+            HStack {
+                Label("Pair this Mac", systemImage: "qrcode")
+                    .font(.system(size: 13, weight: .semibold))
+                Spacer()
+                PairExpiryLabel(expiry: expiry)
+            }
+            if let expiry = pairing["expiresAt"]?.intValue, expiry > Int64(Date().timeIntervalSince1970), !rows.isEmpty {
+                HStack(spacing: 16) {
+                    QRMatrix(rows: rows).frame(width: 148, height: 148)
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(name).font(.system(size: 12, weight: .semibold))
+                        Text("Scan with Codex Add Device. Keep this short lived code private.")
+                            .font(.system(size: 11.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(10).background(Color(white: 0.97), in: RoundedRectangle(cornerRadius: 12))
+            } else {
+                Text("This pairing code has expired. Generate a new one when you are ready to scan.")
+                    .font(.system(size: 11.5)).foregroundStyle(.secondary)
+            }
+        }
+        .padding(14)
+        .background(.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(.black.opacity(0.055)))
+        .onDisappear { store.remote.clearPairing() }
+        .task(id: expiry) {
+            let seconds = max(0, Int(expiry - Int64(Date().timeIntervalSince1970)))
+            if seconds > 0 { try? await Task.sleep(for: .seconds(seconds)) }
+            if store.remote.pairing?["expiresAt"]?.intValue == expiry { store.remote.clearPairing() }
+        }
+    }
+
+    private var modelCard: some View {
+        let model = store.remote.models?["model"]?.stringValue
+        let effort = store.remote.models?["effort"]?.stringValue
+        return section("Models", symbol: "cube") {
+            if !store.remote.isOnline || store.remote.selected?["enabled"]?.boolValue != true {
+                Text("Enable this instance to view its published models.").font(.system(size: 11.5)).foregroundStyle(.secondary)
+            } else if store.remote.models == nil {
+                Text(store.remote.selected?["status"]?.stringValue == "connected" ? "Model information is unavailable." : "Connect the local instance to view model details.")
+                    .font(.system(size: 11.5)).foregroundStyle(.secondary)
+            } else {
+                if let model { Text("Default · \(model)").font(.system(size: 11.5, weight: .medium)) }
+                if let effort { Text("Reasoning · \(effort)").font(.system(size: 11)).foregroundStyle(.secondary) }
+                ForEach(Array(store.remote.publishedModels.prefix(8).enumerated()), id: \.offset) { _, item in
+                    let title = item["id"]?.stringValue ?? item["model"]?.stringValue ?? item["name"]?.stringValue ?? "Published model"
+                    Text(title).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+                }
+                if store.remote.publishedModels.count > 8 {
+                    Text("and \(store.remote.publishedModels.count - 8) more").font(.system(size: 10.5)).foregroundStyle(.tertiary)
+                }
+            }
+        }
+    }
+
+    private var sessionsCard: some View {
+        section("Sessions", symbol: "rectangle.stack") {
+            if store.remote.selected?["enabled"]?.boolValue != true {
+                Text("Disabled instances have no active session view.").font(.system(size: 11.5)).foregroundStyle(.secondary)
+            } else if store.remote.activeSessions.isEmpty {
+                Text("No sessions were returned.").font(.system(size: 11.5)).foregroundStyle(.secondary)
+            } else {
+                ForEach(Array(store.remote.activeSessions.prefix(6).enumerated()), id: \.offset) { _, item in
+                    HStack(spacing: 7) {
+                        Circle().fill(item["active"]?.boolValue == true ? .green : .gray.opacity(0.5)).frame(width: 6, height: 6)
+                        Text(item["id"]?.stringValue ?? "Session").lineLimit(1)
+                        Spacer(minLength: 4)
+                        Text(item["active"]?.boolValue == true ? "Active" : "Idle")
+                            .foregroundStyle(.secondary)
+                    }.font(.system(size: 11))
+                }
+                if store.remote.activeSessions.count > 6 {
+                    Text("Showing 6 of \(store.remote.activeSessions.count)").font(.system(size: 10.5)).foregroundStyle(.tertiary)
+                }
+            }
+        }
+    }
+
+    private func clientsCard(_ host: RemoteJSON) -> some View {
+        section("Paired devices", symbol: "iphone.and.arrow.forward") {
+            if store.remote.connectedClients.isEmpty {
+                Text(host["clients"]?.intValue == 0 ? "No paired devices were reported." : "Device details are unavailable or no devices are paired.")
+                    .font(.system(size: 11.5)).foregroundStyle(.secondary)
+            } else {
+                Text("\(store.remote.pairedClientCount) registered · detailed list")
+                    .font(.system(size: 10.5)).foregroundStyle(.tertiary)
+                ForEach(Array(store.remote.connectedClients.prefix(8).enumerated()), id: \.offset) { _, item in
+                    let id = item["clientId"]?.stringValue
+                    let device = item["deviceType"]?.stringValue ?? "Device"
+                    let label = item["displayName"]?.stringValue ?? device
+                    HStack(spacing: 8) {
+                        Image(systemName: "iphone").foregroundStyle(.secondary)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(label).font(.system(size: 11.5, weight: .medium)).lineLimit(1)
+                            Text([device, item["platform"]?.stringValue].compactMap { $0 }.joined(separator: " · "))
+                                .font(.system(size: 9.5)).foregroundStyle(.tertiary).lineLimit(1)
+                        }
+                        Spacer(minLength: 4)
+                        if let id {
+                            Button("Revoke", role: .destructive) {
+                                guard let hostID = host["id"]?.stringValue else { return }
+                                store.remote.confirmation = .revoke(hostID, id)
+                            }
+                            .buttonStyle(GlassButtonStyle(height: 29))
+                            .disabled(store.remote.operating)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func modelBindingCard(_ host: RemoteJSON) -> some View {
+        if host["modelBindingRequired"]?.boolValue == true {
+            section("Freehand model", symbol: "cpu") {
+                let model = host["requiredModel"]?.stringValue ?? "Unknown model"
+                let protocolName = host["requiredProtocol"]?.stringValue ?? ""
+                let isBound = host["bound"]?.boolValue == true
+                HStack(alignment: .top, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(model).font(.system(size: 12.5, weight: .medium)).textSelection(.enabled)
+                        Text(protocolName.isEmpty ? "Protocol unavailable" : protocolName)
+                            .font(.system(size: 10.5)).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 4)
+                    Label(isBound ? "Configured" : "Needs setup", systemImage: isBound ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+                        .font(.system(size: 10.5, weight: .medium))
+                        .foregroundStyle(isBound ? .green : .orange)
+                }
+                Button("Configure Model", systemImage: "slider.horizontal.3") {
+                    guard let hostID = host["id"]?.stringValue else { return }
+                    bindingTarget = RemoteModelBindingTarget(id: hostID, model: model, protocolName: protocolName,
+                                                             currentProfileID: host["profileId"]?.stringValue)
+                }
+                .buttonStyle(GlassButtonStyle(height: 34))
+                .disabled(protocolName.isEmpty || store.remote.operating || host["bindingTargetValid"]?.boolValue == false)
+                Text(isBound
+                     ? "The saved binding is checked again when a Freehand worker starts or resumes. Existing workers are not changed."
+                     : host["bindingTargetValid"]?.boolValue == false
+                        ? "This Freehand configuration does not declare the exact Gateway URL, model and protocol. Fix it in the local Agent Gateway configuration before binding."
+                        : "Choose a stored Gateway model profile. If none matches, create a new model and provider in Capabilities → Manage Providers, then return here.")
+                    .font(.system(size: 10.5)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } else if host["backend"]?.stringValue == "freehand" && host["modelBindingRequired"] == nil {
+            section("Freehand model", symbol: "cpu") {
+                Text("Update the local Agent Gateway service to configure this host's stored model binding. This service did not report a supported model target.")
+                    .font(.system(size: 11.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func section<Content: View>(_ title: String, symbol: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 9) {
+            Label(title, systemImage: symbol).font(.system(size: 12.5, weight: .semibold))
+            content()
+        }
+        .padding(13)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(.black.opacity(0.055)))
+    }
+
+    private func agentMatch(_ host: RemoteJSON) -> Agent? {
+        guard let id = host["id"]?.stringValue, RemoteGatewayClient.validID(id) else { return nil }
+        return store.snapshot.agents.first { $0.id == id }
+    }
+
+    private func hostState(_ host: RemoteJSON) -> String {
+        if host["enabled"]?.boolValue != true { return "Disabled" }
+        switch host["status"]?.stringValue {
+        case "connected": return "Connected"
+        case "error": return "Needs attention"
+        default: return "Offline"
+        }
+    }
+
+    private func statusColor(_ value: String?) -> Color {
+        switch value {
+        case "connected": .green
+        case "error": .orange
+        default: .gray.opacity(0.45)
+        }
+    }
+
+    private var confirmationTitle: String {
+        switch store.remote.confirmation {
+        case .enable: "Enable remote access?"
+        case .disable: "Disable remote access?"
+        case .pair: "Generate a pairing code?"
+        case .revoke: "Revoke this device?"
+        case nil: "Confirm action"
+        }
+    }
+    private var confirmationButton: String {
+        switch store.remote.confirmation {
+        case .enable: "Enable"
+        case .disable: "Disable"
+        case .pair: "Generate code"
+        case .revoke: "Revoke device"
+        case nil: "Continue"
+        }
+    }
+    private var actionRole: ButtonRole? {
+        if case .disable? = store.remote.confirmation { return .destructive }
+        if case .revoke? = store.remote.confirmation { return .destructive }
+        return nil
+    }
+    private var confirmationMessage: String {
+        switch store.remote.confirmation {
+        case .enable: "This enables the selected local Agent Gateway profile. It does not connect a phone."
+        case .disable: "This stops the selected local profile and its remote sessions."
+        case .pair: "A short lived QR code will be requested and shown only in this window."
+        case .revoke: "The selected paired device will lose access to this profile."
+        case nil: ""
+        }
+    }
+}
+
+private struct QRMatrix: View {
+    let rows: [[Bool]]
+    var body: some View {
+        Canvas { context, size in
+            guard !rows.isEmpty else { return }
+            let side = min(size.width, size.height)
+            let cell = side / CGFloat(rows.count + 8)
+            let origin = CGPoint(x: (size.width - side) / 2, y: (size.height - side) / 2)
+            for y in rows.indices {
+                for x in rows[y].indices where rows[y][x] {
+                    let rect = CGRect(x: origin.x + CGFloat(x + 4) * cell, y: origin.y + CGFloat(y + 4) * cell, width: cell + 0.2, height: cell + 0.2)
+                    context.fill(Path(rect), with: .color(.black))
+                }
+            }
+        }
+        .background(.white, in: RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.black.opacity(0.07)))
+        .accessibilityLabel("Temporary Codex device pairing QR code")
+    }
+}
+
+private struct PairExpiryLabel: View {
+    let expiry: Int64
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            Text(pairExpiryText(expiry, now: context.date))
+                .font(.system(size: 11, weight: .medium).monospacedDigit())
+                .foregroundStyle(expiry > Int64(context.date.timeIntervalSince1970) ? Color.secondary : Color.orange)
+        }
+    }
+}
+
+private func pairExpiryText(_ expiry: Int64, now: Date) -> String {
+    let seconds = max(0, Int(expiry - Int64(now.timeIntervalSince1970)))
+    return seconds > 0 ? "Expires in \(seconds)s" : "Expired"
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>FreshToken</title>
+  <circle cx="15" cy="17.5" r="13.5" fill="#F26B1D"/>
+  <circle cx="15" cy="17.5" r="11.25" fill="#FFF4E8"/>
+  <circle cx="15" cy="17.5" r="9.75" fill="#FF9447"/>
+  <g stroke="#FFF4E8" stroke-width="1.4" stroke-linecap="round">
+    <path d="M15 7.75v19.5M5.25 17.5h19.5M8.1 10.6l13.8 13.8M21.9 10.6 8.1 24.4"/>
+  </g>
+  <circle cx="15" cy="17.5" r="1.7" fill="#FFF4E8"/>
+  <path d="M22.4 5.6C23.6 2.2 27.3.6 31 1.3c-.6 3.6-3.8 6-8.6 4.3z" fill="#2F8F4E"/>
+</svg>

@@ -15,9 +15,9 @@ asset_json() {
     --arg n1 "$FAKE_ASSET_1" --arg n2 "$FAKE_ASSET_2" \
     --arg n3 "$FAKE_ASSET_3" --arg n4 "$FAKE_ASSET_4" \
     '[
-      {id:1,name:$n1,label:"Desktop installer · Apple Silicon"},
-      {id:2,name:$n2,label:"Command-line tool · Apple Silicon"},
-      {id:3,name:$n3,label:"Desktop auto-update payload · no manual download"},
+      {id:1,name:$n1,label:"Agent Gateway installer · Apple Silicon"},
+      {id:2,name:$n2,label:"Agent Gateway CLI · Apple Silicon"},
+      {id:3,name:$n3,label:"Agent Gateway updater payload · no manual download"},
       {id:4,name:$n4,label:"Auto-update manifest · no manual download"}
     ]' | jq --arg scenario "$FAKE_SCENARIO" 'if $scenario == "publish-label-failure" then map(if .id == 2 then .label = "" else . end) else . end'
 }
@@ -120,10 +120,10 @@ expect_failure() {
 }
 
 TAG=v1.2.18
-FAKE_ASSET_1="Arca-Desktop-Installer-$TAG-macOS-Apple-Silicon.dmg"
-FAKE_ASSET_2="arca_${TAG}_aarch64-apple-darwin.tar.gz"
-FAKE_ASSET_3="Arca-Desktop-AutoUpdate-$TAG-macOS-Apple-Silicon.app.tar.gz"
-FAKE_ASSET_4=latest.json
+FAKE_ASSET_1="Agent-Gateway-$TAG-macOS-Apple-Silicon.dmg"
+FAKE_ASSET_2="agent-gateway_${TAG}_aarch64-apple-darwin.tar.gz"
+FAKE_ASSET_3="Agent-Gateway-AutoUpdate-$TAG-macOS-Apple-Silicon.app.tar.gz"
+FAKE_ASSET_4=agent-gateway-update.json
 export FAKE_ASSET_1 FAKE_ASSET_2 FAKE_ASSET_3 FAKE_ASSET_4
 
 for index in 1 2 3 4; do
@@ -132,6 +132,15 @@ for index in 1 2 3 4; do
   printf 'asset %s\n' "$index" >"$path"
   export "FAKE_ASSET_PATH_${index}=$path"
 done
+
+legacy_assets=(
+  "$TMP/assets/legacy-installer.dmg"
+  "$TMP/assets/arca_${TAG}_aarch64-apple-darwin.tar.gz"
+  "$TMP/assets/legacy-updater.tar.gz"
+  "$TMP/assets/latest.json"
+)
+for path in "${legacy_assets[@]}"; do printf 'legacy\n' >"$path"; done
+expect_failure bash "$ROOT/.github/scripts/publish-release-assets.sh" "$TAG" "${legacy_assets[@]}"
 
 assets=(
   "$FAKE_ASSET_PATH_1"

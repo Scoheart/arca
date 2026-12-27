@@ -115,13 +115,14 @@ for (const [id, provider] of Object.entries(catalog)) {
   const auth = policy.auth ?? (primary.auth_required === false ? "none" : undefined);
   const seed = policy.seed?.map(entry => {
     const item = typeof entry === "string" ? { id: entry } : entry;
-    if (!Object.hasOwn(provider.models, item.id)) throw new Error(`Missing model ${id}/${item.id} in shared catalog`);
-    return { id: item.id, name: item.name ?? null, context_length: item.context ?? null };
+    const model = provider.models[item.id];
+    if (!model) throw new Error(`Missing model ${id}/${item.id} in shared catalog`);
+    return { id: item.id, name: item.name ?? null, context_length: item.context ?? null, free: model.free === true };
   });
   const bundledModels = Object.entries(provider.models).flatMap(([id, model]) => {
     if (model.status === "deprecated" || model.type && !["language", "chat"].includes(model.type)) return [];
     if (model.modalities?.output && !model.modalities.output.includes("text")) return [];
-    return [{ id, name: model.name, context_length: model.limit?.context ?? null }];
+    return [{ id, name: model.name, context_length: model.limit?.context ?? null, free: model.free === true }];
   });
   if (seed?.length || bundledModels.length) {
     models[kind] = {
@@ -155,6 +156,10 @@ for (const [id, provider] of Object.entries(catalog)) {
     setup: policy.setup ?? null,
     model_discovery_supported: discovery !== "manual",
     discovery,
+    has_free_models: provider.has_free_models,
+    free_model_count: provider.free_model_count,
+    all_models_free: provider.all_models_free,
+    ...(provider.free_until ? { free_until: provider.free_until } : {}),
   });
 }
 if (!entries.some(entry => entry.id === "custom")) throw new Error("The shared catalog must include Custom Provider.");

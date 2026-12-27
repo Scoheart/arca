@@ -6,17 +6,17 @@ export NO_COLOR=1
 
 usage() {
   cat <<'EOF'
-Usage: verify-release.sh [options] vX.Y.Z
+Usage: verify-agent-gateway-release.sh [options] vX.Y.Z
 
-Download and verify a Arca macOS stable Release.
+Download and independently verify a native Agent Gateway macOS stable Release.
 
 Options:
   --repo OWNER/REPO    GitHub repository (default: Scoheart/arca)
-  --source-root PATH   Arca source checkout used for updater-key verification
+  --source-root PATH   Source checkout containing Agent Gateway release verifiers
   --wait               Wait for the Draft to become a complete published Release
   --timeout SECONDS    Maximum --wait duration (default: 900)
   --keep               Preserve the temporary verification evidence folder
-  --cache-dir PATH     Reuse digest-bound assets (default: ~/Library/Caches/Arca/release-assets)
+  --cache-dir PATH     Reuse digest-bound assets (default: ~/Library/Caches/Agent-Gateway/release-assets)
 
 This verifier only writes local verification evidence and the asset cache.
 EOF
@@ -27,7 +27,7 @@ SOURCE_ROOT=""
 KEEP=0
 WAIT_FOR_RELEASE=0
 WAIT_TIMEOUT=900
-CACHE_DIR="${ARCA_RELEASE_CACHE_DIR:-$HOME/Library/Caches/Arca/release-assets}"
+CACHE_DIR="${AGENT_GATEWAY_RELEASE_CACHE_DIR:-$HOME/Library/Caches/Agent-Gateway/release-assets}"
 TAG=""
 
 while [[ $# -gt 0 ]]; do
@@ -88,7 +88,7 @@ done
 }
 
 [[ "$(uname -s)" == "Darwin" ]] || {
-  printf '%s\n' 'Full Arca desktop verification requires macOS.' >&2
+  printf '%s\n' 'Full Agent Gateway release verification requires macOS.' >&2
   exit 1
 }
 
@@ -106,20 +106,20 @@ if [[ -z "$SOURCE_ROOT" ]]; then
 fi
 
 [[ -n "$SOURCE_ROOT" && -f "$SOURCE_ROOT/version.txt" && -f "$SOURCE_ROOT/.github/scripts/verify-updater-signature.mjs" && -f "$SOURCE_ROOT/.github/scripts/verify-native-app.sh" ]] || {
-  printf '%s\n' 'Provide --source-root pointing to the Arca repository.' >&2
+  printf '%s\n' 'Provide --source-root pointing to the Agent Gateway source checkout.' >&2
   exit 1
 }
 
 VERSION=${TAG#v}
 ARCH_LABEL="Apple-Silicon"
-UPDATER="Arca-Desktop-AutoUpdate-${TAG}-macOS-${ARCH_LABEL}.app.tar.gz"
-INSTALLER="Arca-Desktop-Installer-${TAG}-macOS-${ARCH_LABEL}.dmg"
-CLI="arca_${TAG}_aarch64-apple-darwin.tar.gz"
-LATEST="latest.json"
-EXPECTED_ASSETS=("$LATEST" "$UPDATER" "$INSTALLER" "$CLI")
+UPDATER="Agent-Gateway-AutoUpdate-${TAG}-macOS-${ARCH_LABEL}.app.tar.gz"
+INSTALLER="Agent-Gateway-${TAG}-macOS-${ARCH_LABEL}.dmg"
+CLI="agent-gateway_${TAG}_aarch64-apple-darwin.tar.gz"
+MANIFEST="agent-gateway-update.json"
+EXPECTED_ASSETS=("$MANIFEST" "$UPDATER" "$INSTALLER" "$CLI")
 
 SCRIPT_STARTED=$SECONDS
-WORK=$(mktemp -d "${TMPDIR:-/tmp}/arca-${TAG}-verify.XXXXXX")
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/agent-gateway-${TAG}-verify.XXXXXX")
 MOUNT=""
 cleanup() {
   if [[ -n "$MOUNT" && -d "$MOUNT" ]]; then
@@ -183,22 +183,6 @@ TAG_SHA=$(jq -r .object.sha "$WORK/tag.json")
   exit 1
 }
 
-# Older immutable tags predate the Swift app and keep their four original
-# assets valid. Decide from the release's exact source commit, not a version
-# cutoff, whether the DMG must contain Agent Gateway.
-NATIVE_SOURCE_RESPONSE="$WORK/native-source-response.txt"
-gh api --include "repos/${REPOSITORY}/contents/apps/macos/Package.swift?ref=${TARGET}" \
-  >"$NATIVE_SOURCE_RESPONSE" 2>/dev/null || true
-NATIVE_SOURCE_STATUS=$(sed -n '1s#^HTTP/[^ ]* \([0-9][0-9][0-9]\).*#\1#p' "$NATIVE_SOURCE_RESPONSE")
-case "$NATIVE_SOURCE_STATUS" in
-  200) NATIVE_SOURCE_PRESENT=true ;;
-  404) NATIVE_SOURCE_PRESENT=false ;;
-  *)
-    echo "Could not determine native source presence for release target $TARGET (HTTP ${NATIVE_SOURCE_STATUS:-unknown})." >&2
-    exit 1
-    ;;
-esac
-
 [[ $(jq '.assets | length' "$RELEASE_JSON") -eq ${#EXPECTED_ASSETS[@]} ]] || {
   printf '%s\n' 'Stable Release does not contain the expected four assets:' >&2
   jq -r '.assets[].name' "$RELEASE_JSON" >&2
@@ -249,82 +233,91 @@ jq -e --arg version "$VERSION" --arg url "$EXPECTED_URL" '
   (.platforms | keys == ["darwin-aarch64"]) and
   .platforms["darwin-aarch64"].url == $url and
   (.platforms["darwin-aarch64"].signature | type == "string" and length > 100)
-' "$WORK/assets/$LATEST" >/dev/null
+' "$WORK/assets/$MANIFEST" >/dev/null
 
-# Read the signing key and product identity from the immutable released source.
-tauri_config_path=desktop/src-tauri/tauri.conf.json
-if ! gh api "repos/$REPOSITORY/contents/apps/$tauri_config_path?ref=$TARGET" --jq .content 2>/dev/null \
-  | base64 --decode >"$WORK/tauri.conf.json"; then
-  gh api "repos/$REPOSITORY/contents/$tauri_config_path?ref=$TARGET" --jq .content \
-    | base64 --decode >"$WORK/tauri.conf.json"
+# Read the updater public key from the immutable release source.
+if ! gh api "repos/$REPOSITORY/contents/.github/agent-gateway-updater.pub?ref=$TARGET" --jq .content 2>/dev/null \
+  | base64 --decode >"$WORK/agent-gateway-updater.pub"; then
+  gh api "repos/$REPOSITORY/contents/.github/agent-gateway-updater.pub?ref=$TARGET" --jq .content \
+    | base64 --decode >"$WORK/agent-gateway-updater.pub"
 fi
-jq -e --arg version "$VERSION" '.version == $version and .identifier == "com.scoheart.arca"' "$WORK/tauri.conf.json" >/dev/null
+test -s "$WORK/agent-gateway-updater.pub"
 node "$SOURCE_ROOT/.github/scripts/verify-updater-signature.mjs" \
-  "$WORK/assets/$LATEST" "$WORK/tauri.conf.json" "$WORK/assets/$UPDATER"
-
-verify_arca_app() {
-  local app=$1 short build identifier executable desktop_executable arch
-  [[ -d "$app" ]] || { printf 'Missing app: %s\n' "$app" >&2; exit 1; }
-  short=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")
-  build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Contents/Info.plist")
-  identifier=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")
-  executable="$app/Contents/MacOS/arca"
-  [[ "$short" == "$VERSION" && "$build" == "$VERSION" ]] || {
-    printf 'App version mismatch: short=%s build=%s expected=%s\n' "$short" "$build" "$VERSION" >&2
-    exit 1
-  }
-  [[ "$identifier" == "com.scoheart.arca" ]] || {
-    printf 'Unexpected bundle identifier: %s\n' "$identifier" >&2
-    exit 1
-  }
-  [[ -x "$executable" ]] || { printf 'Missing bundled arca CLI: %s\n' "$executable" >&2; exit 1; }
-  arch=$(lipo -archs "$executable")
-  [[ " $arch " == *" arm64 "* ]] || { printf 'Bundled CLI lacks arm64: %s\n' "$arch" >&2; exit 1; }
-  [[ $("$executable" --version) == "arca $VERSION" ]] || {
-    printf '%s\n' 'Bundled arca CLI version mismatch.' >&2
-    exit 1
-  }
-  desktop_executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")
-  [[ "$desktop_executable" == "desktop" ]]
-  arch=$(lipo -archs "$app/Contents/MacOS/$desktop_executable")
-  [[ " $arch " == *" arm64 "* ]] || { echo 'Desktop executable lacks arm64.' >&2; exit 1; }
-  codesign --verify --deep --strict --verbose=2 "$app"
-}
+  "$WORK/assets/$MANIFEST" "$WORK/agent-gateway-updater.pub" "$WORK/assets/$UPDATER"
 
 mkdir -p "$WORK/updater"
 tar -xzf "$WORK/assets/$UPDATER" -C "$WORK/updater"
 UPDATER_APP=$(find "$WORK/updater" -maxdepth 2 -type d -name '*.app' -print -quit)
 [[ -n "$UPDATER_APP" ]] || { printf '%s\n' 'Updater archive contains no app.' >&2; exit 1; }
-verify_arca_app "$UPDATER_APP"
+bash "$SOURCE_ROOT/.github/scripts/verify-native-app.sh" "$UPDATER_APP" "$VERSION" arm64
+cp -R "$UPDATER_APP/Contents/Resources" "$WORK/updater-resources"
 
 hdiutil verify "$WORK/assets/$INSTALLER"
-MOUNT=$(mktemp -d "${TMPDIR:-/tmp}/arca-${TAG}-mount.XXXXXX")
+MOUNT=$(mktemp -d "${TMPDIR:-/tmp}/agent-gateway-${TAG}-mount.XXXXXX")
 hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$MOUNT" "$WORK/assets/$INSTALLER" >/dev/null
-DMG_APP="$MOUNT/Arca.app"
-[[ -d "$DMG_APP" ]] || { printf '%s\n' 'DMG does not contain the legacy Arca.app.' >&2; exit 1; }
-verify_arca_app "$DMG_APP"
+DMG_APP="$MOUNT/Agent Gateway.app"
+[[ -d "$DMG_APP" ]] || { printf '%s\n' 'DMG does not contain Agent Gateway.app.' >&2; exit 1; }
 NATIVE_APP="$MOUNT/Agent Gateway.app"
-if [[ "$NATIVE_SOURCE_PRESENT" == true ]]; then
-  [[ -d "$NATIVE_APP" ]] || { printf '%s\n' 'DMG does not contain the Agent Gateway.app required by its source.' >&2; exit 1; }
-  [[ -L "$MOUNT/Applications" && "$(readlink "$MOUNT/Applications")" == /Applications ]] || {
-    printf '%s\n' 'The dual-app installer is missing its Applications shortcut.' >&2
-    exit 1
-  }
-  bash "$SOURCE_ROOT/.github/scripts/verify-native-app.sh" "$NATIVE_APP" "$VERSION" arm64
-else
-  [[ ! -e "$NATIVE_APP" ]] || { printf '%s\n' 'A pre-native release unexpectedly contains Agent Gateway.app.' >&2; exit 1; }
-fi
+bash "$SOURCE_ROOT/.github/scripts/verify-native-app.sh" "$NATIVE_APP" "$VERSION" arm64
+test -s "$NATIVE_APP/Contents/Resources/instruction-files.json"
+diff -qr "$WORK/updater-resources" "$NATIVE_APP/Contents/Resources" >/dev/null
+cp -R "$NATIVE_APP/Contents/Resources" "$WORK/installer-resources"
+[[ -L "$MOUNT/Applications" && "$(readlink "$MOUNT/Applications")" == /Applications ]] || {
+  printf '%s\n' 'The installer is missing its Applications shortcut.' >&2
+  exit 1
+}
 hdiutil detach "$MOUNT" >/dev/null
 rmdir "$MOUNT"
 MOUNT=""
 
 mkdir -p "$WORK/cli"
 tar -xzf "$WORK/assets/$CLI" -C "$WORK/cli"
-CLI_BIN=$(find "$WORK/cli" -maxdepth 2 -type f -name arca -print -quit)
-[[ -n "$CLI_BIN" && -x "$CLI_BIN" ]] || { printf '%s\n' 'CLI archive contains no executable arca.' >&2; exit 1; }
+CLI_BIN="$WORK/cli/bin/agent-gateway"
+for resource in agents.json agent-catalog.json agent-launchers.json instruction-files.json provider-templates.json provider-models.json provider-runtime.json servers.json aliases.json surfaces.json version.txt AgentGateway.icns providers/aliases.json; do
+  [[ -s "$WORK/cli/Resources/$resource" ]] || {
+    printf 'CLI archive is missing required resource: %s\n' "$resource" >&2
+    exit 1
+  }
+done
+[[ -x "$CLI_BIN" ]] || { printf '%s\n' 'CLI archive is missing bin/agent-gateway.' >&2; exit 1; }
+[[ "$(tr -d '[:space:]' <"$WORK/cli/Resources/version.txt")" == "$VERSION" ]] || {
+  printf '%s\n' 'CLI archive resource version mismatch.' >&2
+  exit 1
+}
+for resource in agents.json agent-catalog.json agent-launchers.json instruction-files.json provider-templates.json provider-models.json provider-runtime.json servers.json aliases.json surfaces.json providers/aliases.json; do
+  jq -e . "$WORK/cli/Resources/$resource" >/dev/null || {
+    printf 'CLI archive resource is invalid JSON: %s\n' "$resource" >&2
+    exit 1
+  }
+done
+jq -e '(.sha256 | type == "string" and test("^[0-9a-f]{64}$")) and (.protocols | type == "array" and length > 0) and (.providers | type == "array" and length > 0)' "$WORK/cli/Resources/provider-templates.json" >/dev/null
+jq -e 'type == "object" and length > 0' "$WORK/cli/Resources/provider-models.json" >/dev/null
+jq -e 'type == "object" and length > 0' "$WORK/cli/Resources/provider-runtime.json" >/dev/null
+jq -e '(.servers | type == "array" and length > 0) and (.metadata.count == (.servers | length))' "$WORK/cli/Resources/servers.json" >/dev/null
+for folder in agents emblems providers; do
+  [[ -d "$WORK/cli/Resources/$folder" && -n "$(find "$WORK/cli/Resources/$folder" -type f -print -quit)" ]] || {
+    printf 'CLI archive resource folder is empty: %s\n' "$folder" >&2
+    exit 1
+  }
+done
+[[ -n "$(find "$WORK/cli/Resources/agents" -type f \( -name '*.png' -o -name '*.svg' -o -name '*.ico' \) -print -quit)" ]] || {
+  printf '%s\n' 'CLI archive has no agent icon resources.' >&2
+  exit 1
+}
 CLI_ARCHS=$(lipo -archs "$CLI_BIN")
 [[ " $CLI_ARCHS " == *" arm64 "* ]] || { printf 'CLI lacks arm64: %s\n' "$CLI_ARCHS" >&2; exit 1; }
-[[ $("$CLI_BIN" --version) == "arca $VERSION" ]] || { printf '%s\n' 'Standalone CLI version mismatch.' >&2; exit 1; }
+[[ $("$CLI_BIN" --version) == "agent-gateway $VERSION" ]] || { printf '%s\n' 'Standalone CLI version mismatch.' >&2; exit 1; }
+codesign --verify --strict "$CLI_BIN"
+CLI_SIGNATURE=$(codesign -dv --verbose=4 "$CLI_BIN" 2>&1 || true)
+[[ "$CLI_SIGNATURE" == *'Signature=adhoc'* ]] || { printf '%s\n' 'Standalone CLI is not ad-hoc signed.' >&2; exit 1; }
+diff -qr "$WORK/installer-resources" "$WORK/cli/Resources" >/dev/null
+mkdir -p "$WORK/isolated-home"
+HOME="$WORK/isolated-home" GATEWAY_HOME="$WORK/isolated-home/workspace" \
+  "$CLI_BIN" agents >"$WORK/cli-agents.json"
+jq -e 'type == "array" and length > 0' "$WORK/cli-agents.json" >/dev/null
+HOME="$WORK/isolated-home" GATEWAY_HOME="$WORK/isolated-home/workspace" \
+  "$CLI_BIN" library mcp >"$WORK/cli-mcps.json"
+jq -e 'type == "array" and length > 0' "$WORK/cli-mcps.json" >/dev/null
 
 latest_tag=$(gh api "repos/$REPOSITORY/releases/latest" --jq .tag_name)
 [[ "$latest_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
@@ -333,7 +326,7 @@ expected_latest=$(gh api --paginate --slurp "repos/$REPOSITORY/releases?per_page
 
 VERIFY_SECONDS=$((SECONDS - VERIFY_STARTED))
 TOTAL_SECONDS=$((SECONDS - SCRIPT_STARTED))
-printf '\nArca stable release verification: PASS\n'
+printf '\nAgent Gateway stable release verification: PASS\n'
 printf 'release: %s\ntag: %s\ntarget: %s\nversion: %s\n' \
   "$(jq -r .url "$RELEASE_JSON")" "$TAG" "$TARGET" "$VERSION"
 cat "$WORK/SHA256SUMS"

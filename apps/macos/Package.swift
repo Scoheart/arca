@@ -2,18 +2,18 @@
 import PackageDescription
 
 let package = Package(
-    name: "Arca",
+    name: "AgentGateway",
     platforms: [.macOS(.v26)],
     products: [
-        .library(name: "ArcaCore", targets: ["ArcaCore"]),
-        .executable(name: "ArcaMac", targets: ["ArcaMac"]),
-        .executable(name: "arca", targets: ["ArcaCLI"])
+        .library(name: "GatewayCore", targets: ["GatewayCore"]),
+        .executable(name: "GatewayMac", targets: ["GatewayMac"]),
+        .executable(name: "agent-gateway", targets: ["GatewayCLI"])
     ],
     targets: [
-        .target(name: "ArcaCore"),
-        .executableTarget(name: "ArcaMac", dependencies: ["ArcaCore"]),
-        .executableTarget(name: "ArcaCLI", dependencies: ["ArcaCore"]),
-        .testTarget(name: "ArcaCoreTests", dependencies: ["ArcaCore"]),
-        .testTarget(name: "ArcaMacTests", dependencies: ["ArcaMac"])
+        .target(name: "GatewayCore"),
+        .executableTarget(name: "GatewayMac", dependencies: ["GatewayCore"]),
+        .executableTarget(name: "GatewayCLI", dependencies: ["GatewayCore"]),
+        .testTarget(name: "GatewayCoreTests", dependencies: ["GatewayCore"]),
+        .testTarget(name: "GatewayMacTests", dependencies: ["GatewayMac"])
     ]
 )

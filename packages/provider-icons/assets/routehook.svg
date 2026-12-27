@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-labelledby="title">
+  <title id="title">Routehook</title>
+  <defs>
+    <linearGradient id="routehook-gradient" x1="6" y1="10" x2="26" y2="22" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#b8ff3d" />
+      <stop offset="1" stop-color="#75e564" />
+    </linearGradient>
+    <mask id="routehook-cutout">
+      <rect width="32" height="32" fill="#fff" />
+      <rect x="23" y="13" width="6" height="6" fill="#000" />
+      <circle cx="23" cy="16" r="3" fill="#000" />
+    </mask>
+  </defs>
+  <rect
+    x="4"
+    y="9"
+    width="24"
+    height="14"
+    rx="5"
+    fill="url(#routehook-gradient)"
+    mask="url(#routehook-cutout)"
+  />
+</svg>

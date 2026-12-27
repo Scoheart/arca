@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="17.71932mm"
+   height="17.71932mm"
+   viewBox="0 0 17.71932 17.71932"
+   version="1.1"
+   id="svg868"
+   inkscape:version="0.92.5 (2060ec1f9f, 2020-04-08)"
+   sodipodi:docname="favicon.svg">
+  <defs
+     id="defs862" />
+  <sodipodi:namedview
+     id="base"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageopacity="0.0"
+     inkscape:pageshadow="2"
+     inkscape:zoom="1.6789062"
+     inkscape:cx="140.37763"
+     inkscape:cy="-166.53329"
+     inkscape:document-units="mm"
+     inkscape:current-layer="layer1"
+     showgrid="false"
+     fit-margin-top="0"
+     fit-margin-left="0"
+     fit-margin-right="0"
+     fit-margin-bottom="0"
+     inkscape:window-width="2560"
+     inkscape:window-height="1391"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1" />
+  <metadata
+     id="metadata865">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title></dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-25.511358,-87.052083)">
+    <g
+       id="g184"
+       transform="matrix(0.35277777,0,0,-0.35277777,28.505619,97.943036)">
+      <path
+         inkscape:connector-curvature="0"
+         d="M 0,0 V 12.06 H 13.062 L 1.326,18.331 V 30.51 l 16.16,-9.888 15.436,10.25 V 18.933 L 20.915,12.06 H 33.163 V 0 H 19.626 l 12.753,-6.814 v -12.18 L 16.219,-9.105 0.783,-19.356 V -7.417 L 13.739,0 H 0"
+         style="fill:#ffb035;fill-opacity:1;fill-rule:evenodd;stroke:none"
+         id="path186" />
+    </g>
+  </g>
+</svg>

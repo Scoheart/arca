@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="300"
+   height="300"
+   viewBox="0 0 79.375008 79.375008"
+   version="1.1"
+   id="svg1"
+   xml:space="preserve"
+   sodipodi:docname="sansa-favicon.svg"
+   inkscape:export-filename="sansa-app-icon.svg"
+   inkscape:export-xdpi="96"
+   inkscape:export-ydpi="96"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"><sodipodi:namedview
+   id="namedview186"
+   pagecolor="#ffffff"
+   bordercolor="#000000"
+   borderopacity="0.25"
+   inkscape:showpageshadow="2"
+   inkscape:pageopacity="0.0"
+   inkscape:pagecheckerboard="0"
+   inkscape:deskcolor="#d1d1d1"
+   inkscape:document-units="mm"
+   showgrid="false" /><defs
+   id="defs1"><!-- Subtle orange panel depth --><linearGradient
+     id="bgGradient"
+     gradientUnits="userSpaceOnUse"
+     x1="48"
+     y1="38"
+     x2="229"
+     y2="239">
+        <stop
+   offset="0"
+   stop-color="#ffad2e"
+   id="stop359" />
+        <stop
+   offset="0.46"
+   stop-color="#ff9c19"
+   id="stop361" />
+        <stop
+   offset="1"
+   stop-color="#f48600"
+   id="stop363" />
+      </linearGradient><radialGradient
+     id="bgGlow"
+     gradientUnits="userSpaceOnUse"
+     cx="82"
+     cy="63"
+     r="166">
+        <stop
+   offset="0"
+   stop-color="#ffffff"
+   stop-opacity="0.12"
+   id="stop366" />
+        <stop
+   offset="0.48"
+   stop-color="#ffffff"
+   stop-opacity="0.025"
+   id="stop368" />
+        <stop
+   offset="1"
+   stop-color="#ffffff"
+   stop-opacity="0"
+   id="stop370" />
+      </radialGradient><linearGradient
+     id="panelEdge"
+     gradientUnits="userSpaceOnUse"
+     x1="136"
+     y1="27"
+     x2="136"
+     y2="244">
+        <stop
+   offset="0"
+   stop-color="#ffffff"
+   stop-opacity="0.24"
+   id="stop373" />
+        <stop
+   offset="0.38"
+   stop-color="#ffffff"
+   stop-opacity="0.045"
+   id="stop375" />
+        <stop
+   offset="1"
+   stop-color="#8f4300"
+   stop-opacity="0.18"
+   id="stop377" />
+      </linearGradient><!-- Keep the mark black, but give it a tiny amount of tonal depth --><clipPath
+     id="panelClip">
+        <rect
+   x="26.803341"
+   y="26.803337"
+   width="217.32666"
+   height="217.32666"
+   rx="27.165833"
+   ry="27.165833"
+   id="rect395" />
+      </clipPath></defs>
+
+    <g
+   id="g1288"
+   inkscape:label="sansa-icon"
+   transform="matrix(0.35952975,0,0,0.35952975,-9.0625776,-9.087924)"><g
+     id="icon-panel">
+      <rect
+   id="rect1"
+   x="26.803341"
+   y="26.803337"
+   width="217.32666"
+   height="217.32666"
+   rx="27.165833"
+   ry="27.165833"
+   fill="url(#bgGradient)"
+   style="fill:url(#bgGradient)" />
+
+      <!-- Very soft directional light, clipped to the original rounded square -->
+      <rect
+   x="26.803341"
+   y="26.803337"
+   width="217.32666"
+   height="217.32666"
+   rx="27.165833"
+   ry="27.165833"
+   fill="url(#bgGlow)"
+   clip-path="url(#panelClip)"
+   id="rect400"
+   style="fill:url(#bgGlow)" />
+
+      <!-- Inset edge treatment: highlight above, slight warmth below -->
+      <rect
+   x="27.65"
+   y="27.65"
+   width="215.63"
+   height="215.63"
+   rx="26.35"
+   ry="26.35"
+   fill="none"
+   stroke="url(#panelEdge)"
+   stroke-width="1.25"
+   id="rect402"
+   style="stroke:url(#panelEdge)" />
+      <rect
+   x="29"
+   y="29"
+   width="212.92999"
+   height="212.92999"
+   rx="25.1"
+   ry="25.1"
+   fill="none"
+   stroke="#6f3400"
+   stroke-opacity="0.055"
+   stroke-width="2.4"
+   id="rect404" />
+    </g></g>
+  <g
+   id="g1298-37"
+   inkscape:label="sansa-logo"
+   transform="matrix(0.56692914,0,0,0.56692914,-16.562502,-35.312504)"
+   style="fill:#000000"><path
+     style="fill:#000000;stroke-width:2.64583;stroke-linecap:round;stroke-linejoin:round"
+     d="M 119.0625,79.375003 H 79.374998 c 0,0 -13.229164,13.229169 -33.072914,33.072917 -19.84375,19.84375 9e-6,39.6875 9e-6,39.6875 z"
+     id="path468-87"
+     sodipodi:nodetypes="cczcc" /><path
+     style="fill:#000000;stroke-width:2.64583;stroke-linecap:round;stroke-linejoin:round"
+     d="M 79.374998,185.20834 H 119.0625 c 0,0 13.22917,-13.22916 33.07292,-33.07292 19.84375,-19.84375 -1e-5,-39.6875 -1e-5,-39.6875 z"
+     id="path468-6-2"
+     sodipodi:nodetypes="cczcc" /><path
+     style="fill:#000000;stroke-width:2.64583;stroke-linecap:round;stroke-linejoin:round"
+     d="m 52.916667,158.75 c 0,0 19.843754,19.84375 39.687501,0 19.843752,-19.84375 52.916662,-52.91667 52.916662,-52.91667 0,0 -19.84375,-19.843757 -39.6875,0 C 85.989581,125.67709 52.916667,158.75 52.916667,158.75 Z"
+     id="path1177-7"
+     sodipodi:nodetypes="czczc" /></g></svg>

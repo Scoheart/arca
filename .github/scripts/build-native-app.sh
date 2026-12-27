@@ -8,7 +8,7 @@ fi
 
 root=$(cd "$1" && pwd)
 swift_root="$root/apps/macos"
-scratch="$root/target/native-swift"
+scratch="${GATEWAY_SWIFT_SCRATCH_PATH:-${TMPDIR:-/tmp}/gateway-native-swift-release}"
 output=$2
 if [[ "$output" != /* ]]; then output="$PWD/$output"; fi
 [[ -f "$swift_root/Package.swift" ]] || {

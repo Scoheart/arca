@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ $# -ne 5 ]]; then
-  echo "usage: publish-release-assets.sh <vX.Y.Z> <installer> <cli> <updater> <latest.json>" >&2
+  echo "usage: publish-release-assets.sh <vX.Y.Z> <installer> <cli> <updater> <agent-gateway-update.json>" >&2
   exit 64
 fi
 
@@ -38,25 +38,25 @@ for path in "${assets[@]}"; do
   done
 
   case "$name" in
-    Arca-Desktop-Installer-"$tag"-macOS-Apple-Silicon.dmg)
-      label="Desktop installer · Apple Silicon"
+    Agent-Gateway-"$tag"-macOS-Apple-Silicon.dmg)
+      label="Agent Gateway installer · Apple Silicon"
       ;;
-    Arca-Desktop-Installer-"$tag"-macOS-Intel.dmg)
-      label="Desktop installer · Intel"
+    Agent-Gateway-"$tag"-macOS-Intel.dmg)
+      label="Agent Gateway installer · Intel"
       ;;
-    arca_"$tag"_aarch64-apple-darwin.tar.gz)
-      label="Command-line tool · Apple Silicon"
+    agent-gateway_"$tag"_aarch64-apple-darwin.tar.gz)
+      label="Agent Gateway CLI · Apple Silicon"
       ;;
-    arca_"$tag"_x86_64-apple-darwin.tar.gz)
-      label="Command-line tool · Intel"
+    agent-gateway_"$tag"_x86_64-apple-darwin.tar.gz)
+      label="Agent Gateway CLI · Intel"
       ;;
-    Arca-Desktop-AutoUpdate-"$tag"-macOS-Apple-Silicon.app.tar.gz)
-      label="Desktop auto-update payload · no manual download"
+    Agent-Gateway-AutoUpdate-"$tag"-macOS-Apple-Silicon.app.tar.gz)
+      label="Agent Gateway updater payload · no manual download"
       ;;
-    Arca-Desktop-AutoUpdate-"$tag"-macOS-Intel.app.tar.gz)
-      label="Desktop auto-update payload · no manual download"
+    Agent-Gateway-AutoUpdate-"$tag"-macOS-Intel.app.tar.gz)
+      label="Agent Gateway updater payload · no manual download"
       ;;
-    latest.json)
+    agent-gateway-update.json)
       label="Auto-update manifest · no manual download"
       ;;
     *)
@@ -70,10 +70,10 @@ for path in "${assets[@]}"; do
 done
 
 required_names=$(printf '%s\n' "${names[@]}" | LC_ALL=C sort)
-[[ $(grep -c '^Arca-Desktop-Installer-' <<<"$required_names") -eq 1 ]]
-[[ $(grep -c '^arca_' <<<"$required_names") -eq 1 ]]
-[[ $(grep -c '^Arca-Desktop-AutoUpdate-' <<<"$required_names") -eq 1 ]]
-[[ $(grep -c '^latest\.json$' <<<"$required_names") -eq 1 ]]
+[[ $(grep -c '^Agent-Gateway-' <<<"$required_names") -eq 2 ]]
+[[ $(grep -c '^agent-gateway_' <<<"$required_names") -eq 1 ]]
+[[ $(grep -c '^Agent-Gateway-AutoUpdate-' <<<"$required_names") -eq 1 ]]
+[[ $(grep -c '^agent-gateway-update\.json$' <<<"$required_names") -eq 1 ]]
 
 sha256() {
   if command -v sha256sum >/dev/null 2>&1; then

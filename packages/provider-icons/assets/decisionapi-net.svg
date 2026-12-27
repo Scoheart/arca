@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Decisions API favicon">
+  <rect width="512" height="512" rx="128" fill="#0b1714"/>
+  <path d="M128 120h88c75 0 136 61 136 136s-61 136-136 136h-88V120Zm64 64v144h24c40 0 72-32 72-72s-32-72-72-72h-24Z" fill="#4bddbd" fill-rule="evenodd"/>
+  <path d="M208 232h112l-28-28 28-28 76 80-76 80-28-28 28-28H208v-48Z" fill="#e9f7f2"/>
+</svg>

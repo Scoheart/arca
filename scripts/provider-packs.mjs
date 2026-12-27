@@ -8,9 +8,11 @@ const reserved = new Set(["__proto__", "constructor", "prototype"]);
 const hash = /^[0-9a-f]{64}$/;
 const maxIndexBytes = 4 * 1024 * 1024;
 const maxDeclaredBytes = 32 * 1024 * 1024;
-const indexFields = new Set(["id", "name", "doc", "aliases", "search_names", "hash", "bytes", "model_count", "types", "pack"]);
+const indexFields = new Set(["id", "name", "doc", "aliases", "search_names", "hash", "bytes", "model_count", "types", "pack",
+  "has_free_models", "free_model_count", "all_models_free", "free_until"]);
 const providerFields = new Set(["id", "name", "npm", "api", "models_url", "api_key_url", "doc", "icon",
-  "connections", "aliases", "search_names", "source", "sources", "free", "free_until", "models"]);
+  "connections", "aliases", "search_names", "source", "sources", "free", "free_until", "models",
+  "has_free_models", "free_model_count", "all_models_free"]);
 const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const strings = value => Array.isArray(value) && value.every(item => typeof item === "string");
 const validId = id => typeof id === "string" && providerId.test(id) && !reserved.has(id);
@@ -51,7 +53,7 @@ function strictJson(bytes) {
 }
 
 function validateIndex(index) {
-  if (!record(index) || index.version !== 2 || Object.keys(index).some(key => !["version", "providers"].includes(key)) ||
+  if (!record(index) || index.version !== 3 || Object.keys(index).some(key => !["version", "providers"].includes(key)) ||
       !record(index.providers) || !Object.keys(index.providers).length) throw new Error("Invalid shared provider index.");
   const groups = new Map();
   let declaredBytes = 0;
@@ -59,11 +61,17 @@ function validateIndex(index) {
     if (!validId(id) || !record(entry) || Object.keys(entry).some(key => !indexFields.has(key)) ||
         entry.id !== id || typeof entry.name !== "string" || !entry.name ||
         (entry.doc !== undefined && typeof entry.doc !== "string") ||
+        (entry.free_until !== undefined && typeof entry.free_until !== "string") ||
         (entry.aliases !== undefined && !strings(entry.aliases)) ||
         (entry.search_names !== undefined && !strings(entry.search_names)) ||
         typeof entry.hash !== "string" || !hash.test(entry.hash) ||
         !Number.isSafeInteger(entry.bytes) || entry.bytes < 1 ||
         !Number.isSafeInteger(entry.model_count) || entry.model_count < 0 ||
+        typeof entry.has_free_models !== "boolean" ||
+        !Number.isSafeInteger(entry.free_model_count) || entry.free_model_count < 0 || entry.free_model_count > entry.model_count ||
+        typeof entry.all_models_free !== "boolean" ||
+        entry.has_free_models !== (entry.free_model_count > 0) ||
+        entry.all_models_free !== (entry.model_count > 0 && entry.free_model_count === entry.model_count) ||
         !strings(entry.types) || typeof entry.pack !== "string" || !/^[0-9a-f]$/.test(entry.pack)) {
       throw new Error("Invalid shared provider index entry.");
     }
@@ -93,12 +101,24 @@ function readPack(bytes, ids, index, catalog) {
     if (!record(provider) || Object.keys(provider).some(key => !providerFields.has(key)) ||
         provider.id !== id || provider.name !== entry.name || provider.doc !== entry.doc ||
         !isDeepStrictEqual(provider.aliases, entry.aliases) ||
-        !isDeepStrictEqual(provider.search_names, entry.search_names) || !record(provider.models)) {
+        !isDeepStrictEqual(provider.search_names, entry.search_names) || !record(provider.models) ||
+        provider.free_until !== entry.free_until ||
+        typeof provider.has_free_models !== "boolean" ||
+        !Number.isSafeInteger(provider.free_model_count) || provider.free_model_count < 0 ||
+        provider.free_model_count > entry.model_count || typeof provider.all_models_free !== "boolean" ||
+        provider.has_free_models !== entry.has_free_models ||
+        provider.free_model_count !== entry.free_model_count || provider.all_models_free !== entry.all_models_free) {
       throw new Error("Shared provider pack metadata mismatch.");
     }
     const models = Object.entries(provider.models);
-    if (models.length !== entry.model_count || models.some(([key, model]) => !record(model) || model.id !== key)) {
+    if (models.length !== entry.model_count || models.some(([key, model]) => !record(model) || model.id !== key ||
+      (model.free !== undefined && typeof model.free !== "boolean"))) {
       throw new Error("Shared provider pack model identity or count mismatch.");
+    }
+    const freeModelCount = models.filter(([, model]) => model.free === true).length;
+    if (freeModelCount !== entry.free_model_count || (freeModelCount > 0) !== entry.has_free_models ||
+        (models.length > 0 && freeModelCount === models.length) !== entry.all_models_free) {
+      throw new Error("Shared provider pack free-model summary mismatch.");
     }
     const types = [...new Set(models.flatMap(([, model]) => typeof model.type === "string" ? [model.type] : []))].sort();
     if (!isDeepStrictEqual(types, entry.types)) throw new Error("Shared provider pack model types mismatch.");

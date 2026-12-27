@@ -1,32 +1,34 @@
 # Repository structure
 
-Arca's applications, Rust Core, and public catalogs are maintained in one repository. Run the development commands below from the repository root.
+The v4.x macOS distribution contains `Arca.app` and a read-only `Agent Gateway.app`; its updater remains Arca-only. The v5.0.0 release line is a standalone native Swift Agent Gateway app and CLI, built on macOS 26 runners from `apps/macos/`. Other Arca projects remain independently maintained in this repository.
 
-| Application | Directory | Command |
+| Product | Directory | Current role |
 | --- | --- | --- |
-| macOS desktop | [`apps/desktop/`](../apps/desktop) | `npm run dev:desktop` |
-| CLI and terminal UI | [`apps/cli/`](../apps/cli) | `npm run build:cli` |
-| Hosted model console | [`apps/web/`](../apps/web) | `npm run dev:web` or `npm run build:web` |
-| iPhone and iPad app | [`apps/ios/`](../apps/ios) | `npm run build:ios` |
-| Local model playground | [`apps/playground/`](../apps/playground) | `npm run build:playground` |
-| Documentation site | [`apps/website/`](../apps/website) | `npm run build:website` |
+| Agent Gateway macOS app and CLI | [`apps/macos/`](../apps/macos) | Native Swift release products; `npm run dev:desktop` launches the local app preview. |
+| Former React/Tauri desktop and Rust CLI | [`apps/desktop/`](../apps/desktop), [`apps/cli/`](../apps/cli), [`packages/core/`](../packages/core) | Retained source for features not yet migrated; these are not built or packaged by Direct Stable. |
+| Arca Web | [`apps/web/`](../apps/web) | Hosted model console, developed separately. |
+| iPhone and iPad app | [`apps/ios/`](../apps/ios) | Separate native app. |
+| Local model playground | [`apps/playground/`](../apps/playground) | Existing model playground project. |
+| Documentation site | [`apps/website/`](../apps/website) | Arca product documentation. |
 
-For an app with a `package-lock.json`, install its dependencies with `npm --prefix apps/<app> ci` before running the app command. The desktop entry point builds and stages the CLI sidecar. On macOS, `./scripts/build_and_run.sh --verify` starts the desktop preview and waits for its process. The iOS entry point uses Xcode 27, XcodeGen, and Node.js to generate the project and build for the simulator.
+## Native macOS release
 
-## Shared code and data
+For the v5.0.0 release line, `.github/workflows/direct-stable-release.yml` accepts a manual patch, minor, or major request from the current `main` head. It updates the version source, changelog, and website reference, creates one Draft and immutable tag, then dispatches one macOS 26 build. The build uses the Swift products `GatewayMac` and `agent-gateway`, assembles one `Agent Gateway.app` (`com.scoheart.agent-gateway`), and packages the CLI with both `bin/` and `Resources/`. The existing v4.x installer and Arca updater keep their own package and update contracts.
 
-- [`packages/core/`](../packages/core) owns Agent discovery, asset management, credential backend access, and safe configuration writes. Desktop Tauri commands and the CLI call the [Core application API](../packages/core/src/application). Domain contracts live in [`packages/core/src/domain/`](../packages/core/src/domain).
-- The [Core Provider catalog](../packages/core/src/resources/model/provider_catalog.rs) loads the same generated public templates as Web and iOS. [Connection validation](../packages/core/src/resources/model/endpoint.rs) and [live discovery](../packages/core/src/resources/model/discovery.rs) are separate modules.
-- [Scoheart/ai-registry](https://github.com/Scoheart/ai-registry) owns public provider IDs, supported protocols, endpoints, documentation, and exact model IDs. `npm run catalog:sync` verifies `dist/models/index.json` against its SHA-256 and reads the indexed provider packs with up to four concurrent requests. Every row is checked against its index hash, byte length, identity, and model count. The generated templates record the index checksum. Use `--ref <commit>` to pin the source, `--source <path/to/index.json>` for a local index with its adjacent checksum and `packs/` directory, and `--check` to compare generated files without writing. [Arca runtime rules](../packages/data/provider-runtime.json) describe loopback defaults, account-specific setup, existing provider kinds, and discovery behavior.
-- [`packages/provider-icons/`](../packages/provider-icons) holds the artwork and aliases used by desktop, Web, and iOS. The iOS build generates a native asset catalog from the shared files. Web and desktop bundle them through Vite.
-- [`packages/passbolt-helper/`](../packages/passbolt-helper) is the optional Go helper for Passbolt credential stores.
+The v5.0.0 stable release contract contains exactly four assets: the Agent Gateway DMG, CLI archive, signed app updater tarball, and `agent-gateway-update.json`. The updater payload is signed by the locked official Tauri signer using the existing release key, then independently checked against the public key stored in `.github/agent-gateway-updater.pub`. Tauri is used for its established signer only; the release does not build a Tauri app or publish Tauri `latest.json`.
 
-## Build and release
+The local development entry point is `npm run dev:desktop`; it delegates to `apps/macos/script/build_and_run.sh`. The script uses the user's current `HOME` and the Agent Gateway workspace. Release helpers keep Swift scratch data under the workflow's temporary build directory and refuse to overwrite existing output directories or assets.
 
-The Rust workspace builds Core and the CLI. The desktop app keeps its Tauri lockfile and packages the CLI binary with the macOS bundle. The local playground is built before the release CLI and is served by `arca model playground`.
+### Remote service boundary
 
-Cargo uses the Git-ignored root `target/` directory for workspace builds. Set `CARGO_TARGET_DIR` to an absolute path to keep that build output outside the checkout.
+The macOS app's **Remote** tab connects to a separate local Agent Gateway host service through the owner-only `~/.agent-gateway/control.sock`. The app and CLI package do not install or launch that host service. To use Remote, install and bootstrap the host service separately; from its checkout, run `./agwctl install` on macOS and confirm it with `agw status`. The app currently connects only at the default `~/.agent-gateway` state path. A missing or stopped service leaves Remote unavailable; it does not prevent local workspace and catalog use.
+
+Native projection is adapter-driven. The app can write only capability targets with a declared and verified native adapter. Other desired assignments remain pending or unsupported until an adapter is available; catalog presence alone does not imply that an Agent can consume the capability.
+
+## Shared registry data and source boundary
+
+The Swift app and CLI bundle the checked-in agent, launcher, Instructions, MCP, provider-template, provider-model, provider-runtime, provider icon, and other data under `packages/`. `provider-templates.json` and `provider-models.json` are generated from the standard AI Registry Models v3 snapshot; `servers.json` is generated from its MCP Registry response. `provider-runtime.json` contains Arca's local provider adapters. The `GatewayCore` resource lookup resolves `Resources/` relative to the executable bundle; the standalone CLI archive places that directory beside `bin/`. Assembly and release verification check the resource files, JSON shape, nonempty icon folders, CLI executable, and app/CLI resource parity.
+
+The old Rust Core and Tauri/React implementation remains source material, not a compatibility or historical data migration path. New workspaces start from the bundled registry catalogs. Existing Arca apps and user data remain in place and are not imported, deleted, or rewritten by this release workflow. Arca Web, iOS, the playground, and the docs site have separate build and development commands. Their separate release and deployment flows are not part of the Agent Gateway macOS Direct Stable workflow.
 
 Repository tooling lives in [`scripts/`](../scripts). Agent capability audits and historical reports live in [`docs/analysis/`](analysis). Installable Agent Skills live in [`skills/`](../skills).
-
-Use `apps/web` as the Vercel project root for the hosted model console and `apps/website` for the documentation site. The model console build needs access to shared files outside its app directory. [Vercel Root Directory settings](https://vercel.com/docs/builds/configure-a-build#root-directory)

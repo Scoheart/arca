@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1920" shape-rendering="crispEdges">
+  <title>Podstack</title>
+  <rect x="84" y="84" width="1752" height="1752" rx="396" fill="#FCD5B8"/>
+  <rect x="108" y="108" width="1704" height="1704" rx="372" fill="#5E3E2E"/>
+  <rect x="120" y="120" width="1680" height="1680" rx="360" fill="#202937"/>
+  <g fill-opacity="0.6">
+    <rect x="193" y="193" width="96" height="96" fill="#F77316"/>
+    <rect x="1641" y="193" width="96" height="96" fill="#F5A060"/>
+    <rect x="193" y="1641" width="96" height="96" fill="#C2410C"/>
+    <rect x="1641" y="1641" width="96" height="96" fill="#F77316"/>
+  </g>
+  <rect x="579" y="386" width="386" height="193" fill="#FA923C"/>
+  <rect x="965" y="386" width="193" height="193" fill="#F77316"/>
+  <rect x="1158" y="386" width="194" height="193" fill="#E8580C"/>
+  <rect x="386" y="483" width="193" height="193" fill="#FA923C"/>
+  <rect x="1352" y="483" width="193" height="193" fill="#E8580C"/>
+  <rect x="483" y="676" width="386" height="193" fill="#F77316"/>
+  <rect x="869" y="676" width="193" height="193" fill="#FA923C"/>
+  <rect x="1062" y="676" width="193" height="193" fill="#F77316"/>
+  <rect x="1255" y="676" width="193" height="193" fill="#E8580C"/>
+  <rect x="289" y="772" width="194" height="193" fill="#F77316"/>
+  <rect x="1448" y="772" width="193" height="193" fill="#C2410C"/>
+  <rect x="483" y="965" width="193" height="193" fill="#F77316"/>
+  <rect x="676" y="965" width="193" height="193" fill="#FA923C"/>
+  <rect x="869" y="965" width="386" height="193" fill="#F77316"/>
+  <rect x="1255" y="965" width="193" height="193" fill="#E8580C"/>
+  <rect x="289" y="1062" width="145" height="145" fill="#CF7F3E"/>
+  <rect x="1497" y="1062" width="144" height="145" fill="#C2501A"/>
+  <rect x="579" y="1255" width="193" height="193" fill="#E8580C"/>
+  <rect x="772" y="1255" width="386" height="193" fill="#F77316"/>
+  <rect x="1158" y="1255" width="194" height="193" fill="#C2410C"/>
+</svg>
