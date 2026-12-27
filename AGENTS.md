@@ -1,6 +1,6 @@
 # AGENTS.md — Arca
 
-> 作用域：Arca 独立 Git 仓库。用户用法写 README；完整操作规则按任务读取父仓 `llm-wiki/wiki/knowledge/`。
+> 作用域：Arca 独立 Git 仓库。用户用法写 README；完整操作规则按任务读取父仓 `agent-wiki/wiki/knowledge/`。
 
 ## 架构边界
 
@@ -38,10 +38,10 @@
 
 ## 按需路由
 
-- Registry、codec、Models、更新与发布：[`arca-registry-release.md`](../../../llm-wiki/wiki/knowledge/arca-registry-release.md)
-- 测试环境：[`arca-test-isolation.md`](../../../llm-wiki/wiki/knowledge/arca-test-isolation.md)
-- 正式安装版 UI：[`arca-ui-review.md`](../../../llm-wiki/wiki/knowledge/arca-ui-review.md)
-- Git、记忆与跨仓交付：[`repository-delivery.md`](../../../llm-wiki/wiki/knowledge/repository-delivery.md)
+- Registry、codec、Models、更新与发布：[`arca-registry-release.md`](../../../agent-wiki/wiki/knowledge/arca-registry-release.md)
+- 测试环境：[`arca-test-isolation.md`](../../../agent-wiki/wiki/knowledge/arca-test-isolation.md)
+- 正式安装版 UI：[`arca-ui-review.md`](../../../agent-wiki/wiki/knowledge/arca-ui-review.md)
+- Git、记忆与跨仓交付：[`repository-delivery.md`](../../../agent-wiki/wiki/knowledge/repository-delivery.md)
 
 ## Git
 
