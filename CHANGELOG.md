@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.0](https://github.com/Scoheart/arca/compare/v5.0.0...v5.1.0) (2026-12-27)
+
+### Changes
+
+* fix(release): allow empty updater key password ([e425ca7](https://github.com/Scoheart/arca/commit/e425ca7f557d0ce6b22e0c6683776e4d5d63647e))
+* feat(remote): add local Agent naming ([2a0d91b](https://github.com/Scoheart/arca/commit/2a0d91bf7cb75ccd6a99f8ba451c6b9437d4a097))
+
 ## [5.0.0](https://github.com/Scoheart/arca/compare/v4.14.1...v5.0.0) (2026-12-27)
 
 ### Changes
