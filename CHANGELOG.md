@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.7.2](https://github.com/Scoheart/agent-gateway/compare/v5.7.1...v5.7.2) (2026-12-29)
+
+### Changes
+
+* fix(macos): unify Liquid Glass across the desktop ([f638b67](https://github.com/Scoheart/agent-gateway/commit/f638b67c7637c849bb37bd7f7ae4a5ac7caedf97))
+
 ## [5.7.1](https://github.com/Scoheart/agent-gateway/compare/v5.7.0...v5.7.1) (2026-12-29)
 
 ### Changes
