@@ -21,7 +21,15 @@ tar -xzf agent-gateway_vX.Y.Z_aarch64-apple-darwin.tar.gz
 ./bin/agent-gateway --help
 ```
 
-The updater uses the signed Agent Gateway payload and `agent-gateway-update.json` from this repository’s release channel.
+### Desktop updates
+
+Starting with 5.3.0, use **Agent Gateway → Check for Updates…** or **Settings → Software Update**. Earlier releases require a one-time DMG installation. The official app checks at launch and every six hours by default. Automatic downloads are opt-in. A manual check works even when scheduled checks are off.
+
+**Install and Restart** requires confirmation and a writable installation at `/Applications/Agent Gateway.app` on Apple silicon. The app waits for idle local and cloud sessions, approvals, delivery queues and app writes. If the local service cannot confirm its state, the app retries every 30 seconds. Choose **Postpone** to cancel the wait. Use the DMG if you do not run the service. The update replaces the desktop bundle and its embedded CLI only. The standalone CLI and Runtime have independent lifecycles.
+
+The client verifies the pinned Minisign key, signed release name, version and archive bytes before extraction, then checks the app identity, architecture and code signature. It exchanges the app directories atomically and restores the original if the replacement fails its launch handshake. The release feed is `agent-gateway-update.json` on this repository’s latest stable release. The BLAKE2b implementation in `apps/macos/Sources/CBlake2` comes from [the upstream reference implementation](https://github.com/BLAKE2/BLAKE2/tree/ed1974ea83433eba7b2d95c5dcd9ac33cb847913/ref) under CC0.
+
+To include the offline signed archive test, set `GATEWAY_TEST_SIGNED_PACKAGE` to the local path of the official v5.2.2 Apple silicon update archive before running `npm run test:native`.
 
 ## Development
 

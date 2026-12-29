@@ -3,17 +3,33 @@ import GatewayCore
 
 @main struct GatewayMacApp: App {
     @State private var store = LibraryStore()
+    @State private var updates = DesktopUpdates()
     var body: some Scene {
         Window("Agent Gateway", id: "workspace") {
             ContentView(store: store)
                 .frame(minWidth: 900, minHeight: 600)
                 .tint(.primary)
                 .preferredColorScheme(.light)
-                .task { await store.refresh() }
+                .disabled(updates.restarting)
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    if let release = updates.release {
+                        SettingsLink {
+                            Label("Agent Gateway \(release.version) " + (updates.ready ? "ready to install" : "available"),
+                                  systemImage: "arrow.down.circle")
+                        }
+                        .buttonStyle(.borderless).padding(.vertical, 6)
+                    }
+                }
+                .task {
+                    updates.schedule()
+                    await store.refresh()
+                    UpdateInstaller.acknowledgeLaunch()
+                }
         }
         .defaultSize(width: 1200, height: 820)
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
+            UpdateCommands(updates: updates)
             CommandGroup(replacing: .newItem) {
                 Button("Find Agent…") { store.finding = true }.keyboardShortcut("k")
                 Button("Refresh \(Route.library.title)") { Task { await store.refresh() } }.keyboardShortcut("r")
@@ -25,7 +41,22 @@ import GatewayCore
                 Button(Route.detail.title) { store.open(store.current) }.keyboardShortcut(.return).disabled(store.selection == nil)
             }
         }
-        Settings { GatewaySettingsView(store: store) }
+        Settings { GatewaySettingsView(store: store, updates: updates) }
+    }
+}
+
+private struct UpdateCommands: Commands {
+    @Environment(\.openSettings) private var openSettings
+    let updates: DesktopUpdates
+
+    var body: some Commands {
+        CommandGroup(after: .appInfo) {
+            Button("Check for Updates…") {
+                openSettings()
+                updates.check()
+            }
+            .disabled(updates.restarting)
+        }
     }
 }
 

@@ -2,17 +2,65 @@ import SwiftUI
 
 struct GatewaySettingsView: View {
     @Bindable var store: LibraryStore
+    @Bindable var updates: DesktopUpdates
+    @State private var confirm = false
 
     var body: some View {
         Form {
-            Toggle("Animate connection pulses", isOn: Binding(
-                get: { UserDefaults.standard.object(forKey: "pulses") as? Bool ?? true },
-                set: { UserDefaults.standard.set($0, forKey: "pulses") }
-            ))
-            Text("The system Reduce Motion setting takes priority.")
-                .font(.caption).foregroundStyle(.secondary)
+            Section {
+                HStack {
+                    Label("Agent Gateway \(updates.current)", systemImage: "arrow.down.circle")
+                        .font(.headline)
+                    Spacer()
+                    if updates.busy && !updates.waiting { ProgressView().controlSize(.small) }
+                    Button("Check Now") { updates.check() }.disabled(updates.busy)
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(updates.message).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.updatesFrequently)
+                    if let checked = updates.checked {
+                        Text("Last checked \(checked.formatted())").font(.caption).foregroundStyle(.secondary)
+                    }
+                    if updates.waiting {
+                        Button("Postpone") { updates.cancelWait() }
+                    } else if let release = updates.release, !updates.busy {
+                        HStack {
+                            if updates.ready {
+                                Button("Install and Restart…") { confirm = true }
+                                    .disabled(Bundle.main.bundleIdentifier != UpdateInstaller.bundleID)
+                            } else {
+                                Button("Download \(release.version)") { updates.downloadUpdate() }
+                            }
+                            Link("Release Notes", destination: URL(string: UpdateRelease.channel + "/tag/v" + release.version)!)
+                        }
+                    }
+                }
+                Toggle("Automatically check for updates", isOn: $updates.automatic)
+                Toggle("Download updates automatically", isOn: $updates.autoDownload)
+                    .disabled(!updates.automatic)
+            } header: {
+                Text("Software Update")
+            } footer: {
+                Text("Checks at launch and every 6 hours. Installation requires confirmation and waits for Gateway to be idle.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Appearance") {
+                Toggle("Animate connection pulses", isOn: Binding(
+                    get: { UserDefaults.standard.object(forKey: "pulses") as? Bool ?? true },
+                    set: { UserDefaults.standard.set($0, forKey: "pulses") }
+                ))
+                Text("The system Reduce Motion setting takes priority.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
         }
-        .padding(24)
-        .frame(width: 440)
+        .formStyle(.grouped)
+        .frame(width: 490, height: 455)
+        .disabled(updates.restarting)
+        .confirmationDialog("Install the update and restart Agent Gateway?", isPresented: $confirm, titleVisibility: .visible) {
+            Button("Install and Restart") { updates.install(store: store) }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Only the desktop app will restart. The runtime will keep running.")
+        }
     }
 }

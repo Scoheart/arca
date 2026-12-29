@@ -11,7 +11,8 @@ let package = Package(
     ],
     targets: [
         .target(name: "GatewayCore"),
-        .executableTarget(name: "GatewayMac", dependencies: ["GatewayCore"]),
+        .target(name: "CBlake2"),
+        .executableTarget(name: "GatewayMac", dependencies: ["GatewayCore", "CBlake2"]),
         .executableTarget(name: "GatewayCLI", dependencies: ["GatewayCore"]),
         .testTarget(name: "GatewayCoreTests", dependencies: ["GatewayCore"]),
         .testTarget(name: "GatewayMacTests", dependencies: ["GatewayMac"])
