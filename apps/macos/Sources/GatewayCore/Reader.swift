@@ -8,7 +8,7 @@ extension Dictionary where Key == String, Value == Any {
     func array(_ key: String) -> [Object] { self[key] as? [Object] ?? [] }
 }
 
-public enum WorkspaceError: LocalizedError {
+public enum WorkspaceError: LocalizedError, Equatable {
     case damaged(String), unavailable, stale
     public var errorDescription: String? {
         switch self {
@@ -67,6 +67,8 @@ public struct WorkspaceReader: Sendable {
         let marks = Set(icons.map { ($0 as NSString).deletingPathExtension })
         workspace.pinned = settings.object("ui")["pinned_agents"] as? [String] ?? []
         var assets = try library(settings: settings)
+        let native = NativeProjection(store: GatewayWorkspaceStore(root: data, resources: resources, home: home))
+        let managedRecords = (try? json(data.appending(path: "native-projections.json")))?.array("records") ?? []
         let skills = settings.object("skill_assignments")
         for id in definitions.keys.sorted() {
             let item = definitions.object(id)
@@ -126,7 +128,6 @@ public struct WorkspaceReader: Sendable {
             if declaration.string("format") == "json", let file = path(declaration.string("global")),
                let key = override.string("mcp_key") ?? declaration.string("key"),
                let config = try? json(file) {
-                let managedRecords = (try? json(data.appending(path: "native-projections.json")))?.array("records") ?? []
                 for (server, entry) in config.object(key) {
                     guard let values = entry as? Object else { continue }
                     let transport = values["url"] == nil && values["serverUrl"] == nil ? "stdio" : "http"
@@ -159,13 +160,41 @@ public struct WorkspaceReader: Sendable {
                 for child in files(folder) where ["md","json","toml"].contains(child.pathExtension) {
                     let name = child.deletingPathExtension().lastPathComponent
                     if category == .startup && folder == subFolder && name != defaultID && assets["startup:"+name] == nil { continue }
-                    assets.observe(category, name, id, active: defaultID == name)
+                    let record = managedRecords.first { $0.string("path") == child.path && $0.string("capability") == category.rawValue }
+                    let verified = record.flatMap { row -> Bool? in
+                        guard (try? native.validateNativePath(folder, home: home)) == true,
+                              let bytes = try? native.existingDefinition(child) else { return false }
+                        return definitionHash(bytes) == row.string("digest")
+                    } ?? false
+                    assets.observe(category, name, id, active: defaultID == name, verified: verified)
                 }
             }
             if let file = path(declaration.object("hooks").string("config_file")), let config = try? json(file) {
                 for (event, groups) in config.object("hooks") {
-                    let count = (groups as? [Object] ?? []).reduce(0) { $0 + $1.array("hooks").count }
-                    if count > 0 { assets.observe(.hooks, event, id) }
+                    var external = false
+                    for group in groups as? [Object] ?? [] where !group.array("hooks").isEmpty {
+                        if let hash = try? hookHash(event, group), let row = managedRecords.first(where: {
+                            $0.string("path") == file.path && $0.string("capability") == "hooks" && $0.string("digest") == hash
+                        }), let name = row.string("name") {
+                            assets.observe(.hooks, name, id)
+                        } else { external = true }
+                    }
+                    if external {
+                        let key = assets["hooks:" + event]?.source == .central ? event + " (external)" : event
+                        assets.observe(.hooks, key, id)
+                    }
+                }
+            }
+            // A previously managed item that disappeared or no longer matches is drift, not a fresh assignment.
+            for row in managedRecords {
+                guard let target = row.string("targetID"), let value = row.string("capability"),
+                      let kind = AssetCategory(rawValue: value), kind.definitionFolder != nil,
+                      declaration.object(kind == .startup ? "startup_agents" : value).string("target_id") == target,
+                      let name = row.string("name") else { continue }
+                let assetID = value + ":" + name
+                if assets[assetID]?.pendingAgents.contains(id) == true {
+                    assets[assetID]?.pendingAgents.remove(id)
+                    assets[assetID]?.changed.insert(id)
                 }
             }
         }

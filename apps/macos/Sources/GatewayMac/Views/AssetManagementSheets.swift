@@ -150,7 +150,7 @@ struct AssetComposerSheet: View {
                 } else {
                     TextField("Instructions", text: $description, axis: .vertical).lineLimit(4...9)
                 }
-                Text("Saved and linked in Gateway only. This does not run commands or modify native Agent files.")
+                Text("Save here, then choose Apply on the Agent page to review native changes.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             if let registryNote { Text(registryNote).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
@@ -182,6 +182,8 @@ struct AssetComposerSheet: View {
         guard gatewayValidAssetID(key), !key.hasPrefix("."), !key.contains("\\") else { return false }
         if category.definitionFolder != nil {
             let fields = category == .hooks ? [title, command] : [description]
+            guard key.range(of: #"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"#, options: .regularExpression) != nil else { return false }
+            if category == .hooks && title.range(of: #"^[A-Za-z][A-Za-z0-9]+$"#, options: .regularExpression) == nil { return false }
             return target != nil && fields.allSatisfy { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         }
         if category == .models {

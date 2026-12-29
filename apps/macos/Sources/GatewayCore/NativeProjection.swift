@@ -201,7 +201,7 @@ struct NativeProjection {
         return outcomes.isEmpty ? [WriteOutcome(.noOp, target: agentID + ":models")] : outcomes
     }
 
-    private func declarations() throws -> [String: [String: Any]] {
+    func declarations() throws -> [String: [String: Any]] {
         let file = store.defaultResources().appending(path: "agents.json")
         let bytes = try Data(contentsOf: file)
         guard JSONKeyScanner(bytes).isUnambiguous,
@@ -350,7 +350,7 @@ struct NativeProjection {
         return result
     }
 
-    private func restoreNativeFile(_ file: URL, committed: Data?, original: Data?) throws {
+    func restoreNativeFile(_ file: URL, committed: Data?, original: Data?) throws {
         guard let committed else { return }
         if let original { try writeNativeBytes(original, expected: committed, at: file); return }
         let fd = open(file.path, O_RDONLY | O_NOFOLLOW)
@@ -366,7 +366,7 @@ struct NativeProjection {
         guard unlink(file.path) == 0 else { throw GatewayWorkspaceError.conflict(file.path) }
     }
 
-    private func writeNativeBytes(_ updated: Data, expected: Data?, at file: URL) throws {
+    func writeNativeBytes(_ updated: Data, expected: Data?, at file: URL) throws {
         var before = stat()
         let existsCode = lstat(file.path, &before)
         let existed = existsCode == 0
@@ -402,7 +402,7 @@ struct NativeProjection {
         }
     }
 
-    private func readNativeBytes(_ file: URL) throws -> Data {
+    func readNativeBytes(_ file: URL) throws -> Data {
         let fd = open(file.path, O_RDONLY | O_NOFOLLOW)
         guard fd >= 0 else { throw GatewayWorkspaceError.unsafeSource(file.path) }
         defer { _ = close(fd) }
@@ -440,7 +440,7 @@ struct NativeProjection {
         }
     }
 
-    private func jsonData(_ value: Any) throws -> Data {
+    func jsonData(_ value: Any) throws -> Data {
         try JSONSerialization.data(withJSONObject: value, options: [.sortedKeys, .withoutEscapingSlashes])
     }
     private func jsonKeyValue(_ key: String, _ value: Any) throws -> String {
@@ -455,7 +455,7 @@ struct NativeProjection {
         return String(data: data, encoding: .utf8) ?? "\"\""
     }
 
-    private func backup(_ bytes: Data, file: URL) throws {
+    func backup(_ bytes: Data, file: URL) throws {
         let folder = store.root.appending(path: "backups/native")
         try store.createPrivateDirectory(folder)
         let name = SHA256.hash(data: Data(file.path.utf8) + bytes).map { String(format: "%02x", $0) }.joined()
@@ -471,7 +471,7 @@ struct NativeProjection {
         guard wrote == bytes.count, fsync(fd) == 0 else { throw GatewayWorkspaceError.conflict(target.path) }
     }
 
-    private func validateNativePath(_ directory: URL, home: URL) throws -> Bool {
+    func validateNativePath(_ directory: URL, home: URL) throws -> Bool {
         func normalized(_ value: String) -> String {
             value == "/private/tmp" ? "/tmp" : value.hasPrefix("/private/tmp/") ? "/tmp" + value.dropFirst("/private/tmp".count) : value
         }
@@ -494,9 +494,12 @@ struct NativeProjection {
         return true
     }
 
-    private func managementRecords() throws -> [[String: Any]] {
+    func managementRecords() throws -> [[String: Any]] {
         let object = try store.currentJSON("native-projections.json")
-        return object["records"] as? [[String: Any]] ?? []
+        guard let rows = (object["records"] ?? [Object]()) as? [Object] else {
+            throw GatewayWorkspaceError.damaged("native-projections.json")
+        }
+        return rows
     }
 
     private func saveManagementRecords(_ records: [[String: Any]]) throws {
@@ -524,20 +527,20 @@ struct NativeProjection {
     private func validName(_ value: String) -> Bool { !value.isEmpty && !value.contains("/") && !value.contains("\\") && value != "." && value != ".." }
 }
 
-private struct JSONPropertySpan {
+struct JSONPropertySpan {
     let key: String
     let keyStart: Int
     let valueStart: Int
     let valueEnd: Int
 }
-private struct JSONObjectSpan {
+struct JSONObjectSpan {
     let start: Int
     let end: Int
     let members: [JSONPropertySpan]
 }
 
 /// Locates JSON object value spans without rewriting untouched bytes.
-private struct JSONStructure {
+struct JSONStructure {
     let bytes: [UInt8]
     init(_ data: Data) { bytes = Array(data) }
     func rootObject() -> JSONObjectSpan? {
@@ -605,12 +608,14 @@ private struct JSONStructure {
 
 /// Foundation's JSON decoder accepts repeated object keys. Native projection refuses
 /// those files because it cannot safely identify which duplicate the client consumes.
-private struct JSONKeyScanner {
+struct JSONKeyScanner {
     let bytes: [UInt8]
     init(_ data: Data) { bytes = Array(data) }
     var isUnambiguous: Bool {
         var parser = Parser(bytes)
-        return parser.value() && parser.index == bytes.count
+        guard parser.value() else { return false }
+        parser.whitespace()
+        return parser.index == bytes.count
     }
     private struct Parser {
         let bytes: [UInt8]

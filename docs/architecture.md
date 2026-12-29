@@ -10,3 +10,11 @@ The macOS package lives in [apps/macos](../apps/macos/Package.swift). GatewayMac
 | Release metadata and CI | [workflows](../.github/workflows) | `npm run test:release` |
 
 The web client, iOS client, playground and documentation site have separate build targets. They are not bundled into the macOS app. The signed desktop update archive, update manifest, installer and CLI archive are verified together for each release.
+
+### Native Agent definitions
+
+On an Agent page, Add or Unassign updates the workspace. Choose Apply in the same tab to review the destination, shared clients, and pending writes or removals. Apply Changes rechecks that review. The CLI equivalent is `agent-gateway apply <agent-id> <subagents|hooks|startup>` and writes immediately.
+
+GatewayCore uses the bundled user targets in `packages/data/agents.json`. Subagents use Antigravity JSON or Claude Markdown. Startup Agents use Claude or OpenCode Markdown or Vibe TOML. Installing a definition leaves startup defaults unchanged. Claude Code and Codex command hooks merge into the existing hooks map. The host may run a hook automatically after installation. Gateway never runs the command during projection.
+
+Shared clients use the union of assignments for their target. Removing the last assignment and applying removes the managed entry if its digest still matches. External edits, ambiguous documents, unsafe links and name collisions block the write. Private copies of replaced files live under `backups/native` in the workspace. The projection ledger contains fingerprints and identifiers, without command bodies.

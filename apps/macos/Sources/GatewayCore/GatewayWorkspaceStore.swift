@@ -350,7 +350,7 @@ public struct GatewayWorkspaceStore: Sendable {
                 item["name"] = key
                 item["gateway_assignments"] = [agentID]
             }
-            return WriteOutcome(.pending, target: path, detail: "Saved in Gateway only.")
+            return WriteOutcome(.pending, target: path, detail: "Saved in Gateway. Review and apply to update native files.")
         }
         guard agentExists(agentID) else { throw GatewayWorkspaceError.invalidIdentifier }
         if category == .skills {
@@ -390,7 +390,7 @@ public struct GatewayWorkspaceStore: Sendable {
                 if !assigned { ids.removeAll { $0 == agentID } }
                 item["gateway_assignments"] = ids
             }
-            return WriteOutcome(changed ? .pending : .noOp, target: path, detail: "Saved in Gateway only.")
+            return WriteOutcome(changed ? .pending : .noOp, target: path, detail: "Saved in Gateway. Review and apply to update native files.")
         }
         guard assetExists(category: category, key: parts[1]), agentExists(agentID) else {
             return WriteOutcome(.unsupported, target: assetID, detail: "The asset or Agent is not declared in this workspace.")
@@ -462,6 +462,9 @@ public struct GatewayWorkspaceStore: Sendable {
     /// Projects supported native targets independently. Unsupported capabilities remain pending in central desired state.
     public func projectNativeTarget(agentID: String, capability: AssetCategory) throws -> [WriteOutcome] {
         guard agentExists(agentID) else { return [WriteOutcome(.unsupported, target: agentID, detail: "Agent declaration is unavailable.")] }
+        if capability.definitionFolder != nil {
+            return try NativeProjection(store: self).projectDefinitions(agentID, capability, expected: nil)
+        }
         if capability == .mcp { return try NativeProjection(store: self).projectMCP(agentID: agentID) }
         if capability == .models && agentID == "pi" { return try NativeProjection(store: self).projectPiModels(agentID: agentID) }
         guard capability == .skills else {

@@ -216,6 +216,10 @@ private struct Connections: View {
         )
 
         VStack(alignment: .leading, spacing: 12) {
+            if category.definitionFolder != nil {
+                DefinitionActions(store: store, agent: agent, category: category)
+                    .id(AgentDetailPage(agentID: agent.id, category: category))
+            }
             if showAssignmentEmpty {
                 VStack(spacing: 12) {
                     if let scopedOperationMessage, !(category == .skills && projectionFailure != nil) {
@@ -553,7 +557,7 @@ private struct Connections: View {
     }
 
     private var pendingTitle: String {
-        category.definitionFolder != nil || (category == .skills && !agent.hasSkillTarget) ? "Gateway only" : "Pending projection"
+        category == .skills && !agent.hasSkillTarget ? "Gateway only" : "Pending projection"
     }
 
     private func connectionStatus(_ entry: Connection) -> some View {
@@ -628,5 +632,81 @@ private struct Connections: View {
         filterFocused = false
         assignmentFocused = false
         scopedOperationMessage = nil
+    }
+}
+
+private struct DefinitionActions: View {
+    let store: LibraryStore
+    let agent: Agent
+    let category: AssetCategory
+    @State private var review: DefinitionReview?
+    @State private var message: String?
+    @State private var reviewing = false
+
+    var body: some View {
+        HStack {
+            if let message {
+                Text(message).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
+            }
+            Spacer()
+            Button("Apply \(category.title)…", systemImage: "arrow.down.doc") {
+                reviewing = true
+                message = nil
+                let gateway = store.gateway, id = agent.id, kind = category
+                Task {
+                    defer { reviewing = false }
+                    do {
+                        review = try await Task.detached {
+                            try gateway.reviewDefinitions(agentID: id, category: kind)
+                        }.value
+                    } catch { message = error.localizedDescription }
+                }
+            }
+            .disabled(store.writing || reviewing)
+        }
+        .sheet(item: $review) { plan in
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Apply \(plan.category.title) to \(agent.name)?").font(.title2.bold())
+                Text(plan.destination).font(.system(.body, design: .monospaced)).textSelection(.enabled)
+                if !plan.sharedWith.isEmpty {
+                    Text("Shared with " + plan.sharedWith.joined(separator: ", ")).foregroundStyle(.secondary)
+                }
+                if plan.category == .hooks {
+                    Text("The Agent can run these commands automatically when each event occurs. Only apply commands you trust.")
+                        .foregroundStyle(.orange)
+                } else if plan.category == .startup {
+                    Text("Your default startup selection stays unchanged.")
+                }
+                if plan.changes.isEmpty {
+                    Text("No native changes to apply.").foregroundStyle(.secondary)
+                } else {
+                    ScrollView {
+                        Text(verbatim: plan.changes.joined(separator: "\n\n"))
+                            .font(.system(.body, design: .monospaced)).textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }.frame(maxHeight: 220)
+                }
+                HStack {
+                    Spacer()
+                    Button(plan.changes.isEmpty ? "Done" : "Cancel", role: .cancel) { review = nil }
+                    if !plan.changes.isEmpty {
+                        Button("Apply Changes") {
+                            review = nil
+                            Task {
+                                guard !store.writing else { return }
+                                store.writing = true
+                                defer { store.writing = false }
+                                let gateway = store.gateway
+                                do {
+                                    let outcomes = try await Task.detached { try gateway.applyDefinitions(plan) }.value
+                                    message = outcomes.allSatisfy { $0.disposition == .applied } ? "Native changes applied." : "No changes applied."
+                                    await store.refresh()
+                                } catch { message = error.localizedDescription }
+                            }
+                        }.disabled(store.writing)
+                    }
+                }
+            }.padding(24).frame(width: 480)
+        }
     }
 }
