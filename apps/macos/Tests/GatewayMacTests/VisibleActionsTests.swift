@@ -62,3 +62,12 @@ func capabilityActionsFitAlongsideSearchAndFilters(size: CGSize) {
         #expect(host.fittingSize.height <= size.height + 0.5)
     }
 }
+
+@Test func inlineActionsKeepTitlesBeforeFallingBackToSymbols() throws {
+    let controls = try viewSource("GlassControls")
+    let actions = try #require(controls.components(separatedBy: "struct InlineActions").last)
+    let full = try #require(actions.range(of: ".labelStyle(.titleAndIcon)"))
+    let text = try #require(actions.range(of: ".labelStyle(.titleOnly)"))
+    let icons = try #require(actions.range(of: ".labelStyle(.iconOnly)"))
+    #expect(full.upperBound < text.lowerBound && text.upperBound < icons.lowerBound)
+}

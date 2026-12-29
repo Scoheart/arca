@@ -114,6 +114,10 @@ struct InlineActions<Content: View>: View {
                 .labelStyle(.titleAndIcon)
                 .buttonStyle(GlassButtonStyle(height: 32))
                 .fixedSize()
+            HStack(spacing: 6) { content() }
+                .labelStyle(.titleOnly)
+                .buttonStyle(GlassButtonStyle(height: 32))
+                .fixedSize()
             HStack(spacing: 8) { content() }
                 .labelStyle(.iconOnly)
                 .buttonStyle(GlassButtonStyle(width: 32, height: 32))
