@@ -16,12 +16,20 @@ func agentDetailConnectionCounts<S: Sequence>(
     return counts
 }
 
-func agentDetailAllowsAssignment(_ category: AssetCategory) -> Bool {
-    category == .models || category == .mcp || category == .skills
+extension AssetCategory {
+    var addTitle: String {
+        switch self {
+        case .models: "Add Model"
+        case .mcp: "Add MCP Server"
+        case .skills: "Add Skill"
+        case .subagents: "Add Subagent"
+        case .hooks: "Add Hook"
+        case .startup: "Add Startup Agent"
+        }
+    }
 }
 
 func agentDetailAssignableAssets(in workspace: Workspace, agentID: String, category: AssetCategory) -> [Asset] {
-    guard agentDetailAllowsAssignment(category) else { return [] }
     return workspace.assets.filter {
         $0.category == category && $0.source == .central &&
         $0.connections[agentID] == nil && !$0.externalAgents.contains(agentID)
@@ -29,7 +37,7 @@ func agentDetailAssignableAssets(in workspace: Workspace, agentID: String, categ
 }
 
 func agentDetailShowsAssignmentEmpty(category: AssetCategory, connections: [Connection]) -> Bool {
-    agentDetailAllowsAssignment(category) && connections.isEmpty
+    category.definitionFolder == nil && connections.isEmpty
 }
 
 func agentDetailSkillsNeedApply(
@@ -104,7 +112,7 @@ struct AgentDetail: View {
                             .help("Launch…")
                         Button("Instructions…", systemImage: "text.alignleft") { instructionsAgent = agent }
                             .help("Instructions…")
-                        if category == .skills {
+                        if category == .skills && agent.hasSkillTarget {
                             Button("Apply Skills…", systemImage: "arrow.clockwise") { applySkills(for: agent.id) }
                                 .help("Apply Skills…").disabled(store.writing)
                         }
@@ -186,6 +194,7 @@ private struct Connections: View {
     @State private var assignmentQuery = ""
     @State private var filterOpen = false
     @State private var assignerOpen = false
+    @State private var adding: AssetCategory?
     @State private var removal: Connection?
     @State private var receiptDetailsOpen = false
     @FocusState private var filterFocused: Bool
@@ -201,7 +210,7 @@ private struct Connections: View {
         }
         let assignable = agentDetailAssignableAssets(in: store.snapshot, agentID: agent.id, category: category)
         let showAssignmentEmpty = agentDetailShowsAssignmentEmpty(category: category, connections: allRows)
-        let skillNeedsApply = agentDetailSkillsNeedApply(
+        let skillNeedsApply = agent.hasSkillTarget && agentDetailSkillsNeedApply(
             category: category, agentID: agent.id, locallyChanged: skillsNeedApply, connections: allRows,
             projectionFailed: projectionFailure != nil || agentDetailApplyNeedsRetry(projectionOutcomes)
         )
@@ -220,7 +229,7 @@ private struct Connections: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .transition(motion.reveal(y: 5))
             } else if allRows.isEmpty {
-                readOnlyEmpty
+                assignmentEmpty(candidates: assignable, pending: false)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .transition(motion.reveal(y: 5))
             } else {
@@ -260,6 +269,17 @@ private struct Connections: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: showAssignmentEmpty ? .center : .topLeading)
         .panelSwap(AgentDetailPage(agentID: agent.id, category: category), y: 7)
         .animation(motion.panel, value: showAssignmentEmpty)
+        .sheet(item: $adding) { selected in
+            AssetComposerSheet(store: store, category: selected, target: agent) {
+                query = ""
+                scopedOperationMessage = nil
+                if selected == .skills {
+                    skillsNeedApply = true
+                    projectionOutcomes = []
+                    projectionFailure = nil
+                }
+            }
+        }
         .confirmationDialog("Unassign from \(agent.name)?", isPresented: Binding(
             get: { removal != nil }, set: { if !$0 { removal = nil } }
         ), titleVisibility: .visible, presenting: removal) { selected in
@@ -325,22 +345,21 @@ private struct Connections: View {
                 .keyboardShortcut("f", modifiers: .command)
                 .transition(motion.reveal(x: -8))
             }
-            if agentDetailAllowsAssignment(category) && !candidates.isEmpty {
-                Button { assignmentQuery = ""; assignerOpen = true } label: {
-                    Label("Assign", systemImage: "plus").font(.system(size: 12, weight: .semibold))
-                }
+            if !candidates.isEmpty { existingButton(candidates) }
+            Button(category.addTitle, systemImage: "plus") { adding = category }
+                .labelStyle(.titleAndIcon)
                 .buttonStyle(GlassButtonStyle(height: 31))
                 .disabled(store.writing)
-                .help("Assign a \(category == .models ? "model" : category == .mcp ? "server" : "skill")")
-                .popover(isPresented: $assignerOpen, arrowEdge: .bottom) {
-                    assignmentPopover(candidates: candidates)
-                }
-            } else {
-                Button("Browse \(category.title)", systemImage: "arrow.up.right") { browseCategory() }
-                    .buttonStyle(GlassButtonStyle(height: 31))
-            }
         }
         .animation(motion.feedback, value: filterOpen)
+    }
+
+    private func existingButton(_ candidates: [Asset]) -> some View {
+        Button("Assign Existing", systemImage: "link") { assignmentQuery = ""; assignerOpen = true }
+            .labelStyle(.titleAndIcon)
+            .buttonStyle(.borderless)
+            .disabled(store.writing)
+            .popover(isPresented: $assignerOpen, arrowEdge: .bottom) { assignmentPopover(candidates: candidates) }
     }
 
     private func assignmentPopover(candidates: [Asset]) -> some View {
@@ -349,7 +368,7 @@ private struct Connections: View {
                 $0.detail.localizedCaseInsensitiveContains(assignmentQuery)
         }
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Assign \(category == .models ? "a model" : category == .mcp ? "an MCP server" : "a Skill")")
+            Text("Assign Existing · \(category.title)")
                 .font(.system(size: 13, weight: .semibold))
             HStack(spacing: 7) {
                 Image(systemName: "magnifyingglass").font(.system(size: 11)).foregroundStyle(.secondary)
@@ -396,9 +415,6 @@ private struct Connections: View {
                 .frame(width: 320).frame(maxHeight: 285)
                 .scrollIndicators(.hidden)
             }
-            Divider()
-            Button("Browse \(category.title)", systemImage: "arrow.up.right") { browseCategory() }
-                .buttonStyle(.plain).foregroundStyle(.secondary).font(.system(size: 11.5, weight: .medium))
         }
         .padding(14).frame(width: 348).background(.regularMaterial)
         .onAppear { assignmentFocused = true }
@@ -408,38 +424,19 @@ private struct Connections: View {
         VStack(spacing: 11) {
             ResourceMark(kind: category, size: 28).foregroundStyle(.black.opacity(0.48))
             Text(emptyTitle).font(.system(size: 16, weight: .medium)).tracking(-0.2)
-            if !candidates.isEmpty {
-                Button { assignmentQuery = ""; assignerOpen = true } label: {
-                    Label("Assign \(category == .models ? "Model" : category == .mcp ? "Server" : "Skill")", systemImage: "plus")
-                        .font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
-                        .padding(.horizontal, 15).frame(height: 35)
-                        .background(.black.opacity(pending ? 0.78 : 1), in: Capsule())
-                }
-                .buttonStyle(PressFeedback(scale: 0.975))
-                .disabled(store.writing)
-                .popover(isPresented: $assignerOpen, arrowEdge: .bottom) { assignmentPopover(candidates: candidates) }
-                Button { browseCategory() } label: { browseLabel }
-                    .buttonStyle(.plain).foregroundStyle(.secondary)
-            } else {
-                Button { browseCategory() } label: {
-                    browseLabel.font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
-                        .padding(.horizontal, 14).frame(height: 34).background(.black, in: Capsule())
-                }
-                .buttonStyle(PressFeedback(scale: 0.975))
+            Button { adding = category } label: {
+                Label(category.addTitle, systemImage: "plus")
+                    .labelStyle(.titleAndIcon)
+                    .font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
+                    .padding(.horizontal, 15).frame(height: 35)
+                    .background(.black.opacity(pending ? 0.78 : 1), in: Capsule())
             }
+            .buttonStyle(PressFeedback(scale: 0.975))
+            .disabled(store.writing)
+            if !candidates.isEmpty { existingButton(candidates) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .contain)
-    }
-
-    private var readOnlyEmpty: some View {
-        VStack(spacing: 10) {
-            ResourceMark(kind: category, size: 26).foregroundStyle(.secondary)
-            Text("No \(category.title.lowercased()) connected").font(.system(size: 14, weight: .medium))
-            Button("Browse \(category.title)", systemImage: "arrow.up.right") { browseCategory() }
-                .buttonStyle(GlassButtonStyle(height: 31))
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var emptyTitle: String {
@@ -448,13 +445,6 @@ private struct Connections: View {
         case .mcp: "No MCP servers assigned"
         case .skills: "No Skills assigned"
         default: "No \(category.title.lowercased()) connected"
-        }
-    }
-
-    private var browseLabel: some View {
-        HStack(spacing: 5) {
-            Text("Browse \(category.title)")
-            Image(systemName: "arrow.up.right").font(.system(size: 9, weight: .semibold))
         }
     }
 
@@ -562,10 +552,14 @@ private struct Connections: View {
         .contentShape(Rectangle())
     }
 
+    private var pendingTitle: String {
+        category.definitionFolder != nil || (category == .skills && !agent.hasSkillTarget) ? "Gateway only" : "Pending projection"
+    }
+
     private func connectionStatus(_ entry: Connection) -> some View {
         Group {
             if entry.pending {
-                Text("Pending projection")
+                Text(pendingTitle)
             } else if entry.asset.changed.contains(agent.id) {
                 Text("External change")
             } else if entry.current {
@@ -585,7 +579,7 @@ private struct Connections: View {
     }
 
     private func statusAccessibilityLabel(_ entry: Connection) -> String {
-        if entry.pending { return "Pending projection" }
+        if entry.pending { return pendingTitle }
         if entry.asset.changed.contains(agent.id) { return "External change" }
         if entry.current { return "Current" }
         if let enabled = entry.observedEnabled { return enabled ? "On" : "Off" }
@@ -623,16 +617,8 @@ private struct Connections: View {
         }
     }
 
-    private func browseCategory() {
-        agentDetailPrepareLibrary(&store.library, category: category)
-        store.route = .library
-        assignerOpen = false
-        assignmentQuery = ""
-        filterOpen = false
-        filterFocused = false
-    }
-
     private func resetTransientState() {
+        adding = nil
         removal = nil
         query = ""
         assignmentQuery = ""

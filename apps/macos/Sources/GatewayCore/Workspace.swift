@@ -13,6 +13,14 @@ public enum AssetCategory: String, Codable, CaseIterable, Identifiable, Sendable
         case .startup: "Startup Agents"
         }
     }
+    public var definitionFolder: String? {
+        switch self {
+        case .subagents: "subagents"
+        case .hooks: "hooks"
+        case .startup: "agents"
+        default: nil
+        }
+    }
     public var symbol: String {
         switch self {
         case .models: "cube"
@@ -31,6 +39,7 @@ public struct Agent: Identifiable, Encodable, Sendable {
     public let categories: [AssetCategory]
     public let version: String?
     public let installed: Bool
+    public var hasSkillTarget = true
 
     public func availableCategory(_ requested: AssetCategory) -> AssetCategory {
         categories.contains(requested) ? requested : categories.first ?? .models

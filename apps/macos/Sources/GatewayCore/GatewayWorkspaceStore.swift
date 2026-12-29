@@ -328,11 +328,69 @@ public struct GatewayWorkspaceStore: Sendable {
         return WriteOutcome(changed ? .pending : .noOp, target: relative)
     }
 
+    /// Save a definition and its intended target without running commands or changing native files.
+    public func addToAgent(_ agentID: String, category: AssetCategory, key: String,
+                           record: [String: Any], skillFolder: URL? = nil) throws -> WriteOutcome {
+        guard valid(key), !key.hasPrefix("."), valid(agentID) else { throw GatewayWorkspaceError.invalidIdentifier }
+        let workspace = try read()
+        guard workspace.agents.contains(where: { $0.id == agentID && $0.categories.contains(category) }) else {
+            throw GatewayWorkspaceError.unsupportedAssetCategory
+        }
+        let id = category.rawValue + ":" + key
+        guard !workspace.assets.contains(where: { $0.id == id && ($0.source == .central || $0.connections[agentID] != nil) })
+        else { throw GatewayWorkspaceError.conflict(id) }
+        if let folder = category.definitionFolder {
+            let fields = category == .hooks ? ["event", "command"] : ["instructions"]
+            guard !containsSensitiveKey(record), Set(record.keys) == Set(fields),
+                  fields.allSatisfy({ record.string($0)?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false })
+            else { throw GatewayWorkspaceError.invalidIdentifier }
+            let path = "assets/\(folder)/\(key).json"
+            _ = try mutateJSON(at: path, createOnly: true) { item in
+                item = record
+                item["name"] = key
+                item["gateway_assignments"] = [agentID]
+            }
+            return WriteOutcome(.pending, target: path, detail: "Saved in Gateway only.")
+        }
+        guard agentExists(agentID) else { throw GatewayWorkspaceError.invalidIdentifier }
+        if category == .skills {
+            guard let skillFolder else {
+                throw GatewayWorkspaceError.unsupportedAssetCategory
+            }
+            _ = try importSkill(from: skillFolder, id: key)
+        } else {
+            _ = try createAsset(category: category, key: key, record: record)
+        }
+        do {
+            let result = try setAssignment(assetID: id, agentID: agentID, assigned: true)
+            if [.pending, .applied, .noOp].contains(result.disposition) { return result }
+        } catch {
+            // Creation succeeded. Never delete a shared item another Agent may already be using.
+        }
+        return WriteOutcome(.failed, target: id, detail: "Saved to the library. Close this form and use Assign Existing to retry.")
+    }
+
     public func setAssignment(assetID: String, agentID: String, assigned: Bool, enabled: Bool = true) throws -> WriteOutcome {
         let parts = assetID.split(separator: ":", maxSplits: 1).map(String.init)
         guard parts.count == 2, valid(parts[1]), valid(agentID) else { throw GatewayWorkspaceError.invalidIdentifier }
-        guard let category = AssetCategory(rawValue: parts[0]), [.models, .mcp, .skills].contains(category) else {
+        guard let category = AssetCategory(rawValue: parts[0]) else {
             return WriteOutcome(.unsupported, target: assetID, detail: "No native assignment adapter is available.")
+        }
+        if let folder = category.definitionFolder {
+            let path = "assets/\(folder)/\(parts[1]).json"
+            let workspace = try read()
+            guard workspace.agents.contains(where: { $0.id == agentID && $0.categories.contains(category) }),
+                  let asset = workspace.assets.first(where: { $0.id == assetID }), asset.source == .central,
+                  !asset.externalAgents.contains(agentID) else { throw GatewayWorkspaceError.unsupportedAssetCategory }
+            let changed = try mutateJSON(at: path) { item in
+                guard item.string("name") == parts[1], var ids = item["gateway_assignments"] as? [String] else {
+                    throw GatewayWorkspaceError.conflict(path)
+                }
+                if assigned && !ids.contains(agentID) { ids.append(agentID) }
+                if !assigned { ids.removeAll { $0 == agentID } }
+                item["gateway_assignments"] = ids
+            }
+            return WriteOutcome(changed ? .pending : .noOp, target: path, detail: "Saved in Gateway only.")
         }
         guard assetExists(category: category, key: parts[1]), agentExists(agentID) else {
             return WriteOutcome(.unsupported, target: assetID, detail: "The asset or Agent is not declared in this workspace.")
@@ -345,7 +403,15 @@ public struct GatewayWorkspaceStore: Sendable {
             var table = settings[field] as? [String: Any] ?? [:]
             if category == .skills {
                 let targets = self.skillTargetIDs(for: agentID)
-                guard !targets.isEmpty else { throw GatewayWorkspaceError.unsupportedAssetCategory }
+                if targets.isEmpty {
+                    var local = settings.object("gateway_skill_assignments")
+                    var names = local[agentID] as? [String] ?? []
+                    if assigned && !names.contains(parts[1]) { names.append(parts[1]) }
+                    if !assigned { names.removeAll { $0 == parts[1] } }
+                    if names.isEmpty { local.removeValue(forKey: agentID) } else { local[agentID] = names }
+                    settings["gateway_skill_assignments"] = local
+                    return
+                }
                 var assignments = table[parts[1]] as? [String] ?? []
                 for target in targets {
                     if assigned && !assignments.contains(target) { assignments.append(target) }
@@ -490,6 +556,9 @@ public struct GatewayWorkspaceStore: Sendable {
         guard let bytes = try? Data(contentsOf: resources.appending(path: "agents.json")),
               let agents = try? JSONSerialization.jsonObject(with: bytes) as? [String: Any] else { return false }
         if agents[id] != nil { return true }
+        if let catalog = try? Data(contentsOf: resources.appending(path: "agent-catalog.json")),
+           let entries = try? JSONSerialization.jsonObject(with: catalog) as? Object,
+           entries[id] is Object { return true }
         guard let settings = try? currentJSON("settings.json"), let custom = settings["agents"] as? [String: Any] else { return false }
         return (custom[id] as? [String: Any])?["builtin"] as? Bool == false
     }
@@ -506,7 +575,8 @@ public struct GatewayWorkspaceStore: Sendable {
             let assigned = (settings[field] as? [String: [String: Any]])?.values.contains { $0[key] != nil } == true
             return assigned || (category == .models && (settings["model_assignments"] as? [String: String])?.values.contains(key) == true)
         case .skills:
-            return (settings["skill_assignments"] as? [String: [String]])?[key]?.isEmpty == false
+            return (settings["skill_assignments"] as? [String: [String]])?[key]?.isEmpty == false ||
+                settings.object("gateway_skill_assignments").values.contains { ($0 as? [String])?.contains(key) == true }
         default: return false
         }
     }
@@ -557,7 +627,7 @@ public struct GatewayWorkspaceStore: Sendable {
         return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
-    func mutateJSON(at relative: String, expectedRevision: String? = nil, mutation: (inout [String: Any]) throws -> Void) throws -> Bool {
+    func mutateJSON(at relative: String, expectedRevision: String? = nil, createOnly: Bool = false, mutation: (inout [String: Any]) throws -> Void) throws -> Bool {
         guard !relative.hasPrefix("/"), !relative.split(separator: "/").contains("..") else { throw GatewayWorkspaceError.invalidIdentifier }
         try validateWorkspacePath(root, allowMissingTail: true)
         try createPrivateDirectory(root)
@@ -568,6 +638,7 @@ public struct GatewayWorkspaceStore: Sendable {
 
         let file = root.appending(path: relative)
         let original = try fileExistsWithoutFollowingLinks(file) ? readRegularFileWithoutFollowingLinks(file, beneath: root) : nil
+        if createOnly && original != nil { throw GatewayWorkspaceError.conflict(relative) }
         let originalRevision = original.map { SHA256.hash(data: $0).map { String(format: "%02x", $0) }.joined() }
         if let expectedRevision, expectedRevision != (originalRevision ?? SHA256.hash(data: Data()).map { String(format: "%02x", $0) }.joined()) {
             throw GatewayWorkspaceError.conflict(relative)

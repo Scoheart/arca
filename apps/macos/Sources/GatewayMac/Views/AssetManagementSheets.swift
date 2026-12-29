@@ -32,6 +32,9 @@ func gatewaySafeRegistryMCPURL(_ recipe: MCPRecipe) -> String? {
 struct AssetComposerSheet: View {
     let store: LibraryStore
     @Environment(\.dismiss) private var dismiss
+    let target: Agent?
+    let didAdd: () -> Void
+    @State private var showProviders = false
     @State private var category: AssetCategory
     @State private var identifier = ""
     @State private var title = ""
@@ -50,7 +53,10 @@ struct AssetComposerSheet: View {
     @State private var registryNote: String?
 
     init(store: LibraryStore, category: AssetCategory, registryModel: ModelCatalogEntry? = nil,
-         providerID: String? = nil, registryRecipe: MCPRecipe? = nil) {
+         providerID: String? = nil, registryRecipe: MCPRecipe? = nil,
+         target: Agent? = nil, didAdd: @escaping () -> Void = {}) {
+        self.target = target
+        self.didAdd = didAdd
         self.store = store
         _category = State(initialValue: category)
         if let registryModel {
@@ -76,8 +82,16 @@ struct AssetComposerSheet: View {
 
     var body: some View {
         Form {
-            Picker("Category", selection: $category) {
-                ForEach([AssetCategory.models, .mcp, .skills]) { item in Text(item.title).tag(item) }
+            if let target {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label(category.addTitle, systemImage: category.symbol).font(.headline)
+                    Text("For \(target.name) · \(target.kind)").foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                Picker("Category", selection: $category) {
+                    ForEach([AssetCategory.models, .mcp, .skills]) { item in Text(item.title).tag(item) }
+                }
             }
             switch category {
             case .models:
@@ -91,6 +105,11 @@ struct AssetComposerSheet: View {
                         Text(item.name).tag(item.id)
                     }
                 }
+                Button("Manage Providers…") { showProviders = true }
+                    .buttonStyle(.link)
+                    .sheet(isPresented: $showProviders) {
+                        ProviderManagementSheet(store: store) { provider = $0 }
+                    }
                 if providerProtocolOptions.isEmpty {
                     TextField("Protocol", text: $protocolName)
                 } else {
@@ -117,21 +136,34 @@ struct AssetComposerSheet: View {
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             case .skills:
+                if target?.hasSkillTarget == false {
+                    Text("This Agent has no native Skill target. The assignment stays in Gateway.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
                 Text("A complete Skill folder containing SKILL.md is required. Its folder name becomes the central ID.")
                     .font(.caption).foregroundStyle(.secondary)
-            default: EmptyView()
+            case .subagents, .startup, .hooks:
+                TextField("Name", text: $identifier)
+                if category == .hooks {
+                    TextField("Event", text: $title)
+                    TextField("Command", text: $command)
+                } else {
+                    TextField("Instructions", text: $description, axis: .vertical).lineLimit(4...9)
+                }
+                Text("Saved and linked in Gateway only. This does not run commands or modify native Agent files.")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             if let registryNote { Text(registryNote).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
             if let message { Text(message).font(.caption).foregroundStyle(.secondary) }
             HStack {
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }
+                Button("Cancel", role: .cancel) { dismiss() }.disabled(saving)
                 if category == .skills {
                     Button("Choose Skill Folder…") { chooseSkillFolder() }
                         .buttonStyle(.borderedProminent)
                         .disabled(saving || store.writing)
                 } else {
-                    Button("Add Capability") { Task { await save() } }
+                    Button(target == nil ? "Add Capability" : category.addTitle) { Task { await save() } }
                         .buttonStyle(.borderedProminent)
                         .disabled(!valid || saving || store.writing)
                 }
@@ -139,14 +171,19 @@ struct AssetComposerSheet: View {
         }
         .padding(22)
         .frame(width: 430)
-        .navigationTitle("Add Capability")
+        .interactiveDismissDisabled(saving)
+        .navigationTitle(target == nil ? "Add Capability" : category.addTitle)
         .task { await refreshProviderProtocols() }
         .onChange(of: provider) { _, _ in Task { await refreshProviderProtocols() } }
     }
 
     private var valid: Bool {
         let key = identifier.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard gatewayValidAssetID(key) else { return false }
+        guard gatewayValidAssetID(key), !key.hasPrefix("."), !key.contains("\\") else { return false }
+        if category.definitionFolder != nil {
+            let fields = category == .hooks ? [title, command] : [description]
+            return target != nil && fields.allSatisfy { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        }
         if category == .models {
             return gatewayValidModelDefinition(name: title, modelID: model, providerID: provider,
                                                knownProviderIDs: store.providerChoices.map(\.id))
@@ -192,12 +229,35 @@ struct AssetComposerSheet: View {
             record = ["name": base, "config": config]
         case .skills:
             return
-        default: return
+        case .subagents, .startup:
+            storageKey = key
+            record = ["instructions": description]
+        case .hooks:
+            storageKey = key
+            record = ["event": title, "command": command]
+        }
+        if let target {
+            await add(to: target, key: storageKey, record: record)
+            return
         }
         let outcome = await store.createAsset(category: category, key: storageKey, record: record)
         guard let outcome else { message = store.operationMessage; return }
         message = gatewayWriteMessage("Add capability", outcome)
         if outcome.disposition == .applied { dismiss() }
+    }
+
+    private func add(to target: Agent, key: String, record: [String: Any], folder: URL? = nil) async {
+        guard let result = await store.addToAgent(target.id, category: category, key: key,
+                                                  record: record, skillFolder: folder) else {
+            message = store.operationMessage
+            return
+        }
+        guard [.applied, .pending, .noOp].contains(result.disposition) else {
+            message = result.detail ?? store.operationMessage
+            return
+        }
+        didAdd()
+        dismiss()
     }
 
     private func chooseSkillFolder() {
@@ -211,6 +271,10 @@ struct AssetComposerSheet: View {
         Task {
             saving = true
             defer { saving = false }
+            if let target {
+                await add(to: target, key: id, record: [:], folder: folder)
+                return
+            }
             guard let outcome = await store.importSkill(from: folder, id: id) else { message = store.operationMessage; return }
             message = gatewayWriteMessage("Import Skill", outcome)
             if outcome.disposition == .applied { dismiss() }

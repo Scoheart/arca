@@ -89,11 +89,15 @@ extension WorkspaceReader {
         for (name, value) in catalog.object("skills") {
             add(.skills, name, name, (value as? Object)?.string("description") ?? "", source: .central)
         }
-        for (category, folder) in [(AssetCategory.subagents,"subagents"), (.hooks,"hooks"), (.startup,"agents")] {
+        for category in AssetCategory.allCases {
+            guard let folder = category.definitionFolder else { continue }
             for file in files(data.appending(path: "assets/" + folder)) where file.pathExtension == "json" {
                 let item = try json(file)
                 guard let name = item.string("name") else { continue }
-                add(category, name, item.string("display_name") ?? name, item.string("event") ?? item.string("description") ?? "")
+                let ids = item["gateway_assignments"] as? [String]
+                add(category, name, item.string("display_name") ?? name, item.string("event") ?? item.string("description") ?? "",
+                    source: ids == nil ? .catalog : .central)
+                for id in ids ?? [] { result.connect(category, name, name, id, true) }
             }
         }
         return result

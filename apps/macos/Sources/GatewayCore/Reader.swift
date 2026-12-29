@@ -81,9 +81,11 @@ public struct WorkspaceReader: Sendable {
             let location = path(item.string("global"))
             let found = location.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
             let metadata = applicationInfo(launchers.object(id))
+            let skill = builtin.object(id).object("skills")
+            let targets = ([skill] + skill.array("aliases")).compactMap { $0.string("target_id") }
             workspace.agents.append(Agent(id: id, name: name, kind: ["cli","ide"].contains(kind) ? kind.uppercased() : kind.capitalized,
                                           logo: mark, custom: custom, categories: categories, version: metadata.version,
-                                          installed: found || metadata.present))
+                                          installed: found || metadata.present, hasSkillTarget: !targets.isEmpty))
 
             for (key, entry) in settings.object("mcp_consumptions").object(id) {
                 let name = key.components(separatedBy: "::")[0]
@@ -96,8 +98,9 @@ public struct WorkspaceReader: Sendable {
             if let current {
                 assets.connect(.models, current, current, id, true, active: true)
             }
-            let skill = item.object("skills")
-            let targets = ([skill] + skill.array("aliases")).compactMap { $0.string("target_id") }
+            for name in settings.object("gateway_skill_assignments")[id] as? [String] ?? [] {
+                assets.connect(.skills, name, name, id, true)
+            }
             for (name, ids) in skills {
                 let assigned = (ids as? [String] ?? []).filter(targets.contains)
                 guard !assigned.isEmpty else { continue }
