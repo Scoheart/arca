@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.4.0](https://github.com/Scoheart/agent-gateway/compare/v5.3.0...v5.4.0) (2026-12-29)
+
+### Changes
+
+* ci(release): package on the release Mac and upload directly to the draft ([1128168](https://github.com/Scoheart/agent-gateway/commit/1128168098be9f6da27de5e0148ca7d765e3b94c))
+* feat(macos): add and assign capabilities from each agent tab ([b866a12](https://github.com/Scoheart/agent-gateway/commit/b866a120502422e5192d84dc3d47150d01097ecd))
+
 ## [5.3.0](https://github.com/Scoheart/agent-gateway/compare/v5.2.2...v5.3.0) (2026-12-29)
 
 ### Changes
