@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.2.1](https://github.com/Scoheart/agent-gateway/compare/v5.2.0...v5.2.1) (2026-12-29)
+
+### Changes
+
+* docs(workflow): route Arca delivery through engineering skills ([20d35d1](https://github.com/Scoheart/agent-gateway/commit/20d35d16a1a1756384701c47157e9a921d4d8d5d))
+* refactor(gateway): complete native desktop repository migration ([20e94b5](https://github.com/Scoheart/agent-gateway/commit/20e94b545428ecef0e0a1f23f759fc010cd457fc))
+
 ## [5.2.0](https://github.com/Scoheart/arca/compare/v5.1.1...v5.2.0) (2026-12-29)
 
 ### Changes
