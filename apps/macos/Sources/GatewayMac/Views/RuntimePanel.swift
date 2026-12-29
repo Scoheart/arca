@@ -24,9 +24,12 @@ struct RuntimePanel: View {
             }.padding(18)
             Divider()
             if supportsDrain {
-                Picker("Section", selection: $tab) {
-                    ForEach(["Overview", "Sessions", "Approvals"], id: \.self) { Text($0) }
-                }.pickerStyle(.segmented).labelsHidden().padding(.horizontal, 18).padding(.top, 12)
+                GlassTabStrip(layout: .init(items: ["Overview", "Sessions", "Approvals"],
+                                              tabWidth: 108, tabHeight: 30, padding: 3),
+                              selection: tab, select: { tab = $0 },
+                              accessibilityTitle: { $0 }, hint: { $0 }) { item, active in
+                    Text(item).fontWeight(active ? .semibold : .medium)
+                }.padding(.top, 12)
             }
             if supportsDrain && tab != "Overview" {
                 RuntimeActivity(approvals: tab == "Approvals").id(tab)
@@ -65,14 +68,15 @@ struct RuntimePanel: View {
         .confirmationDialog(action?.rawValue ?? "Runtime", isPresented: Binding(
             get: { action != nil }, set: { if !$0 { action = nil } }
         ), titleVisibility: .visible, presenting: action) { selected in
-            Button(selected.rawValue) { Task { await remote.performRuntime(selected) } }
+            Button(selected.rawValue, role: selected == .uninstall ? .destructive : nil) { Task { await remote.performRuntime(selected) } }
             Button("Cancel", role: .cancel) {}
         } message: { selected in
             switch selected {
             case .disconnect: Text("Cloud commands and event delivery will pause. The device stays paired.")
             case .connect: Text("Resume tasks and event delivery using this device’s existing sharing settings.")
             case .install: Text("Install the bundled service for this user and start it at login. No device is paired automatically.")
-            case .upgrade, .rollback: Text("Replace the stopped service and start it with the existing configuration. Keep the previous version for recovery.")
+            case .upgrade, .repair: Text("Restart the managed service when idle. Settings, devices and sessions stay on this Mac.")
+            case .uninstall: Text("Remove the service, login item and agrctl. Keep your configuration and history. Automatic installation stays off until you reinstall.")
             case .start: Text("Start the installed service and its configured connections.")
             default: Text("This affects all remote connections on this Mac. Active turns block shutdown.")
             }
@@ -87,7 +91,8 @@ struct RuntimePanel: View {
     }
 
     private func control(_ value: RuntimeAction) -> some View {
-        Button(value.rawValue) { action = value }.buttonStyle(.borderless).disabled(busy)
+        Button(value.rawValue) { action = value }.buttonStyle(InlineCommandStyle())
+            .foregroundStyle(value == .uninstall ? Color.red : Color.primary).disabled(busy)
     }
 
     private var service: some View {
@@ -95,6 +100,9 @@ struct RuntimePanel: View {
             VStack(alignment: .leading, spacing: 10) {
                 LabeledContent("Local service", value: remote.isOnline ? "Running" : "Unavailable")
                     .font(.headline)
+                if let message = remote.setupMessage {
+                    Label(message, systemImage: "info.circle").font(.callout).foregroundStyle(.secondary)
+                }
                 if remote.isOnline {
                     LabeledContent("Codex transport", value: remote.snapshot?["transport"]?.boolValue == true ? "Running" : "Offline")
                     LabeledContent("Active turns", value: active.map(String.init) ?? "Unknown")
@@ -106,10 +114,17 @@ struct RuntimePanel: View {
                         control(.stop).foregroundStyle(.red)
                     }.disabled(!supportsDrain || active != 0)
                 } else {
-                    HStack {
-                        if !RuntimeAction.availablePackages.contains(.install) { control(.start) }
-                        ForEach(RuntimeAction.availablePackages) { action in control(action) }
+                    if !RuntimeAction.availablePackages.contains(.install) { control(.start) }
+                }
+                if !RuntimeAction.availablePackages.isEmpty {
+                    Divider()
+                    if case let .managed(version) = RuntimePlan.current() {
+                        LabeledContent("Installed version", value: version ?? "Unversioned")
                     }
+                    LabeledContent("Included with Desktop", value: RuntimePlan.version)
+                    HStack(spacing: 10) {
+                        ForEach(RuntimeAction.availablePackages) { action in control(action) }
+                    }.disabled(remote.isOnline && (!supportsDrain || active != 0))
                 }
             }.padding(8)
         }

@@ -165,9 +165,18 @@ struct RemoteView: View {
             ProgressView("Reading local Agent Gateway…")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            ContentUnavailableView("Agent Gateway unavailable", systemImage: "network.slash",
-                                   description: Text(store.remote.error ?? "Retry to read the local service."))
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            let needsInstall = RuntimeAction.availablePackages.contains(.install)
+            ContentUnavailableView {
+                Label(needsInstall ? "Set up Runtime" : "Runtime offline", systemImage: "server.rack")
+            } description: {
+                Text(store.remote.setupMessage ?? (needsInstall
+                    ? "Install the local service to use Remote. It runs independently of Desktop."
+                    : store.remote.error ?? "Check the local service or start it again."))
+            } actions: {
+                Button(needsInstall ? "Set Up Runtime…" : "Manage Runtime…") { showRuntime = true }
+                    .buttonStyle(.glassProminent)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 

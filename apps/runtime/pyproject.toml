@@ -1,0 +1,9 @@
+[project]
+name = "scoheart-agent-gateway-runtime"
+version = "0.1.0"
+description = "Native CLI backends for the local Codex remote control transport"
+requires-python = ">=3.12,<3.14"
+dependencies = ["aiohttp>=3.12,<4","qrcode>=8,<9"]
+
+[tool.uv]
+package = false

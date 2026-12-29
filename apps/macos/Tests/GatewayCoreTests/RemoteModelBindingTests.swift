@@ -109,7 +109,7 @@ private func remoteBindingFixture(_ root: URL, baseURL: String, endpoint: String
 
 @Test(.enabled(if: ProcessInfo.processInfo.environment["AGW_PYTHON"] != nil
                 && ProcessInfo.processInfo.environment["AGW_SOURCE"] != nil,
-               "Opt-in cross-repository smoke; set AGW_PYTHON and AGW_SOURCE."))
+               "Opt-in Runtime integration smoke; set AGW_PYTHON and AGW_SOURCE."))
 func swiftCreatedProviderAndBindingAreConsumedByPythonWithoutKeychain() throws {
     let routes = [
         ("openai-completions", "/chat/completions", "https://ai-gateway.scoheart.com/models/v1/chat/completions"),

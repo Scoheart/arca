@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "ref": "c277b901fecc5ddd8f63cdfa660de9ab98193914",
+  "sha256": "7975c3d7e99fce64e6ab308e98c038b9587832f5d2e285dfb9587cc4b0fd3450",
+  "backends": {
+    "amp": {
+      "agent": "amp",
+      "label": "Amp"
+    },
+    "antigravity": {
+      "agent": "antigravity-cli",
+      "label": "Antigravity CLI"
+    },
+    "auggie": {
+      "agent": "augment",
+      "label": "Auggie"
+    },
+    "claude": {
+      "agent": "claude-code",
+      "label": "Claude Code"
+    },
+    "cline": {
+      "agent": "cline-cli",
+      "label": "Cline"
+    },
+    "codebuddy": {
+      "agent": "codebuddy-code",
+      "label": "CodeBuddy"
+    },
+    "codex": {
+      "agent": "codex",
+      "label": "Codex"
+    },
+    "copilot": {
+      "agent": "copilot-cli",
+      "label": "GitHub Copilot CLI"
+    },
+    "cursor": {
+      "agent": "cursor-cli",
+      "label": "Cursor"
+    },
+    "devin": {
+      "agent": "devin",
+      "label": "Devin"
+    },
+    "droid": {
+      "agent": "factory-droid",
+      "label": "Factory Droid"
+    },
+    "dsh": {
+      "agent": "deepseek-harness",
+      "label": "DeepSeek"
+    },
+    "freehand": {
+      "agent": "freehand",
+      "label": "Freehand"
+    },
+    "gemini": {
+      "agent": "gemini",
+      "label": "Gemini"
+    },
+    "goose": {
+      "agent": "goose",
+      "label": "Goose"
+    },
+    "grok": {
+      "agent": "grok-build",
+      "label": "Grok Build"
+    },
+    "junie": {
+      "agent": "junie-cli",
+      "label": "Junie"
+    },
+    "kilo": {
+      "agent": "kilo-code",
+      "label": "Kilo Code"
+    },
+    "kimi": {
+      "agent": "kimi-code",
+      "label": "Kimi"
+    },
+    "kiro": {
+      "agent": "kiro-cli",
+      "label": "Kiro"
+    },
+    "minimax": {
+      "agent": "minimax-code",
+      "label": "MiniMax"
+    },
+    "opencode": {
+      "agent": "opencode",
+      "label": "OpenCode"
+    },
+    "pi": {
+      "agent": "pi",
+      "label": "Pi"
+    },
+    "qoder": {
+      "agent": "qoder-cli",
+      "label": "Qoder"
+    },
+    "qwen": {
+      "agent": "qwen-code",
+      "label": "Qwen Code"
+    },
+    "vibe": {
+      "agent": "mistral-vibe",
+      "label": "Vibe"
+    },
+    "zcode": {
+      "agent": "zcode",
+      "label": "ZCode"
+    }
+  }
+}

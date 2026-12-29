@@ -1,6 +1,6 @@
 # Agent Gateway architecture
 
-The macOS package lives in [apps/macos](../apps/macos/Package.swift). GatewayMac and GatewayCLI share GatewayCore. The native client connects to the independently managed runtime over the user control socket. A paired cloud console has its own authentication and permissions.
+The macOS package lives in [apps/macos](../apps/macos/Package.swift). GatewayMac and GatewayCLI share GatewayCore. The native client connects to the per-user runtime over the user control socket. A paired cloud console has its own authentication and permissions.
 
 | Component | Source | Local check |
 | --- | --- | --- |
@@ -48,3 +48,11 @@ OpenCode package installation uses the native `opencode plugin` command with an 
 ### Desktop proxy
 
 In Settings → Proxy, choose System (default), Direct, HTTP CONNECT, HTTPS CONNECT or SOCKS5. Manual modes accept a host and port without credentials. Test Connection fetches and parses the update manifest using the draft route without saving it. Save Proxy changes future desktop update checks and package downloads. Choose System and save to remove the override. Manual routes disable direct failover. The independent Runtime, Agent processes, external browser links and macOS network settings are unchanged.
+
+## Desktop Runtime lifecycle
+
+The signed app contains a versioned Runtime.tar.gz. The local release script exports Swift, Python, SDK and Rust sources from the same immutable tag. It verifies the reviewed transport digest and compares the Runtime Registry projection to the Desktop snapshot. GATEWAY_TRANSPORT can point to the matching binary outside the default cache. The standalone CLI does not carry the service.
+
+Only the installed production app performs automatic setup. The per-user LaunchAgent runs from `~/Library/Application Support/Agent Gateway/runtime`. The service owns its control socket in `~/.agent-gateway`. Device enrollment, credentials, settings and session history stay outside the payload. Existing optional SDKs are preserved when the package lock matches. A changed SDK lock blocks automatic replacement.
+
+Before replacing a managed installation, Desktop checks activity and the installer verifies the service identity and PID, pending work and prepare-stop response. Busy upgrades retry every 30 seconds while Desktop remains open. Replacement uses a temporary staging directory on the same volume and restores the prior installation on launch failure. Uninstall leaves a runtime-removed marker to preserve that choice across launches.

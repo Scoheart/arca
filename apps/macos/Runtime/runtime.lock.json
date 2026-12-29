@@ -1,0 +1,11 @@
+{
+  "transport": "b06c5100c6e6c528e34ec4c5d73ac8d13df557900d7b6c81ea7ce05c1982d20f",
+  "inputs": {
+    "COMPAT_VERSION": "d95b5d116dc2ba584a8edce81bb8c119093f2a9abf1cff3864b204b2f69d7ed7",
+    "Cargo.lock": "6a7a89444786877c17952203ac88a6cc78b3a1c240426d86dc862d072e029c61",
+    "Cargo.toml": "68d25b496e89eea6d0aa2f5ca4d39400984038c29e94dc688851b4f3da9cb26a",
+    "build.py": "f731f74f1e929bba8f59546dfda5ba6ff71e54c70d28eac3448c36d1883d83ee",
+    "src/main.rs": "09eaab6c36e9a06490372d795aa92dbf894ee576d8f2e867afd744eee52df716",
+    "sync_metadata.rs": "b51eda3ba4ef2cabbf7c5564f9b566ac3579b806cd78984777e4f958adf7c377"
+  }
+}

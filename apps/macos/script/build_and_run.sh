@@ -46,6 +46,11 @@ cat >"$contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 codesign --force --sign - "$contents/MacOS/agent-gateway"
+if [[ -n "${GATEWAY_RUNTIME_ARCHIVE:-}" ]]; then
+  install -m 644 "$GATEWAY_RUNTIME_ARCHIVE" "$assets/Runtime.tar.gz"
+else
+  rm -f "$assets/Runtime.tar.gz"
+fi
 codesign --force --sign - "$app"
 codesign --verify --deep --strict "$app"
 case "$mode" in

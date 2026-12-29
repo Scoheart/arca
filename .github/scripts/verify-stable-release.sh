@@ -310,7 +310,11 @@ CLI_ARCHS=$(lipo -archs "$CLI_BIN")
 codesign --verify --strict "$CLI_BIN"
 CLI_SIGNATURE=$(codesign -dv --verbose=4 "$CLI_BIN" 2>&1 || true)
 [[ "$CLI_SIGNATURE" == *'Signature=adhoc'* ]] || { printf '%s\n' 'Standalone CLI is not ad-hoc signed.' >&2; exit 1; }
-diff -qr "$WORK/installer-resources" "$WORK/cli/Resources" >/dev/null
+if [[ -f "$WORK/installer-resources/Runtime.tar.gz" ]] || [[ "$(printf '%s\n' "$VERSION" 5.12.0 | sort -V | head -1)" == 5.12.0 ]]; then
+  bash "$SOURCE_ROOT/.github/scripts/check-runtime.sh" "$WORK/installer-resources/Runtime.tar.gz" "$VERSION"
+  [[ ! -e "$WORK/cli/Resources/Runtime.tar.gz" ]]
+fi
+diff -qr -x Runtime.tar.gz "$WORK/installer-resources" "$WORK/cli/Resources" >/dev/null
 mkdir -p "$WORK/isolated-home"
 HOME="$WORK/isolated-home" GATEWAY_HOME="$WORK/isolated-home/workspace" \
   "$CLI_BIN" agents >"$WORK/cli-agents.json"

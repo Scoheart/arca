@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Gateway
 
-本仓是独立的 macOS 桌面应用和 CLI 仓库。共享行为由 `apps/macos/Sources/GatewayCore` 维护，GatewayMac 与 GatewayCLI 处理界面和命令行。后台服务由独立的 Agent Gateway Runtime 提供。不得把桌面权限扩大到后台或其他用户进程。
+本仓是包含 macOS 桌面应用、CLI 和 apps/runtime 后台服务的独立仓库。共享行为由 `apps/macos/Sources/GatewayCore` 维护，GatewayMac 与 GatewayCLI 处理界面和命令行。后台服务由独立的 Agent Gateway Runtime 提供。不得把桌面权限扩大到后台或其他用户进程。
 
 ## 数据与验证
 

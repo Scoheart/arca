@@ -1,0 +1,69 @@
+root = "~/AgentGateway-Playground"
+enabled = []
+idle_seconds = 600
+approval_seconds = 90
+worker_silence_seconds = 600
+# Concurrent turns per host and across all hosts in this daemon.
+max_active = 5
+max_active_global = 30
+# Use 'agrctl agents enable NAME' to enroll individual hosts after the local smoke tests.
+[agents.echo-a]
+backend = "echo"
+name = "Mac · Test A"
+[agents.echo-b]
+backend = "echo"
+name = "Mac · Test B"
+[agents.opencode]
+# models = ["provider/model-id"]
+[agents.freehand]
+[agents.kimi]
+[agents.claude]
+[agents.qoder]
+[agents.codebuddy]
+[agents.pi]
+[agents.gemini]
+[agents.antigravity]
+[agents.droid]
+[agents.copilot]
+[agents.qwen]
+[agents.kilo]
+[agents.grok]
+[agents.cursor]
+# Optional model IDs are sent with the native --model flag.
+# A provider API key can be supplied through the gateway's providers/cursor.json
+# using CURSOR_API_KEY; the thread's isolated HOME does not inherit Cursor login.
+[agents.amp]
+# AMP_API_KEY may be supplied through providers/amp.json. Account login stored
+# in a desktop HOME is not inherited by the per-thread worker.
+[agents.auggie]
+# Auggie platform session is native CLI state in the per-thread HOME; the
+# desktop login is not inherited.
+[agents.codex]
+# Default OpenAI auth may use OPENAI_API_KEY from providers/codex.json.
+# For a local Responses server, configure a nonempty model and, for example:
+# models = ["your-model-id"]
+# options = { provider = "local-responses", api_base = "http://127.0.0.1:8000/v1" }
+# For HTTPS custom providers, also set trusted_api_hosts and api_key_env.
+[agents.dsh]
+# The default deepseek-official provider may use DEEPSEEK_API_KEY from
+# providers/dsh.json; DEEPSEEK_BASE_URL can select an approved endpoint.
+[agents.cline]
+# Disabled until configured: Cline requires a nonempty provider model ID.
+# models = ["your-provider-model-id"]
+# options = { provider = "openai-native" }
+# Cline auth/config must be provisioned in this thread's private state; the
+# gateway does not import a desktop Cline login or inject its --apikey option.
+[agents.zcode]
+# ZCode provider configuration lives in its per-thread native provider file.
+[agents.minimax]
+# MiniMax login/provider settings live in the per-thread native CLI state.
+[agents.junie]
+# Junie API/provider auth is per-thread; no global login state is inherited.
+[agents.goose]
+# Provider auth/profile is per-thread; no global HOME login is inherited.
+[agents.vibe]
+# Provider auth/profile is per-thread; no global HOME login is inherited.
+[agents.kiro]
+# Kiro login state is per-thread and must be provisioned separately.
+[agents.devin]
+# Devin login state is per-thread and must be provisioned separately.

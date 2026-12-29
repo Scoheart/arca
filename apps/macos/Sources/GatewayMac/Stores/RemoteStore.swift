@@ -33,21 +33,50 @@ enum RemoteConfirmation: Identifiable {
         runtime = value.map { RuntimeSnapshot(raw: $0, remoteIDs: remoteIDs) }
     }
 
-    func performRuntime(_ action: RuntimeAction) async {
+    var setupMessage: String?
+    private var checkedRuntime = false
+
+    func configureRuntime() async {
+        guard !checkedRuntime, RuntimeAction.bundled != nil,
+              Bundle.main.bundleIdentifier == UpdateInstaller.bundleID,
+              Bundle.main.bundleURL.standardizedFileURL.path == UpdateInstaller.installed.path else { return }
+        checkedRuntime = true
+        while !Task.isCancelled {
+            guard let action = RuntimePlan.current().automatic(RuntimePlan.version) else { return }
+            if !loading && !operating {
+                await performRuntime(action, automatic: true)
+                if !retryRuntime { return }
+            }
+            do { try await Task.sleep(for: .seconds(30)) } catch { return }
+        }
+    }
+
+    private var retryRuntime = false
+
+    func performRuntime(_ action: RuntimeAction, automatic: Bool = false) async {
         guard !loading, !operating else { return }
+        retryRuntime = false
+        setupMessage = action.rawValue + "…"
         operating = true
         generation &+= 1
         let client = client
         do {
             try await Task.detached { try action.execute(client) }.value
             operating = false
+            setupMessage = nil
+            let offline = action == .stop || action == .uninstall
             for _ in 0..<15 {
                 await refresh()
-                if action == .stop ? !isOnline : isOnline { break }
+                if offline ? !isOnline : isOnline { break }
                 try await Task.sleep(for: .seconds(1))
             }
-            if action == .stop && !isOnline { error = nil }
+            if offline && !isOnline { error = nil }
+        } catch RuntimeAction.Failure.busy where automatic && action == .upgrade {
+            operating = false
+            retryRuntime = true
+            setupMessage = "Waiting for Runtime to be idle. Retrying every 30 seconds."
         } catch {
+            setupMessage = error.localizedDescription
             operating = false
             self.error = error.localizedDescription
         }

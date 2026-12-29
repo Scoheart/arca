@@ -1,0 +1,29 @@
+[package]
+name = "transport-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "agw-transport"
+path = "src/main.rs"
+
+[workspace]
+exclude = ["target"]
+
+[dependencies]
+codex-app-server-transport = { path = "target/vendor/codex/codex-rs/app-server-transport" }
+codex-app-server-protocol = { path = "target/vendor/codex/codex-rs/app-server-protocol" }
+codex-state = { path = "target/vendor/codex/codex-rs/state" }
+codex-utils-absolute-path = { path = "target/vendor/codex/codex-rs/utils/absolute-path" }
+codex-login = { path = "target/vendor/codex/codex-rs/login" }
+codex-http-client = { path = "target/vendor/codex/codex-rs/http-client" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "sync", "io-std", "io-util"] }
+tokio-util = "0.7"
+uuid = { version = "1", features = ["v4"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[profile.dev]
+debug = 0
+incremental = false

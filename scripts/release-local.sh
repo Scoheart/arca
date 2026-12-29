@@ -28,7 +28,13 @@ cli="agent-gateway_${tag}_aarch64-apple-darwin.tar.gz"
 update="Agent-Gateway-AutoUpdate-${tag}-macOS-Apple-Silicon.app.tar.gz"
 if [[ ! -d "$out" ]]; then
   mkdir "$work/source" "$work/assets"
-  git archive "$sha" -- apps/macos packages/data packages/provider-icons version.txt .github/scripts |
+  digest=$(git show "$sha:apps/macos/Runtime/runtime.lock.json" | jq -er .transport)
+  transport="${GATEWAY_TRANSPORT:-$HOME/Library/Caches/Agent-Gateway/runtime-transport/$digest/agw-transport}"
+  [[ "$transport" = /* && -x "$transport" ]] || {
+    echo "Provide the reviewed absolute GATEWAY_TRANSPORT path." >&2
+    exit 1
+  }
+  git archive "$sha" -- apps/macos apps/runtime packages/data packages/provider-icons version.txt .github/scripts |
     tar -xf - -C "$work/source"
   (
     cd "$work/source"
@@ -37,6 +43,9 @@ if [[ ! -d "$out" ]]; then
     nice -n 12 "${build[@]}"
     bin=$("${build[@]}" --show-bin-path)
     bash .github/scripts/assemble-native-app.sh "$PWD" "$bin" "$app"
+    uv sync --project apps/runtime --frozen --python 3.12
+    apps/runtime/.venv/bin/python -B apps/macos/Runtime/package.py "$transport" "$app/Contents/Resources/Runtime.tar.gz"
+    bash .github/scripts/check-runtime.sh "$app/Contents/Resources/Runtime.tar.gz" "$version"
     bash .github/scripts/assemble-native-cli.sh "$PWD" "$bin" "$work/cli"
     for item in "$app/Contents/MacOS/agent-gateway" "$app" "$work/cli/bin/agent-gateway"; do
       codesign --force --sign - --timestamp=none "$item"

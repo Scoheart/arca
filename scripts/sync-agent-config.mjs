@@ -62,6 +62,8 @@ try {
   await syncProviderIcons(index, models.catalog, entries);
   for (const [name, data] of Object.entries(files)) publishSnapshot(new URL(name, base), data, check);
   publishSnapshot(new URL("servers.json.sha256", base), mcps.sha256 + "\n", check);
+  publishSnapshot(new URL("../apps/runtime/agw/registry.json", import.meta.url),
+    json({version, ref, sha256: gateway.sha256, backends}), check);
   publishSnapshot(lockURL, json(lock), check);
   verifyAgentResources(base);
   console.log("AI Registry %s · %d clients · %d providers · %d MCP recipes · %d templates",

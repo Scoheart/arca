@@ -24,6 +24,7 @@ import GatewayCore
                     updates.schedule()
                     await store.refresh()
                     UpdateInstaller.acknowledgeLaunch()
+                    await store.remote.configureRuntime()
                 }
         }
         .defaultSize(width: 1200, height: 820)

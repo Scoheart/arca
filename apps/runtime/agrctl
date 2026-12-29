@@ -1,0 +1,6 @@
+#!/bin/bash
+set -eu
+script="${BASH_SOURCE[0]}"
+if [ -L "$script" ]; then script="$(readlink "$script")"; fi
+cd "$(dirname "$script")"
+exec .venv/bin/python -E -s -B -m agw "$@"
