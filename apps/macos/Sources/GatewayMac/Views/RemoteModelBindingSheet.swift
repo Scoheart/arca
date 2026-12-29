@@ -73,7 +73,7 @@ struct RemoteModelBindingSheet: View {
             }
         }
         .padding(20)
-        .frame(width: 500)
+        .frame(width: 500).liquidSheet()
         .frame(minHeight: 285)
         .task { loadProfiles() }
     }

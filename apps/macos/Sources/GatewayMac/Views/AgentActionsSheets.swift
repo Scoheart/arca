@@ -31,10 +31,10 @@ struct AgentLaunchPreviewSheet: View {
                 Spacer()
                 Button("Close", role: .cancel) { dismiss() }
                 Button("Launch", systemImage: "play.fill") { launch() }
-                    .buttonStyle(.borderedProminent).disabled(plan == nil || launching)
+                    .buttonStyle(LiquidPrimaryStyle()).disabled(plan == nil || launching)
             }
         }
-        .padding(22).frame(width: 460)
+        .padding(22).frame(width: 460).liquidSheet()
         .task { prepare() }
     }
 
@@ -89,7 +89,7 @@ struct AgentInstructionsSheet: View {
             if let selected = candidates.first(where: { $0.id == selectedID }) {
                 Text(selected.path).font(.caption.monospaced()).foregroundStyle(.secondary).textSelection(.enabled)
                 TextEditor(text: $content).font(.system(.body, design: .monospaced))
-                    .frame(minHeight: 250).overlay(RoundedRectangle(cornerRadius: 9).stroke(.quaternary))
+                    .scrollContentBackground(.hidden).padding(10).frame(minHeight: 250).liquidSurface(14)
                 Text("Only this existing declared file can be saved. Its path and inode are preserved; no file is created or removed.")
                     .font(.caption).foregroundStyle(.secondary)
             } else {
@@ -102,10 +102,10 @@ struct AgentInstructionsSheet: View {
                 Spacer()
                 Button("Close", role: .cancel) { dismiss() }
                 Button("Save Instructions", systemImage: "square.and.arrow.down") { save() }
-                    .buttonStyle(.borderedProminent).disabled(selectedID == nil || revision == nil || busy)
+                    .buttonStyle(LiquidPrimaryStyle()).disabled(selectedID == nil || revision == nil || busy)
             }
         }
-        .padding(20).frame(width: 720, height: 470)
+        .padding(20).frame(width: 720, height: 470).liquidSheet()
         .task { refreshCandidates() }
     }
 

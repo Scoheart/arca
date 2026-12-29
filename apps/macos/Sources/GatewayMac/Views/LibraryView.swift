@@ -120,7 +120,7 @@ struct LibraryView: View {
                         if let selected {
                             LibraryInspector(store: store, asset: selected) { inspect(nil) }
                                 .frame(width: gridLayout.inspectorWidth)
-                                .background(.background)
+                                .liquidSurface(20)
                                 .zIndex(1)
                                 .transition(inspectorTransition)
                         }

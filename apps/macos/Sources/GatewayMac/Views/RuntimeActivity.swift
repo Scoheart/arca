@@ -21,7 +21,7 @@ struct RuntimeActivity: View {
             } else {
                 List(Array(rows.enumerated()), id: \.offset) { _, row in
                     if approvals { approval(row) } else { session(row) }
-                }.scrollContentBackground(.hidden)
+                }.scrollContentBackground(.hidden).liquidSurface(16).padding(12)
             }
         }
         .task {
@@ -42,7 +42,7 @@ struct RuntimeActivity: View {
                         Button("Decline", role: .destructive) { decide(row, false) }
                         Button("Allow once") { decide(row, true) }
                     }.disabled(working)
-                }.padding(20).frame(width: 450, height: 320)
+                }.padding(20).frame(width: 450, height: 320).liquidSheet()
             }
         }
     }

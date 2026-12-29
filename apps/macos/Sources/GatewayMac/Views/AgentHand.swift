@@ -262,7 +262,7 @@ private struct Face: View, Equatable {
                                                      startPoint:.leading, endPoint:.trailing))
                         }
                     }
-                }.opacity(focus).allowsHitTesting(false)
+                }.opacity(focus * 0.91).allowsHitTesting(false)
             }
             AgentGlyph(agent: agent, cache: cache, size: iconSize)
                 .offset(x: pad + (width - 2 * pad - iconSize) * alignment, y: h * 0.108)
@@ -310,8 +310,11 @@ private struct Face: View, Equatable {
         .clipShape(shape)
         .background {
             // The silhouette is independent of the text and embossed artwork.
-            shape.fill(LinearGradient(colors: [mark.color(white: 0.88), mark.color(white: 0.63)],
+            shape.fill(LinearGradient(colors: [mark.color(white: 0.88).opacity(0.55),
+                                                mark.color(white: 0.58).opacity(0.72)],
                                       startPoint: .topLeading, endPoint: .bottomTrailing))
+                .liquidSurface(width * 0.067)
+                .clipShape(shape)
                 .shadow(color: .black.opacity(0.11 + 0.08*focus), radius: 10 + 9*focus, y: 6 + 6*focus)
         }
         .contentShape(.interaction, shape)

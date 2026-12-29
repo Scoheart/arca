@@ -205,7 +205,7 @@ private struct InspectorAgent: View {
                     .offset(x: hover && !motion.reduced ? 2 : 0)
             }
             .padding(.horizontal, 7).frame(height: 49)
-            .background(.black.opacity(hover ? 0.045 : 0), in: .rect(cornerRadius: 11))
+            .liquidSurface(11, interactive: true, tint: .primary.opacity(hover ? 0.05 : 0))
             .contentShape(.rect)
         }
         .buttonStyle(PressFeedback(scale: 0.985))

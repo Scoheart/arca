@@ -26,7 +26,7 @@ struct ConfigurationBar: View {
         }
         .font(.callout).buttonStyle(.borderless)
         .padding(.horizontal, 14).padding(.vertical, 9)
-        .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 12))
+        .liquidSurface(14)
         .task(id: store.busy) {
             guard !store.busy else { return }
             let reader = store.reader, id = agent.id
@@ -57,7 +57,7 @@ struct ConfigurationBar: View {
                     Spacer()
                     Button("Done") { showingAll = false }.keyboardShortcut(.cancelAction)
                 }
-            }.padding(22).frame(width: 650, height: 490)
+            }.padding(22).frame(width: 650, height: 490).liquidSheet()
         }
     }
 

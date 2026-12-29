@@ -6,58 +6,62 @@ struct GatewaySettingsView: View {
     @State private var confirm = false
 
     var body: some View {
-        Form {
-            Section {
-                HStack {
-                    Label("Agent Gateway \(updates.current)", systemImage: "arrow.down.circle")
-                        .font(.headline)
-                    Spacer()
-                    if updates.busy && !updates.waiting { ProgressView().controlSize(.small) }
-                    Button("Check Now") { updates.check() }.disabled(updates.busy)
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(updates.message).fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.updatesFrequently)
-                    if let checked = updates.checked {
-                        Text("Last checked \(checked.formatted())").font(.caption).foregroundStyle(.secondary)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                SettingsPanel("Software Update", symbol: "arrow.down.circle") {
+                    HStack {
+                        Text("Agent Gateway \(updates.current)")
+                            .font(.headline)
+                        Spacer()
+                        if updates.busy && !updates.waiting { ProgressView().controlSize(.small) }
+                        Button("Check Now") { updates.check() }.disabled(updates.busy)
                     }
-                    if updates.waiting {
-                        HStack {
-                            Button("Retry Now") { updates.retryNow() }
-                            Button("Postpone") { updates.cancelWait() }
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(updates.message).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.updatesFrequently)
+                        if let checked = updates.checked {
+                            Text("Last checked \(checked.formatted())").font(.caption).foregroundStyle(.secondary)
                         }
-                    } else if let release = updates.release, !updates.busy {
-                        HStack {
-                            if updates.ready {
-                                Button("Install and Restart…") { confirm = true }
-                                    .disabled(Bundle.main.bundleIdentifier != UpdateInstaller.bundleID)
-                            } else {
-                                Button("Download \(release.version)") { updates.downloadUpdate() }
+                        if updates.waiting {
+                            HStack {
+                                Button("Retry Now") { updates.retryNow() }
+                                Button("Postpone") { updates.cancelWait() }
                             }
-                            Link("Release Notes", destination: URL(string: UpdateRelease.channel + "/tag/v" + release.version)!)
+                        } else if let release = updates.release, !updates.busy {
+                            HStack {
+                                if updates.ready {
+                                    Button("Install and Restart…") { confirm = true }
+                                        .disabled(Bundle.main.bundleIdentifier != UpdateInstaller.bundleID)
+                                } else {
+                                    Button("Download \(release.version)") { updates.downloadUpdate() }
+                                }
+                                Link("Release Notes", destination: URL(string: UpdateRelease.channel + "/tag/v" + release.version)!)
+                            }
                         }
                     }
+                    Divider()
+                    Toggle("Automatically check for updates", isOn: $updates.automatic)
+                    Toggle("Download updates automatically", isOn: $updates.autoDownload)
+                        .disabled(!updates.automatic)
+                    Text("Checks at launch and every 6 hours. Installation requires confirmation and waits for Gateway to be idle.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
-                Toggle("Automatically check for updates", isOn: $updates.automatic)
-                Toggle("Download updates automatically", isOn: $updates.autoDownload)
-                    .disabled(!updates.automatic)
-            } header: {
-                Text("Software Update")
-            } footer: {
-                Text("Checks at launch and every 6 hours. Installation requires confirmation and waits for Gateway to be idle.")
-                    .font(.caption).foregroundStyle(.secondary)
+                DesktopProxySection(updates: updates)
+                SettingsPanel("Appearance", symbol: "circle.lefthalf.filled") {
+                    Toggle("Animate connection pulses", isOn: Binding(
+                        get: { UserDefaults.standard.object(forKey: "pulses") as? Bool ?? true },
+                        set: { UserDefaults.standard.set($0, forKey: "pulses") }
+                    ))
+                    Text("The system Reduce Motion setting takes priority.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             }
-            DesktopProxySection(updates: updates)
-            Section("Appearance") {
-                Toggle("Animate connection pulses", isOn: Binding(
-                    get: { UserDefaults.standard.object(forKey: "pulses") as? Bool ?? true },
-                    set: { UserDefaults.standard.set($0, forKey: "pulses") }
-                ))
-                Text("The system Reduce Motion setting takes priority.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
+            .padding(20)
         }
-        .formStyle(.grouped)
+        .toggleStyle(.switch)
+        .buttonStyle(.glass)
+        .textFieldStyle(LiquidInputStyle())
+        .background { LiquidCanvas() }
         .frame(width: 520, height: 620)
         .disabled(updates.restarting)
         .confirmationDialog("Install the update and restart Agent Gateway?", isPresented: $confirm, titleVisibility: .visible) {
@@ -81,15 +85,21 @@ private struct DesktopProxySection: View {
     }
 
     var body: some View {
-        Section {
-            Picker("Mode", selection: $draft.mode) {
-                ForEach(DesktopProxy.Mode.allCases, id: \.self) { mode in
-                    Text(mode.rawValue).tag(mode)
-                }
+        SettingsPanel("Proxy", symbol: "network") {
+            HStack {
+                Text("Mode")
+                Spacer()
+                Picker("Mode", selection: $draft.mode) {
+                    ForEach(DesktopProxy.Mode.allCases, id: \.self) { mode in
+                        Text(mode.rawValue).tag(mode)
+                    }
+                }.labelsHidden().frame(width: 142)
             }
             if draft.mode.manual {
-                TextField("Host", text: $draft.host, prompt: Text("127.0.0.1"))
-                TextField("Port", text: $draft.port, prompt: Text("7890"))
+                HStack(spacing: 12) {
+                    TextField("Host", text: $draft.host, prompt: Text("Host · 127.0.0.1"))
+                    TextField("Port", text: $draft.port, prompt: Text("Port · 7890")).frame(width: 120)
+                }
             }
             HStack {
                 Button("Test Connection") {
@@ -121,14 +131,33 @@ private struct DesktopProxySection: View {
                 Text(result).font(.callout).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.updatesFrequently)
             }
-        } header: {
-            Text("Proxy")
-        } footer: {
             Text("Applies to update checks and downloads only. Runtime and Agent traffic keep their own network settings.")
                 .font(.caption).foregroundStyle(.secondary)
         }
         .disabled(testing)
         .onChange(of: draft) { result = nil }
         .onDisappear { draft = updates.proxy; result = nil }
+    }
+}
+
+private struct SettingsPanel<Content: View>: View {
+    let title: String
+    let symbol: String
+    let content: Content
+
+    init(_ title: String, symbol: String, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.symbol = symbol
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 11) {
+            Label(title, systemImage: symbol).font(.headline).accessibilityAddTraits(.isHeader)
+            content
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .liquidSurface(20)
     }
 }

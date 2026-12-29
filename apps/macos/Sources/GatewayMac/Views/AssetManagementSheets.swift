@@ -87,7 +87,7 @@ struct AssetComposerSheet: View {
                     AgentGlyph(agent: target, cache: store.marks, size: 38)
                 } else {
                     Image(systemName: category.symbol).font(.title2).frame(width: 38, height: 38)
-                        .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
+                        .liquidSurface(11)
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     Text(target == nil ? "Add Capability" : category.addTitle)
@@ -113,18 +113,18 @@ struct AssetComposerSheet: View {
                     .keyboardShortcut(.cancelAction)
                 if category == .skills {
                     Button("Choose Skill Folder…") { chooseSkillFolder() }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(LiquidPrimaryStyle())
                         .disabled(saving || store.writing)
                 } else {
                     Button(target == nil ? "Add Capability" : category.addTitle) { Task { await save() } }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(LiquidPrimaryStyle())
                         .disabled(!valid || saving || store.writing)
                 }
             }
             .controlSize(.large)
             .padding(.horizontal, 24).padding(.vertical, 14)
         }
-        .frame(width: 536)
+        .frame(width: 536).liquidSheet()
         .interactiveDismissDisabled(saving)
         .navigationTitle(target == nil ? "Add Capability" : category.addTitle)
         .task { await refreshProviderProtocols() }
@@ -169,7 +169,7 @@ struct AssetComposerSheet: View {
                     .accessibilityAddTraits(.updatesFrequently)
             }
         }
-        .textFieldStyle(.roundedBorder).controlSize(.large)
+        .textFieldStyle(LiquidInputStyle()).controlSize(.large)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 24).padding(.vertical, 18)
     }
@@ -183,7 +183,7 @@ struct AssetComposerSheet: View {
                 Picker("Transport", selection: $transport) {
                     Text("Command").tag(MCPTransport.stdio)
                     Text("HTTP").tag(MCPTransport.http)
-                }.pickerStyle(.segmented)
+                }.pickerStyle(.segmented).controlSize(.large)
             }.frame(width: 196)
         }
         if transport == .http {
@@ -197,7 +197,7 @@ struct AssetComposerSheet: View {
                     .monospaced()
             }
             field("Arguments", note: "Optional · One per line") {
-                TextField("Arguments", text: $argumentsText, prompt: Text("Enter each argument on a separate line"), axis: .vertical)
+                TextField("Arguments", text: $argumentsText, prompt: Text("e.g. --verbose"), axis: .vertical)
                     .lineLimit(3...6).monospaced()
             }
             hint("Arguments go directly to the executable without a shell. Keep credentials out of arguments.")
@@ -407,12 +407,12 @@ struct AssetEditorSheet: View {
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }
                 Button("Save changes") { Task { await save() } }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(LiquidPrimaryStyle())
                     .disabled(saving || store.writing || revisionLoading || expectedRevision == nil)
             }
         }
         .padding(22)
-        .frame(width: 430)
+        .frame(width: 430).liquidSheet()
         .navigationTitle("Edit Capability")
         .task { await loadRevision() }
     }

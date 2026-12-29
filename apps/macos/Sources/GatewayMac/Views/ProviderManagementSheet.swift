@@ -75,7 +75,7 @@ struct ProviderManagementSheet: View {
                     }
                 }
                 .padding(.horizontal, 11).frame(height: 34)
-                .background(.quaternary.opacity(0.45), in: Capsule())
+                .liquidSurface(17)
                 Text("Search verified templates or enter provider details manually.")
                     .font(.caption).foregroundStyle(.secondary)
                 if let catalogMessage { Text(catalogMessage).font(.caption).foregroundStyle(.secondary) }
@@ -86,7 +86,7 @@ struct ProviderManagementSheet: View {
                         Text(item.name).tag(Optional(item.id))
                     }
                 }
-                .listStyle(.sidebar).frame(width: 160)
+                .listStyle(.sidebar).scrollContentBackground(.hidden).frame(width: 160).liquidSurface(16)
                 .onChange(of: selectedID) { _, value in if let value { Task { await load(value) } } }
 
                 Form {
@@ -112,13 +112,13 @@ struct ProviderManagementSheet: View {
                         Spacer()
                         Button("Cancel", role: .cancel) { dismiss() }
                         Button(isExisting ? "Save Changes" : "Add Provider") { Task { await save() } }
-                            .buttonStyle(.borderedProminent).disabled(!valid || busy || store.writing || (isExisting && expectedRevision == nil))
+                            .buttonStyle(LiquidPrimaryStyle()).disabled(!valid || busy || store.writing || (isExisting && expectedRevision == nil))
                     }
                 }
-                .formStyle(.grouped)
+                .formStyle(.grouped).scrollContentBackground(.hidden)
             }
         }
-        .padding(18).frame(width: 650, height: 470)
+        .padding(18).frame(width: 650, height: 470).liquidSheet()
         .task {
             if store.providerChoices.isEmpty { await store.refresh() }
             await loadCatalog()

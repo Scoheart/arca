@@ -52,7 +52,7 @@ struct RegistryBrowserSheet: View {
                     TextField("Search \(kind.rawValue.lowercased())", text: $query).textFieldStyle(.plain)
                         .accessibilityLabel("Search AI Registry \(kind.rawValue)")
                 }
-                .padding(.horizontal, 12).frame(height: 34).background(.quaternary.opacity(0.45), in: Capsule())
+                .padding(.horizontal, 12).frame(height: 34).liquidSurface(17)
                 if kind == .models {
                     Picker("Provider", selection: $providerFilter) {
                         Text("All providers").tag("")
@@ -93,7 +93,7 @@ struct RegistryBrowserSheet: View {
                 Text("\(min(total, currentCount)) of \(total)").font(.caption.monospacedDigit()).foregroundStyle(.tertiary)
             }
         }
-        .padding(18).frame(width: 850, height: 590)
+        .padding(18).frame(width: 850, height: 590).liquidSheet()
         .task { await loadCatalog() }
         .onChange(of: kind) { _, _ in Task { await reload() } }
         .onChange(of: query) { _, _ in Task { await reload() } }
@@ -185,7 +185,7 @@ struct RegistryBrowserSheet: View {
                 Text("Use Template").font(.caption.weight(.medium)).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 11).frame(height: 50)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+            .liquidSurface(14, interactive: true)
         }
         .buttonStyle(.plain)
     }
@@ -206,7 +206,7 @@ struct RegistryBrowserSheet: View {
                 Image(systemName: "arrow.down.to.line").foregroundStyle(.secondary)
             }
             .padding(.horizontal, 11).frame(height: 50)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+            .liquidSurface(14, interactive: true)
         }
         .buttonStyle(.plain)
     }
@@ -235,7 +235,7 @@ struct RegistryBrowserSheet: View {
                 Text(ready ? "Review Recipe" : "Configuration Required").font(.caption.weight(.medium)).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 11).frame(minHeight: 50)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+            .liquidSurface(14, interactive: true)
         }
         .buttonStyle(.plain).disabled(!ready)
     }

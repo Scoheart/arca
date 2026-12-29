@@ -259,12 +259,13 @@ private struct Connections: View {
                     .transition(motion.reveal(y: 5))
                 } else {
                     ScrollView {
-                        LazyVStack(spacing: 0) {
+                        LazyVStack(spacing: 8) {
                             ForEach(rows) { entry in
                                 connectionRow(entry)
-                                Divider()
+                                    .padding(.horizontal, 14)
+                                    .liquidSurface(16)
                             }
-                        }
+                        }.padding(.horizontal, 3).padding(.vertical, 5)
                         .animation(motion.fade, value: rows.map(\.id))
                     }
                     .scrollIndicators(.hidden)
@@ -363,7 +364,7 @@ private struct Connections: View {
     private func existingButton(_ candidates: [Asset]) -> some View {
         Button("Assign Existing", systemImage: "link") { assignmentQuery = ""; assignerOpen = true }
             .labelStyle(.titleAndIcon)
-            .buttonStyle(.borderless)
+            .buttonStyle(.glass)
             .disabled(store.writing)
             .popover(isPresented: $assignerOpen, arrowEdge: .bottom) { assignmentPopover(candidates: candidates) }
     }
@@ -390,7 +391,7 @@ private struct Connections: View {
                 }
             }
             .padding(.horizontal, 9).frame(height: 31)
-            .background(.black.opacity(0.045), in: RoundedRectangle(cornerRadius: 8))
+            .liquidSurface(10)
             if matches.isEmpty {
                 ContentUnavailableView("No matching capabilities", systemImage: category.symbol,
                                        description: Text("Try another name or provider."))
@@ -422,7 +423,7 @@ private struct Connections: View {
                 .scrollIndicators(.hidden)
             }
         }
-        .padding(14).frame(width: 348).background(.regularMaterial)
+        .padding(14).frame(width: 348).liquidSurface(18)
         .onAppear { assignmentFocused = true }
     }
 
@@ -434,10 +435,9 @@ private struct Connections: View {
                 Label(category.addTitle, systemImage: "plus")
                     .labelStyle(.titleAndIcon)
                     .font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
-                    .padding(.horizontal, 15).frame(height: 35)
-                    .background(.black.opacity(pending ? 0.78 : 1), in: Capsule())
+                    .padding(.horizontal, 5).frame(height: 23)
             }
-            .buttonStyle(PressFeedback(scale: 0.975))
+            .buttonStyle(.glassProminent).controlSize(.large).tint(.black.opacity(pending ? 0.78 : 1))
             .disabled(store.writing)
             if !candidates.isEmpty { existingButton(candidates) }
         }
@@ -472,7 +472,7 @@ private struct Connections: View {
                 .buttonStyle(GlassButtonStyle(height: 28)).disabled(store.writing)
         }
         .padding(.horizontal, 11).frame(minHeight: 36)
-        .background(.black.opacity(0.035), in: RoundedRectangle(cornerRadius: 9))
+        .liquidSurface(12)
         .transition(motion.reveal(y: 3))
         .animation(motion.feedback, value: pending)
     }
@@ -548,7 +548,7 @@ private struct Connections: View {
                     }.help("Unassign")
                 }
                 .labelStyle(.titleAndIcon)
-                .buttonStyle(.borderless)
+                .buttonStyle(.glass)
                 .controlSize(.small)
                 .fixedSize()
                 .disabled(store.writing)
@@ -664,6 +664,7 @@ private struct DefinitionActions: View {
                     } catch { message = error.localizedDescription }
                 }
             }
+            .buttonStyle(.glass)
             .disabled(store.writing || reviewing)
         }
         .sheet(item: $review) { plan in
@@ -705,10 +706,10 @@ private struct DefinitionActions: View {
                                     await store.refresh()
                                 } catch { message = error.localizedDescription }
                             }
-                        }.disabled(store.writing)
+                        }.buttonStyle(.glassProminent).disabled(store.writing)
                     }
                 }
-            }.padding(24).frame(width: 480)
+            }.padding(24).frame(width: 480).liquidSheet()
         }
     }
 }

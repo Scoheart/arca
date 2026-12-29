@@ -106,7 +106,7 @@ struct AgentFinder: View {
                 }
             }
         }
-        .frame(width: 480, height: 347)
+        .frame(width: 480, height: 347).liquidSheet()
         .onAppear { search = true }
         .onChange(of: scope) { search = true }
     }

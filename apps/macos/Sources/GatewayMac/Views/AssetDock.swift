@@ -216,7 +216,7 @@ private struct AssetDock: View {
             } else if hover == kind && !store.expanded && !transitioning {
                 Text(kind.title + "  ·  " + node.summary).font(.system(size: 12, weight: .medium))
                     .lineLimit(1).fixedSize().padding(.horizontal, 11).padding(.vertical, 7)
-                    .background(.regularMaterial, in: .capsule)
+                    .glassEffect(.regular, in: .capsule)
                     .offset(y: 56).allowsHitTesting(false)
                     .transition(motion.reveal(y: -4))
             }

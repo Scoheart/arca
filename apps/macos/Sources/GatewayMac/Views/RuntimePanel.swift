@@ -44,7 +44,8 @@ struct RuntimePanel: View {
                 }
             }
         }
-        .frame(minWidth: 490, idealWidth: 580, minHeight: 390, idealHeight: 490)
+        .groupBoxStyle(LiquidBoxStyle())
+        .frame(minWidth: 490, idealWidth: 580, minHeight: 390, idealHeight: 490).liquidSheet()
         .sheet(isPresented: Binding(get: { workspace != nil }, set: { if !$0 { workspace = nil } })) {
             if let workspace {
                 VStack(spacing: 0) {
@@ -56,7 +57,7 @@ struct RuntimePanel: View {
                     }.padding(12)
                     Divider()
                     WebView(url: workspace)
-                }.frame(minWidth: 680, idealWidth: 1000, minHeight: 430, idealHeight: 680)
+                }.frame(minWidth: 680, idealWidth: 1000, minHeight: 430, idealHeight: 680).liquidSheet()
             }
         }
         .confirmationDialog(action?.rawValue ?? "Runtime", isPresented: Binding(

@@ -29,7 +29,7 @@ private struct GlassButton: View {
     var body: some View {
         label
             .font(.system(size: 12.5, weight: .medium))
-            .foregroundStyle(Color(white: 0.15))
+            .foregroundStyle(.primary)
             .padding(.horizontal, width == nil ? 11 : 0)
             .frame(width: width, height: height)
             .background(.black.opacity(pressed ? 0.045 : hovering ? 0.025 : 0), in: .capsule)
@@ -123,5 +123,118 @@ struct InlineActions<Content: View>: View {
                 .buttonStyle(GlassButtonStyle(width: 32, height: 32))
                 .fixedSize()
         }
+        .liquidGroup()
+    }
+}
+
+/// A shared, stationary backdrop gives the native material light and color to sample.
+struct LiquidCanvas: View {
+    @Environment(\.accessibilityReduceTransparency) private var reduced
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        ZStack {
+            Color(nsColor: .windowBackgroundColor)
+            if !reduced {
+                LinearGradient(colors: [.cyan.opacity(0.085), .clear, .indigo.opacity(0.09)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                EllipticalGradient(colors: [.white.opacity(scheme == .light ? 0.82 : 0.045), .clear],
+                                   center: .init(x: 0.56, y: 0.25), endRadiusFraction: 0.81)
+            }
+        }
+        .ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
+    }
+}
+
+private struct LiquidSurface: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduced
+    @Environment(\.colorSchemeContrast) private var contrast
+    let radius: CGFloat
+    let interactive: Bool
+    let tint: Color
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        content.background {
+            if reduced {
+                shape.fill(Color(nsColor: .controlBackgroundColor)).overlay(shape.fill(tint))
+            } else {
+                let material = Glass.regular.tint(tint)
+                Color.clear.glassEffect(interactive ? material.interactive() : material, in: shape)
+            }
+        }
+        .overlay {
+            if reduced || contrast == .increased {
+                shape.strokeBorder(.primary.opacity(0.28), lineWidth: 1).allowsHitTesting(false)
+            }
+        }
+    }
+}
+
+extension View {
+    nonisolated func liquidSurface(_ radius: CGFloat = 16, interactive: Bool = false, tint: Color = .clear) -> some View {
+        modifier(LiquidSurface(radius: radius, interactive: interactive, tint: tint))
+    }
+
+    func liquidSheet() -> some View {
+        self.buttonStyle(.glass)
+            .textFieldStyle(LiquidInputStyle())
+            .presentationBackground { LiquidCanvas() }
+    }
+
+    func liquidGroup() -> some View {
+        GlassEffectContainer(spacing: 3) { self }
+    }
+}
+
+struct LiquidInputStyle: TextFieldStyle {
+    func _body(configuration: TextField<Self._Label>) -> some View {
+        configuration.textFieldStyle(.plain)
+            .padding(.horizontal, 11).padding(.vertical, 7)
+            .liquidSurface(11)
+            .modifier(InputFocusRing())
+    }
+}
+
+private struct InputFocusRing: ViewModifier {
+    @Environment(\.isFocused) private var focused
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            if focused {
+                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    .strokeBorder(Color(nsColor: .keyboardFocusIndicatorColor), lineWidth: 2)
+                    .allowsHitTesting(false)
+            }
+        }
+    }
+}
+
+struct LiquidBoxStyle: GroupBoxStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            configuration.label.font(.headline)
+            configuration.content
+        }
+        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+        .liquidSurface()
+    }
+}
+
+/// Keep a valid primary action distinct even when the sheet loses key-window status.
+struct LiquidPrimaryStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.accessibilityReduceMotion) private var reducedMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(enabled ? Color.white : Color.secondary)
+            .padding(.horizontal, 15)
+            .frame(height: 32)
+            .background(.black.opacity(enabled ? 0.84 : 0), in: .capsule)
+            .liquidSurface(16, interactive: enabled)
+            .contentShape(.capsule)
+            .scaleEffect(configuration.isPressed && !reducedMotion ? 0.97 : 1)
     }
 }

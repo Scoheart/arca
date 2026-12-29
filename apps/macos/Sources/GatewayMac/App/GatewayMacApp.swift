@@ -17,7 +17,7 @@ import GatewayCore
                             Label("Agent Gateway \(release.version) " + (updates.ready ? "ready to install" : "available"),
                                   systemImage: "arrow.down.circle")
                         }
-                        .buttonStyle(.borderless).padding(.vertical, 6)
+                        .buttonStyle(.glass).padding(.vertical, 6)
                     }
                 }
                 .task {
@@ -65,7 +65,7 @@ struct ContentView: View {
     var motion = WorkspaceMotion()
     var body: some View {
         ZStack {
-            Color.white.ignoresSafeArea()
+            LiquidCanvas()
             if store.route == .remote {
                 RemoteView(store: store)
                     .transition(motion.reveal(x: 22))
@@ -96,7 +96,7 @@ struct ContentView: View {
         .animation(motion.panel, value: store.ordered.isEmpty)
         .safeAreaInset(edge: .top) {
             if let problem = store.problem, !store.ordered.isEmpty {
-                Label(problem + " Showing the previous snapshot.", systemImage: "exclamationmark.triangle").padding(8)
+                Label(problem + " Showing the previous snapshot.", systemImage: "exclamationmark.triangle").padding(8).liquidSurface(12)
                     .transition(motion.reveal(y: -6))
             }
         }

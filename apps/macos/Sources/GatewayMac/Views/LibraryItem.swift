@@ -121,7 +121,7 @@ struct LibraryItem: View {
             .padding(.horizontal, grid ? 15 : 12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(height: grid ? 119 : 61)
-            .background(Color(white: selected ? 0.935 : hover ? 0.962 : grid ? 0.986 : 1), in: shape)
+            .liquidSurface(grid ? 15 : 12, interactive: true, tint: .primary.opacity(selected ? 0.09 : hover ? 0.04 : 0))
             .overlay(shape.strokeBorder(.black.opacity(selected ? 0.12 : grid ? 0.075 : 0), lineWidth: 0.8))
             .contentShape(.interaction, shape)
         }

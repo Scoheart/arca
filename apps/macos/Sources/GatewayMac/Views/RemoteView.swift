@@ -13,17 +13,15 @@ struct RemoteView: View {
         HStack(spacing: 0) {
             instanceList
                 .frame(width: 268)
-                .background(.white.opacity(0.56))
+                .liquidSurface(19).padding(8)
                 .sheet(item: $nameTarget) { target in
                     RemoteAgentNameSheet(initialName: target.initialName, hasAlias: target.hasAlias) { value in
                         store.remote.setLocalName(value, for: target.id, defaultName: target.defaultName)
                     }
                 }
-            Rectangle().fill(.black.opacity(0.06)).frame(width: 1)
             detail
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .background(Color(white: 0.965))
         .confirmationDialog(confirmationTitle, isPresented: Binding(
             get: { store.remote.confirmation != nil },
             set: { if !$0 { store.remote.confirmation = nil } }
@@ -68,7 +66,7 @@ struct RemoteView: View {
                     }
                     Spacer()
                     Image(systemName: "chevron.right").foregroundStyle(.tertiary)
-                }.padding(10).background(.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 11))
+                }.padding(10).liquidSurface(12, interactive: true)
             }.buttonStyle(.plain)
             if let error = store.remote.error {
                 Label(error, systemImage: "wifi.exclamationmark")
@@ -97,7 +95,7 @@ struct RemoteView: View {
                             }
                             .padding(.horizontal, 10).padding(.vertical, 9)
                             .contentShape(.rect(cornerRadius: 11))
-                            .background(picked ? .white.opacity(0.9) : .clear, in: RoundedRectangle(cornerRadius: 11))
+                            .background { if picked { Color.clear.liquidSurface(12) } }
                             .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(.black.opacity(picked ? 0.06 : 0)))
                         }
                         .buttonStyle(.plain)
@@ -230,7 +228,7 @@ struct RemoteView: View {
                 .font(.system(size: 10.5)).foregroundStyle(.tertiary)
         }
         .padding(15)
-        .background(.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+        .liquidSurface(17)
         .overlay(RoundedRectangle(cornerRadius: 17).strokeBorder(.black.opacity(0.055)))
     }
 
@@ -241,7 +239,7 @@ struct RemoteView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 10).padding(.vertical, 8)
-        .background(Color(white: 0.965), in: RoundedRectangle(cornerRadius: 10))
+        .liquidSurface(10)
     }
 
     private func pairingCard(_ pairing: RemoteJSON, host: RemoteJSON) -> some View {
@@ -264,14 +262,14 @@ struct RemoteView: View {
                             .font(.system(size: 11.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .padding(10).background(Color(white: 0.97), in: RoundedRectangle(cornerRadius: 12))
+                .padding(10).liquidSurface(12)
             } else {
                 Text("This pairing code has expired. Generate a new one when you are ready to scan.")
                     .font(.system(size: 11.5)).foregroundStyle(.secondary)
             }
         }
         .padding(14)
-        .background(.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .liquidSurface(16)
         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(.black.opacity(0.055)))
         .onDisappear { store.remote.clearPairing() }
         .task(id: expiry) {
@@ -417,7 +415,7 @@ struct RemoteView: View {
         }
         .padding(13)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+        .liquidSurface(15)
         .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(.black.opacity(0.055)))
     }
 
@@ -545,7 +543,7 @@ private struct RemoteAgentNameSheet: View {
         VStack(alignment: .leading, spacing: 13) {
             Text("Rename Agent").font(.system(size: 15, weight: .semibold))
             TextField("Agent name", text: $name)
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(LiquidInputStyle())
                 .focused($focused)
                 .onSubmit(commit)
             Text("Only on this Mac. Clear the name to use the default.")
@@ -565,7 +563,7 @@ private struct RemoteAgentNameSheet: View {
             }
         }
         .padding(18)
-        .frame(width: 360)
+        .frame(width: 360).liquidSheet()
         .onAppear { focused = true }
     }
 
