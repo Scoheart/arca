@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.9.0](https://github.com/Scoheart/agent-gateway/compare/v5.8.0...v5.9.0) (2026-12-29)
+
+### Changes
+
+* feat(macos): manage native plugins across supported agents ([c5e6fc2](https://github.com/Scoheart/agent-gateway/commit/c5e6fc2e16f7d2751237d61644034ff2e97cc42c))
+
 ## [5.8.0](https://github.com/Scoheart/agent-gateway/compare/v5.7.2...v5.8.0) (2026-12-29)
 
 ### Changes
