@@ -1,7 +1,11 @@
 import GatewayCore
 import SwiftUI
 
-private enum PluginFilter: String, CaseIterable {
+enum PluginFilter: String, CaseIterable {
+    static var layout: GlassTabLayout<Self> {
+        GlassTabLayout(items: allCases, tabWidth: 96, tabHeight: 30, padding: 3)
+    }
+
     case installed = "Installed", enabled = "Enabled", disabled = "Disabled", cache = "Cache only"
     func includes(_ item: NativePlugin) -> Bool {
         switch self {
@@ -19,6 +23,57 @@ private extension PluginHost {
     }
 }
 
+private struct PluginFilterBar: View {
+    let items: [NativePlugin]
+    @Binding var selection: PluginFilter
+
+    var body: some View {
+        let counts = Dictionary(uniqueKeysWithValues: PluginFilter.allCases.map { mode in
+            (mode, items.count(where: mode.includes))
+        })
+        GlassTabStrip(
+            layout: PluginFilter.layout, selection: selection, select: { selection = $0 },
+            accessibilityTitle: { "\($0.rawValue), \(counts[$0, default: 0]) plugins" },
+            hint: { "\($0.rawValue) · \(counts[$0, default: 0])" }
+        ) { mode, active in
+            HStack(spacing: 5) {
+                Text(mode.rawValue).font(.system(size: 12, weight: active ? .semibold : .medium))
+                Text("\(counts[mode, default: 0])").monospacedDigit().font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.secondary)
+            }.lineLimit(1).minimumScaleFactor(0.85).padding(.horizontal, 5)
+        }
+        .accessibilityLabel("Filter plugins")
+    }
+}
+
+private struct PluginDescription: View {
+    let text: String
+    @State private var expanded = false
+    @State private var fullHeight: CGFloat = 0
+    @State private var visibleHeight: CGFloat = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(verbatim: text)
+                .lineLimit(expanded ? nil : 3)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { visibleHeight = $0 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background {
+                    Text(verbatim: text).fixedSize(horizontal: false, vertical: true)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fullHeight = $0 }
+                        .hidden().accessibilityHidden(true)
+                }
+            if expanded || fullHeight > visibleHeight + 1 {
+                Button(expanded ? "Show less" : "Show more", systemImage: expanded ? "chevron.up" : "chevron.down") {
+                    expanded.toggle()
+                }.buttonStyle(.plain).font(.callout.weight(.medium)).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
 struct PluginsView: View {
     let store: LibraryStore
     let host: PluginHost?
@@ -33,24 +88,30 @@ struct PluginsView: View {
 
     var body: some View {
         let items = store.plugins.filter { target == nil || target == $0.host }
-        let rows = items.filter { item in
-            filter.includes(item) && (search.isEmpty || item.selector.localizedCaseInsensitiveContains(search)
+        let matches = items.filter { item in
+            search.isEmpty || item.selector.localizedCaseInsensitiveContains(search)
                 || item.host.rawValue.localizedCaseInsensitiveContains(search)
-                || item.components.contains { $0.name.localizedCaseInsensitiveContains(search) })
+                || item.components.contains { $0.name.localizedCaseInsensitiveContains(search) }
         }
+        let rows = matches.filter(filter.includes)
         let selected = rows.first { $0.id == selectedID } ?? rows.first
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
                 Image(systemName: "puzzlepiece.extension.fill").font(.title2).foregroundStyle(.teal.gradient)
                 Text("Plugins").font(.system(size: 22, weight: .semibold)).tracking(-0.55)
-                Text("\(rows.count)").foregroundStyle(.secondary).monospacedDigit()
                 if store.writing { ProgressView().controlSize(.small) }
                 Spacer()
                 if host == nil {
-                    Picker("Host", selection: $hostFilter) {
-                        Text("All hosts").tag(nil as PluginHost?)
-                        ForEach(PluginHost.allCases) { Text($0.rawValue).tag(Optional($0)) }
-                    }.labelsHidden().fixedSize()
+                    Menu {
+                        Picker("Host", selection: $hostFilter) {
+                            Text("All hosts").tag(nil as PluginHost?)
+                            ForEach(PluginHost.allCases) { Text($0.rawValue).tag(Optional($0)) }
+                        }.pickerStyle(.inline)
+                    } label: {
+                        Label(hostFilter?.rawValue ?? "All hosts", systemImage: "desktopcomputer")
+                            .labelStyle(.titleAndIcon)
+                    }.menuStyle(.borderlessButton).fixedSize().padding(.horizontal, 12)
+                        .frame(height: 32).liquidSurface(16, interactive: true)
                 }
                 Button("Install Plugin", systemImage: "plus") {
                     request = PluginRequest(host: target ?? .codex, pinned: host != nil)
@@ -58,10 +119,7 @@ struct PluginsView: View {
                 .buttonStyle(LiquidPrimaryStyle()).disabled(store.busy || store.writing)
             }
             HStack(spacing: 16) {
-                Picker("Show", selection: $filter) {
-                    ForEach(PluginFilter.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                }.labelsHidden().pickerStyle(.segmented).fixedSize()
-                Spacer(minLength: 0)
+                PluginFilterBar(items: matches, selection: $filter)
                 HStack {
                     Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                     TextField("Find a plugin or component", text: $search).textFieldStyle(.plain).focused($searching)
@@ -69,7 +127,7 @@ struct PluginsView: View {
                         Button("Clear", systemImage: "xmark.circle.fill") { search = "" }
                             .labelStyle(.iconOnly).buttonStyle(.plain)
                     }
-                }.padding(.horizontal, 12).frame(maxWidth: 340, minHeight: 30).liquidSurface(15)
+                }.padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 36).liquidSurface(18)
             }
             ForEach(PluginHost.allCases) { key in
                 if let error = store.pluginErrors[key], target == nil || target == key {
@@ -92,7 +150,7 @@ struct PluginsView: View {
                                 row(item, active: selected.id == item.id)
                             }
                         }.padding(6)
-                    }.frame(minWidth: 295, maxWidth: 390, maxHeight: .infinity)
+                    }.frame(width: PluginFilter.layout.width).frame(maxHeight: .infinity)
                         .clipShape(.rect(cornerRadius: 19)).liquidSurface(19)
                     inspector(selected).id(selected.id)
                 }
@@ -161,10 +219,10 @@ struct PluginsView: View {
                     if item.editable, let enabled = item.enabled {
                         Toggle(item.state, isOn: Binding(get: { enabled }, set: { value in
                             request = PluginRequest(item: item, action: value ? .enable : .disable)
-                        })).toggleStyle(.switch).fixedSize().disabled(store.writing || store.busy)
+                        })).toggleStyle(.switch).tint(item.host.color).fixedSize().disabled(store.writing || store.busy)
                     }
                 }
-                if !item.summary.isEmpty { Text(item.summary).textSelection(.enabled) }
+                if !item.summary.isEmpty { PluginDescription(text: item.summary) }
                 Text(item.host.scopeHint).font(.callout).foregroundStyle(.secondary)
                 if let issue = item.issue { Label(issue, systemImage: "exclamationmark.triangle").font(.callout) }
                 commands(item).disabled(store.writing || store.busy)

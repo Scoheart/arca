@@ -181,4 +181,20 @@ struct NativePluginTests {
             #expect(try manager.list(.opencode).isEmpty)
         }
     }
+
+    @Test func filtersAndFullDescriptionFollowNativeData() throws {
+        try fixture { manager, home in
+            let text = "Chrome integration\n\n" + String(repeating: "Review the selected plugin. ", count: 20)
+            let meta = try JSONSerialization.data(withJSONObject: ["description": text])
+            try write(home, ".codex/config.toml", "[plugins.\"active@test\"]\nenabled=true\n[plugins.\"paused@test\"]\nenabled=false\n")
+            for name in ["active", "paused", "cached"] {
+                try write(home, ".codex/plugins/cache/test/\(name)/1/.codex-plugin/plugin.json", String(decoding: meta, as: UTF8.self))
+            }
+            let entries = try manager.list(.codex)
+            #expect(entries.first?.summary == text)
+            #expect(PluginFilter.allCases.map { mode in entries.filter(mode.includes).count } == [2, 1, 1, 1])
+            #expect(PluginFilter.layout.width == 390)
+            #expect(PluginFilter.layout.items.map(\.rawValue) == ["Installed", "Enabled", "Disabled", "Cache only"])
+        }
+    }
 }

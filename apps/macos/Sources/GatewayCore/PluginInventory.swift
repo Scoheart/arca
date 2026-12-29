@@ -111,8 +111,7 @@ extension PluginManager {
         }
         item.revision += digest(data)
         item.version = meta.string("version") ?? item.version ?? root.lastPathComponent
-        let description = meta.string("description") ?? ""
-        item.summary = String((description.components(separatedBy: "\n\n").first ?? description).prefix(320))
+        item.summary = meta.string("description") ?? ""
         func names(_ field: String) -> [String] {
             let array = (meta[field] as? [String]) ?? meta.array(field).compactMap { $0.string("name") }
             return Array(Set(array + Array(meta.object(field).keys))).sorted()
