@@ -81,83 +81,36 @@ struct AssetComposerSheet: View {
     }
 
     var body: some View {
-        Form {
-            if let target {
-                VStack(alignment: .leading, spacing: 4) {
-                    Label(category.addTitle, systemImage: category.symbol).font(.headline)
-                    Text("For \(target.name) · \(target.kind)").foregroundStyle(.secondary)
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                if let target {
+                    AgentGlyph(agent: target, cache: store.marks, size: 38)
+                } else {
+                    Image(systemName: category.symbol).font(.title2).frame(width: 38, height: 38)
+                        .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                Picker("Category", selection: $category) {
-                    ForEach([AssetCategory.models, .mcp, .skills]) { item in Text(item.title).tag(item) }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(target == nil ? "Add Capability" : category.addTitle)
+                        .font(.system(size: 18, weight: .semibold)).tracking(-0.3)
+                    Text(target.map { "\($0.name) · \($0.kind)" } ?? "Capability Library")
+                        .foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                 }
+                Spacer(minLength: 0)
             }
-            switch category {
-            case .models:
-                TextField("Profile ID", text: $identifier)
-                TextField("Display name", text: $title)
-                TextField("Model ID", text: $model)
-                TextField("Vendor", text: $vendor)
-                Picker("Provider", selection: $provider) {
-                    Text("Choose a provider").tag("")
-                    ForEach(store.providerChoices) { item in
-                        Text(item.name).tag(item.id)
-                    }
-                }
-                Button("Manage Providers…") { showProviders = true }
-                    .buttonStyle(.link)
-                    .sheet(isPresented: $showProviders) {
-                        ProviderManagementSheet(store: store) { provider = $0 }
-                    }
-                if providerProtocolOptions.isEmpty {
-                    TextField("Protocol", text: $protocolName)
-                } else {
-                    Picker("Protocol", selection: $protocolName) {
-                        ForEach(providerProtocolOptions, id: \.self) { Text($0).tag($0) }
-                    }
-                }
-                Text("Credentials are managed separately and are never included in registry templates.")
-                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            case .mcp:
-                TextField("Server name", text: $identifier)
-                Picker("Transport", selection: $transport) {
-                    Text("Command").tag(MCPTransport.stdio)
-                    Text("HTTP").tag(MCPTransport.http)
-                }
-                if transport == .http {
-                    TextField("HTTP or HTTPS endpoint", text: $endpoint)
-                    Text("Remote endpoints with embedded credentials are not accepted.")
-                        .font(.caption).foregroundStyle(.secondary)
-                } else {
-                    TextField("Executable command", text: $command)
-                    TextField("Arguments · one per line", text: $argumentsText, axis: .vertical).lineLimit(2...6)
-                    Text("Arguments are stored as separate values; the shell is not invoked. Do not put credentials in command arguments.")
-                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                }
-            case .skills:
-                if target?.hasSkillTarget == false {
-                    Text("This Agent has no native Skill target. The assignment stays in Gateway.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                Text("A complete Skill folder containing SKILL.md is required. Its folder name becomes the central ID.")
-                    .font(.caption).foregroundStyle(.secondary)
-            case .subagents, .startup, .hooks:
-                TextField("Name", text: $identifier)
-                if category == .hooks {
-                    TextField("Event", text: $title)
-                    TextField("Command", text: $command)
-                } else {
-                    TextField("Instructions", text: $description, axis: .vertical).lineLimit(4...9)
-                }
-                Text("Save here, then choose Apply on the Agent page to review native changes.")
-                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 24).padding(.vertical, 18)
+            Divider()
+            ViewThatFits(in: .vertical) {
+                fields.fixedSize(horizontal: false, vertical: true)
+                ScrollView { fields }.frame(height: 350)
             }
-            if let registryNote { Text(registryNote).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
-            if let message { Text(message).font(.caption).foregroundStyle(.secondary) }
-            HStack {
+            .frame(maxHeight: 350)
+            .fixedSize(horizontal: false, vertical: true)
+            Divider()
+            HStack(spacing: 10) {
+                if saving { ProgressView().controlSize(.small) }
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }.disabled(saving)
+                    .keyboardShortcut(.cancelAction)
                 if category == .skills {
                     Button("Choose Skill Folder…") { chooseSkillFolder() }
                         .buttonStyle(.borderedProminent)
@@ -168,13 +121,139 @@ struct AssetComposerSheet: View {
                         .disabled(!valid || saving || store.writing)
                 }
             }
+            .controlSize(.large)
+            .padding(.horizontal, 24).padding(.vertical, 14)
         }
-        .padding(22)
-        .frame(width: 430)
+        .frame(width: 536)
         .interactiveDismissDisabled(saving)
         .navigationTitle(target == nil ? "Add Capability" : category.addTitle)
         .task { await refreshProviderProtocols() }
         .onChange(of: provider) { _, _ in Task { await refreshProviderProtocols() } }
+    }
+
+    private var fields: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if target == nil {
+                Picker("Category", selection: $category) {
+                    ForEach([AssetCategory.models, .mcp, .skills]) { item in Text(item.title).tag(item) }
+                }.pickerStyle(.segmented).labelsHidden()
+            }
+            switch category {
+            case .models:
+                modelFields
+            case .mcp:
+                serverFields
+            case .skills:
+                Label("Choose a folder containing SKILL.md. The folder name becomes the Skill ID.", systemImage: "folder")
+                    .fixedSize(horizontal: false, vertical: true)
+                if target?.hasSkillTarget == false {
+                    hint("This Agent has no native Skill target. The assignment stays in Gateway.")
+                }
+            case .subagents, .startup, .hooks:
+                field("Name") { TextField("Name", text: $identifier, prompt: Text("e.g. code-review")) }
+                if category == .hooks {
+                    field("Event") { TextField("Event", text: $title, prompt: Text("e.g. Stop")) }
+                    field("Command") { TextField("Command", text: $command).monospaced() }
+                } else {
+                    field("Instructions") {
+                        TextField("Instructions", text: $description, prompt: Text("Describe the Agent’s role and tasks"), axis: .vertical)
+                            .lineLimit(4...8)
+                    }
+                }
+                hint("After saving, choose Apply on the Agent page to review native changes.")
+            }
+            if let registryNote { hint(registryNote) }
+            if let message {
+                Label(message, systemImage: "exclamationmark.triangle")
+                    .font(.callout).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.updatesFrequently)
+            }
+        }
+        .textFieldStyle(.roundedBorder).controlSize(.large)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 24).padding(.vertical, 18)
+    }
+
+    @ViewBuilder private var serverFields: some View {
+        HStack(alignment: .top, spacing: 16) {
+            field("Server name") {
+                TextField("Server name", text: $identifier, prompt: Text("e.g. filesystem"))
+            }
+            field("Transport") {
+                Picker("Transport", selection: $transport) {
+                    Text("Command").tag(MCPTransport.stdio)
+                    Text("HTTP").tag(MCPTransport.http)
+                }.pickerStyle(.segmented)
+            }.frame(width: 196)
+        }
+        if transport == .http {
+            field("Endpoint URL") {
+                TextField("Endpoint URL", text: $endpoint, prompt: Text("https://example.com/mcp")).monospaced()
+            }
+            hint("Use an HTTP or HTTPS address without embedded credentials.")
+        } else {
+            field("Executable command") {
+                TextField("Executable command", text: $command, prompt: Text("e.g. npx or /usr/local/bin/node"))
+                    .monospaced()
+            }
+            field("Arguments", note: "Optional · One per line") {
+                TextField("Arguments", text: $argumentsText, prompt: Text("Enter each argument on a separate line"), axis: .vertical)
+                    .lineLimit(3...6).monospaced()
+            }
+            hint("Arguments go directly to the executable without a shell. Keep credentials out of arguments.")
+        }
+    }
+
+    @ViewBuilder private var modelFields: some View {
+        HStack(alignment: .top, spacing: 16) {
+            field("Profile ID") { TextField("Profile ID", text: $identifier) }
+            field("Display name") { TextField("Display name", text: $title) }
+        }
+        HStack(alignment: .top, spacing: 16) {
+            field("Model ID") { TextField("Model ID", text: $model) }
+            field("Vendor") { TextField("Vendor", text: $vendor) }
+        }
+        HStack(alignment: .top, spacing: 16) {
+            field("Provider") {
+                Picker("Provider", selection: $provider) {
+                    Text("Choose a provider").tag("")
+                    ForEach(store.providerChoices) { item in Text(item.name).tag(item.id) }
+                }
+            }
+            field("Protocol") {
+                if providerProtocolOptions.isEmpty {
+                    TextField("Protocol", text: $protocolName)
+                } else {
+                    Picker("Protocol", selection: $protocolName) {
+                        ForEach(providerProtocolOptions, id: \.self) { Text($0).tag($0) }
+                    }
+                }
+            }
+        }
+        Button("Manage Providers…") { showProviders = true }
+            .buttonStyle(.link).controlSize(.regular)
+            .sheet(isPresented: $showProviders) { ProviderManagementSheet(store: store) { provider = $0 } }
+        hint("Credentials are managed separately and are never included in registry templates.")
+    }
+
+    private func field<Content: View>(_ name: String, note: String? = nil,
+                                      @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(name).font(.system(size: 12, weight: .medium)).accessibilityHidden(true)
+                if let note {
+                    Spacer()
+                    Text(note).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            content().labelsHidden().frame(maxWidth: .infinity, alignment: .leading)
+        }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func hint(_ text: String) -> some View {
+        Label(text, systemImage: "info.circle")
+            .font(.system(size: 11.5)).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var valid: Bool {
