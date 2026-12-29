@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.7.0](https://github.com/Scoheart/agent-gateway/compare/v5.6.1...v5.7.0) (2026-12-29)
+
+### Changes
+
+* feat(macos): add measured card swipes and bound update waits ([03c1e15](https://github.com/Scoheart/agent-gateway/commit/03c1e15be4be91ebf8e442628dbf8527893894bc))
+
 ## [5.6.1](https://github.com/Scoheart/agent-gateway/compare/v5.6.0...v5.6.1) (2026-12-29)
 
 ### Changes
