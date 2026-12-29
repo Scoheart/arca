@@ -1,10 +1,22 @@
-name: Build Agent Gateway (macOS)
+name: Sign and publish Agent Gateway
 
 on:
   workflow_dispatch:
     inputs:
       stable_tag:
-        description: Existing vX.Y.Z tag to build or retry
+        description: Existing vX.Y.Z draft with three Mac-built assets
+        required: true
+        type: string
+      source_sha:
+        required: true
+        type: string
+      installer_sha:
+        required: true
+        type: string
+      cli_sha:
+        required: true
+        type: string
+      updater_sha:
         required: true
         type: string
 
@@ -17,8 +29,8 @@ concurrency:
 
 jobs:
   build:
-    name: Build and publish Agent Gateway
-    runs-on: macos-26
+    name: Verify Mac uploads and sign the updater
+    runs-on: ubuntu-latest
     env:
       RELEASE_TAG: ${{ inputs.stable_tag }}
     steps:
@@ -29,36 +41,55 @@ jobs:
           test "$GITHUB_REF" = "refs/heads/main"
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
 
-      - name: Checkout release tag
+      - name: Checkout trusted release helpers
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ env.RELEASE_TAG }}
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Verify immutable tag and Draft provenance
         id: source
         env:
           GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          INSTALLER_SHA: ${{ inputs.installer_sha }}
+          CLI_SHA: ${{ inputs.cli_sha }}
+          UPDATER_SHA: ${{ inputs.updater_sha }}
         shell: bash
         run: |
           set -euo pipefail
-          source_sha=$(git rev-parse HEAD)
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
           tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq '.object.sha')
-          test "$tag_sha" = "$source_sha"
-          expected_version=$(tr -d '[:space:]' <version.txt)
-          test "$RELEASE_TAG" = "v$expected_version"
+          test "$tag_sha" = "$SOURCE_SHA"
+          git merge-base --is-ancestor "$SOURCE_SHA" HEAD
+          version=$(git show "$SOURCE_SHA:version.txt")
+          test "$RELEASE_TAG" = "v$version"
+          test "$(git log -1 --format=%s "$SOURCE_SHA")" = "chore(main): release $version"
+          git show "$SOURCE_SHA:.github/agent-gateway-updater.pub" | cmp - .github/agent-gateway-updater.pub
           releases=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100")
-          draft_matches=$(jq -r --arg tag "$RELEASE_TAG" --arg sha "$source_sha" '
-            [.[][] | select(.tag_name == $tag and .target_commitish == $sha and .draft == true and .prerelease == false)] | length
-          ' <<<"$releases")
-          test "$draft_matches" = 1
-          echo "sha=$source_sha" >>"$GITHUB_OUTPUT"
-
-      - name: Checkout current release helpers
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ github.sha }}
-          path: .delivery
-          sparse-checkout: .github/scripts
+          draft=$(jq -cer --arg tag "$RELEASE_TAG" --arg sha "$SOURCE_SHA" '
+            [.[][] | select(.tag_name==$tag and .target_commitish==$sha and .draft and (.prerelease|not))]
+            | select(length==1) | .[0] | select((.assets|length)==3)' <<<"$releases")
+          fetch_asset() {
+            local name=$1 hash=$2 id
+            [[ "$hash" =~ ^[0-9a-f]{64}$ ]]
+            id=$(jq -er --arg n "$name" --arg h "sha256:$hash" '
+              .assets[] | select(.name==$n and .digest==$h and .state=="uploaded") | .id' <<<"$draft")
+            gh api "repos/$GITHUB_REPOSITORY/releases/assets/$id" -H 'Accept: application/octet-stream' > "$name"
+            printf '%s  %s\n' "$hash" "$name" | sha256sum --check
+          }
+          installer="Agent-Gateway-${RELEASE_TAG}-macOS-Apple-Silicon.dmg"
+          cli="agent-gateway_${RELEASE_TAG}_aarch64-apple-darwin.tar.gz"
+          fetch_asset "$installer" "$INSTALLER_SHA"
+          fetch_asset "$cli" "$CLI_SHA"
+          fetch_asset "Agent-Gateway-AutoUpdate-${RELEASE_TAG}-macOS-Apple-Silicon.app.tar.gz" "$UPDATER_SHA"
+          echo "sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "INSTALLER=$installer" >> "$GITHUB_ENV"
+          echo "CLI_ARCHIVE=$cli" >> "$GITHUB_ENV"
+          echo "ARCH_LABEL=Apple-Silicon" >> "$GITHUB_ENV"
+          echo "TARGET_ARCH=aarch64" >> "$GITHUB_ENV"
 
       - name: Setup Node for the pinned updater signer
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -67,71 +98,10 @@ jobs:
           cache: npm
           cache-dependency-path: .github/updater-signer/package-lock.json
 
-      - name: Report toolchain
-        run: |
-          xcodebuild -version
-          swift --version
-          xcrun --sdk macosx --show-sdk-version
-          node --version
-
-      - name: Check release version metadata
-        run: node scripts/release-version.mjs check --tag "$RELEASE_TAG"
-
-      - name: Build native app and CLI
-        shell: bash
-        run: |
-          set -euo pipefail
-          export GATEWAY_SWIFT_SCRATCH_PATH="$RUNNER_TEMP/agent-gateway-swift-release/app"
-          export GATEWAY_CLI_SWIFT_SCRATCH_PATH="$RUNNER_TEMP/agent-gateway-swift-release/cli"
-          version=$(tr -d '[:space:]' <version.txt)
-          case "$(uname -m)" in
-            arm64|aarch64) arch=arm64; target_arch=aarch64; arch_label=Apple-Silicon; triple=aarch64-apple-darwin ;;
-            x86_64) arch=x86_64; target_arch=x86_64; arch_label=Intel; triple=x86_64-apple-darwin ;;
-            *) echo "unsupported macOS architecture: $(uname -m)" >&2; exit 1 ;;
-          esac
-          mkdir -p target/release/bundle
-          app="$GITHUB_WORKSPACE/target/release/bundle/Agent Gateway.app"
-          cli="$GITHUB_WORKSPACE/target/release/agent-gateway-cli"
-          bash .github/scripts/build-native-app.sh "$GITHUB_WORKSPACE" "$app"
-          bash .github/scripts/build-native-cli.sh "$GITHUB_WORKSPACE" "$cli"
-          /usr/bin/codesign --force --sign - --timestamp=none "$app/Contents/MacOS/agent-gateway"
-          /usr/bin/codesign --force --sign - --timestamp=none "$app"
-          /usr/bin/codesign --force --sign - --timestamp=none "$cli/bin/agent-gateway"
-          bash .github/scripts/verify-native-app.sh "$app" "$version" "$arch"
-          test -x "$cli/bin/agent-gateway"
-          test "$($cli/bin/agent-gateway --version)" = "agent-gateway $version"
-          /usr/bin/codesign --verify --strict "$cli/bin/agent-gateway"
-          test -s "$cli/Resources/agents.json"
-          test -s "$cli/Resources/agent-catalog.json"
-          test -s "$cli/Resources/instruction-files.json"
-          for resource in agents agent-catalog agent-launchers instruction-files provider-templates provider-models provider-runtime servers; do
-            cmp "packages/data/$resource.json" "$app/Contents/Resources/$resource.json"
-            cmp "packages/data/$resource.json" "$cli/Resources/$resource.json"
-          done
-          CLI_ARCHIVE="$GITHUB_WORKSPACE/agent-gateway_${RELEASE_TAG}_${triple}.tar.gz"
-          [[ ! -e "$CLI_ARCHIVE" ]]
-          /usr/bin/tar -czf "$CLI_ARCHIVE" -C "$cli" bin Resources
-          echo "VERSION=$version" >>"$GITHUB_ENV"
-          echo "ARCH=$arch" >>"$GITHUB_ENV"
-          echo "TARGET_ARCH=$target_arch" >>"$GITHUB_ENV"
-          echo "ARCH_LABEL=$arch_label" >>"$GITHUB_ENV"
-          echo "CLI_ARCHIVE=$CLI_ARCHIVE" >>"$GITHUB_ENV"
-          echo "APP=$app" >>"$GITHUB_ENV"
-
-      - name: Package and verify installer
-        id: installer
-        shell: bash
-        run: |
-          set -euo pipefail
-          installer="Agent-Gateway-${RELEASE_TAG}-macOS-${ARCH_LABEL}.dmg"
-          bash .github/scripts/build-native-dmg.sh "$APP" "target/release/bundle/$installer"
-          hdiutil verify "target/release/bundle/$installer"
-          echo "path=target/release/bundle/$installer" >>"$GITHUB_OUTPUT"
-
       - name: Install the isolated locked official updater signer
         run: npm ci --prefix .github/updater-signer --no-audit --no-fund
 
-      - name: Package and sign updater payload
+      - name: Sign verified updater payload
         id: updater
         shell: bash
         env:
@@ -141,8 +111,7 @@ jobs:
           set -euo pipefail
           test -n "$TAURI_SIGNING_PRIVATE_KEY"
           asset="Agent-Gateway-AutoUpdate-${RELEASE_TAG}-macOS-${ARCH_LABEL}.app.tar.gz"
-          [[ ! -e "$asset" && ! -e "$asset.sig" && ! -e agent-gateway-update.json ]]
-          tar -czf "$asset" -C target/release/bundle "$(basename "$APP")"
+          [[ -s "$asset" && ! -e "$asset.sig" && ! -e agent-gateway-update.json ]]
           .github/updater-signer/node_modules/.bin/tauri signer sign \
             --app-version "$VERSION" "$asset"
           test -s "$asset.sig"
@@ -168,8 +137,7 @@ jobs:
       - name: Complete and publish stable Draft
         env:
           GH_TOKEN: ${{ github.token }}
-          INSTALLER: ${{ steps.installer.outputs.path }}
           UPDATER: ${{ steps.updater.outputs.asset }}
         run: |
-          bash .delivery/.github/scripts/publish-release-assets.sh \
+          bash .github/scripts/publish-release-assets.sh \
             "$RELEASE_TAG" "$INSTALLER" "$CLI_ARCHIVE" "$UPDATER" agent-gateway-update.json

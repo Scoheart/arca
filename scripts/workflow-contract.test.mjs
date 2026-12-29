@@ -20,7 +20,7 @@ test("quality remains paused and cannot run producers or mutate releases", async
   assert.doesNotMatch(workflow, /cargo (?:test|clippy|fmt)|npm (?:test|run)|gh (?:api|workflow)|secrets\./);
 });
 
-test("one explicit main release request creates one Draft and dispatches one native build", async () => {
+test("one explicit main release request creates one Draft and hands off to the local Mac", async () => {
   const workflow = await read(".github/workflows/direct-stable-release.yml");
   assert.doesNotMatch(workflow, /\n  push:/);
   assert.match(workflow, /workflow_dispatch:/);
@@ -32,10 +32,8 @@ test("one explicit main release request creates one Draft and dispatches one nat
   assert.match(workflow, /gh api --method POST "repos\/\$GITHUB_REPOSITORY\/releases"/);
   assert.match(workflow, /-F draft=true/);
   assert.match(workflow, /git tag "\$RELEASE_TAG" "\$RELEASE_SHA"/);
-  assert.match(workflow, /gh workflow run build-desktop\.yml/);
-  assert.equal(workflow.match(/gh workflow run build-desktop\.yml/g)?.length, 1);
-  assert.match(workflow, /--ref main/);
-  assert.match(workflow, /-f "stable_tag=\$RELEASE_TAG"/);
+  assert.doesNotMatch(workflow, /gh workflow run|actions: write|runs-on: macos/);
+  assert.match(workflow, /release-local\.sh/);
 });
 
 test("native stable build creates only the Swift app, native CLI and four new assets", async () => {
@@ -47,13 +45,21 @@ test("native stable build creates only the Swift app, native CLI and four new as
   const workspaceSource = await read("apps/macos/Sources/GatewayCore/GatewayWorkspaceStore.swift");
   const providerPacks = await read("scripts/provider-packs.mjs");
   const providerSync = await read("scripts/sync-provider-catalog.mjs");
-  assert.match(workflow, /runs-on:\s*macos-26/);
-  assert.match(workflow, /build-native-app\.sh/);
-  assert.match(workflow, /build-native-cli\.sh/);
-  assert.match(workflow, /build-native-dmg\.sh/);
-  assert.match(workflow, /RUNNER_TEMP\/agent-gateway-swift-release/);
-  assert.doesNotMatch(workflow, /runner\.temp/);
-  assert.match(workflow, /agent-gateway_\$\{RELEASE_TAG\}_\$\{triple\}\.tar\.gz/);
+  const local = await read("scripts/release-local.sh");
+  assert.match(workflow, /runs-on:\s*ubuntu-latest/);
+  assert.doesNotMatch(workflow, /runs-on: macos|swift build|xcodebuild|tar -x|hdiutil/);
+  assert.match(workflow, /sha256sum --check/);
+  assert.match(workflow, /inputs\.source_sha/);
+  assert.match(local, /git archive/);
+  assert.match(local, /swift build/);
+  assert.match(local, /assemble-native-app\.sh/);
+  assert.match(local, /assemble-native-cli\.sh/);
+  assert.match(local, /verify-native-app\.sh/);
+  assert.match(local, /build-native-dmg\.sh/);
+  assert.match(local, /gh release upload/);
+  assert.doesNotMatch(local, /--clobber|TAURI_SIGNING_PRIVATE_KEY|gh release edit/);
+  assert.match(local, /gh workflow run build-desktop\.yml/);
+  assert.match(local, /agent-gateway_\$\{tag\}_aarch64-apple-darwin\.tar\.gz/);
   assert.match(workflow, /TAURI_SIGNING_PRIVATE_KEY:\s*\$\{\{ secrets\.TAURI_SIGNING_PRIVATE_KEY \}\}/);
   assert.match(workflow, /TAURI_SIGNING_PRIVATE_KEY_PASSWORD:\s*\$\{\{ secrets\.TAURI_SIGNING_PRIVATE_KEY_PASSWORD \}\}/);
   assert.match(workflow, /test -n "\$TAURI_SIGNING_PRIVATE_KEY"/);
@@ -79,7 +85,7 @@ test("native stable build creates only the Swift app, native CLI and four new as
   assert.match(providerPacks, /model\.free === true/);
   assert.match(providerSync, /free: model\.free === true/);
   for (const resource of ["provider-templates", "provider-models", "provider-runtime"]) {
-    assert.match(workflow, new RegExp(`${resource}`));
+    assert.match(local, new RegExp(`${resource}`));
     assert.match(verifier, new RegExp(`${resource}\\.json`));
     assert.match(appVerifier, new RegExp(`${resource}\\.json`));
   }

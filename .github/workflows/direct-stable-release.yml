@@ -10,7 +10,6 @@ on:
         options: [patch, minor, major]
 
 permissions:
-  actions: write
   contents: write
 
 concurrency:
@@ -132,14 +131,8 @@ jobs:
           test "$(jq -r '.tag_name' <<<"$release")" = "$RELEASE_TAG"
           test "$(jq -r '.target_commitish' <<<"$release")" = "$RELEASE_SHA"
 
-      - name: Dispatch the main-scoped desktop build
+      - name: Hand off to the release Mac
         if: ${{ steps.head.outputs.ready == 'true' }}
         env:
-          GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
-        run: |
-          set -euo pipefail
-          gh workflow run build-desktop.yml \
-            --repo "$GITHUB_REPOSITORY" \
-            --ref main \
-            -f "stable_tag=$RELEASE_TAG"
+        run: echo "Run scripts/release-local.sh $RELEASE_TAG on the release Mac." >> "$GITHUB_STEP_SUMMARY"
