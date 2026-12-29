@@ -29,6 +29,10 @@ enum Route: Hashable {
 }
 
 @MainActor @Observable final class LibraryStore {
+    var plugins = [NativePlugin]()
+    var pluginErrors = [PluginHost: String]()
+    var pluginMessage: String?
+    var pluginManager: PluginManager { PluginManager(home: reader.home, workspace: reader.data) }
     var snapshot = Workspace()
     var current = ""
     var expanded = false
@@ -72,6 +76,16 @@ enum Route: Hashable {
         guard !busy else { return }
         busy = true
         defer { busy = false }
+        let manager = pluginManager
+        (plugins, pluginErrors) = await Task.detached(priority: .utility) {
+            var items = [NativePlugin]()
+            var failures = [PluginHost: String]()
+            for host in PluginHost.allCases {
+                do { items += try manager.list(host) }
+                catch { failures[host] = error.localizedDescription }
+            }
+            return (items, failures)
+        }.value
         let source = reader, gateway = gateway
         do {
             let (data, providers) = try await Task.detached(priority: .userInitiated) {

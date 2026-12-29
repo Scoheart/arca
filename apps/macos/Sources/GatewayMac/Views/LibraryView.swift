@@ -28,6 +28,8 @@ private struct ModelProviderChoice: Identifiable {
 
 struct LibraryView: View {
     @Bindable var store: LibraryStore
+    @State private var showingPlugins = false
+    @State private var pluginID: String?
     @AppStorage("grid") private var grid = false
     @FocusState private var searchFocused: Bool
     @State private var keyboardID: String?
@@ -65,84 +67,94 @@ struct LibraryView: View {
             let gridLayout = LibraryGridLayout(availableWidth: proxy.size.width,
                                                inspectorPresented: selected != nil)
             VStack(spacing: 10) {
-                if let message = store.operationMessage {
-                    Label(message, systemImage: message.hasPrefix("Pending") ? "clock" :
-                            message.hasPrefix("Not applied") || message.hasPrefix("Failed") ? "exclamationmark.circle" : "checkmark.circle")
-                        .font(.system(size: 11.5, weight: .medium)).foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
-                        .accessibilityAddTraits(.updatesFrequently)
-                }
-                HStack(spacing: 16) {
-                    heading(browser.category, total: items.count)
-                    Spacer(minLength: 0)
-                    if browser.category == .models || browser.category == .mcp {
-                        InlineActions {
-                            Button("AI Registry…", systemImage: "globe") { openRegistryBrowser(browser.category) }
-                                .help("Browse AI Registry…")
-                            if browser.category == .models {
-                                Button("Manage Providers…", systemImage: "key.horizontal") {
-                                    providerToManage = nil
-                                    providerTemplateToCreate = nil
-                                    pendingRegistryModel = nil
-                                    createdProviderID = nil
-                                    manageProviders = true
-                                }.help("Manage Providers…")
-                            }
-                        }
-                        .disabled(store.writing)
+                if showingPlugins {
+                    PluginsView(store: store, host: nil, selectedID: $pluginID)
+                } else {
+                    if let message = store.operationMessage {
+                        Label(message, systemImage: message.hasPrefix("Pending") ? "clock" :
+                                message.hasPrefix("Not applied") || message.hasPrefix("Failed") ? "exclamationmark.circle" : "checkmark.circle")
+                            .font(.system(size: 11.5, weight: .medium)).foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
+                            .accessibilityAddTraits(.updatesFrequently)
                     }
-                    if !items.isEmpty { createAction(browser.category) }
-                }
-                if !items.isEmpty || !browser.query.isEmpty || browser.scope != .all || !modelProviderFilter.isEmpty {
-                    HStack(spacing: 11) {
-                        tools(agents: store.ordered.filter { linked.contains($0.id) }, count: rows.count)
-                        if browser.category == .models {
-                            let choices = modelProviderChoices(items)
-                            if !choices.isEmpty || !modelProviderFilter.isEmpty {
-                                Menu {
-                                    Picker("Filter by provider", selection: $modelProviderFilter) {
-                                        Text("All Providers").tag("")
-                                        ForEach(choices) { item in Text(item.name).tag(item.id) }
-                                    }.pickerStyle(.inline)
-                                } label: {
-                                    Label(choices.first { $0.id == modelProviderFilter }?.name ?? "Provider",
-                                          systemImage: "key.horizontal")
-                                        .lineLimit(1).frame(maxWidth: 125)
+                    HStack(spacing: 16) {
+                        heading(browser.category, total: items.count)
+                        Spacer(minLength: 0)
+                        if browser.category == .models || browser.category == .mcp {
+                            InlineActions {
+                                Button("AI Registry…", systemImage: "globe") { openRegistryBrowser(browser.category) }
+                                    .help("Browse AI Registry…")
+                                if browser.category == .models {
+                                    Button("Manage Providers…", systemImage: "key.horizontal") {
+                                        providerToManage = nil
+                                        providerTemplateToCreate = nil
+                                        pendingRegistryModel = nil
+                                        createdProviderID = nil
+                                        manageProviders = true
+                                    }.help("Manage Providers…")
                                 }
-                                .menuStyle(.borderlessButton).fixedSize()
-                                .accessibilityLabel("Filter by provider")
+                            }
+                            .disabled(store.writing)
+                        }
+                        if !items.isEmpty { createAction(browser.category) }
+                    }
+                    if !items.isEmpty || !browser.query.isEmpty || browser.scope != .all || !modelProviderFilter.isEmpty {
+                        HStack(spacing: 11) {
+                            tools(agents: store.ordered.filter { linked.contains($0.id) }, count: rows.count)
+                            if browser.category == .models {
+                                let choices = modelProviderChoices(items)
+                                if !choices.isEmpty || !modelProviderFilter.isEmpty {
+                                    Menu {
+                                        Picker("Filter by provider", selection: $modelProviderFilter) {
+                                            Text("All Providers").tag("")
+                                            ForEach(choices) { item in Text(item.name).tag(item.id) }
+                                        }.pickerStyle(.inline)
+                                    } label: {
+                                        Label(choices.first { $0.id == modelProviderFilter }?.name ?? "Provider",
+                                              systemImage: "key.horizontal")
+                                            .lineLimit(1).frame(maxWidth: 125)
+                                    }
+                                    .menuStyle(.borderlessButton).fixedSize()
+                                    .accessibilityLabel("Filter by provider")
+                                }
                             }
                         }
                     }
-                }
-                ScrollViewReader { scroll in
-                    HStack(alignment: .top, spacing: gridLayout.inspectorGap) {
-                        if rows.isEmpty {
-                            emptyResults(items.isEmpty)
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                .transition(motion.reveal(y: 6))
-                        } else {
-                            results(rows, selection: selected?.id, layout: gridLayout, scroll: scroll)
-                                .panelSwap(ResultsKey(category: browser.category, scope: browser.scope,
-                                                      sort: browser.sort, grid: grid), y: 7)
-                                .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity,
-                                       alignment: .topLeading)
-                                .zIndex(0)
-                        }
-                        if let selected {
-                            LibraryInspector(store: store, asset: selected) { inspect(nil) }
-                                .frame(width: gridLayout.inspectorWidth)
-                                .liquidSurface(20)
-                                .zIndex(1)
-                                .transition(inspectorTransition)
-                        }
+                    PluginSources(store: store, host: nil, category: browser.category) {
+                        pluginID = $0
+                        showingPlugins = true
                     }
-                    .animation(motion.panel, value: rows.isEmpty)
-                    .animation(layoutAnimation, value: selected != nil)
+                    ScrollViewReader { scroll in
+                        HStack(alignment: .top, spacing: gridLayout.inspectorGap) {
+                            if rows.isEmpty {
+                                emptyResults(items.isEmpty)
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                    .transition(motion.reveal(y: 6))
+                            } else {
+                                results(rows, selection: selected?.id, layout: gridLayout, scroll: scroll)
+                                    .panelSwap(ResultsKey(category: browser.category, scope: browser.scope,
+                                                          sort: browser.sort, grid: grid), y: 7)
+                                    .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity,
+                                           alignment: .topLeading)
+                                    .zIndex(0)
+                            }
+                            if let selected {
+                                LibraryInspector(store: store, asset: selected) { inspect(nil) }
+                                    .frame(width: gridLayout.inspectorWidth)
+                                    .liquidSurface(20)
+                                    .zIndex(1)
+                                    .transition(inspectorTransition)
+                            }
+                        }
+                        .animation(motion.panel, value: rows.isEmpty)
+                        .animation(layoutAnimation, value: selected != nil)
+                    }
                 }
                 // Reserve a separate row so neither scroll column can move under the dock.
                 LibraryDock(selection: $store.library.category, counts: inventory.mapValues(\.count),
-                            layout: LibraryDockLayout(availableWidth: proxy.size.width))
+                            layout: LibraryDockLayout(availableWidth: proxy.size.width),
+                            showingPlugins: $showingPlugins,
+                            pluginCount: store.plugins.filter { $0.scope != .cache }.count)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -185,7 +197,7 @@ struct LibraryView: View {
         }
         .background {
             Button("Find in \(Route.library.title)") { if !items.isEmpty { searchFocused = true } }
-                .keyboardShortcut("f").hidden()
+                .keyboardShortcut("f").disabled(showingPlugins).hidden()
         }
     }
 

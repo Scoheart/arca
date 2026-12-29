@@ -19,6 +19,20 @@ GatewayCore uses the bundled user targets in `packages/data/agents.json`. Subage
 
 Shared clients use the union of assignments for their target. Removing the last assignment and applying removes the managed entry if its digest still matches. External edits, ambiguous documents, unsafe links and name collisions block the write. Private copies of replaced files live under `backups/native` in the workspace. The projection ledger contains fingerprints and identifiers, without command bodies.
 
+### Native plugins
+
+Open **Capabilities → Plugins** or select **Plugins** on a supported Agent. The list shows native user configuration. Cache-only entries have a separate filter. An enabled switch describes configuration and does not establish that a running process loaded the plugin. Start a new host session after making changes.
+
+| Host | Install | Update and remove |
+| --- | --- | --- |
+| Codex CLI, ChatGPT and Codex IDE | Enter `name@marketplace` from a registered marketplace. The three clients share `~/.codex/config.toml`. | Refresh the selected Git marketplace when applicable and reinstall via Codex. Removal uses the native CLI. |
+| Claude Code | Enter `name@marketplace` from a registered marketplace. Project and managed records are read only. | Use Claude Code’s user scope. Uninstall retains plugin data. |
+| OpenCode CLI and Desktop | Choose a local JS or TS file or enter an npm package for the native server plugin loader. | Select a replacement script of the same type or use the latest npm release. Removing a script leaves its original import source alone. |
+
+Only install code you trust. GatewayCore reads metadata without executing plugins and verifies changes by rereading native state. The plugin inspector links to the host configuration and package paths. **From plugins** lists components declared by enabled packages separately from individually assigned assets.
+
+OpenCode package installation uses the native `opencode plugin` command with an isolated configuration directory. The verified entry goes into the global `opencode.json` plugin array. Disabled package specifications and ordering live in `plugins/opencode-disabled.json` under the Gateway workspace. A disabled local script uses the `.disabled` suffix. A stale review or ambiguous configuration stops the operation. Native file backups are kept under `backups/native` in the workspace.
+
 ### Desktop proxy
 
 In Settings → Proxy, choose System (default), Direct, HTTP CONNECT, HTTPS CONNECT or SOCKS5. Manual modes accept a host and port without credentials. Test Connection fetches and parses the update manifest using the draft route without saving it. Save Proxy changes future desktop update checks and package downloads. Choose System and save to remove the override. Manual routes disable direct failover. The independent Runtime, Agent processes, external browser links and macOS network settings are unchanged.

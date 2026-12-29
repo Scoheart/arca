@@ -65,6 +65,8 @@ func agentDetailPrepareLibrary(_ browser: inout LibraryBrowser, category: AssetC
 
 struct AgentDetail: View {
     @Bindable var store: LibraryStore
+    @State private var showingPlugins = false
+    @State private var pluginID: String?
     @State private var launchAgent: Agent?
     @State private var instructionsAgent: Agent?
     @State private var skillsNeedingApply = Set<String>()
@@ -75,6 +77,7 @@ struct AgentDetail: View {
 
     var body: some View {
         if let agent = store.selection {
+            let pluginHost = agent.custom ? nil : PluginHost.agent(agent.id)
             let pinned = store.pins.contains(agent.id)
             let counts = agentDetailConnectionCounts(
                 categories: agent.categories,
@@ -114,7 +117,7 @@ struct AgentDetail: View {
                             .help("Launch…")
                         Button("Instructions…", systemImage: "text.alignleft") { instructionsAgent = agent }
                             .help("Instructions…")
-                        if category == .skills && agent.hasSkillTarget {
+                        if !showingPlugins && category == .skills && agent.hasSkillTarget {
                             Button("Apply Skills…", systemImage: "arrow.clockwise") { applySkills(for: agent.id) }
                                 .help("Apply Skills…").disabled(store.writing)
                         }
@@ -127,40 +130,54 @@ struct AgentDetail: View {
                         .clipShape(.rect(cornerRadius: 20))
                 }
                 .liquidSurface(20)
-                ConfigurationBar(store: store, agent: agent, category: category)
-                    .id(agent.id)
-                Connections(
-                    store: store, agent: agent, category: category,
-                    skillsNeedApply: Binding(
-                        get: { skillsNeedingApply.contains(agent.id) },
-                        set: { value in
-                            if value { skillsNeedingApply.insert(agent.id) }
-                            else { skillsNeedingApply.remove(agent.id) }
+                if showingPlugins, let pluginHost {
+                    PluginsView(store: store, host: pluginHost, selectedID: $pluginID)
+                } else {
+                    ConfigurationBar(store: store, agent: agent, category: category)
+                        .id(agent.id)
+                    if let pluginHost {
+                        PluginSources(store: store, host: pluginHost, category: category) {
+                            pluginID = $0
+                            showingPlugins = true
                         }
-                    ),
-                    projectionOutcomes: Binding(
-                        get: { skillProjectionOutcomes[agent.id, default: []] },
-                        set: { skillProjectionOutcomes[agent.id] = $0 }
-                    ),
-                    projectionFailure: Binding(
-                        get: { skillProjectionFailures[agent.id] },
-                        set: { skillProjectionFailures[agent.id] = $0 }
-                    ),
-                    projectionGeneration: Binding(
-                        get: { skillProjectionGeneration[agent.id, default: 0] },
-                        set: { skillProjectionGeneration[agent.id] = $0 }
-                    ),
-                    onApplySkills: { applySkills(for: agent.id) }
-                )
+                    }
+                    Connections(
+                        store: store, agent: agent, category: category,
+                        skillsNeedApply: Binding(
+                            get: { skillsNeedingApply.contains(agent.id) },
+                            set: { value in
+                                if value { skillsNeedingApply.insert(agent.id) }
+                                else { skillsNeedingApply.remove(agent.id) }
+                            }
+                        ),
+                        projectionOutcomes: Binding(
+                            get: { skillProjectionOutcomes[agent.id, default: []] },
+                            set: { skillProjectionOutcomes[agent.id] = $0 }
+                        ),
+                        projectionFailure: Binding(
+                            get: { skillProjectionFailures[agent.id] },
+                            set: { skillProjectionFailures[agent.id] = $0 }
+                        ),
+                        projectionGeneration: Binding(
+                            get: { skillProjectionGeneration[agent.id, default: 0] },
+                            set: { skillProjectionGeneration[agent.id] = $0 }
+                        ),
+                        onApplySkills: { applySkills(for: agent.id) }
+                    )
+                }
             }
             .padding(.horizontal, 32)
             .padding(.top, 22)
             .frame(maxWidth: 1000, maxHeight: .infinity, alignment: .topLeading)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 LibraryDock(selection: $store.detailCategory, counts: counts,
-                            layout: .detail(items: agent.categories))
+                            layout: .detail(items: agent.categories), showingPlugins: $showingPlugins,
+                            pluginCount: pluginHost.map { host in
+                                store.plugins.filter { $0.host == host && $0.scope != .cache }.count
+                            })
                     .accessibilityLabel("Agent capability categories")
             }
+            .onChange(of: agent.id) { showingPlugins = false; pluginID = nil }
             .sheet(item: $launchAgent) { AgentLaunchPreviewSheet(agent: $0) }
             .sheet(item: $instructionsAgent) { AgentInstructionsSheet(agent: $0) }
         }
