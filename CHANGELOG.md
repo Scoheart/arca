@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.8.0](https://github.com/Scoheart/agent-gateway/compare/v5.7.2...v5.8.0) (2026-12-29)
+
+### Changes
+
+* feat(macos): adapt controls and navigation to each workspace ([2253a65](https://github.com/Scoheart/agent-gateway/commit/2253a652f0929baaa6070124c8eeca551bdfc2d9))
+
 ## [5.7.2](https://github.com/Scoheart/agent-gateway/compare/v5.7.1...v5.7.2) (2026-12-29)
 
 ### Changes
