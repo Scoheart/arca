@@ -118,6 +118,8 @@ struct AgentDetail: View {
                         }
                     }
                 }
+                ConfigurationBar(store: store, agent: agent, category: category)
+                    .id(agent.id)
                 Connections(
                     store: store, agent: agent, category: category,
                     skillsNeedApply: Binding(

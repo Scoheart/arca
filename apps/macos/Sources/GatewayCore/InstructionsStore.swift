@@ -46,6 +46,19 @@ public struct GatewayInstructionsStore: Sendable {
         self.home = home.standardizedFileURL; self.resources = resources.standardizedFileURL; self.environment = environment
     }
 
+    // Locations are candidates, including missing files. Never inspect their contents to choose a winner.
+    func declaredLocations(agentID: String) throws -> [URL] {
+        try declaredSources(agentID: agentID).flatMap { source in
+            let root = resolvedRoot(source)
+            var names = source.files
+            if let directory = source.directoryPath { names.append(directory) }
+            return names.compactMap { name -> URL? in
+                guard !name.hasPrefix("/"), !name.split(separator: "/").contains("..") else { return nil }
+                return root.appending(path: name)
+            }
+        }
+    }
+
     public func candidates(agentID: String) throws -> [InstructionCandidate] {
         try declaredSources(agentID: agentID).flatMap { source -> [InstructionCandidate] in
             guard source.editable else { return [] }
