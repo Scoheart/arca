@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.10.1](https://github.com/Scoheart/agent-gateway/compare/v5.10.0...v5.10.1) (2026-12-29)
+
+### Changes
+
+* fix(macos): align plugin filters with glass navigation ([c2a1ff8](https://github.com/Scoheart/agent-gateway/commit/c2a1ff803c47203ca5a246bbb23814e9c8446542))
+
 ## [5.10.0](https://github.com/Scoheart/agent-gateway/compare/v5.9.0...v5.10.0) (2026-12-29)
 
 ### Changes
