@@ -38,10 +38,10 @@
 
 ## 按需路由
 
-- Registry、codec、Models、更新与发布：[`arca-registry-release.md`](../../../agent-wiki/wiki/knowledge/arca-registry-release.md)
-- 测试环境：[`arca-test-isolation.md`](../../../agent-wiki/wiki/knowledge/arca-test-isolation.md)
-- 正式安装版 UI：[`arca-ui-review.md`](../../../agent-wiki/wiki/knowledge/arca-ui-review.md)
-- Git、记忆与跨仓交付：[`repository-delivery.md`](../../../agent-wiki/wiki/knowledge/repository-delivery.md)
+- Registry、codec、Models、更新与发布：[`arca-registry-release.md`](../../agent-wiki/wiki/knowledge/arca-registry-release.md)
+- 测试环境：[`arca-test-isolation.md`](../../agent-wiki/wiki/knowledge/arca-test-isolation.md)
+- 正式安装版 UI 使用 `ui-review`，遵循 [`arca-ui-review.md`](../../agent-wiki/wiki/knowledge/arca-ui-review.md)
+- Git、记忆与跨仓交付：[`repository-delivery.md`](../../agent-wiki/wiki/knowledge/repository-delivery.md)
 
 ## Git
 
@@ -49,11 +49,11 @@
 
 交付授权以父仓 [Standing Authorization](../../../AGENTS.md#standing-authorization) 为唯一权威。适用授权下仅提交本次相关改动，推送 `main`，执行 Direct Stable 并验收。用户明确限制时遵守限制，显式选择 Remote PR 时走对应路线。本机安装或替换需要单独授权。
 
-按父仓授权选择链路，使用以下流程：
+按父仓授权由 `delivery-workflow` 衔接以下阶段。
 
-- 本地 commit & push：父仓 `arca-local-push`
-- Remote PR：父仓 `arca-remote-pr-delivery`
-- 功能 SHA 落到 `main` 之后的 Stable 观察、复验、重试、安装：父仓 `arca-release`
+- 本地 commit & push：`git-delivery` 本地模式
+- Remote PR：`git-delivery` PR 模式
+- 功能 SHA 落到 `main` 之后的 Stable 观察、复验、重试、安装：`release-workflow`
 
 - 由同一个 Luna 专用后台发布负责人从发布预检开始负责构建、部署、验收和证据记录。按用户指定的负责人协调清理自有预览及独立 delivery checkout 同步。对准确的功能或合并 SHA 只触发一次 Direct，观察同一次 Build，独立核验和下载一次四资产，审计源码、自动版本元数据、资产及 tag/origin。主会话协调 Terra 执行需要的界面步骤。异步运行时记录交接与运行状态，回收最终结果后才报告验收完成。异常或授权范围冲突及时报告主会话。
 - 接续已经启动的发布时，复用精确 run ID、阶段、verifier session、日志和产物记录，从首个未完成阶段继续；不得重复触发、观察或下载。若工具会话不可访问，依据共享证据定位同一执行，并从原持有会话回收最终结果，不重启 verifier。
