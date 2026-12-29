@@ -60,7 +60,8 @@ public enum RemoteGatewayError: Error, LocalizedError, Equatable {
 
 /// Bounded, owner-checked client for the existing user-local Agent Gateway socket.
 public struct RemoteGatewayClient: Sendable {
-    public static let operations: Set<String> = ["status", "enable", "disable", "pairView", "clients", "sessions", "models", "revoke"]
+    private static let global: Set<String> = ["status", "runtime-status", "runtime-connect", "runtime-disconnect", "prepare-stop", "activity", "approvals"]
+    public static let operations: Set<String> = global.union([ "enable", "disable", "pairView", "clients", "sessions", "models", "revoke"])
     public let socketURL: URL
     private let timeout: TimeInterval
 
@@ -76,7 +77,7 @@ public struct RemoteGatewayClient: Sendable {
     }
 
     public func request(op: String, host: String? = nil, clientID: String? = nil, refresh: Bool = false, detail: Bool = false) throws -> RemoteJSON {
-        guard Self.operations.contains(op), host.map(Self.validID) ?? (op == "status" || op == "sessions") else {
+        guard Self.operations.contains(op), (Self.global.contains(op) ? host == nil : (host.map(Self.validID) ?? (op == "sessions"))) else {
             throw RemoteGatewayError.invalidRequest
         }
         if op == "revoke" && (clientID.map(Self.validClientID) != true) { throw RemoteGatewayError.invalidRequest }
@@ -85,13 +86,30 @@ public struct RemoteGatewayClient: Sendable {
         if let clientID { request["clientId"] = .string(clientID) }
         if refresh { request["refresh"] = .bool(true) }
         if op == "clients" { request["detail"] = .bool(detail) }
+        return try send(request)
+    }
+
+    public func resolveApproval(_ row: RemoteJSON, accept: Bool) throws {
+        guard let host = row["host"]?.stringValue, Self.validID(host) else { throw RemoteGatewayError.invalidRequest }
+        var payload: [String: RemoteJSON] = ["op": .string("resolve-approval"), "host": .string(host),
+                                           "decision": .string(accept ? "accept" : "decline")]
+        for field in ["threadId", "turnId", "approvalId"] {
+            guard let value = row[field]?.stringValue, !value.isEmpty, value.utf8.count <= 512 else {
+                throw RemoteGatewayError.invalidRequest
+            }
+            payload[field] = .string(value)
+        }
+        guard try send(payload)["resolved"]?.boolValue == true else { throw RemoteGatewayError.invalidResponse }
+    }
+
+    private func send(_ request: [String: RemoteJSON]) throws -> RemoteJSON {
         let encoded = try JSONEncoder().encode(RemoteJSON.object(request)) + Data([0x0a])
         guard encoded.count <= 16_384 else { throw RemoteGatewayError.invalidRequest }
         let reply = try exchange(encoded)
         guard let envelope = reply.objectValue else { throw RemoteGatewayError.invalidResponse }
         if envelope["error"] != nil { throw RemoteGatewayError.daemon("request failed") }
         guard let result = envelope["result"] else { throw RemoteGatewayError.invalidResponse }
-        if op == "pairView" { try Self.validatePairing(result) }
+        if request["op"] == .string("pairView") { try Self.validatePairing(result) }
         return result
     }
 

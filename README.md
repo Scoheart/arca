@@ -14,7 +14,9 @@ For the v5.0.0 release line, download the Apple silicon DMG, open it, and drag *
 
 ### Remote
 
-Remote reads and controls a separate local Agent Gateway host service through `~/.agent-gateway/control.sock`. The macOS app and CLI do not install or start that service. Install and bootstrap the host service separately; from its checkout, run `./agwctl install` on macOS and confirm it with `agw status`. Keep its default `~/.agent-gateway` state path, then open **Remote** in the app. If the service is stopped or the socket is unavailable, Remote reports that it cannot connect.
+Remote connects to the user service through `~/.agent-gateway/control.sock`. Open **Remote → Runtime** to see local transport, cloud permissions, content sharing, delivery backlog and sync freshness. A cloud-only profile is independent of Codex Remote enrollment. An older daemon may report an active sync loop without a confirmed exchange. Only compatible services expose safe shutdown, recent session metrics and pending command reviews.
+
+The standard app works with an independently installed user LaunchAgent. Bundled builds can install the matching runtime when no external installation owns the label. Stop a managed service while idle before updating or restoring it. An existing source installation is never silently replaced. Workspace tasks, scheduling, devices and policies use the paired HTTPS console and require a separate workspace login.
 
 The separate CLI archive contains `bin/agent-gateway` and its `Resources/` data. Extract it and run the binary directly, or add the `bin` directory to your shell `PATH`:
 

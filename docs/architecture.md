@@ -21,7 +21,7 @@ The local development entry point is `npm run dev:desktop`; it delegates to `app
 
 ### Remote service boundary
 
-The macOS app's **Remote** tab connects to a separate local Agent Gateway host service through the owner-only `~/.agent-gateway/control.sock`. The app and CLI package do not install or launch that host service. To use Remote, install and bootstrap the host service separately; from its checkout, run `./agwctl install` on macOS and confirm it with `agw status`. The app currently connects only at the default `~/.agent-gateway` state path. A missing or stopped service leaves Remote unavailable; it does not prevent local workspace and catalog use.
+The macOS app's **Remote** tab connects to a separate local Agent Gateway host service through the owner-only `~/.agent-gateway/control.sock`. The app and CLI package do not install or launch that host service. To use Remote, install and bootstrap the host service separately; from its checkout, run `./agrctl install` on macOS and confirm it with `agrctl status`. The app currently connects only at the default `~/.agent-gateway` state path. A missing or stopped service leaves Remote unavailable; it does not prevent local workspace and catalog use.
 
 Native projection is adapter-driven. The app can write only capability targets with a declared and verified native adapter. Other desired assignments remain pending or unsupported until an adapter is available; catalog presence alone does not imply that an Agent can consume the capability.
 

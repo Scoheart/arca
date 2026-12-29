@@ -18,6 +18,9 @@ final class RemoteGatewayClientTests: XCTestCase {
         let client = RemoteGatewayClient(socketURL: FileManager.default.temporaryDirectory
             .appending(path: "missing-\(UUID().uuidString)/control.sock"))
         XCTAssertThrowsError(try client.request(op: "runtime-connect"))
+        XCTAssertThrowsError(try client.request(op: "runtime-unbind")) { error in
+            guard case RemoteGatewayError.invalidRequest = error else { return XCTFail("Expected local rejection") }
+        }
     }
 
     func testClientExchangesOneBoundedLineWithPrivateLocalSocket() throws {

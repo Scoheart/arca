@@ -7,6 +7,8 @@ struct RemoteView: View {
     @State private var bindingTarget: RemoteModelBindingTarget?
     @State private var nameTarget: RemoteAgentNameTarget?
 
+    @State private var showRuntime = false
+
     var body: some View {
         HStack(spacing: 0) {
             instanceList
@@ -31,6 +33,7 @@ struct RemoteView: View {
                 Button("Cancel", role: .cancel) { store.remote.confirmation = nil }
             }
         } message: { Text(confirmationMessage) }
+        .sheet(isPresented: $showRuntime) { RuntimePanel(remote: store.remote) }
         .sheet(item: $bindingTarget) { target in
             RemoteModelBindingSheet(store: store, target: target) {
                 Task { await store.remote.refresh() }
@@ -55,6 +58,18 @@ struct RemoteView: View {
                 .help("Retry local Agent Gateway status")
                 .disabled(store.remote.loading || store.remote.operating)
             }
+            Button { showRuntime = true } label: {
+                HStack {
+                    Image(systemName: "server.rack")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Runtime").font(.headline)
+                        Text(store.remote.runtime?.health ?? (store.remote.isOnline ? "Local only" : "Service unavailable"))
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                }.padding(10).background(.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 11))
+            }.buttonStyle(.plain)
             if let error = store.remote.error {
                 Label(error, systemImage: "wifi.exclamationmark")
                     .font(.system(size: 11.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -179,15 +194,15 @@ struct RemoteView: View {
                         .help(identity?.originalDescription ?? "Remote profile identity unavailable")
                 }
                 Spacer(minLength: 8)
-                Button(host["enabled"]?.boolValue == true ? "Disable" : "Enable") {
+                Button(host["enabled"]?.boolValue == true ? "Disable Remote" : "Enable Remote") {
                     guard let id = host["id"]?.stringValue else { return }
                     store.remote.confirmation = host["enabled"]?.boolValue == true ? .disable(id) : .enable(id)
                 }
                 .buttonStyle(GlassButtonStyle(height: 32))
-                .disabled(store.remote.operating || (host["enabled"]?.boolValue != true && host["available"]?.boolValue != true))
+                .disabled(store.remote.operating || isExclusive(host) || (host["enabled"]?.boolValue != true && host["available"]?.boolValue != true))
             }
             HStack(spacing: 8) {
-                metric("Running", value: "\(host["active"]?.intValue ?? 0)")
+                metric("Running", value: String(store.remote.runtime?.raw["cloudActive"]?[host["id"]?.stringValue ?? ""]?.intValue ?? host["active"]?.intValue ?? 0))
                 metric("Paired", value: "\(host["clients"]?.intValue ?? 0)")
                 metric("Availability", value: host["available"]?.boolValue == true ? "Ready" : "Missing")
             }
@@ -264,7 +279,14 @@ struct RemoteView: View {
         let model = store.remote.models?["model"]?.stringValue
         let effort = store.remote.models?["effort"]?.stringValue
         return section("Models", symbol: "cube") {
-            if !store.remote.isOnline || store.remote.selected?["enabled"]?.boolValue != true {
+            if let id = store.remote.selectedID, let cloud = store.remote.runtime,
+               let models = cloud.raw["cloudModels"]?[id]?.arrayValue?.compactMap(\.stringValue) {
+                Text("Cloud policy · " + (models.isEmpty ? "No models" : models.joined(separator: ", ")))
+                    .font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
+            }
+            if let host = store.remote.selected, isExclusive(host) {
+                Text("Remote pairing is off for this cloud-only profile.").font(.callout).foregroundStyle(.secondary)
+            } else if !store.remote.isOnline || store.remote.selected?["enabled"]?.boolValue != true {
                 Text("Enable this instance to view its published models.").font(.system(size: 11.5)).foregroundStyle(.secondary)
             } else if store.remote.models == nil {
                 Text(store.remote.selected?["status"]?.stringValue == "connected" ? "Model information is unavailable." : "Connect the local instance to view model details.")
@@ -285,7 +307,9 @@ struct RemoteView: View {
 
     private var sessionsCard: some View {
         section("Sessions", symbol: "rectangle.stack") {
-            if store.remote.selected?["enabled"]?.boolValue != true {
+            if let error = store.remote.sessionsError {
+                Text(error).foregroundStyle(.secondary)
+            } else if store.remote.selected?["enabled"]?.boolValue != true && store.remote.selected.map(isExclusive) != true {
                 Text("Disabled instances have no active session view.").font(.system(size: 11.5)).foregroundStyle(.secondary)
             } else if store.remote.activeSessions.isEmpty {
                 Text("No sessions were returned.").font(.system(size: 11.5)).foregroundStyle(.secondary)
@@ -424,7 +448,17 @@ struct RemoteView: View {
                                            defaultName: defaultName, hasAlias: alias != nil)
     }
 
+    private func isExclusive(_ host: RemoteJSON) -> Bool {
+        store.remote.runtime?.exclusive.contains(host["id"]?.stringValue ?? "") == true
+    }
+
     private func hostState(_ host: RemoteJSON) -> String {
+        let local = remoteState(host)
+        guard let route = store.remote.runtime?.route(host["id"]?.stringValue ?? "") else { return local }
+        return isExclusive(host) ? route : local + " · " + route
+    }
+
+    private func remoteState(_ host: RemoteJSON) -> String {
         if host["enabled"]?.boolValue != true { return "Disabled" }
         switch host["status"]?.stringValue {
         case "connected": return "Connected"

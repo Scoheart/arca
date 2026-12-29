@@ -20,6 +20,38 @@ enum RemoteConfirmation: Identifiable {
     private let localNamesKey = "agentGateway.remote.localNames.v1"
     private(set) var localNames: [String: String]
     var snapshot: RemoteJSON?
+    var runtime: RuntimeSnapshot?
+
+    func refreshCloud() async {
+        let ticket = generation
+        let client = client
+        let value = await Task.detached { try? client.request(op: "runtime-status") }.value
+        guard ticket == generation, !operating else { return }
+        let remoteIDs = Set(hosts.compactMap { host in
+            host["enabled"]?.boolValue == true ? host["id"]?.stringValue : nil
+        })
+        runtime = value.map { RuntimeSnapshot(raw: $0, remoteIDs: remoteIDs) }
+    }
+
+    func performRuntime(_ action: RuntimeAction) async {
+        guard !loading, !operating else { return }
+        operating = true
+        generation &+= 1
+        let client = client
+        do {
+            try await Task.detached { try action.execute(client) }.value
+            operating = false
+            for _ in 0..<15 {
+                await refresh()
+                if action == .stop ? !isOnline : isOnline { break }
+                try await Task.sleep(for: .seconds(1))
+            }
+            if action == .stop && !isOnline { error = nil }
+        } catch {
+            operating = false
+            self.error = error.localizedDescription
+        }
+    }
     var error: String?
     var loading = false
     var operating = false
@@ -97,6 +129,8 @@ enum RemoteConfirmation: Identifiable {
             let result = try await Task.detached(priority: .userInitiated) { try client.request(op: "status") }.value
             guard ticket == generation else { return }
             snapshot = result
+            await refreshCloud()
+            guard ticket == generation else { return }
             error = nil
             if !hosts.contains(where: { $0["id"]?.stringValue == selectedID }) {
                 selectedID = hosts.first?["id"]?.stringValue
@@ -105,6 +139,7 @@ enum RemoteConfirmation: Identifiable {
         } catch {
             guard ticket == generation else { return }
             snapshot = nil
+            runtime = nil
             sessions = nil
             models = nil
             clients = nil
@@ -170,7 +205,7 @@ enum RemoteConfirmation: Identifiable {
         let client = client
         let isEnabled = selected?["enabled"]?.boolValue == true
         let isConnected = selected?["status"]?.stringValue == "connected"
-        guard isEnabled else {
+        guard isEnabled || runtime?.exclusive.contains(host) == true else {
             sessions = nil; models = nil; clients = nil
             sessionsError = nil; modelsError = nil; clientsError = nil
             return
