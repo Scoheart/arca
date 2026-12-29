@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.10.0](https://github.com/Scoheart/agent-gateway/compare/v5.9.0...v5.10.0) (2026-12-29)
+
+### Changes
+
+* feat(macos): consume pinned AI Registry agent profiles and refine glass lists ([2523fb1](https://github.com/Scoheart/agent-gateway/commit/2523fb1c027d53adeaee5dcabc2b66f4552dd142))
+
 ## [5.9.0](https://github.com/Scoheart/agent-gateway/compare/v5.8.0...v5.9.0) (2026-12-29)
 
 ### Changes
