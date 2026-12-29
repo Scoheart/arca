@@ -29,6 +29,11 @@ struct AgentHand: View {
                           travel: travel, restingCursor: dragging ?? Double(position), toggle: toggle) { layout, cursor in
                     cards(layout, cursor: cursor)
                         .panelSwap(deckRevision, y: 8)
+                        .background {
+                            CardSwipeRegion(enabled: store.route == .agents && !store.finding && dragging == nil && hand.count > 1) {
+                                stepBy($0)
+                            }
+                        }
                         .simultaneousGesture(dragGesture(layout))
                         .position(x: proxy.size.width / 2, y: layout.anchor)
                 }

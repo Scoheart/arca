@@ -22,7 +22,10 @@ struct GatewaySettingsView: View {
                         Text("Last checked \(checked.formatted())").font(.caption).foregroundStyle(.secondary)
                     }
                     if updates.waiting {
-                        Button("Postpone") { updates.cancelWait() }
+                        HStack {
+                            Button("Retry Now") { updates.retryNow() }
+                            Button("Postpone") { updates.cancelWait() }
+                        }
                     } else if let release = updates.release, !updates.busy {
                         HStack {
                             if updates.ready {

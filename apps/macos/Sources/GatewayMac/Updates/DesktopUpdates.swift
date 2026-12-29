@@ -1,6 +1,8 @@
 import AppKit
 import Observation
 
+struct UpdateWaitExpired: Error {}
+
 @MainActor @Observable final class DesktopUpdates {
     nonisolated static let interval = 6 * 60 * 60
     private let defaults: UserDefaults
@@ -8,6 +10,7 @@ import Observation
     private(set) var proxy: DesktopProxy
     private let cache: URL
     private var timer: Task<Void, Never>?
+    private var retryDelay: Task<Void, Never>?
     private var request: Task<Void, Never>?
     private(set) var release: UpdateRelease?
     private(set) var ready = false
@@ -137,15 +140,32 @@ import Observation
     }
 
     func cancelWait() {
-        if waiting { request?.cancel() }
+        if waiting { request?.cancel(); retryDelay?.cancel() }
     }
 
-    static func waitForIdle(check: () async -> Bool, pause: () async throws -> Void) async throws {
+    func retryNow() {
+        retryDelay?.cancel()
+    }
+
+    func delayRetry() async throws {
+        let delay = Task<Void, Never> { try? await Task.sleep(for: .seconds(5)) }
+        retryDelay = delay
+        await delay.value
+        retryDelay = nil
+        try Task.checkCancellation()
+    }
+
+    static func waitForIdle(limit: Int = 61, check: () async -> Bool, pause: () async throws -> Void) async throws {
+        let deadline = ContinuousClock.now + .seconds(300)
+        var remaining = limit
         while true {
             try Task.checkCancellation()
             let safe = await check()
             try Task.checkCancellation()
+            guard ContinuousClock.now < deadline else { throw UpdateWaitExpired() }
             if safe { return }
+            remaining -= 1
+            guard remaining > 0 else { throw UpdateWaitExpired() }
             try await pause()
         }
     }
@@ -165,13 +185,22 @@ import Observation
                 var preserveBackup = false
                 defer { if !preserveBackup { try? FileManager.default.removeItem(at: staged.deletingLastPathComponent()) } }
                 try await Self.waitForIdle(check: {
-                    let idle = await Task.detached { UpdateInstaller.runtimeIdle() }.value
-                    return idle && !store.busy && !store.writing && !store.remote.operating && !store.remote.loading &&
-                        !NSApp.windows.contains(where: { $0.attachedSheet != nil || $0.isDocumentEdited })
+                    let runtime = await Task.detached { UpdateInstaller.runtimeBlocker() }.value
+                    let reason: String
+                    if store.writing { reason = "Saving changes. Wait for the write to finish." }
+                    else if store.remote.operating { reason = "A Remote operation is in progress." }
+                    else if NSApp.windows.contains(where: { $0.isDocumentEdited }) {
+                        reason = "Save your edits before restarting."
+                    } else if NSApp.windows.contains(where: { $0.isVisible && $0.attachedSheet?.isVisible == true }) {
+                        reason = "Close the open Agent Gateway dialog to continue."
+                    } else if let runtime { reason = runtime }
+                    else if store.busy || store.remote.loading { reason = "Refreshing Gateway data." }
+                    else { return true }
+                    message = reason + " Retrying in 5 seconds."
+                    return false
                 }, pause: {
                     waiting = true
-                    message = "Waiting for Gateway to be idle. Check the local service and close open dialogs. Retrying every 30 seconds."
-                    try await Task.sleep(for: .seconds(30))
+                    try await delayRetry()
                 })
                 waiting = false
                 try UpdateInstaller.checkLocation(Bundle.main.bundleURL, current: current)
@@ -188,6 +217,8 @@ import Observation
                 try? FileManager.default.removeItem(at: file)
                 try? FileManager.default.removeItem(at: staged.deletingLastPathComponent())
                 NSApp.terminate(nil)
+            } catch is UpdateWaitExpired {
+                message = message.replacingOccurrences(of: " Retrying in 5 seconds.", with: "") + " Installation postponed. The verified download is ready to retry."
             } catch is CancellationError { message = "Installation postponed." }
             catch { message = error.localizedDescription }
         }

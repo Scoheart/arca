@@ -7,18 +7,36 @@ enum UpdateInstaller {
     static let bundleID = "com.scoheart.agent-gateway"
 
     static func idle(status: RemoteJSON, runtime: RemoteJSON, approvals: RemoteJSON) -> Bool {
-        guard status["concurrency"]?["active"]?.intValue == 0, approvals.arrayValue?.isEmpty == true,
-              let cloud = runtime["cloudActive"]?.objectValue, cloud.values.allSatisfy({ $0.intValue == 0 })
-        else { return false }
-        return ["pendingEvents", "pendingReceipts", "pendingApprovals"].allSatisfy { runtime[$0]?.intValue == 0 }
+        blocker(status: status, runtime: runtime, approvals: approvals) == nil
     }
 
-    static func runtimeIdle() -> Bool {
-        let client = RemoteGatewayClient(timeout: 2)
+    static func blocker(status: RemoteJSON, runtime: RemoteJSON, approvals: RemoteJSON) -> String? {
+        let invalid = "Gateway returned incomplete activity data. Check the local service."
+        guard let active = status["concurrency"]?["active"]?.intValue, active >= 0,
+              let approvals = approvals.arrayValue, let cloud = runtime["cloudActive"]?.objectValue,
+              cloud.values.allSatisfy({ ($0.intValue ?? -1) >= 0 }) else { return invalid }
+        if active > 0 { return "Local requests in progress: \(active)." }
+        if !approvals.isEmpty { return "Local approvals waiting: \(approvals.count). Review them in Remote." }
+        if cloud.values.contains(where: { ($0.intValue ?? 0) > 0 }) { return "A cloud request is still running." }
+        for (key, label) in [("pendingApprovals", "approvals"), ("pendingEvents", "events"), ("pendingReceipts", "receipts")] {
+            guard let count = runtime[key]?.intValue, count >= 0 else { return invalid }
+            if count > 0 { return "Gateway has \(count) pending \(label)." }
+        }
+        return nil
+    }
+
+    static func runtimeBlocker(client: RemoteGatewayClient = RemoteGatewayClient(timeout: 2)) -> String? {
+        // A standalone desktop has no control socket. Existing but unreachable endpoints must not pass.
+        let endpoint = client.socketURL
+        var entry = stat()
+        if lstat(endpoint.deletingLastPathComponent().path, &entry) != 0 {
+            if errno == ENOENT { return nil }
+        } else if (entry.st_mode & S_IFMT) == S_IFDIR, entry.st_uid == getuid(),
+                  lstat(endpoint.path, &entry) != 0, errno == ENOENT { return nil }
         do {
-            return try idle(status: client.request(op: "status"), runtime: client.request(op: "runtime-status"),
-                            approvals: client.request(op: "approvals"))
-        } catch { return false }
+            return try blocker(status: client.request(op: "status"), runtime: client.request(op: "runtime-status"),
+                               approvals: client.request(op: "approvals"))
+        } catch { return "Cannot verify activity. Check the local Gateway service and its control socket." }
     }
 
     static func checkLocation(_ app: URL, current: String) throws {
