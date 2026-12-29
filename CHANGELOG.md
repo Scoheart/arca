@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.6.0](https://github.com/Scoheart/agent-gateway/compare/v5.5.0...v5.6.0) (2026-12-29)
+
+### Changes
+
+* feat(macos): configure and test a desktop update proxy ([39afdf3](https://github.com/Scoheart/agent-gateway/commit/39afdf31d6012c2d592ab5738cee03f76a6549cc))
+
 ## [5.5.0](https://github.com/Scoheart/agent-gateway/compare/v5.4.0...v5.5.0) (2026-12-29)
 
 ### Changes
