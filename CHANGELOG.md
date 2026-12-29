@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.5.0](https://github.com/Scoheart/agent-gateway/compare/v5.4.0...v5.5.0) (2026-12-29)
+
+### Changes
+
+* feat(macos): apply native subagents, hooks and startup definitions ([812e05c](https://github.com/Scoheart/agent-gateway/commit/812e05cf8417502ac2e700581773b88d48f861c1))
+
 ## [5.4.0](https://github.com/Scoheart/agent-gateway/compare/v5.3.0...v5.4.0) (2026-12-29)
 
 ### Changes
