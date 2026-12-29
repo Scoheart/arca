@@ -18,3 +18,7 @@ On an Agent page, Add or Unassign updates the workspace. Choose Apply in the sam
 GatewayCore uses the bundled user targets in `packages/data/agents.json`. Subagents use Antigravity JSON or Claude Markdown. Startup Agents use Claude or OpenCode Markdown or Vibe TOML. Installing a definition leaves startup defaults unchanged. Claude Code and Codex command hooks merge into the existing hooks map. The host may run a hook automatically after installation. Gateway never runs the command during projection.
 
 Shared clients use the union of assignments for their target. Removing the last assignment and applying removes the managed entry if its digest still matches. External edits, ambiguous documents, unsafe links and name collisions block the write. Private copies of replaced files live under `backups/native` in the workspace. The projection ledger contains fingerprints and identifiers, without command bodies.
+
+### Desktop proxy
+
+In Settings → Proxy, choose System (default), Direct, HTTP CONNECT, HTTPS CONNECT or SOCKS5. Manual modes accept a host and port without credentials. Test Connection fetches and parses the update manifest using the draft route without saving it. Save Proxy changes future desktop update checks and package downloads. Choose System and save to remove the override. Manual routes disable direct failover. The independent Runtime, Agent processes, external browser links and macOS network settings are unchanged.

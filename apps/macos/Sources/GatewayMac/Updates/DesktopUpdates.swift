@@ -4,7 +4,8 @@ import Observation
 @MainActor @Observable final class DesktopUpdates {
     nonisolated static let interval = 6 * 60 * 60
     private let defaults: UserDefaults
-    private let fetch: @Sendable (URL, Int) async throws -> Data
+    private let injectedFetch: (@Sendable (URL, Int) async throws -> Data)?
+    private(set) var proxy: DesktopProxy
     private let cache: URL
     private var timer: Task<Void, Never>?
     private var request: Task<Void, Never>?
@@ -29,11 +30,14 @@ import Observation
     init(defaults: UserDefaults = .standard,
          current: String = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0",
          cache: URL = URL.cachesDirectory.appending(path: "com.scoheart.agent-gateway/Updates"),
-         fetch: @escaping @Sendable (URL, Int) async throws -> Data = DesktopUpdates.download) {
+         fetch: (@Sendable (URL, Int) async throws -> Data)? = nil) {
         self.defaults = defaults
         self.current = current
         self.cache = cache
-        self.fetch = fetch
+        injectedFetch = fetch
+        if let bytes = defaults.data(forKey: DesktopProxy.key) {
+            proxy = (try? JSONDecoder().decode(DesktopProxy.self, from: bytes)) ?? DesktopProxy(mode: .http)
+        } else { proxy = .system }
         automatic = defaults.object(forKey: "updates.check") as? Bool ?? true
         autoDownload = defaults.bool(forKey: "updates.download")
     }
@@ -48,10 +52,30 @@ import Observation
         }
     }
 
-    nonisolated private static func download(_ url: URL, limit: Int) async throws -> Data {
-        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 60)
+    func saveProxy(_ draft: DesktopProxy) throws {
+        guard !busy else { throw DesktopProxy.Invalid.busy }
+        let value = try draft.validated()
+        if value == .system { defaults.removeObject(forKey: DesktopProxy.key) }
+        else { defaults.set(try JSONEncoder().encode(value), forKey: DesktopProxy.key) }
+        proxy = value
+    }
+
+    private func fetch(_ url: URL, _ limit: Int) async throws -> Data {
+        if let injectedFetch { return try await injectedFetch(url, limit) }
+        return try await Self.download(url, limit: limit, proxy: proxy)
+    }
+
+    nonisolated static func testProxy(_ draft: DesktopProxy) async throws {
+        let data = try await download(UpdateRelease.manifestURL, limit: 65536, proxy: draft, timeout: 15)
+        _ = try UpdateRelease.decode(data)
+    }
+
+    nonisolated private static func download(_ url: URL, limit: Int, proxy: DesktopProxy, timeout: TimeInterval = 60) async throws -> Data {
+        let session = URLSession(configuration: try proxy.configuration())
+        defer { session.finishTasksAndInvalidate() }
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
         request.setValue("application/octet-stream", forHTTPHeaderField: "Accept")
-        let (temp, response) = try await URLSession.shared.download(for: request)
+        let (temp, response) = try await session.download(for: request)
         defer { try? FileManager.default.removeItem(at: temp) }
         guard let http = response as? HTTPURLResponse, http.statusCode == 200,
               http.url?.scheme == "https", let host = http.url?.host(),
