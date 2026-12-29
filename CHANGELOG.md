@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.2.0](https://github.com/Scoheart/arca/compare/v5.1.1...v5.2.0) (2026-12-29)
+
+### Changes
+
+* docs(agents): update wiki links from llm-wiki to agent-wiki ([3aebe03](https://github.com/Scoheart/arca/commit/3aebe031a0927fb400448902f04aa9f36fb77306))
+* feat(remote): add runtime console controls ([aefe1b0](https://github.com/Scoheart/arca/commit/aefe1b0eb6aa2c3ab99b0a27fe5bea5d52e64af8))
+
 ## [5.1.1](https://github.com/Scoheart/arca/compare/v5.1.0...v5.1.1) (2026-12-27)
 
 ### Changes
