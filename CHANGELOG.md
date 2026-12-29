@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.11.0](https://github.com/Scoheart/agent-gateway/compare/v5.10.1...v5.11.0) (2026-12-29)
+
+### Changes
+
+* feat(macos): add capabilities from the unified AI Registry ([fa32d16](https://github.com/Scoheart/agent-gateway/commit/fa32d16117c85137ca456b4656bf06181b6ca56a))
+
 ## [5.10.1](https://github.com/Scoheart/agent-gateway/compare/v5.10.0...v5.10.1) (2026-12-29)
 
 ### Changes
