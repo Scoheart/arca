@@ -109,7 +109,7 @@ chmod +x "$TMP/bin/gh"
 
 export PATH="$TMP/bin:$PATH"
 export FAKE_STATE="$TMP/state"
-export GITHUB_REPOSITORY="Scoheart/arca"
+export GITHUB_REPOSITORY="Scoheart/agent-gateway"
 mkdir -p "$FAKE_STATE"
 
 expect_failure() {

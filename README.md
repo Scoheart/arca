@@ -1,16 +1,12 @@
 # Agent Gateway
 
-Agent Gateway is a native Swift app for macOS 26 and later. The v4.x macOS distribution includes `Arca.app` and a read-only `Agent Gateway.app`; the v5.0.0 release line is scoped to a standalone native `Agent Gateway.app` and the `agent-gateway` CLI.
+[Download the current macOS release](https://github.com/Scoheart/agent-gateway/releases/latest) · [Architecture](docs/architecture.md)
 
-**[Download the macOS release](https://github.com/Scoheart/arca/releases/latest)** · [Documentation](https://mux.scoheart.com/en/guide/what-is-arca) · [中文文档](https://mux.scoheart.com/guide/what-is-arca) · [Arca Web](https://arca-web-delta.vercel.app/)
-
-## Current state
-
-The v5.0.0 release workflow builds the Swift app and CLI as the only macOS products. The v4.x distribution and updater remain a separate product line. The former React/Tauri desktop and Rust CLI source remains in the repository as source material; it is not a compatibility or data migration path. Existing Arca apps and user data are left in place. New Agent Gateway workspaces use a fresh `~/.agent-gateway/` workspace with bundled provider and model catalogs and MCP templates generated from the standard AI Registry snapshots. Arca Web, iOS, and the documentation site remain separate projects.
+Agent Gateway is a native Swift desktop app and CLI for macOS 26 and later. Both use GatewayCore. The desktop manages a dedicated `~/.agent-gateway/` workspace. The separately installed Agent Gateway Runtime handles remote sessions and approval requests.
 
 ## Install and run
 
-For the v5.0.0 release line, download the Apple silicon DMG, open it, and drag **Agent Gateway.app** to **Applications**. Launch the app on macOS 26 or later. Browse the bundled provider and model catalog, choose MCP templates, and configure a new Agent Gateway workspace. Only declared, verified native adapters can project capabilities into an Agent; unsupported operations remain visible as pending or unsupported. Agent Gateway uses `~/.agent-gateway/` for its own workspace and preferences. It does not import or rewrite v4 Arca data.
+Download the Apple silicon DMG, open it, and drag **Agent Gateway.app** to **Applications**. Launch the app on macOS 26 or later. Browse the bundled provider and model catalog, choose MCP templates, and configure a new Agent Gateway workspace. Only declared, verified native adapters can project capabilities into an Agent; unsupported operations remain visible as pending or unsupported. Agent Gateway uses `~/.agent-gateway/` for its own workspace and preferences.
 
 ### Remote
 
@@ -25,7 +21,7 @@ tar -xzf agent-gateway_vX.Y.Z_aarch64-apple-darwin.tar.gz
 ./bin/agent-gateway --help
 ```
 
-The v5.0.0 updater payload and `agent-gateway-update.json` are for Agent Gateway's update channel. They are not Tauri `latest.json` assets. The v4.x dual-app installer and its Arca updater retain their own release contracts.
+The updater uses the signed Agent Gateway payload and `agent-gateway-update.json` from this repository’s release channel.
 
 ## Development
 

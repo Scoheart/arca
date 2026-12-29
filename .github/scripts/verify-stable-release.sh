@@ -11,7 +11,7 @@ Usage: verify-agent-gateway-release.sh [options] vX.Y.Z
 Download and independently verify a native Agent Gateway macOS stable Release.
 
 Options:
-  --repo OWNER/REPO    GitHub repository (default: Scoheart/arca)
+  --repo OWNER/REPO    GitHub repository (default: Scoheart/agent-gateway)
   --source-root PATH   Source checkout containing Agent Gateway release verifiers
   --wait               Wait for the Draft to become a complete published Release
   --timeout SECONDS    Maximum --wait duration (default: 900)
@@ -22,7 +22,7 @@ This verifier only writes local verification evidence and the asset cache.
 EOF
 }
 
-REPOSITORY="Scoheart/arca"
+REPOSITORY="Scoheart/agent-gateway"
 SOURCE_ROOT=""
 KEEP=0
 WAIT_FOR_RELEASE=0

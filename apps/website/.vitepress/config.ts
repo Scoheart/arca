@@ -3,28 +3,26 @@ import reference from "./reference.json";
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
-  title: "Arca",
+  title: "Agent Gateway",
   cleanUrls: true,
   lastUpdated: true,
   srcExclude: ["README.md"],
-  sitemap: { hostname: "https://mux.scoheart.com" },
 
   head: [
     ["meta", { name: "theme-color", content: "#7C5CFC" }],
     ["link", { rel: "icon", href: "/favicon.png", type: "image/png" }],
-    ["meta", { property: "og:title", content: "Arca — Agent Asset Manager" }],
-    ["meta", { property: "og:image", content: "https://mux.scoheart.com/favicon.png" }],
+    ["meta", { property: "og:title", content: "Agent Gateway — Agent Asset Manager" }],
     [
       "meta",
       {
         property: "og:description",
-        content: "Manage Models, MCPs, Skills, and local Agent traces from one workspace.",
+        content: "Manage Models, MCPs, Skills, and remote sessions from one workspace.",
       },
     ],
   ],
 
   themeConfig: {
-    socialLinks: [{ icon: "github", link: "https://github.com/Scoheart/arca" }],
+    socialLinks: [{ icon: "github", link: "https://github.com/Scoheart/agent-gateway" }],
     search: { provider: "local" },
     externalLinkIcon: true,
   },
@@ -33,21 +31,20 @@ export default defineConfig({
     root: {
       label: "简体中文",
       lang: "zh-CN",
-      description: "集中管理 Models、MCPs、Skills 与本地 Agent Trace · Arca 官方文档",
+      description: "集中管理 Models、MCPs、Skills 与远程会话 · Agent Gateway 官方文档",
       themeConfig: {
         nav: [
           { text: "首页", link: "/" },
-          { text: "指南", link: "/guide/what-is-arca", activeMatch: "/guide/" },
+          { text: "指南", link: "/guide/what-is-agent-gateway", activeMatch: "/guide/" },
           { text: "支持的 Agent", link: "/guide/agents" },
-          { text: "演示", link: "/guide/demo" },
-          { text: `v${reference.version}`, link: "https://github.com/Scoheart/arca/releases/latest" },
+          { text: `v${reference.version}`, link: "https://github.com/Scoheart/agent-gateway/releases/latest" },
         ],
         sidebar: {
           "/guide/": [
             {
               text: "开始",
               items: [
-                { text: "Arca 是什么", link: "/guide/what-is-arca" },
+                { text: "Agent Gateway 是什么", link: "/guide/what-is-agent-gateway" },
                 { text: "安装", link: "/guide/install" },
                 { text: "核心概念", link: "/guide/concepts" },
               ],
@@ -58,9 +55,7 @@ export default defineConfig({
                 { text: "桌面 App 指南", link: "/guide/desktop" },
                 { text: "Models 与 Providers", link: "/guide/models" },
                 { text: "Skills", link: "/guide/skills" },
-                { text: "Agent Trace 与网络记录", link: "/guide/traces" },
-                { text: "演示视频", link: "/guide/demo" },
-                { text: "命令行 / TUI", link: "/guide/cli" },
+                { text: "Swift 命令行", link: "/guide/cli" },
                 { text: "支持的 Agent", link: "/guide/agents" },
               ],
             },
@@ -71,7 +66,7 @@ export default defineConfig({
           ],
         },
         editLink: {
-          pattern: "https://github.com/Scoheart/arca/edit/main/apps/website/:path",
+          pattern: "https://github.com/Scoheart/agent-gateway/edit/main/apps/website/:path",
           text: "在 GitHub 上编辑此页",
         },
         docFooter: { prev: "上一页", next: "下一页" },
@@ -85,7 +80,7 @@ export default defineConfig({
         langMenuLabel: "切换语言",
         footer: {
           message: "MIT Licensed",
-          copyright: "© 2026 Scoheart · Arca",
+          copyright: "© 2026 Scoheart · Agent Gateway",
         },
       },
     },
@@ -94,21 +89,20 @@ export default defineConfig({
       label: "English",
       lang: "en-US",
       link: "/en/",
-      description: "Manage Models, MCPs, Skills, and local Agent traces · Official Arca docs",
+      description: "Manage Models, MCPs, Skills, and remote sessions · Official Agent Gateway docs",
       themeConfig: {
         nav: [
           { text: "Home", link: "/en/" },
-          { text: "Guide", link: "/en/guide/what-is-arca", activeMatch: "/en/guide/" },
+          { text: "Guide", link: "/en/guide/what-is-agent-gateway", activeMatch: "/en/guide/" },
           { text: "Agents", link: "/en/guide/agents" },
-          { text: "Demo", link: "/en/guide/demo" },
-          { text: `v${reference.version}`, link: "https://github.com/Scoheart/arca/releases/latest" },
+          { text: `v${reference.version}`, link: "https://github.com/Scoheart/agent-gateway/releases/latest" },
         ],
         sidebar: {
           "/en/guide/": [
             {
               text: "Getting started",
               items: [
-                { text: "What is Arca", link: "/en/guide/what-is-arca" },
+                { text: "What is Agent Gateway", link: "/en/guide/what-is-agent-gateway" },
                 { text: "Installation", link: "/en/guide/install" },
                 { text: "Core concepts", link: "/en/guide/concepts" },
               ],
@@ -119,9 +113,7 @@ export default defineConfig({
                 { text: "Desktop app", link: "/en/guide/desktop" },
                 { text: "Models & Providers", link: "/en/guide/models" },
                 { text: "Skills", link: "/en/guide/skills" },
-                { text: "Agent Trace & network records", link: "/en/guide/traces" },
-                { text: "Demo video", link: "/en/guide/demo" },
-                { text: "CLI / TUI", link: "/en/guide/cli" },
+                { text: "Swift CLI", link: "/en/guide/cli" },
                 { text: "Supported agents", link: "/en/guide/agents" },
               ],
             },
@@ -132,12 +124,12 @@ export default defineConfig({
           ],
         },
         editLink: {
-          pattern: "https://github.com/Scoheart/arca/edit/main/apps/website/:path",
+          pattern: "https://github.com/Scoheart/agent-gateway/edit/main/apps/website/:path",
           text: "Edit this page on GitHub",
         },
         footer: {
           message: "MIT Licensed",
-          copyright: "© 2026 Scoheart · Arca",
+          copyright: "© 2026 Scoheart · Agent Gateway",
         },
       },
     },

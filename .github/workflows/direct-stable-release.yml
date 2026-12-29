@@ -87,8 +87,8 @@ jobs:
             echo "Direct stable preparation produced no changes." >&2
             exit 1
           fi
-          git -c user.name="arca-release[bot]" \
-            -c user.email="arca-release[bot]@users.noreply.github.com" \
+          git -c user.name="agent-gateway-release[bot]" \
+            -c user.email="agent-gateway-release[bot]@users.noreply.github.com" \
             commit -m "chore(main): release $version"
           git push origin HEAD:main
           echo "version=$version" >>"$GITHUB_OUTPUT"

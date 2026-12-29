@@ -1,5 +1,5 @@
 /**
- * Arca docs — brand, micro-interactions, and Buzzy-inspired home layout.
+ * Agent Gateway docs — brand, micro-interactions, and Buzzy-inspired home layout.
  */
 
 :root {
@@ -28,56 +28,56 @@
   --vp-button-brand-active-text: #fff;
 
   /* Motion — Josh micro + Buzzy reveal */
-  --arca-ease-out: cubic-bezier(0.41, 0.1, 0.13, 1);
-  --arca-ease-soft: cubic-bezier(0.06, 0.63, 0.43, 1);
-  --arca-ease-press: cubic-bezier(0, 0.67, 0.6, 1.24);
-  --arca-ease-reveal: cubic-bezier(0.16, 1, 0.3, 1); /* Buzzy seo-feature */
-  --arca-duration-fast: 0.2s;
-  --arca-duration: 0.3s;
-  --arca-duration-enter: 0.55s;
-  --arca-duration-reveal: 0.8s;
-  --arca-color-swap: 0.35s;
+  --gateway-ease-out: cubic-bezier(0.41, 0.1, 0.13, 1);
+  --gateway-ease-soft: cubic-bezier(0.06, 0.63, 0.43, 1);
+  --gateway-ease-press: cubic-bezier(0, 0.67, 0.6, 1.24);
+  --gateway-ease-reveal: cubic-bezier(0.16, 1, 0.3, 1); /* Buzzy seo-feature */
+  --gateway-duration-fast: 0.2s;
+  --gateway-duration: 0.3s;
+  --gateway-duration-enter: 0.55s;
+  --gateway-duration-reveal: 0.8s;
+  --gateway-color-swap: 0.35s;
 }
 
 /* Released product media and searchable references. */
-.arca-product-demo { max-width: 1152px; margin: 0 auto; padding: 16px 24px 72px; }
-.arca-product-demo h2 { font-size: clamp(28px, 4vw, 42px); line-height: 1.2; letter-spacing: -.035em; font-weight: 650; margin: 26px 0 12px; }
-.arca-product-demo > p { color: var(--vp-c-text-2); margin-bottom: 26px; line-height: 1.7; }
-.arca-product-demo__meta { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; color: var(--vp-c-text-2); font-size: 13px; }
-.arca-product-demo__meta > span { padding: 6px 12px; border: 1px solid var(--vp-c-divider); border-radius: 100px; }
-.arca-product-demo__meta > a { color: var(--vp-c-brand-1); }
-.arca-demo video { display: block; width: 100%; height: auto; border: 1px solid var(--vp-c-divider); border-radius: 16px; background: #eef1f5; box-shadow: 0 14px 50px -24px rgba(25, 35, 55, .24); }
-.arca-demo__chapters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.arca-demo__chapters button { display: inline-flex; gap: 8px; border: 1px solid var(--vp-c-divider); border-radius: 8px; padding: 8px 12px; font-size: 13px; background: var(--vp-c-bg-soft); color: var(--vp-c-text-1); }
-.arca-demo__chapters button:hover { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1); }
-.arca-demo__chapters button span { font-family: var(--vp-font-family-mono); color: var(--vp-c-text-3); }
-.arca-demo__caption { color: var(--vp-c-text-2); font-size: 12px; line-height: 1.8; margin: 12px 0 0; }
-.arca-demo__caption a { color: var(--vp-c-brand-1); margin-left: 8px; text-decoration: underline; }
-.arca-row__visual--screenshot { background: transparent !important; min-height: 0 !important; }
-.arca-row__visual--screenshot img { width: 100%; height: auto; border: 1px solid var(--vp-c-divider); border-radius: 12px; }
-.arca-automation { max-width: 1104px; margin: 24px auto 72px; padding: 32px; border: 1px solid var(--vp-c-divider); border-radius: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-.arca-automation h2 { font-size: 28px; font-weight: 650; line-height: 1.4; margin: 10px 0; letter-spacing: -.025em; }
-.arca-automation p { color: var(--vp-c-text-2); line-height: 1.8; margin-bottom: 18px; }
-.arca-automation pre { font-size: 12px; line-height: 1.8; padding: 24px; margin: 0; border-radius: 10px; background: var(--vp-c-bg-soft); overflow-x: auto; align-self: center; }
-.arca-eyebrow { font-size: 11px; font-weight: 650; letter-spacing: .12em; color: var(--vp-c-brand-1); }
-.arca-reference { margin: 24px 0 32px; }
-.arca-reference__toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
-.arca-reference__toolbar input { flex: 1; min-width: 180px; padding: 10px 12px; border: 1px solid var(--vp-c-divider); border-radius: 8px; background: var(--vp-c-bg-soft); }
-.arca-reference__toolbar select { border: 1px solid var(--vp-c-divider); border-radius: 8px; padding: 10px; background: var(--vp-c-bg-soft); }
-.arca-reference__toolbar > span { color: var(--vp-c-text-2); font-size: 12px; }
-.arca-reference__scroll { overflow-x: auto; border: 1px solid var(--vp-c-divider); border-radius: 10px; }
-.arca-reference__scroll table { display: table; margin: 0; width: 100%; min-width: 680px; font-size: 12px; }
-.arca-reference__scroll th, .arca-reference__scroll td { border-width: 0 0 1px; vertical-align: top; padding: 12px; }
-.arca-reference__scroll tr:last-child td { border-bottom: 0; }
-.arca-reference small { display: block; color: var(--vp-c-text-2); margin-top: 6px; line-height: 1.6; }
-.arca-reference__id { display: block; margin-top: 6px; font-size: 11px; white-space: nowrap; }
-.arca-reference td > a + a { margin-left: 10px; }
-.arca-reference input:focus-visible, .arca-reference select:focus-visible, .arca-demo button:focus-visible, .arca-reference__scroll:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 3px; }
+.gateway-product-demo { max-width: 1152px; margin: 0 auto; padding: 16px 24px 72px; }
+.gateway-product-demo h2 { font-size: clamp(28px, 4vw, 42px); line-height: 1.2; letter-spacing: -.035em; font-weight: 650; margin: 26px 0 12px; }
+.gateway-product-demo > p { color: var(--vp-c-text-2); margin-bottom: 26px; line-height: 1.7; }
+.gateway-product-demo__meta { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; color: var(--vp-c-text-2); font-size: 13px; }
+.gateway-product-demo__meta > span { padding: 6px 12px; border: 1px solid var(--vp-c-divider); border-radius: 100px; }
+.gateway-product-demo__meta > a { color: var(--vp-c-brand-1); }
+.gateway-demo video { display: block; width: 100%; height: auto; border: 1px solid var(--vp-c-divider); border-radius: 16px; background: #eef1f5; box-shadow: 0 14px 50px -24px rgba(25, 35, 55, .24); }
+.gateway-demo__chapters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.gateway-demo__chapters button { display: inline-flex; gap: 8px; border: 1px solid var(--vp-c-divider); border-radius: 8px; padding: 8px 12px; font-size: 13px; background: var(--vp-c-bg-soft); color: var(--vp-c-text-1); }
+.gateway-demo__chapters button:hover { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1); }
+.gateway-demo__chapters button span { font-family: var(--vp-font-family-mono); color: var(--vp-c-text-3); }
+.gateway-demo__caption { color: var(--vp-c-text-2); font-size: 12px; line-height: 1.8; margin: 12px 0 0; }
+.gateway-demo__caption a { color: var(--vp-c-brand-1); margin-left: 8px; text-decoration: underline; }
+.gateway-row__visual--screenshot { background: transparent !important; min-height: 0 !important; }
+.gateway-row__visual--screenshot img { width: 100%; height: auto; border: 1px solid var(--vp-c-divider); border-radius: 12px; }
+.gateway-automation { max-width: 1104px; margin: 24px auto 72px; padding: 32px; border: 1px solid var(--vp-c-divider); border-radius: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.gateway-automation h2 { font-size: 28px; font-weight: 650; line-height: 1.4; margin: 10px 0; letter-spacing: -.025em; }
+.gateway-automation p { color: var(--vp-c-text-2); line-height: 1.8; margin-bottom: 18px; }
+.gateway-automation pre { font-size: 12px; line-height: 1.8; padding: 24px; margin: 0; border-radius: 10px; background: var(--vp-c-bg-soft); overflow-x: auto; align-self: center; }
+.gateway-eyebrow { font-size: 11px; font-weight: 650; letter-spacing: .12em; color: var(--vp-c-brand-1); }
+.gateway-reference { margin: 24px 0 32px; }
+.gateway-reference__toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.gateway-reference__toolbar input { flex: 1; min-width: 180px; padding: 10px 12px; border: 1px solid var(--vp-c-divider); border-radius: 8px; background: var(--vp-c-bg-soft); }
+.gateway-reference__toolbar select { border: 1px solid var(--vp-c-divider); border-radius: 8px; padding: 10px; background: var(--vp-c-bg-soft); }
+.gateway-reference__toolbar > span { color: var(--vp-c-text-2); font-size: 12px; }
+.gateway-reference__scroll { overflow-x: auto; border: 1px solid var(--vp-c-divider); border-radius: 10px; }
+.gateway-reference__scroll table { display: table; margin: 0; width: 100%; min-width: 680px; font-size: 12px; }
+.gateway-reference__scroll th, .gateway-reference__scroll td { border-width: 0 0 1px; vertical-align: top; padding: 12px; }
+.gateway-reference__scroll tr:last-child td { border-bottom: 0; }
+.gateway-reference small { display: block; color: var(--vp-c-text-2); margin-top: 6px; line-height: 1.6; }
+.gateway-reference__id { display: block; margin-top: 6px; font-size: 11px; white-space: nowrap; }
+.gateway-reference td > a + a { margin-left: 10px; }
+.gateway-reference input:focus-visible, .gateway-reference select:focus-visible, .gateway-demo button:focus-visible, .gateway-reference__scroll:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 3px; }
 @media (max-width: 768px) {
-  .arca-product-demo { padding: 16px 24px 48px; }
-  .arca-automation { margin: 16px 24px 48px; grid-template-columns: 1fr; padding: 24px; gap: 24px; }
-  .arca-automation pre { font-size: 11px; padding: 16px; }
-  .arca-demo__chapters button { padding: 7px 10px; }
+  .gateway-product-demo { padding: 16px 24px 48px; }
+  .gateway-automation { margin: 16px 24px 48px; grid-template-columns: 1fr; padding: 24px; gap: 24px; }
+  .gateway-automation pre { font-size: 11px; padding: 16px; }
+  .gateway-demo__chapters button { padding: 7px 10px; }
 }
 
 .dark {
@@ -98,7 +98,7 @@
 /* Keyframes                                                                  */
 /* -------------------------------------------------------------------------- */
 
-@keyframes arca-fade-up {
+@keyframes gateway-fade-up {
   from {
     opacity: 0;
     transform: translateY(12px);
@@ -117,8 +117,8 @@
   opacity: 0;
   transform: translateY(48px);
   transition:
-    opacity var(--arca-duration-reveal) ease,
-    transform var(--arca-duration-reveal) var(--arca-ease-reveal);
+    opacity var(--gateway-duration-reveal) ease,
+    transform var(--gateway-duration-reveal) var(--gateway-ease-reveal);
   will-change: opacity, transform;
 }
 
@@ -164,19 +164,19 @@
 }
 
 .VPHero .name {
-  animation: arca-fade-up var(--arca-duration-enter) var(--arca-ease-out) both;
+  animation: gateway-fade-up var(--gateway-duration-enter) var(--gateway-ease-out) both;
   animation-delay: 0.05s;
 }
 
 .VPHero .text {
-  animation: arca-fade-up var(--arca-duration-enter) var(--arca-ease-out) both;
+  animation: gateway-fade-up var(--gateway-duration-enter) var(--gateway-ease-out) both;
   animation-delay: 0.14s;
   letter-spacing: -0.02em;
   max-width: 18ch;
 }
 
 .VPHero .tagline {
-  animation: arca-fade-up var(--arca-duration-enter) var(--arca-ease-out) both;
+  animation: gateway-fade-up var(--gateway-duration-enter) var(--gateway-ease-out) both;
   animation-delay: 0.24s;
   max-width: 36rem;
 }
@@ -184,7 +184,7 @@
 .VPHero .actions {
   display: flex;
   justify-content: center;
-  animation: arca-fade-up var(--arca-duration-enter) var(--arca-ease-out) both;
+  animation: gateway-fade-up var(--gateway-duration-enter) var(--gateway-ease-out) both;
   animation-delay: 0.34s;
 }
 
@@ -199,7 +199,7 @@
 .VPHero .VPButton.brand::after {
   content: "→";
   font-weight: 600;
-  transition: transform var(--arca-duration) var(--arca-ease-soft);
+  transition: transform var(--gateway-duration) var(--gateway-ease-soft);
 }
 
 .VPHero .VPButton.brand:hover::after {
@@ -218,12 +218,12 @@
 
 .VPButton {
   transition:
-    color var(--arca-duration-fast),
-    border-color var(--arca-duration-fast),
-    background-color var(--arca-duration-fast),
-    transform var(--arca-duration) var(--arca-ease-soft),
-    filter var(--arca-duration-fast),
-    box-shadow var(--arca-duration-fast) !important;
+    color var(--gateway-duration-fast),
+    border-color var(--gateway-duration-fast),
+    background-color var(--gateway-duration-fast),
+    transform var(--gateway-duration) var(--gateway-ease-soft),
+    filter var(--gateway-duration-fast),
+    box-shadow var(--gateway-duration-fast) !important;
   will-change: transform;
 }
 
@@ -249,14 +249,14 @@
 /* Custom home sections                                                       */
 /* -------------------------------------------------------------------------- */
 
-.arca-home {
+.gateway-home {
   width: 100%;
   margin: 0 auto;
   padding: 0 0 96px;
   overflow: hidden;
 }
 
-.arca-kicker {
+.gateway-kicker {
   margin: 0 0 12px;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -266,21 +266,21 @@
 }
 
 /* Screenshot band — beat .vp-doc h2 (border-top + left margin) */
-.arca-shot {
+.gateway-shot {
   max-width: 1100px;
   margin: 24px auto 0;
   padding: 0 24px;
   text-align: center;
 }
 
-.arca-shot__inner {
+.gateway-shot__inner {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-.vp-doc h2.arca-shot__title,
-.arca-shot__title {
+.vp-doc h2.gateway-shot__title,
+.gateway-shot__title {
   margin: 0 auto 16px;
   padding-top: 0;
   border-top: none;
@@ -299,16 +299,16 @@
   -webkit-text-fill-color: transparent;
 }
 
-:root:not(.dark) .vp-doc h2.arca-shot__title,
-:root:not(.dark) .arca-shot__title {
+:root:not(.dark) .vp-doc h2.gateway-shot__title,
+:root:not(.dark) .gateway-shot__title {
   background: linear-gradient(120deg, #a78bfa 0%, #7c5cfc 45%, #6346e8 100%);
   -webkit-background-clip: text;
   background-clip: text;
 }
 
 @media (max-width: 768px) {
-  .vp-doc h2.arca-shot__title,
-  .arca-shot__title {
+  .vp-doc h2.gateway-shot__title,
+  .gateway-shot__title {
     white-space: normal;
     width: auto;
     max-width: 100%;
@@ -316,8 +316,8 @@
   }
 }
 
-.vp-doc p.arca-shot__desc,
-.arca-shot__desc {
+.vp-doc p.gateway-shot__desc,
+.gateway-shot__desc {
   margin: 0 auto 56px;
   max-width: 40rem;
   font-size: 1.0625rem;
@@ -326,7 +326,7 @@
   color: var(--vp-c-text-2);
 }
 
-.arca-shot__frame {
+.gateway-shot__frame {
   position: relative;
   border-radius: 16px;
   overflow: hidden;
@@ -337,14 +337,14 @@
   background: var(--vp-c-bg-soft);
 }
 
-.dark .arca-shot__frame {
+.dark .gateway-shot__frame {
   border-color: rgba(255, 255, 255, 0.08);
   box-shadow:
     0 8px 40px rgba(0, 0, 0, 0.45),
     0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
-.arca-shot__img {
+.gateway-shot__img {
   display: block;
   width: 100%;
   height: auto;
@@ -352,19 +352,19 @@
 }
 
 /* Story section */
-.arca-story {
+.gateway-story {
   max-width: 1100px;
   margin: 96px auto 0;
   padding: 0 24px;
 }
 
-.arca-story__header {
+.gateway-story__header {
   margin-bottom: 64px;
   text-align: center;
 }
 
-.vp-doc h2.arca-story__heading,
-.arca-story__heading {
+.vp-doc h2.gateway-story__heading,
+.gateway-story__heading {
   margin: 0 auto;
   padding-top: 0;
   border-top: none;
@@ -381,31 +381,31 @@
   -webkit-text-fill-color: transparent;
 }
 
-:root:not(.dark) .vp-doc h2.arca-story__heading,
-:root:not(.dark) .arca-story__heading {
+:root:not(.dark) .vp-doc h2.gateway-story__heading,
+:root:not(.dark) .gateway-story__heading {
   background: linear-gradient(120deg, #a78bfa 0%, #7c5cfc 45%, #6346e8 100%);
   -webkit-background-clip: text;
   background-clip: text;
 }
 
-.arca-row {
+.gateway-row {
   display: flex;
   align-items: center;
   gap: clamp(32px, 6vw, 72px);
   margin-bottom: 80px;
 }
 
-.arca-row.is-reverse {
+.gateway-row.is-reverse {
   flex-direction: row-reverse;
 }
 
-.arca-row__visual,
-.arca-row__text {
+.gateway-row__visual,
+.gateway-row__text {
   flex: 1;
   min-width: 0;
 }
 
-.arca-row__title {
+.gateway-row__title {
   margin: 0 0 14px;
   font-size: clamp(1.25rem, 2.4vw, 1.75rem);
   font-weight: 700;
@@ -414,15 +414,15 @@
   color: var(--vp-c-text-1);
 }
 
-.arca-row__desc {
+.gateway-row__desc {
   margin: 0 0 20px;
   font-size: 1rem;
   line-height: 1.7;
   color: var(--vp-c-text-2);
 }
 
-.vp-doc a.arca-try,
-.arca-try {
+.vp-doc a.gateway-try,
+.gateway-try {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -436,15 +436,15 @@
   font-weight: 600;
   text-decoration: none;
   transition:
-    background var(--arca-duration-fast),
-    border-color var(--arca-duration-fast),
-    box-shadow var(--arca-duration-fast),
-    transform 0.15s var(--arca-ease-soft),
-    color var(--arca-duration-fast);
+    background var(--gateway-duration-fast),
+    border-color var(--gateway-duration-fast),
+    box-shadow var(--gateway-duration-fast),
+    transform 0.15s var(--gateway-ease-soft),
+    color var(--gateway-duration-fast);
 }
 
-.vp-doc a.arca-try:hover,
-.arca-try:hover {
+.vp-doc a.gateway-try:hover,
+.gateway-try:hover {
   background: var(--vp-c-brand-soft);
   border-color: var(--vp-c-brand-1);
   box-shadow: 0 0 16px rgba(124, 92, 252, 0.22);
@@ -453,13 +453,13 @@
   filter: none;
 }
 
-.vp-doc a.arca-try:active,
-.arca-try:active {
+.vp-doc a.gateway-try:active,
+.gateway-try:active {
   transform: scale(0.97);
 }
 
 /* Visual panels (lightweight, not decorative noise) */
-.arca-panel {
+.gateway-panel {
   position: relative;
   display: flex;
   align-items: center;
@@ -478,7 +478,7 @@
   overflow: hidden;
 }
 
-.dark .arca-panel {
+.dark .gateway-panel {
   border-color: rgba(255, 255, 255, 0.08);
   background:
     radial-gradient(
@@ -489,7 +489,7 @@
     #16181d;
 }
 
-.arca-panel__sources {
+.gateway-panel__sources {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -497,7 +497,7 @@
   max-width: 280px;
 }
 
-.arca-panel__sources span {
+.gateway-panel__sources span {
   padding: 8px 14px;
   border-radius: 999px;
   font-size: 0.8125rem;
@@ -508,7 +508,7 @@
   border: 1px solid var(--vp-c-divider);
 }
 
-.arca-panel__dual {
+.gateway-panel__dual {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -517,7 +517,7 @@
   max-width: 240px;
 }
 
-.arca-panel__chip {
+.gateway-panel__chip {
   width: 100%;
   text-align: center;
   padding: 12px 16px;
@@ -529,14 +529,14 @@
   color: var(--vp-c-text-1);
 }
 
-.arca-panel__chip--accent {
+.gateway-panel__chip--accent {
   background: var(--vp-c-brand-1);
   border-color: transparent;
   color: #fff;
   box-shadow: 0 8px 24px rgba(124, 92, 252, 0.3);
 }
 
-.arca-panel__safe code {
+.gateway-panel__safe code {
   display: inline-block;
   padding: 14px 18px;
   border-radius: 12px;
@@ -547,15 +547,15 @@
 }
 
 /* CTA band */
-.arca-cta {
+.gateway-cta {
   max-width: 720px;
   margin: 48px auto 0;
   padding: 48px 24px;
   text-align: center;
 }
 
-.vp-doc h2.arca-cta__title,
-.arca-cta__title {
+.vp-doc h2.gateway-cta__title,
+.gateway-cta__title {
   margin: 0 auto 12px;
   padding-top: 0;
   border-top: none;
@@ -570,15 +570,15 @@
   -webkit-text-fill-color: transparent;
 }
 
-:root:not(.dark) .vp-doc h2.arca-cta__title,
-:root:not(.dark) .arca-cta__title {
+:root:not(.dark) .vp-doc h2.gateway-cta__title,
+:root:not(.dark) .gateway-cta__title {
   background: linear-gradient(120deg, #a78bfa 0%, #7c5cfc 45%, #6346e8 100%);
   -webkit-background-clip: text;
   background-clip: text;
 }
 
-.vp-doc p.arca-cta__desc,
-.arca-cta__desc {
+.vp-doc p.gateway-cta__desc,
+.gateway-cta__desc {
   margin: 0 auto 28px;
   max-width: 36rem;
   font-size: 1.0625rem;
@@ -587,15 +587,15 @@
   color: var(--vp-c-text-2);
 }
 
-.arca-cta__actions {
+.gateway-cta__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   justify-content: center;
 }
 
-.vp-doc a.arca-btn,
-.arca-btn {
+.vp-doc a.gateway-btn,
+.gateway-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -607,21 +607,21 @@
   font-weight: 600;
   text-decoration: none;
   transition:
-    transform var(--arca-duration) var(--arca-ease-soft),
-    filter var(--arca-duration-fast),
-    background var(--arca-duration-fast),
-    border-color var(--arca-duration-fast),
-    box-shadow var(--arca-duration-fast),
-    color var(--arca-duration-fast);
+    transform var(--gateway-duration) var(--gateway-ease-soft),
+    filter var(--gateway-duration-fast),
+    background var(--gateway-duration-fast),
+    border-color var(--gateway-duration-fast),
+    box-shadow var(--gateway-duration-fast),
+    color var(--gateway-duration-fast);
 }
 
-.arca-btn--brand {
+.gateway-btn--brand {
   background: var(--vp-button-brand-bg);
   color: #fff !important;
   border: 1px solid transparent;
 }
 
-.arca-btn--brand:hover {
+.gateway-btn--brand:hover {
   background: var(--vp-button-brand-hover-bg);
   filter: none;
   transform: translateY(-1px);
@@ -629,14 +629,14 @@
   color: #fff !important;
 }
 
-.arca-btn--alt {
+.gateway-btn--alt {
   background: transparent;
   color: var(--vp-c-text-1);
   border: 1px solid color-mix(in srgb, var(--vp-c-brand-1) 55%, transparent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--vp-c-brand-1) 12%, transparent);
 }
 
-.arca-btn--alt:hover {
+.gateway-btn--alt:hover {
   background: var(--vp-c-brand-soft);
   border-color: var(--vp-c-brand-1);
   box-shadow: 0 0 16px rgba(124, 92, 252, 0.22);
@@ -645,27 +645,27 @@
   filter: none;
 }
 
-.arca-btn:active {
+.gateway-btn:active {
   transform: scale(0.97);
 }
 
 @media (max-width: 768px) {
-  .arca-row,
-  .arca-row.is-reverse {
+  .gateway-row,
+  .gateway-row.is-reverse {
     flex-direction: column;
     gap: 28px;
     margin-bottom: 64px;
   }
 
-  .arca-story {
+  .gateway-story {
     margin-top: 64px;
   }
 
-  .arca-story__header {
+  .gateway-story__header {
     margin-bottom: 40px;
   }
 
-  .arca-panel {
+  .gateway-panel {
     min-height: 180px;
   }
 
@@ -678,28 +678,28 @@
 /* Doc links + chrome polish                                                  */
 /* -------------------------------------------------------------------------- */
 
-.vp-doc :not(h1, h2, h3, h4, h5, h6) > a:not(.header-anchor):not(.VPButton):not(.arca-btn):not(.arca-try) {
+.vp-doc :not(h1, h2, h3, h4, h5, h6) > a:not(.header-anchor):not(.VPButton):not(.gateway-btn):not(.gateway-try) {
   text-decoration: none;
   box-shadow: 0 1.5px 0 var(--vp-c-brand-1);
   transition:
-    box-shadow var(--arca-duration-fast) var(--arca-ease-out),
-    color var(--arca-duration-fast);
+    box-shadow var(--gateway-duration-fast) var(--gateway-ease-out),
+    color var(--gateway-duration-fast);
 }
 
-.vp-doc :not(h1, h2, h3, h4, h5, h6) > a:not(.header-anchor):not(.VPButton):not(.arca-btn):not(.arca-try):hover {
+.vp-doc :not(h1, h2, h3, h4, h5, h6) > a:not(.header-anchor):not(.VPButton):not(.gateway-btn):not(.gateway-try):hover {
   box-shadow: 0 0 0 transparent;
   color: var(--vp-c-brand-1);
 }
 
 .VPNavBarMenuLink,
 .VPLink.link {
-  transition: color var(--arca-duration-fast) var(--arca-ease-out) !important;
+  transition: color var(--gateway-duration-fast) var(--gateway-ease-out) !important;
 }
 
 .VPSidebarItem .link {
   transition:
-    color var(--arca-duration-fast),
-    background-color var(--arca-duration-fast) !important;
+    color var(--gateway-duration-fast),
+    background-color var(--gateway-duration-fast) !important;
 }
 
 .VPSidebarItem.link:hover .text,
@@ -711,10 +711,10 @@
 .VPNavBarExtra .button,
 .VPSwitch {
   transition:
-    color var(--arca-duration-fast),
-    background-color var(--arca-duration-fast),
-    opacity var(--arca-duration-fast),
-    transform var(--arca-duration) var(--arca-ease-soft) !important;
+    color var(--gateway-duration-fast),
+    background-color var(--gateway-duration-fast),
+    opacity var(--gateway-duration-fast),
+    transform var(--gateway-duration) var(--gateway-ease-soft) !important;
 }
 
 .VPSocialLink:hover,
@@ -724,8 +724,8 @@
 
 html {
   transition:
-    color var(--arca-color-swap) var(--arca-ease-out),
-    background-color var(--arca-color-swap) var(--arca-ease-out);
+    color var(--gateway-color-swap) var(--gateway-ease-out),
+    background-color var(--gateway-color-swap) var(--gateway-ease-out);
 }
 
 .VPNavBar,
@@ -734,13 +734,13 @@ html {
 .VPLocalNav,
 .VPDocAside {
   transition:
-    background-color var(--arca-color-swap) var(--arca-ease-out),
-    border-color var(--arca-color-swap) var(--arca-ease-out),
-    box-shadow var(--arca-color-swap) var(--arca-ease-out);
+    background-color var(--gateway-color-swap) var(--gateway-ease-out),
+    border-color var(--gateway-color-swap) var(--gateway-ease-out),
+    box-shadow var(--gateway-color-swap) var(--gateway-ease-out);
 }
 
 .VPDocOutlineItem a {
-  transition: color var(--arca-duration-fast) !important;
+  transition: color var(--gateway-duration-fast) !important;
 }
 
 .VPDocOutlineItem.is-active > a {
@@ -754,25 +754,25 @@ html {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.38s;
-  animation-timing-function: var(--arca-ease-reveal);
+  animation-timing-function: var(--gateway-ease-reveal);
 }
 
 ::view-transition-old(root) {
-  animation-name: arca-page-leave;
+  animation-name: gateway-page-leave;
 }
 
 ::view-transition-new(root) {
-  animation-name: arca-page-enter;
+  animation-name: gateway-page-enter;
 }
 
-@keyframes arca-page-leave {
+@keyframes gateway-page-leave {
   to {
     opacity: 0;
     transform: translateY(-8px);
   }
 }
 
-@keyframes arca-page-enter {
+@keyframes gateway-page-enter {
   from {
     opacity: 0;
     transform: translateY(14px);
@@ -780,8 +780,8 @@ html {
 }
 
 /* Appearance toggle uses a custom clip-path; disable default VT animations */
-html.arca-appearance-pending::view-transition-old(root),
-html.arca-appearance-pending::view-transition-new(root) {
+html.gateway-appearance-pending::view-transition-old(root),
+html.gateway-appearance-pending::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
@@ -808,8 +808,8 @@ html.arca-appearance-pending::view-transition-new(root) {
   .VPButton:hover,
   .VPButton:active,
   .VPSocialLink:hover,
-  .arca-btn:hover,
-  .arca-try:hover {
+  .gateway-btn:hover,
+  .gateway-try:hover {
     transform: none !important;
     filter: none !important;
     box-shadow: none !important;
