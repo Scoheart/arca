@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.3.0](https://github.com/Scoheart/agent-gateway/compare/v5.2.2...v5.3.0) (2026-12-29)
+
+### Changes
+
+* feat(macos): add signed desktop updates with idle-aware restart ([f9444ef](https://github.com/Scoheart/agent-gateway/commit/f9444efe2345820578388a13dc6ace77113becc2))
+
 ## [5.2.2](https://github.com/Scoheart/agent-gateway/compare/v5.2.1...v5.2.2) (2026-12-29)
 
 ### Changes
