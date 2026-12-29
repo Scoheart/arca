@@ -491,14 +491,14 @@ struct LibraryView: View {
                         }
                     }
                     .padding(4)
-                    .liquidSurface(18)
                 }
             }
-            .padding(.trailing, 5).padding(.vertical, 2)
+            .padding(.trailing, grid ? 5 : 0).padding(.vertical, grid ? 2 : 0)
             .animation(motion.fade, value: rows.map(\.id))
             .animation(layoutAnimation, value: layout.itemWidth)
             .animation(layoutAnimation, value: layout.columnCount)
         }
+        .liquidListViewport(enabled: !grid)
         .scrollClipDisabled(false)
         .focusable().focusEffectDisabled()
         .onKeyPress(keys: [.upArrow, .downArrow, .return, .space]) { press in

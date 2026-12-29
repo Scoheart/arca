@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "ref": "efc904d64a2b5a0ab61d7f13f66fc066f13daa8b",
+  "sha256": "7580cad048eec7f4ffc1e7fe278de0b803bccb0cff6c1838506e6b851cb851c6",
+  "count": 102,
+  "files": {
+    "agents.json": "0a543d10c0a9d77c9cb11f6a655025e8920c2ba1023ed45a8f91e25c595942ae",
+    "agent-launchers.json": "d0d593029897083a32e836d2e9887409ffc1e6fd45355603866209926623d689",
+    "instruction-files.json": "ea1a26e6f835f353050d6aeda23e555c24161cd941593fd4d251c1173a1cf3c7"
+  }
+}

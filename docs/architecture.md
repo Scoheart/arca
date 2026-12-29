@@ -11,6 +11,14 @@ The macOS package lives in [apps/macos](../apps/macos/Package.swift). GatewayMac
 
 The web client, iOS client, playground and documentation site have separate build targets. They are not bundled into the macOS app. The signed desktop update archive, update manifest, installer and CLI archive are verified together for each release.
 
+### Agent configuration catalog
+
+[AI Registry](https://github.com/Scoheart/ai-registry/tree/main/data/agents) owns the portable client profiles. Each profile groups its model paths, MCP layout, skills, subagents, hooks, startup agents, plugin host and launcher. Shared instruction sources and plugin roots live in the configuration index. Discovery-only identities in `agent-catalog.json` carry no native write authority.
+
+To refresh, review a Registry commit and run `npm run catalog:sync:agents -- --ref <40-character-commit>`. This verifies the published SHA-256 and generates `agents.json`, `agent-launchers.json` and `instruction-files.json` for both native targets. Commit these files and `packages/data/agent-config.lock.json` together. The lock pins the source commit, source checksum and the three generated digests. `npm run test:release` checks the local projections offline. To reproduce them independently, run `npm run catalog:sync:agents -- --check`, optionally with `--source /path/to/dist/agents/configurations.json` and the adjacent checksum. Roll back by syncing the prior reviewed commit.
+
+The native app resolves templates on this Mac. The workspace defaults to `~/.agent-gateway/workspace` and respects `GATEWAY_HOME`. Local path overrides and assignments belong in `settings.json`, managed write fingerprints in `native-projections.json`, and per-client settings in the paths shown by **All Paths**. The runtime has a separate `~/.agent-gateway/config.toml`. Never upload the effective configuration, secret values or installation inventory to the public Registry. Adapter selection is limited to reviewed native implementations.
+
 ### Native Agent definitions
 
 On an Agent page, Add or Unassign updates the workspace. Choose Apply in the same tab to review the destination, shared clients, and pending writes or removals. Apply Changes rechecks that review. The CLI equivalent is `agent-gateway apply <agent-id> <subagents|hooks|startup>` and writes immediately.

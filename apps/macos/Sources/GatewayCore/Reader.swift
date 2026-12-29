@@ -87,7 +87,8 @@ public struct WorkspaceReader: Sendable {
             let targets = ([skill] + skill.array("aliases")).compactMap { $0.string("target_id") }
             workspace.agents.append(Agent(id: id, name: name, kind: ["cli","ide"].contains(kind) ? kind.uppercased() : kind.capitalized,
                                           logo: mark, custom: custom, categories: categories, version: metadata.version,
-                                          installed: found || metadata.present, hasSkillTarget: !targets.isEmpty))
+                                          installed: found || metadata.present, hasSkillTarget: !targets.isEmpty,
+                                          pluginHostID: builtin.object(id).object("plugins").string("host")))
 
             for (key, entry) in settings.object("mcp_consumptions").object(id) {
                 let name = key.components(separatedBy: "::")[0]
@@ -143,11 +144,7 @@ public struct WorkspaceReader: Sendable {
                 }
             }
             let startup = declaration.object("startup_agents")
-            var defaultID: String?
-            if let configFile = path(startup.string("config_file")), startup.string("config_format") == "json",
-               let key = startup.string("config_key") {
-                defaultID = (try? json(configFile))?.string(key)
-            }
+            let defaultID = startupSelection(startup)
             for entry in startup.array("builtins") {
                 guard let key = entry.string("id") else { continue }
                 assets.connect(.startup, key, entry.string("name") ?? key, id, true,
@@ -206,6 +203,30 @@ public struct WorkspaceReader: Sendable {
         }
         workspace.agents.sort { (rank($0), $0.name.localizedLowercase, $0.id) < (rank($1), $1.name.localizedLowercase, $1.id) }
         return workspace
+    }
+
+    private func startupSelection(_ target: Object) -> String? {
+        guard let file = path(target.string("config_file")), let key = target.string("config_key") else { return nil }
+        switch target.string("config_format") {
+        case "json": return (try? json(file))?.string(key)
+        case "jsonc":
+            guard let bytes = try? Data(contentsOf: file), bytes.count < 4_000_000,
+                  let config = try? JSONSerialization.jsonObject(with: bytes, options: .json5Allowed) as? Object else { return nil }
+            return config.string(key)
+        case "toml":
+            guard let text = try? String(contentsOf: file, encoding: .utf8), text.utf8.count < 4_000_000 else { return nil }
+            var table = ""
+            for raw in text.split(whereSeparator: \.isNewline) {
+                let line = raw.prefix { $0 != "#" }.trimmingCharacters(in: .whitespaces)
+                if line.hasPrefix("[") { table = String(line.dropFirst().dropLast()) }
+                else if let match = line.wholeMatch(of: /([\w.-]+)\s*=\s*["']([\w.-]+)["']/),
+                        (table.isEmpty ? "" : table + ".") + String(match.1) == key {
+                    return String(match.2)
+                }
+            }
+            return nil
+        default: return nil
+        }
     }
 
     func files(_ url: URL) -> [URL] {

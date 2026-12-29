@@ -77,7 +77,7 @@ struct AgentDetail: View {
 
     var body: some View {
         if let agent = store.selection {
-            let pluginHost = agent.custom ? nil : PluginHost.agent(agent.id)
+            let pluginHost = agent.pluginHost
             let pinned = store.pins.contains(agent.id)
             let counts = agentDetailConnectionCounts(
                 categories: agent.categories,
@@ -293,11 +293,10 @@ private struct Connections: View {
                             }
                         }
                         .padding(.horizontal, 14)
-                        .liquidSurface(18)
-                        .padding(.horizontal, 3).padding(.vertical, 5)
                         .animation(motion.fade, value: rows.map(\.id))
                     }
-                    .scrollIndicators(.hidden)
+                    .liquidListViewport()
+                    .scrollIndicators(.automatic)
                     .transition(.opacity)
                 }
             }
@@ -560,7 +559,13 @@ private struct Connections: View {
 
     private func connectionRow(_ entry: Connection) -> some View {
         HStack(spacing: 12) {
-            AssetIcon(asset: entry.asset, mark: store.assetArt.identity(entry.asset).1, size: 31)
+            if category == .startup {
+                Image(systemName: entry.current ? "person.crop.circle.fill" : "person.crop.circle")
+                    .font(.system(size: 22)).foregroundStyle(entry.current ? category.ink : .secondary)
+                    .frame(width: 31, height: 31).accessibilityHidden(true)
+            } else {
+                AssetIcon(asset: entry.asset, mark: store.assetArt.identity(entry.asset).1, size: 31)
+            }
             VStack(alignment: .leading, spacing: 4) {
                 Text(entry.title).font(.system(size: 13, weight: .medium)).lineLimit(1).truncationMode(.middle)
                 if !entry.asset.detail.isEmpty && entry.asset.detail != "External" {
@@ -569,6 +574,11 @@ private struct Connections: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            if category == .startup && entry.current {
+                Label("Default", systemImage: "checkmark.circle.fill")
+                    .font(.system(size: 11, weight: .medium)).foregroundStyle(category.ink)
+                    .labelStyle(.titleAndIcon)
+            }
             connectionStatus(entry)
             if entry.asset.source == .central && !entry.asset.externalAgents.contains(agent.id) {
                 HStack(spacing: 8) {
@@ -607,23 +617,25 @@ private struct Connections: View {
     }
 
     private func connectionStatus(_ entry: Connection) -> some View {
-        Group {
-            if entry.asset.externalAgents.contains(agent.id) {
-                Label("External", systemImage: "lock").labelStyle(.titleAndIcon)
+        let external = entry.asset.externalAgents.contains(agent.id)
+        let source = category == .startup && entry.observedEnabled == nil ? "Built-in" : "External"
+        return Group {
+            if external {
+                Label(source, systemImage: "lock").labelStyle(.titleAndIcon)
             } else if entry.pending {
                 Label(pendingTitle, systemImage: "clock").labelStyle(.titleAndIcon)
             } else if entry.asset.changed.contains(agent.id) {
                 Text("Native state differs")
-            } else if entry.current {
+            } else if entry.current && category != .startup {
                 Label("Current", systemImage: "checkmark.circle.fill")
-            } else if !entry.asset.canToggleConsumption(for: agent) {
+            } else if !entry.current && !entry.asset.canToggleConsumption(for: agent) {
                 Text(entry.observedEnabled == true ? "On" : entry.observedEnabled == false ? "Off" : "Not projected")
             }
         }
-        .font(.system(size: 11, weight: entry.current ? .medium : .regular))
-        .foregroundStyle(entry.current ? Color.primary : Color.secondary)
+        .font(.system(size: 11, weight: entry.current && !external ? .medium : .regular))
+        .foregroundStyle(entry.current && !external ? Color.primary : Color.secondary)
         .lineLimit(1).minimumScaleFactor(0.8)
-        .accessibilityLabel(entry.asset.externalAgents.contains(agent.id) ? "External, read only" : statusAccessibilityLabel(entry))
+        .accessibilityLabel(external ? "\(source), read only" : statusAccessibilityLabel(entry))
         .contentTransition(.opacity)
         .animation(motion.feedback, value: entry.asset.linkStatus(for: agent.id))
     }

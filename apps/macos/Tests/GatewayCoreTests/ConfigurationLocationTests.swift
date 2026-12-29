@@ -59,3 +59,20 @@ extension ConfigurationLocationTests {
         }
     }
 }
+
+extension ConfigurationLocationTests {
+    @Test func registryOwnsPortablePathsAndHostSelection() throws {
+        try fixture { reader in
+            let resources = reader.home.appending(path: "test-resources")
+            try FileManager.default.createDirectory(at: resources, withIntermediateDirectories: true)
+            try Data(#"{"pi":{"models":{"paths":["~/.sample/models.json"]}},"custom":{"models":{"root":"~/.dsh","root_env":"DSH_HOME","paths":["~/.dsh/custom.json"]}}}"#.utf8)
+                .write(to: resources.appending(path: "agents.json"))
+            let isolated = WorkspaceReader(home: reader.home, data: reader.data, resources: resources)
+            #expect(try isolated.configurationLocations(agentID: "pi").map(\.displayPath) == ["~/.sample/models.json"])
+            #expect(try isolated.configurationLocations(agentID: "custom", environment: ["DSH_HOME":"~/moved"]).map(\.displayPath) == ["~/moved/custom.json"])
+            #expect(try isolated.configurationLocations(agentID: "codex").isEmpty)
+            let all = try reader.configurationLocations(agentID: "codex", environment: [:])
+            #expect(all.contains { $0.role == "Plugins" && $0.displayPath == "~/.codex/plugins/cache" })
+        }
+    }
+}

@@ -39,16 +39,17 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.claude",
           "env": [],
           "files": [
             "CLAUDE.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         },
         {
+          "id": "rules",
           "root": "~/.claude",
           "env": [],
           "files": [],
@@ -58,8 +59,7 @@
           "recursive": true,
           "extensions": [
             "md"
-          ],
-          "id": "rules"
+          ]
         }
       ],
       "reload": "new-session",
@@ -84,6 +84,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.codex",
           "env": [
             "CODEX_HOME"
@@ -93,8 +94,7 @@
             "AGENTS.md"
           ],
           "selection": "first-nonempty",
-          "editable": true,
-          "id": "global"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -124,6 +124,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.pi/agent",
           "env": [
             "PI_CODING_AGENT_DIR"
@@ -136,10 +137,10 @@
             "CLAUDE.MD"
           ],
           "selection": "first-nonempty",
-          "editable": true,
-          "id": "global"
+          "editable": true
         },
         {
+          "id": "system",
           "root": "~/.pi/agent",
           "env": [
             "PI_CODING_AGENT_DIR"
@@ -149,8 +150,7 @@
             "APPEND_SYSTEM.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "system"
+          "editable": true
         }
       ],
       "reload": "native-reload",
@@ -174,6 +174,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.stepcode/agent",
           "env": [
             "STEP_CODING_AGENT_DIR"
@@ -186,10 +187,10 @@
             "CLAUDE.MD"
           ],
           "selection": "first-nonempty",
-          "editable": true,
-          "id": "global"
+          "editable": true
         },
         {
+          "id": "system",
           "root": "~/.stepcode/agent",
           "env": [
             "STEP_CODING_AGENT_DIR"
@@ -199,8 +200,7 @@
             "APPEND_SYSTEM.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "system"
+          "editable": true
         }
       ],
       "reload": "native-reload",
@@ -225,6 +225,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.config/amp",
           "env": [],
           "files": [
@@ -233,10 +234,10 @@
             "CLAUDE.md"
           ],
           "selection": "first-existing",
-          "editable": true,
-          "id": "global"
+          "editable": true
         },
         {
+          "id": "fallback",
           "root": "~/.config",
           "env": [],
           "files": [
@@ -245,8 +246,7 @@
             "CLAUDE.md"
           ],
           "selection": "first-existing",
-          "editable": true,
-          "id": "fallback"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -269,6 +269,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.gemini",
           "env": [],
           "files": [
@@ -279,8 +280,7 @@
           "filename_config": {
             "path": "settings.json",
             "pointer": "/context/fileName"
-          },
-          "id": "global"
+          }
         }
       ],
       "reload": "native-reload",
@@ -304,6 +304,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.qwen",
           "env": [
             "QWEN_HOME"
@@ -316,10 +317,10 @@
           "filename_config": {
             "path": "settings.json",
             "pointer": "/context/fileName"
-          },
-          "id": "global"
+          }
         },
         {
+          "id": "rules",
           "root": "~/.qwen",
           "env": [
             "QWEN_HOME"
@@ -331,8 +332,7 @@
           "recursive": true,
           "extensions": [
             "md"
-          ],
-          "id": "rules"
+          ]
         }
       ],
       "reload": "native-reload",
@@ -357,6 +357,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.qoder",
           "env": [
             "QODER_CONFIG_DIR"
@@ -369,8 +370,7 @@
           "filename_config": {
             "path": "settings.json",
             "pointer": "/context/fileName"
-          },
-          "id": "global"
+          }
         }
       ],
       "reload": "native-reload",
@@ -398,16 +398,17 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.codebuddy",
           "env": [],
           "files": [
             "CODEBUDDY.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         },
         {
+          "id": "rules",
           "root": "~/.codebuddy",
           "env": [],
           "files": [],
@@ -417,8 +418,7 @@
           "recursive": true,
           "extensions": [
             "md"
-          ],
-          "id": "rules"
+          ]
         }
       ],
       "reload": "new-session",
@@ -447,6 +447,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.config/opencode",
           "env": [
             "OPENCODE_CONFIG_DIR"
@@ -455,18 +456,17 @@
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         },
         {
+          "id": "fallback",
           "root": "~/.claude",
           "env": [],
           "files": [
             "CLAUDE.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "fallback"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -479,14 +479,14 @@
         "opencode": "The product-specific AGENTS.md takes precedence over the Claude compatibility fallback. Additional configured instructions and remote sources are not managed here. Paths refer to the current local environment.",
         "opencode-desktop": "The product-specific AGENTS.md takes precedence over the Claude compatibility fallback. Additional configured instructions and remote sources are not managed here. Paths refer to the current local environment."
       },
-      "fallback_sources": [
-        1
-      ],
       "create": {
         "source": 0,
         "name": "AGENTS.md",
         "text": ""
-      }
+      },
+      "fallback_sources": [
+        1
+      ]
     },
     {
       "agent_ids": [
@@ -495,6 +495,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.config/kilo",
           "env": [
             "KILO_CONFIG_DIR"
@@ -503,18 +504,17 @@
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         },
         {
+          "id": "fallback",
           "root": "~/.claude",
           "env": [],
           "files": [
             "CLAUDE.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "fallback"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -539,6 +539,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.config/mimocode",
           "env": [
             "MIMOCODE_CONFIG_DIR"
@@ -547,18 +548,17 @@
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         },
         {
+          "id": "fallback",
           "root": "~/.claude",
           "env": [],
           "files": [
             "CLAUDE.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "fallback"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -582,6 +582,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.kimi-code",
           "env": [
             "KIMI_CODE_HOME"
@@ -590,20 +591,20 @@
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         },
         {
+          "id": "fallback",
           "root": "~/.agents",
           "env": [],
           "files": [
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "fallback"
+          "editable": true
         },
         {
+          "id": "system",
           "root": "~/.kimi-code",
           "env": [
             "KIMI_CODE_HOME"
@@ -612,8 +613,7 @@
             "SYSTEM.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "system"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -641,6 +641,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.vibe",
           "env": [
             "VIBE_HOME"
@@ -649,8 +650,7 @@
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -674,14 +674,14 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.zcode",
           "env": [],
           "files": [
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -705,6 +705,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.hermes",
           "env": [
             "HERMES_HOME"
@@ -713,8 +714,7 @@
             "SOUL.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -734,14 +734,14 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~",
           "env": [],
           "files": [
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -759,14 +759,14 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.junie",
           "env": [],
           "files": [
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -786,14 +786,14 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.codeium/windsurf/memories",
           "env": [],
           "files": [
             "global_rules.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -813,14 +813,14 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.agentkube/rules",
           "env": [],
           "files": [
             "user_rules.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -843,6 +843,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.grok",
           "env": [
             "GROK_HOME"
@@ -856,8 +857,7 @@
             "CLAUDE.local.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -878,6 +878,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.factory",
           "env": [],
           "files": [
@@ -888,10 +889,10 @@
             "Claude.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         },
         {
+          "id": "fallback",
           "root": "~/.agents",
           "env": [],
           "files": [
@@ -902,10 +903,10 @@
             "Claude.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "fallback"
+          "editable": true
         },
         {
+          "id": "fallback-2",
           "root": "~/.agent",
           "env": [],
           "files": [
@@ -916,8 +917,7 @@
             "Claude.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "fallback-2"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -939,6 +939,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.dsh",
           "env": [
             "DSH_HOME"
@@ -947,10 +948,10 @@
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         },
         {
+          "id": "fallback",
           "root": "~/.agents",
           "env": [
             "DSH_AGENTS_HOME"
@@ -959,8 +960,7 @@
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "fallback"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -985,6 +985,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~",
           "env": [],
           "files": [
@@ -994,8 +995,7 @@
             ".claude.md"
           ],
           "selection": "first-existing",
-          "editable": true,
-          "id": "global"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -1017,24 +1017,24 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.config/crush",
           "env": [],
           "files": [
             "CRUSH.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         },
         {
+          "id": "fallback",
           "root": "~/.config",
           "env": [],
           "files": [
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "fallback"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -1054,6 +1054,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "@goose",
           "env": [],
           "files": [
@@ -1061,18 +1062,17 @@
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         },
         {
+          "id": "fallback",
           "root": "@goose-agents",
           "env": [],
           "files": [
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "fallback"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -1096,24 +1096,24 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "@vtcode",
           "env": [],
           "files": [
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         },
         {
+          "id": "fallback",
           "root": "~/.vtcode",
           "env": [],
           "files": [
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "fallback"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -1133,14 +1133,14 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.config/poolside",
           "env": [],
           "files": [
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -1160,14 +1160,14 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.rovodev",
           "env": [],
           "files": [
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -1190,14 +1190,14 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.config/zed",
           "env": [],
           "files": [
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -1215,6 +1215,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.minimax",
           "env": [
             "MINIMAX_DATA_DIR",
@@ -1224,8 +1225,7 @@
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -1248,6 +1248,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/qoderwork/awareness/main",
           "env": [],
           "files": [
@@ -1255,8 +1256,7 @@
             "SOUL.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -1274,6 +1274,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.qwenwork/awareness/main",
           "env": [],
           "files": [
@@ -1281,8 +1282,7 @@
             "SOUL.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -1300,6 +1300,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.qwenworkcn/awareness/main",
           "env": [],
           "files": [
@@ -1307,8 +1308,7 @@
             "SOUL.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         }
       ],
       "reload": "new-session",
@@ -1326,6 +1326,7 @@
       ],
       "sources": [
         {
+          "id": "rules",
           "root": "~/.augment",
           "env": [],
           "files": [],
@@ -1335,8 +1336,7 @@
           "recursive": true,
           "extensions": [
             "md"
-          ],
-          "id": "rules"
+          ]
         }
       ],
       "reload": "new-session",
@@ -1360,6 +1360,7 @@
       ],
       "sources": [
         {
+          "id": "rules",
           "root": "~/.kiro",
           "env": [],
           "files": [],
@@ -1369,8 +1370,7 @@
           "recursive": false,
           "extensions": [
             "md"
-          ],
-          "id": "rules"
+          ]
         }
       ],
       "reload": "new-session",
@@ -1396,6 +1396,7 @@
       ],
       "sources": [
         {
+          "id": "rules",
           "root": "~/.roo",
           "env": [],
           "files": [],
@@ -1405,10 +1406,10 @@
           "recursive": true,
           "extensions": [
             "md"
-          ],
-          "id": "rules"
+          ]
         },
         {
+          "id": "mode-rules",
           "root": "~/.roo",
           "env": [],
           "files": [],
@@ -1418,8 +1419,7 @@
           "recursive": true,
           "extensions": [
             "md"
-          ],
-          "id": "mode-rules"
+          ]
         }
       ],
       "reload": "new-session",
@@ -1442,6 +1442,7 @@
       ],
       "sources": [
         {
+          "id": "rules",
           "root": "~/.dirac",
           "env": [],
           "files": [],
@@ -1451,8 +1452,7 @@
           "recursive": true,
           "extensions": [
             "md"
-          ],
-          "id": "rules"
+          ]
         }
       ],
       "reload": "new-session",
@@ -1473,6 +1473,7 @@
       ],
       "sources": [
         {
+          "id": "rules",
           "root": "~/.tabnine",
           "env": [],
           "files": [],
@@ -1482,8 +1483,7 @@
           "recursive": false,
           "extensions": [
             "md"
-          ],
-          "id": "rules"
+          ]
         }
       ],
       "reload": "new-session",
@@ -1501,6 +1501,7 @@
       ],
       "sources": [
         {
+          "id": "rules",
           "root": "~/.firebender",
           "env": [],
           "files": [],
@@ -1510,8 +1511,7 @@
           "recursive": false,
           "extensions": [
             "mdc"
-          ],
-          "id": "rules"
+          ]
         }
       ],
       "reload": "next-request",
@@ -1534,6 +1534,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.gemini",
           "env": [],
           "files": [
@@ -1541,10 +1542,10 @@
             "GEMINI.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         },
         {
+          "id": "rules",
           "root": "~/.gemini",
           "env": [],
           "files": [],
@@ -1554,8 +1555,7 @@
           "recursive": false,
           "extensions": [
             "md"
-          ],
-          "id": "rules"
+          ]
         }
       ],
       "reload": "new-session",
@@ -1573,6 +1573,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.gemini",
           "env": [],
           "files": [
@@ -1580,10 +1581,10 @@
             "GEMINI.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         },
         {
+          "id": "rules",
           "root": "~/.gemini",
           "env": [],
           "files": [],
@@ -1593,10 +1594,10 @@
           "recursive": false,
           "extensions": [
             "md"
-          ],
-          "id": "rules"
+          ]
         },
         {
+          "id": "rules-2",
           "root": "~/.gemini",
           "env": [],
           "files": [],
@@ -1606,8 +1607,7 @@
           "recursive": false,
           "extensions": [
             "md"
-          ],
-          "id": "rules-2"
+          ]
         }
       ],
       "reload": "new-session",
@@ -1627,16 +1627,17 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.agents",
           "env": [],
           "files": [
             "AGENTS.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         },
         {
+          "id": "rules",
           "root": "~/.cline",
           "env": [],
           "files": [],
@@ -1646,10 +1647,10 @@
           "recursive": false,
           "extensions": [
             "md"
-          ],
-          "id": "rules"
+          ]
         },
         {
+          "id": "rules-2",
           "root": "~/Documents/Cline",
           "env": [],
           "files": [],
@@ -1659,10 +1660,10 @@
           "recursive": false,
           "extensions": [
             "md"
-          ],
-          "id": "rules-2"
+          ]
         },
         {
+          "id": "rules-3",
           "root": "~/Cline",
           "env": [],
           "files": [],
@@ -1672,8 +1673,7 @@
           "recursive": false,
           "extensions": [
             "md"
-          ],
-          "id": "rules-3"
+          ]
         }
       ],
       "reload": "new-session",
@@ -1696,6 +1696,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.copilot",
           "env": [
             "COPILOT_HOME"
@@ -1704,10 +1705,10 @@
             "copilot-instructions.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         },
         {
+          "id": "rules",
           "root": "~/.copilot",
           "env": [
             "COPILOT_HOME"
@@ -1719,8 +1720,7 @@
           "recursive": true,
           "extensions": [
             "instructions.md"
-          ],
-          "id": "rules"
+          ]
         }
       ],
       "reload": "new-session",
@@ -1748,6 +1748,7 @@
       ],
       "sources": [
         {
+          "id": "rules",
           "root": "~/.cursor",
           "env": [],
           "files": [],
@@ -1758,8 +1759,7 @@
           "extensions": [
             "md",
             "mdc"
-          ],
-          "id": "rules"
+          ]
         }
       ],
       "reload": "new-session",
@@ -1781,6 +1781,7 @@
       ],
       "sources": [
         {
+          "id": "rules",
           "root": "~/.trae",
           "env": [],
           "files": [],
@@ -1791,10 +1792,10 @@
           "extensions": [
             "md",
             "mdc"
-          ],
-          "id": "rules"
+          ]
         },
         {
+          "id": "rules-2",
           "root": "~/.trae-cn",
           "env": [],
           "files": [],
@@ -1805,8 +1806,7 @@
           "extensions": [
             "md",
             "mdc"
-          ],
-          "id": "rules-2"
+          ]
         }
       ],
       "reload": "new-session",
@@ -1825,6 +1825,7 @@
       ],
       "sources": [
         {
+          "id": "rules",
           "root": "~/.bob",
           "env": [],
           "files": [],
@@ -1835,8 +1836,7 @@
           "extensions": [
             "md",
             "mdc"
-          ],
-          "id": "rules"
+          ]
         }
       ],
       "reload": "new-session",
@@ -1872,6 +1872,7 @@
       ],
       "sources": [
         {
+          "id": "global",
           "root": "~/.copilot",
           "env": [
             "COPILOT_HOME"
@@ -1880,10 +1881,10 @@
             "copilot-instructions.md"
           ],
           "selection": "additive",
-          "editable": true,
-          "id": "global"
+          "editable": true
         },
         {
+          "id": "rules",
           "root": "~/.copilot",
           "env": [
             "COPILOT_HOME"
@@ -1895,8 +1896,7 @@
           "recursive": true,
           "extensions": [
             "instructions.md"
-          ],
-          "id": "rules"
+          ]
         }
       ],
       "reload": "new-session",

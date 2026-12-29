@@ -50,7 +50,9 @@ struct ConfigurationBar: View {
                         ForEach(agent.categories) { kind in
                             group(kind.title, rows: locations.filter { $0.category == kind })
                         }
-                        group("Instructions", rows: locations.filter { $0.category == nil })
+                        let plugins = locations.filter(\.isPlugin)
+                        if !plugins.isEmpty { group("Plugins", rows: plugins) }
+                        group("Instructions", rows: locations.filter { $0.category == nil && !$0.isPlugin })
                     }.padding(.trailing, 10)
                 }
                 HStack {

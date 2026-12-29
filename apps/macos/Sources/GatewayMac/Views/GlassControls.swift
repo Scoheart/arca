@@ -139,6 +139,23 @@ struct LiquidCanvas: View {
     }
 }
 
+/// The material belongs to the viewport. A scrolling glass background
+/// casts a moving shadow that the rectangular NSScrollView cuts off.
+private struct LiquidListViewport: ViewModifier {
+    @State private var measured: CGFloat?
+
+    func body(content: Content) -> some View {
+        content
+            .onScrollGeometryChange(for: CGFloat.self) { ceil($0.contentSize.height) } action: { _, height in
+                measured = height > 0 ? height : nil
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxHeight: measured, alignment: .top)
+            .clipShape(.rect(cornerRadius: 18, style: .continuous))
+            .liquidSurface(18)
+    }
+}
+
 private struct LiquidSurface: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduced
     @Environment(\.colorSchemeContrast) private var contrast
@@ -167,6 +184,10 @@ private struct LiquidSurface: ViewModifier {
 extension View {
     nonisolated func liquidSurface(_ radius: CGFloat = 16, interactive: Bool = false, tint: Color = .clear) -> some View {
         modifier(LiquidSurface(radius: radius, interactive: interactive, tint: tint))
+    }
+
+    @ViewBuilder func liquidListViewport(enabled: Bool = true) -> some View {
+        if enabled { modifier(LiquidListViewport()) } else { self }
     }
 
     func liquidGroup() -> some View {

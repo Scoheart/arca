@@ -40,6 +40,13 @@ public struct Agent: Identifiable, Encodable, Sendable {
     public let version: String?
     public let installed: Bool
     public var hasSkillTarget = true
+    public var pluginHostID: String?
+
+    // Registry declarations select a host. Executable adapters are approved in code.
+    public var pluginHost: PluginHost? {
+        guard !custom, let host = PluginHost.agent(id), host.tool == pluginHostID else { return nil }
+        return host
+    }
 
     public func availableCategory(_ requested: AssetCategory) -> AssetCategory {
         categories.contains(requested) ? requested : categories.first ?? .models

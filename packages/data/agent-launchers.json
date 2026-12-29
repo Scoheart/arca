@@ -1,17 +1,15 @@
 {
-  "strands-cli": {
-    "kind": "cli",
+  "postman": {
+    "kind": "app",
     "candidates": [
-      "strands"
-    ],
-    "args": []
+      "Postman"
+    ]
   },
-  "freehand": {
-    "kind": "cli",
+  "mcpjam": {
+    "kind": "app",
     "candidates": [
-      "freehand"
-    ],
-    "args": []
+      "MCPJam Inspector"
+    ]
   },
   "agentkube": {
     "kind": "app",
@@ -38,6 +36,12 @@
     "kind": "app",
     "candidates": [
       "Antigravity"
+    ]
+  },
+  "anythingllm": {
+    "kind": "app",
+    "candidates": [
+      "AnythingLLM"
     ]
   },
   "augment": {
@@ -86,11 +90,27 @@
     ],
     "host_name": "VS Code"
   },
+  "cline-cli": {
+    "kind": "cli",
+    "candidates": [
+      "cline"
+    ],
+    "args": []
+  },
   "cline-desktop": {
     "kind": "app",
     "candidates": [
       "Cline Desktop",
       "Cline"
+    ]
+  },
+  "codebuddy-cn-ide": {
+    "kind": "app",
+    "candidates": [
+      "CodeBuddy CN"
+    ],
+    "bundle_ids": [
+      "com.tencent.codebuddycn"
     ]
   },
   "codebuddy-code": {
@@ -132,6 +152,13 @@
     "bundle_ids": [
       "com.openai.codex"
     ]
+  },
+  "codex-ide": {
+    "kind": "app",
+    "candidates": [
+      "Visual Studio Code"
+    ],
+    "host_name": "VS Code"
   },
   "continue": {
     "kind": "app",
@@ -193,6 +220,21 @@
     ],
     "args": []
   },
+  "deepseek-harness": {
+    "kind": "cli",
+    "candidates": [
+      "dsh"
+    ],
+    "args": [
+      "web"
+    ]
+  },
+  "deepseek-harness-desktop": {
+    "kind": "app",
+    "candidates": [
+      "DeepSeek Harness"
+    ]
+  },
   "dirac": {
     "kind": "cli",
     "candidates": [
@@ -233,6 +275,13 @@
     ],
     "args": []
   },
+  "freehand": {
+    "kind": "cli",
+    "candidates": [
+      "freehand"
+    ],
+    "args": []
+  },
   "gemini": {
     "kind": "cli",
     "candidates": [
@@ -249,6 +298,13 @@
       "session"
     ]
   },
+  "goose-desktop": {
+    "kind": "app",
+    "candidates": [
+      "Goose",
+      "goose"
+    ]
+  },
   "grok-build": {
     "kind": "cli",
     "candidates": [
@@ -263,12 +319,62 @@
     ],
     "args": []
   },
+  "ibm-bob": {
+    "kind": "app",
+    "candidates": [
+      "IBM Bob",
+      "Bob"
+    ]
+  },
+  "jan-cli": {
+    "kind": "cli",
+    "candidates": [
+      "jan"
+    ],
+    "args": []
+  },
+  "jan-desktop": {
+    "kind": "app",
+    "candidates": [
+      "Jan"
+    ]
+  },
+  "jcode": {
+    "kind": "cli",
+    "candidates": [
+      "jcode"
+    ],
+    "args": []
+  },
+  "junie-cli": {
+    "kind": "cli",
+    "candidates": [
+      "junie"
+    ],
+    "args": []
+  },
   "kilo-code": {
     "kind": "cli",
     "candidates": [
       "kilo"
     ],
     "args": []
+  },
+  "kilo-desktop": {
+    "kind": "app",
+    "candidates": [
+      "Kilo"
+    ],
+    "bundle_ids": [
+      "ai.kilo.desktop"
+    ]
+  },
+  "kilo-vscode": {
+    "kind": "app",
+    "candidates": [
+      "Visual Studio Code"
+    ],
+    "host_name": "VS Code"
   },
   "kimi-code": {
     "kind": "cli",
@@ -289,11 +395,25 @@
       "Kiro"
     ]
   },
+  "kiro-cli": {
+    "kind": "cli",
+    "candidates": [
+      "kiro-cli"
+    ],
+    "args": []
+  },
   "lmstudio": {
     "kind": "app",
     "candidates": [
       "LM Studio"
     ]
+  },
+  "mimo-code": {
+    "kind": "cli",
+    "candidates": [
+      "mimo"
+    ],
+    "args": []
   },
   "minion-code": {
     "kind": "cli",
@@ -326,12 +446,30 @@
       "tui"
     ]
   },
+  "openclaw-desktop": {
+    "kind": "app",
+    "candidates": [
+      "OpenClaw"
+    ],
+    "bundle_ids": [
+      "ai.openclaw.mac"
+    ]
+  },
   "opencode": {
     "kind": "cli",
     "candidates": [
       "opencode"
     ],
     "args": []
+  },
+  "opencode-desktop": {
+    "kind": "app",
+    "candidates": [
+      "OpenCode"
+    ],
+    "bundle_ids": [
+      "ai.opencode.desktop"
+    ]
   },
   "openhands": {
     "kind": "cli",
@@ -372,6 +510,13 @@
     ],
     "args": []
   },
+  "qoder-cli-cn": {
+    "kind": "cli",
+    "candidates": [
+      "qoderclicn"
+    ],
+    "args": []
+  },
   "qoder-cn": {
     "kind": "app",
     "candidates": [
@@ -391,13 +536,16 @@
       "com.qoder.app"
     ]
   },
-  "qoderwork-cn": {
+  "qoderwake": {
     "kind": "app",
     "candidates": [
-      "QoderWork CN"
-    ],
-    "bundle_ids": [
-      "com.qoder.work.cn"
+      "QoderWake"
+    ]
+  },
+  "qoderwake-cn": {
+    "kind": "app",
+    "candidates": [
+      "QoderWake CN"
     ]
   },
   "qoderwork": {
@@ -407,6 +555,15 @@
     ],
     "bundle_ids": [
       "com.qoder.work"
+    ]
+  },
+  "qoderwork-cn": {
+    "kind": "app",
+    "candidates": [
+      "QoderWork CN"
+    ],
+    "bundle_ids": [
+      "com.qoder.work.cn"
     ]
   },
   "qwen-code": {
@@ -458,6 +615,13 @@
     "kind": "cli",
     "candidates": [
       "~/.stepcode/bin/step"
+    ],
+    "args": []
+  },
+  "strands-cli": {
+    "kind": "cli",
+    "candidates": [
+      "strands"
     ],
     "args": []
   },
@@ -552,170 +716,6 @@
     "kind": "app",
     "candidates": [
       "Zenflow"
-    ]
-  },
-  "opencode-desktop": {
-    "kind": "app",
-    "candidates": [
-      "OpenCode"
-    ],
-    "bundle_ids": [
-      "ai.opencode.desktop"
-    ]
-  },
-  "anythingllm": {
-    "kind": "app",
-    "candidates": [
-      "AnythingLLM"
-    ]
-  },
-  "cline-cli": {
-    "kind": "cli",
-    "candidates": [
-      "cline"
-    ],
-    "args": []
-  },
-  "codex-ide": {
-    "kind": "app",
-    "candidates": [
-      "Visual Studio Code"
-    ],
-    "host_name": "VS Code"
-  },
-  "deepseek-harness": {
-    "kind": "cli",
-    "candidates": [
-      "dsh"
-    ],
-    "args": [
-      "web"
-    ]
-  },
-  "goose-desktop": {
-    "kind": "app",
-    "candidates": [
-      "Goose",
-      "goose"
-    ]
-  },
-  "ibm-bob": {
-    "kind": "app",
-    "candidates": [
-      "IBM Bob",
-      "Bob"
-    ]
-  },
-  "jan-cli": {
-    "kind": "cli",
-    "candidates": [
-      "jan"
-    ],
-    "args": []
-  },
-  "jan-desktop": {
-    "kind": "app",
-    "candidates": [
-      "Jan"
-    ]
-  },
-  "jcode": {
-    "kind": "cli",
-    "candidates": [
-      "jcode"
-    ],
-    "args": []
-  },
-  "junie-cli": {
-    "kind": "cli",
-    "candidates": [
-      "junie"
-    ],
-    "args": []
-  },
-  "kilo-vscode": {
-    "kind": "app",
-    "candidates": [
-      "Visual Studio Code"
-    ],
-    "host_name": "VS Code"
-  },
-  "kiro-cli": {
-    "kind": "cli",
-    "candidates": [
-      "kiro-cli"
-    ],
-    "args": []
-  },
-  "mimo-code": {
-    "kind": "cli",
-    "candidates": [
-      "mimo"
-    ],
-    "args": []
-  },
-  "kilo-desktop": {
-    "kind": "app",
-    "candidates": [
-      "Kilo"
-    ],
-    "bundle_ids": [
-      "ai.kilo.desktop"
-    ]
-  },
-  "postman": {
-    "kind": "app",
-    "candidates": [
-      "Postman"
-    ]
-  },
-  "mcpjam": {
-    "kind": "app",
-    "candidates": [
-      "MCPJam Inspector"
-    ]
-  },
-  "qoder-cli-cn": {
-    "kind": "cli",
-    "candidates": [
-      "qoderclicn"
-    ],
-    "args": []
-  },
-  "qoderwake": {
-    "kind": "app",
-    "candidates": [
-      "QoderWake"
-    ]
-  },
-  "qoderwake-cn": {
-    "kind": "app",
-    "candidates": [
-      "QoderWake CN"
-    ]
-  },
-  "openclaw-desktop": {
-    "kind": "app",
-    "candidates": [
-      "OpenClaw"
-    ],
-    "bundle_ids": [
-      "ai.openclaw.mac"
-    ]
-  },
-  "codebuddy-cn-ide": {
-    "kind": "app",
-    "candidates": [
-      "CodeBuddy CN"
-    ],
-    "bundle_ids": [
-      "com.tencent.codebuddycn"
-    ]
-  },
-  "deepseek-harness-desktop": {
-    "kind": "app",
-    "candidates": [
-      "DeepSeek Harness"
     ]
   }
 }
