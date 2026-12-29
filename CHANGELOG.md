@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.2.2](https://github.com/Scoheart/agent-gateway/compare/v5.2.1...v5.2.2) (2026-12-29)
+
+### Changes
+
+* fix(macos): expose agent and capability actions inline ([90985b6](https://github.com/Scoheart/agent-gateway/commit/90985b6f6a264b8893c2887ec7e98b7cc44c7951))
+* fix(macos): retain action titles in compact windows ([efb2085](https://github.com/Scoheart/agent-gateway/commit/efb208502794bade40a32649508181c6a84921d6))
+
 ## [5.2.1](https://github.com/Scoheart/agent-gateway/compare/v5.2.0...v5.2.1) (2026-12-29)
 
 ### Changes
