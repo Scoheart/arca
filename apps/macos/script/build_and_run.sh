@@ -18,7 +18,7 @@ fi
 for exe in GatewayMac agent-gateway; do
   install -m 755 "$bin/$exe" "$contents/MacOS/$exe"
 done
-cp ../../packages/data/{agents,agent-catalog,agent-launchers,instruction-files,provider-templates,provider-models,provider-runtime,servers}.json "$assets/"
+cp ../../packages/data/{agents,agent-catalog,agent-launchers,instruction-files,provider-templates,provider-models,provider-runtime,servers,gateway-directory}.json "$assets/"
 cp Artwork/agents/{aliases,surfaces}.json ../../version.txt "$assets/"
 # An obsolete vector would otherwise keep winning over a packaged PNG.
 rm -f "$assets/agents/"*.svg "$assets/emblems/"*.svg

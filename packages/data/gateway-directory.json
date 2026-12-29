@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "ref": "c277b901fecc5ddd8f63cdfa660de9ab98193914",
+  "sha256": "7975c3d7e99fce64e6ab308e98c038b9587832f5d2e285dfb9587cc4b0fd3450",
+  "backends": {
+    "amp": {
+      "agent": "amp",
+      "label": "Amp"
+    },
+    "antigravity": {
+      "agent": "antigravity-cli",
+      "label": "Antigravity CLI"
+    },
+    "auggie": {
+      "agent": "augment",
+      "label": "Auggie"
+    },
+    "claude": {
+      "agent": "claude-code",
+      "label": "Claude Code"
+    },
+    "cline": {
+      "agent": "cline-cli",
+      "label": "Cline"
+    },
+    "codebuddy": {
+      "agent": "codebuddy-code",
+      "label": "CodeBuddy"
+    },
+    "codex": {
+      "agent": "codex",
+      "label": "Codex"
+    },
+    "copilot": {
+      "agent": "copilot-cli",
+      "label": "GitHub Copilot CLI"
+    },
+    "cursor": {
+      "agent": "cursor-cli",
+      "label": "Cursor"
+    },
+    "devin": {
+      "agent": "devin",
+      "label": "Devin"
+    },
+    "droid": {
+      "agent": "factory-droid",
+      "label": "Factory Droid"
+    },
+    "dsh": {
+      "agent": "deepseek-harness",
+      "label": "DeepSeek"
+    },
+    "freehand": {
+      "agent": "freehand",
+      "label": "Freehand"
+    },
+    "gemini": {
+      "agent": "gemini",
+      "label": "Gemini"
+    },
+    "goose": {
+      "agent": "goose",
+      "label": "Goose"
+    },
+    "grok": {
+      "agent": "grok-build",
+      "label": "Grok Build"
+    },
+    "junie": {
+      "agent": "junie-cli",
+      "label": "Junie"
+    },
+    "kilo": {
+      "agent": "kilo-code",
+      "label": "Kilo Code"
+    },
+    "kimi": {
+      "agent": "kimi-code",
+      "label": "Kimi"
+    },
+    "kiro": {
+      "agent": "kiro-cli",
+      "label": "Kiro"
+    },
+    "minimax": {
+      "agent": "minimax-code",
+      "label": "MiniMax"
+    },
+    "opencode": {
+      "agent": "opencode",
+      "label": "OpenCode"
+    },
+    "pi": {
+      "agent": "pi",
+      "label": "Pi"
+    },
+    "qoder": {
+      "agent": "qoder-cli",
+      "label": "Qoder"
+    },
+    "qwen": {
+      "agent": "qwen-code",
+      "label": "Qwen Code"
+    },
+    "vibe": {
+      "agent": "mistral-vibe",
+      "label": "Vibe"
+    },
+    "zcode": {
+      "agent": "zcode",
+      "label": "ZCode"
+    }
+  },
+  "templates": [
+    {
+      "id": "review-changes",
+      "name": "Review changes",
+      "summary": "Review a patch for correctness and missing tests.",
+      "category": "skills",
+      "instructions": "Read the relevant diff and tests. Trace changed behavior to callers. Report concrete regressions with file locations and reproduction steps. Separate verified problems from open questions. Do not edit files during the review."
+    },
+    {
+      "id": "release-notes",
+      "name": "Release notes",
+      "summary": "Draft user-facing notes for a set of changes.",
+      "category": "skills",
+      "instructions": "Compare the selected revisions. Organize verified user-visible changes by feature, fix and migration. Include required follow-up steps. Omit internal metadata, secrets and unverified claims."
+    },
+    {
+      "id": "test-planner",
+      "name": "Test planner",
+      "summary": "Identify the smallest useful set of regression tests.",
+      "category": "subagents",
+      "instructions": "Inspect the requirements and affected interfaces. Propose deterministic cases for success, failure and boundary conditions. Include the setup and expected result for each case. Do not modify the project."
+    },
+    {
+      "id": "code-reader",
+      "name": "Code reader",
+      "summary": "Trace an operation through the codebase.",
+      "category": "subagents",
+      "instructions": "Find the requested entry point, follow its callers, and identify data reads, writes and failure handling. Cite files and symbols and mark assumptions explicitly."
+    },
+    {
+      "id": "project-guide",
+      "name": "Project guide",
+      "summary": "Start with the workspace conventions.",
+      "category": "startup",
+      "instructions": "Before making changes, identify applicable project instructions and the current branch. Preserve unrelated work. Explain the intended change and verify it using the project’s documented checks."
+    },
+    {
+      "id": "read-only-review",
+      "name": "Read-only review",
+      "summary": "Inspect the workspace and explain findings without edits.",
+      "category": "startup",
+      "instructions": "Work in read-only mode. Explain the relevant code paths and risks. Do not edit files or start services. Report what you could verify and what remains uncertain."
+    },
+    {
+      "id": "check-whitespace",
+      "name": "Check whitespace",
+      "summary": "Inspect the Git diff for whitespace errors at Stop.",
+      "category": "hooks",
+      "event": "Stop",
+      "command": "git diff --check"
+    },
+    {
+      "id": "working-tree-summary",
+      "name": "Working tree summary",
+      "summary": "Show changed paths at Stop.",
+      "category": "hooks",
+      "event": "Stop",
+      "command": "git status --short"
+    },
+    {
+      "id": "codex-linear",
+      "name": "Linear",
+      "summary": "OpenAI curated marketplace",
+      "category": "plugins",
+      "host": "codex",
+      "selector": "linear@openai-curated",
+      "source": "https://github.com/openai/plugins"
+    },
+    {
+      "id": "codex-slack",
+      "name": "Slack",
+      "summary": "OpenAI curated marketplace",
+      "category": "plugins",
+      "host": "codex",
+      "selector": "slack@openai-curated",
+      "source": "https://github.com/openai/plugins"
+    },
+    {
+      "id": "claude-code-review",
+      "name": "Code Review",
+      "summary": "Claude official marketplace",
+      "category": "plugins",
+      "host": "claude",
+      "selector": "code-review@claude-plugins-official",
+      "source": "https://github.com/anthropics/claude-plugins-official"
+    },
+    {
+      "id": "claude-feature-dev",
+      "name": "Feature Development",
+      "summary": "Claude official marketplace",
+      "category": "plugins",
+      "host": "claude",
+      "selector": "feature-dev@claude-plugins-official",
+      "source": "https://github.com/anthropics/claude-plugins-official"
+    },
+    {
+      "id": "opencode-gemini-auth",
+      "name": "Gemini Auth",
+      "summary": "Third-party npm package",
+      "category": "plugins",
+      "host": "opencode",
+      "selector": "opencode-gemini-auth",
+      "source": "https://www.npmjs.com/package/opencode-gemini-auth"
+    },
+    {
+      "id": "opencode-wakatime",
+      "name": "WakaTime",
+      "summary": "Third-party npm package",
+      "category": "plugins",
+      "host": "opencode",
+      "selector": "opencode-wakatime",
+      "source": "https://www.npmjs.com/package/opencode-wakatime"
+    }
+  ]
+}

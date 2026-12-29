@@ -13,7 +13,7 @@ output=$3
 
 mkdir -p "$output/bin" "$output/Resources/agents" "$output/Resources/providers" "$output/Resources/emblems"
 install -m 755 "$bin/agent-gateway" "$output/bin/agent-gateway"
-for name in agents agent-catalog agent-launchers instruction-files provider-templates provider-models provider-runtime servers; do
+for name in agents agent-catalog agent-launchers instruction-files provider-templates provider-models provider-runtime servers gateway-directory; do
   install -m 644 "$root/packages/data/$name.json" "$output/Resources/$name.json"
 done
 install -m 644 "$root/apps/macos/Artwork/agents/aliases.json" "$output/Resources/aliases.json"

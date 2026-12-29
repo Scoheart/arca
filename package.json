@@ -9,9 +9,7 @@
     "build:playground": "npm --prefix apps/playground run build",
     "build:web": "npm --prefix apps/web run build",
     "build:website": "npm --prefix apps/website run build",
-    "catalog:sync": "node scripts/sync-provider-catalog.mjs",
-    "catalog:sync:agents": "node scripts/sync-agent-config.mjs",
-    "catalog:sync:mcps": "node scripts/sync-mcp-catalog.mjs",
+    "catalog:sync": "node scripts/sync-agent-config.mjs",
     "test:native": "swift test --package-path apps/macos",
     "test:release": "node --test scripts/agent-config.test.mjs scripts/native-layout.test.mjs scripts/workflow-contract.test.mjs scripts/release-version.test.mjs"
   }

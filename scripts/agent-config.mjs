@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { digest } from "./catalog-artifacts.mjs";
 
-const resourceNames = ["agents.json", "agent-launchers.json", "instruction-files.json"];
+const resourceNames = ["agents.json", "agent-launchers.json", "instruction-files.json",
+  "agent-catalog.json", "gateway-directory.json", "provider-runtime.json", "model-protocols.json",
+  "provider-templates.json", "provider-models.json", "servers.json"];
 const file = value => JSON.stringify(value, null, 2) + "\n";
 const safe = path => typeof path === "string" && path.startsWith("~/") &&
   !/[\\\x00-\x1f:%]/.test(path) && path.slice(2).split("/").every(part => part && part !== ".." && part !== ".");
@@ -57,6 +59,12 @@ export function verifyAgentResources(base) {
   for (const name of resourceNames) {
     const data = readFileSync(new URL(name, base));
     if (digest(data) !== lock.files[name]) throw new Error(name + " drifted from the AI Registry projection");
+  }
+  const directory = JSON.parse(readFileSync(new URL("gateway-directory.json", base)));
+  if (directory.ref !== lock.ref || lock.sources.agents !== lock.sha256 ||
+      lock.sources.mcps !== lock.files["servers.json"] || directory.sha256 !== lock.sources.gateway ||
+      lock.sources.models !== JSON.parse(readFileSync(new URL("provider-templates.json", base))).sha256) {
+    throw new Error("Catalog projections must share one AI Registry revision");
   }
   return lock;
 }

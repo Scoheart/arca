@@ -273,7 +273,7 @@ MOUNT=""
 mkdir -p "$WORK/cli"
 tar -xzf "$WORK/assets/$CLI" -C "$WORK/cli"
 CLI_BIN="$WORK/cli/bin/agent-gateway"
-for resource in agents.json agent-catalog.json agent-launchers.json instruction-files.json provider-templates.json provider-models.json provider-runtime.json servers.json aliases.json surfaces.json version.txt AgentGateway.icns providers/aliases.json; do
+for resource in agents.json agent-catalog.json agent-launchers.json instruction-files.json provider-templates.json provider-models.json provider-runtime.json servers.json gateway-directory.json aliases.json surfaces.json version.txt AgentGateway.icns providers/aliases.json; do
   [[ -s "$WORK/cli/Resources/$resource" ]] || {
     printf 'CLI archive is missing required resource: %s\n' "$resource" >&2
     exit 1
@@ -284,7 +284,7 @@ done
   printf '%s\n' 'CLI archive resource version mismatch.' >&2
   exit 1
 }
-for resource in agents.json agent-catalog.json agent-launchers.json instruction-files.json provider-templates.json provider-models.json provider-runtime.json servers.json aliases.json surfaces.json providers/aliases.json; do
+for resource in agents.json agent-catalog.json agent-launchers.json instruction-files.json provider-templates.json provider-models.json provider-runtime.json servers.json gateway-directory.json aliases.json surfaces.json providers/aliases.json; do
   jq -e . "$WORK/cli/Resources/$resource" >/dev/null || {
     printf 'CLI archive resource is invalid JSON: %s\n' "$resource" >&2
     exit 1

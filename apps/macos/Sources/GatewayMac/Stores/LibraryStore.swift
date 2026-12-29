@@ -152,18 +152,18 @@ enum Route: Hashable {
         route = .remote
     }
     func addToAgent(_ id: String, category: AssetCategory, key: String, record: [String: Any],
-                    skillFolder: URL? = nil) async -> WriteOutcome? {
+                    skillFolder: URL? = nil, newProvider: RegistryProvider? = nil) async -> WriteOutcome? {
         let gateway = gateway, payload = TransferJSON(value: record)
         let result = await performWrite("Add to Agent") {
-            try gateway.addToAgent(id, category: category, key: key, record: payload.value, skillFolder: skillFolder)
+            try gateway.addToAgent(id, category: category, key: key, record: payload.value, skillFolder: skillFolder, newProvider: newProvider)
         }
         if result?.disposition == .failed { await refresh() }
         return result
     }
 
-    func createAsset(category: AssetCategory, key: String, record: [String: Any]) async -> WriteOutcome? {
+    func createAsset(category: AssetCategory, key: String, record: [String: Any], newProvider: RegistryProvider? = nil) async -> WriteOutcome? {
         let gateway = gateway, payload = TransferJSON(value: record)
-        return await performWrite("Create capability") { try gateway.createAsset(category: category, key: key, record: payload.value) }
+        return await performWrite("Create capability") { try gateway.createAsset(category: category, key: key, record: payload.value, newProvider: newProvider) }
     }
 
     func providerDetails(_ id: String) async throws -> ProviderDetails {

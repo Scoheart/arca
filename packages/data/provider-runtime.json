@@ -11,8 +11,8 @@
   },
   "302ai": {
     "kind": "302-ai",
-    "origin": "https://api.302ai.com",
-    "discovery": "manual"
+    "discovery": "manual",
+    "origin": "https://api.302ai.com"
   },
   "360ai": {
     "category": "official",
@@ -52,8 +52,8 @@
     ]
   },
   "adaption": {
-    "discovery": "live",
     "category": "official",
+    "discovery": "live",
     "portal_kind": "api-key",
     "seed": [
       {
@@ -120,8 +120,8 @@
     "category": "official"
   },
   "ai-horde": {
-    "portal_kind": "api-key",
     "discovery": "live",
+    "portal_kind": "api-key",
     "seed": [
       {
         "id": "koboldcpp/Qwen3-0.6B",
@@ -237,8 +237,8 @@
   },
   "aion-labs": {
     "category": "official",
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "aion-labs/aion-3.5",
       "aion-labs/aion-3.5-mini",
@@ -300,17 +300,17 @@
   },
   "aki-io": {
     "discovery": "static",
-    "seed": [
-      "glm5.3-tl5"
-    ],
     "base_paths": {
       "openai-completions": "/v1"
-    }
+    },
+    "seed": [
+      "glm5.3-tl5"
+    ]
   },
   "alibaba": {
     "category": "official",
-    "origin": "https://dashscope.aliyuncs.com",
-    "portal_kind": "api-key"
+    "portal_kind": "api-key",
+    "origin": "https://dashscope.aliyuncs.com"
   },
   "alibaba-coding-plan": {
     "category": "official"
@@ -345,17 +345,17 @@
   },
   "amazon-bedrock": {
     "category": "official",
+    "discovery": "manual",
     "setup": {
-      "base_url_placeholder": "https://bedrock-runtime.<region>.amazonaws.com",
-      "hint": "bedrock-converse"
-    },
-    "discovery": "manual"
+      "hint": "bedrock-converse",
+      "base_url_placeholder": "https://bedrock-runtime.<region>.amazonaws.com"
+    }
   },
   "amazon-bedrock-mantle": {
     "category": "official",
     "setup": {
-      "base_url_placeholder": "https://bedrock-mantle.<region>.api.aws/v1",
-      "hint": "bedrock"
+      "hint": "bedrock",
+      "base_url_placeholder": "https://bedrock-mantle.<region>.api.aws/v1"
     }
   },
   "ambient": {
@@ -388,8 +388,8 @@
     "portal_kind": "api-key"
   },
   "anyapi": {
-    "portal_kind": "api-key",
     "discovery": "live",
+    "portal_kind": "api-key",
     "seed": [
       "qwen/qwen3.8-27b:free"
     ]
@@ -462,8 +462,8 @@
     "discovery": "manual"
   },
   "arena-api": {
-    "portal_kind": "api-key",
     "discovery": "live",
+    "portal_kind": "api-key",
     "seed": [
       "coding-router-preview"
     ]
@@ -516,8 +516,8 @@
     ]
   },
   "axforge": {
-    "portal_kind": "api-key",
     "discovery": "live",
+    "portal_kind": "api-key",
     "seed": [
       "qwen3.8-27b",
       "glm-5.3-flash",
@@ -527,11 +527,11 @@
   },
   "azure-openai": {
     "category": "official",
+    "discovery": "manual",
     "setup": {
-      "base_url_placeholder": "https://<resource>.openai.azure.com/openai/v1",
-      "hint": "azure"
-    },
-    "discovery": "manual"
+      "hint": "azure",
+      "base_url_placeholder": "https://<resource>.openai.azure.com/openai/v1"
+    }
   },
   "baichuan": {
     "category": "official",
@@ -552,8 +552,8 @@
   },
   "baidu-qianfan": {
     "category": "official",
-    "portal_kind": "api-key",
-    "discovery": "manual"
+    "discovery": "manual",
+    "portal_kind": "api-key"
   },
   "baidu-qianfan-coding-plan": {
     "category": "official",
@@ -576,8 +576,8 @@
     ]
   },
   "bazaarlink": {
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "auto:free",
       "qwen/qwen3.7-flash",
@@ -624,8 +624,8 @@
     ]
   },
   "botscanner": {
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "autobench/beta-cost",
       "autobench/beta-balanced",
@@ -642,8 +642,8 @@
     "discovery": "live"
   },
   "bumo": {
-    "origin": "https://api.bumo.ai",
     "discovery": "static",
+    "origin": "https://api.bumo.ai",
     "seed": [
       "default"
     ]
@@ -657,8 +657,8 @@
   },
   "byteplus": {
     "category": "official",
-    "portal_kind": "api-key",
-    "discovery": "manual"
+    "discovery": "manual",
+    "portal_kind": "api-key"
   },
   "bytez": {
     "portal_kind": "api-key"
@@ -698,8 +698,8 @@
   },
   "cheapllm": {
     "kind": "cheapllm-shop",
-    "portal_kind": "api-key",
     "discovery": "live",
+    "portal_kind": "api-key",
     "seed": [
       "deepseek-v4.1-flash-1017"
     ]
@@ -729,11 +729,11 @@
     ]
   },
   "cloudflare-workers-ai": {
+    "portal_kind": "api-key",
     "setup": {
-      "base_url_placeholder": "https://api.cloudflare.com/client/v4/accounts/<account-id>/ai/v1",
-      "hint": "cloudflare"
-    },
-    "portal_kind": "api-key"
+      "hint": "cloudflare",
+      "base_url_placeholder": "https://api.cloudflare.com/client/v4/accounts/<account-id>/ai/v1"
+    }
   },
   "cloudgpu": {
     "discovery": "static",
@@ -748,8 +748,8 @@
     ]
   },
   "coarena": {
-    "portal_kind": "api-key",
     "discovery": "live",
+    "portal_kind": "api-key",
     "seed": [
       "claude-fable-5",
       "claude-fable-5-1",
@@ -793,10 +793,10 @@
   },
   "concentrate": {
     "category": "official",
+    "discovery": "manual",
     "endpoint_paths": {
       "openai-completions": "/chat/completions/"
-    },
-    "discovery": "manual"
+    }
   },
   "confidential-ai": {
     "discovery": "live",
@@ -817,8 +817,8 @@
     "discovery": "manual"
   },
   "crowllm": {
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "qwen-3.8-27b:free",
       "deepseek-v4.1-flash:free",
@@ -845,10 +845,10 @@
     ]
   },
   "custom": {
-    "category": "custom",
-    "auth": "optional",
     "display_name": "Custom Provider",
-    "discovery": "live"
+    "category": "custom",
+    "discovery": "live",
+    "auth": "optional"
   },
   "dahl-inference": {
     "discovery": "static",
@@ -865,8 +865,8 @@
     ]
   },
   "daoxe": {
-    "origin": "https://api.daoxe.com",
-    "discovery": "manual"
+    "discovery": "manual",
+    "origin": "https://api.daoxe.com"
   },
   "darkbloom": {
     "portal_kind": "api-key"
@@ -975,8 +975,8 @@
     "discovery": "manual"
   },
   "echo": {
-    "origin": "https://app.tracerml.ai",
     "discovery": "live",
+    "origin": "https://app.tracerml.ai",
     "seed": [
       "openai/gpt-6.1-terra",
       "anthropic/claude-haiku-5.5"
@@ -1063,15 +1063,15 @@
     ]
   },
   "fastrouter": {
-    "origin": "https://api.fastrouter.ai",
     "discovery": "static",
+    "origin": "https://api.fastrouter.ai",
     "seed": [
       "anthropic/claude-sonnet-5.5"
     ]
   },
   "featherless-ai": {
-    "portal_kind": "api-key",
-    "discovery": "manual"
+    "discovery": "manual",
+    "portal_kind": "api-key"
   },
   "felo": {
     "discovery": "live"
@@ -1088,16 +1088,16 @@
   },
   "flonno": {
     "category": "official",
-    "portal_kind": "api-key",
     "discovery": "live",
+    "portal_kind": "api-key",
     "seed": [
       "qwen3.8-27b"
     ]
   },
   "fortytwo": {
     "kind": "fortytwo-engine",
-    "portal_kind": "api-key",
     "discovery": "live",
+    "portal_kind": "api-key",
     "seed": [
       {
         "id": "qwen/qwen3.8-27b",
@@ -1111,10 +1111,10 @@
   },
   "free-ai-full": {
     "portal_kind": "api-key",
+    "default_protocol": "openai-completions",
     "endpoint_paths": {
       "openai-completions": "/chat/"
-    },
-    "default_protocol": "openai-completions"
+    }
   },
   "freeaiapikey": {
     "discovery": "manual"
@@ -1135,8 +1135,8 @@
     ]
   },
   "fumolab": {
-    "portal_kind": "api-key",
     "discovery": "live",
+    "portal_kind": "api-key",
     "seed": [
       "fusion-max-2.0",
       "fusion-code-1.0"
@@ -1180,8 +1180,8 @@
   },
   "google": {
     "category": "official",
-    "default_protocol": "gemini-interactions",
-    "portal_kind": "api-key"
+    "portal_kind": "api-key",
+    "default_protocol": "gemini-interactions"
   },
   "google-vertex-express": {
     "category": "official",
@@ -1224,8 +1224,8 @@
     "portal_kind": "api-key"
   },
   "hanzo": {
-    "discovery": "static",
     "category": "official",
+    "discovery": "static",
     "portal_kind": "api-key",
     "seed": [
       "enso-auto",
@@ -1251,8 +1251,8 @@
     ]
   },
   "helicone": {
-    "portal_kind": "setup",
     "discovery": "manual",
+    "portal_kind": "setup",
     "base_paths": {
       "openai-completions": "/"
     }
@@ -1261,8 +1261,8 @@
     "portal_kind": "api-key"
   },
   "helyx-ai": {
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "agnes-3.0-flash",
       "deepseek-v4.1-flash",
@@ -1279,8 +1279,8 @@
     "discovery": "static"
   },
   "hiapi": {
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "deepseek-v4.1-flash"
     ]
@@ -1311,8 +1311,8 @@
     ]
   },
   "huggingface": {
-    "default_protocol": "openai-responses",
-    "portal_kind": "api-key"
+    "portal_kind": "api-key",
+    "default_protocol": "openai-responses"
   },
   "huru": {
     "discovery": "static",
@@ -1328,8 +1328,8 @@
     ]
   },
   "hyperbolic": {
-    "portal_kind": "api-key",
     "discovery": "live",
+    "portal_kind": "api-key",
     "seed": [
       "glm-5.3-flash",
       "glm-5.3",
@@ -1346,11 +1346,11 @@
   },
   "iflytek-spark-classic": {
     "category": "official",
-    "setup": {
-      "base_url_placeholder": "https://spark-api-open.xf-yun.com/v1",
-      "hint": "spark-classic"
-    },
     "discovery": "static",
+    "setup": {
+      "hint": "spark-classic",
+      "base_url_placeholder": "https://spark-api-open.xf-yun.com/v1"
+    },
     "seed": [
       "4.0Ultra"
     ]
@@ -1418,8 +1418,8 @@
     ]
   },
   "infercom": {
-    "discovery": "live",
     "category": "official",
+    "discovery": "live",
     "portal_kind": "api-key",
     "seed": [
       "gpt-oss-120b",
@@ -1497,13 +1497,13 @@
     ]
   },
   "infini-ai": {
-    "portal_kind": "api-key",
-    "discovery": "manual"
+    "discovery": "manual",
+    "portal_kind": "api-key"
   },
   "infomaniak-ai-services": {
     "setup": {
-      "base_url_placeholder": "https://api.infomaniak.com/2/ai/<product_id>/openai/v1",
-      "hint": "infomaniak"
+      "hint": "infomaniak",
+      "base_url_placeholder": "https://api.infomaniak.com/2/ai/<product_id>/openai/v1"
     }
   },
   "infron": {
@@ -1516,8 +1516,8 @@
     ]
   },
   "inworld": {
-    "portal_kind": "api-key",
-    "discovery": "manual"
+    "discovery": "manual",
+    "portal_kind": "api-key"
   },
   "ionosaimodelhub": {
     "category": "official",
@@ -1536,8 +1536,8 @@
     "portal_kind": "api-key"
   },
   "itzi": {
-    "portal_kind": "api-key",
     "discovery": "live",
+    "portal_kind": "api-key",
     "seed": [
       "special-free/deepseek-v4.1-flash"
     ]
@@ -1546,8 +1546,8 @@
     "discovery": "manual"
   },
   "jiekou": {
-    "origin": "https://api.highwayapi.ai",
     "discovery": "static",
+    "origin": "https://api.highwayapi.ai",
     "seed": [
       "deepseek/deepseek-r1"
     ]
@@ -1586,8 +1586,8 @@
     "category": "official"
   },
   "kiosapi": {
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "meta/llama-3.1-8b",
       "qwen/qwen3-30b",
@@ -1609,8 +1609,8 @@
     ]
   },
   "klokintegration": {
-    "origin": "https://ai.klok.ipaas.se",
     "discovery": "live",
+    "origin": "https://ai.klok.ipaas.se",
     "seed": [
       "Kloker"
     ]
@@ -1651,8 +1651,8 @@
     ]
   },
   "kyrune": {
-    "portal_kind": "api-key",
     "discovery": "live",
+    "portal_kind": "api-key",
     "seed": [
       "euryale-70b-v2.3",
       "magnum-v4-70b-se",
@@ -1777,13 +1777,13 @@
   "lmstudio": {
     "kind": "lm-studio",
     "category": "local",
-    "local_base_url": "http://localhost:1234/v1",
+    "portal_kind": "setup",
     "auth": "none",
-    "portal_kind": "setup"
+    "local_base_url": "http://localhost:1234/v1"
   },
   "logfare": {
-    "portal_kind": "api-key",
-    "discovery": "live"
+    "discovery": "live",
+    "portal_kind": "api-key"
   },
   "logits": {
     "discovery": "live",
@@ -1849,8 +1849,8 @@
     ]
   },
   "mara": {
-    "portal_kind": "api-key",
     "discovery": "live",
+    "portal_kind": "api-key",
     "seed": [
       "MiniMax-M3",
       "gemma-4-31B-it",
@@ -1859,8 +1859,8 @@
   },
   "maritaca": {
     "category": "official",
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "S5-free",
       "S5",
@@ -1880,8 +1880,8 @@
     ]
   },
   "meganova": {
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "meganova-ai/manta-mini-1.0",
       "meganova-ai/manta-flash-1.0",
@@ -1935,8 +1935,8 @@
     ]
   },
   "minekuai": {
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "deepseek-flash",
       "deepseek-v4-pro"
@@ -1944,8 +1944,8 @@
   },
   "minimax": {
     "category": "official",
-    "default_protocol": "openai-completions",
-    "portal_kind": "api-key"
+    "portal_kind": "api-key",
+    "default_protocol": "openai-completions"
   },
   "minimax-cn": {
     "category": "official",
@@ -1982,8 +1982,8 @@
     ]
   },
   "mixlayer": {
-    "origin": "https://mixlayer.ai",
     "discovery": "static",
+    "origin": "https://mixlayer.ai",
     "seed": [
       "qwen/qwen3.5-4b-free"
     ]
@@ -1995,9 +1995,9 @@
     ]
   },
   "moark": {
-    "origin": "https://api.moark.com",
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
+    "origin": "https://api.moark.com",
     "seed": [
       "MiniMax-M3.1-Flash",
       "kimi-k3.1-pro",
@@ -2050,8 +2050,8 @@
   },
   "moss": {
     "category": "official",
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "nex-n2.6"
     ]
@@ -2063,8 +2063,8 @@
     ]
   },
   "munito": {
-    "default_protocol": "openai-responses",
-    "portal_kind": "api-key"
+    "portal_kind": "api-key",
+    "default_protocol": "openai-responses"
   },
   "nagaac": {
     "discovery": "static",
@@ -2081,8 +2081,8 @@
   },
   "nano-gpt": {
     "kind": "nanogpt",
-    "origin": "https://api.nano-gpt.com",
-    "portal_kind": "setup"
+    "portal_kind": "setup",
+    "origin": "https://api.nano-gpt.com"
   },
   "nararouter": {
     "discovery": "live",
@@ -2296,8 +2296,8 @@
     ]
   },
   "nebius": {
-    "default_protocol": "openai-responses",
-    "portal_kind": "api-key"
+    "portal_kind": "api-key",
+    "default_protocol": "openai-responses"
   },
   "neosantara": {
     "discovery": "static",
@@ -2377,8 +2377,8 @@
     ]
   },
   "nodecode": {
-    "portal_kind": "api-key",
     "discovery": "live",
+    "portal_kind": "api-key",
     "seed": [
       {
         "id": "nodecode-cyber-v1",
@@ -2468,8 +2468,8 @@
   },
   "ollama": {
     "category": "local",
-    "local_base_url": "http://localhost:11434/v1",
-    "portal_kind": "setup"
+    "portal_kind": "setup",
+    "local_base_url": "http://localhost:11434/v1"
   },
   "ollama-cloud": {
     "category": "official",
@@ -2488,8 +2488,8 @@
     ]
   },
   "onysoft": {
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "tencent/hy4:tencent",
       "tencent/hy4-preview:tencent",
@@ -2514,8 +2514,8 @@
   },
   "openai": {
     "category": "official",
-    "default_protocol": "openai-responses",
-    "portal_kind": "api-key"
+    "portal_kind": "api-key",
+    "default_protocol": "openai-responses"
   },
   "opencode": {
     "kind": "opencode-zen",
@@ -2723,13 +2723,13 @@
     ]
   },
   "openrouter": {
-    "default_protocol": "openai-responses",
-    "portal_kind": "api-key"
+    "portal_kind": "api-key",
+    "default_protocol": "openai-responses"
   },
   "opentyphoon": {
     "category": "official",
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "typhoon-v2.5-30b-a3b-instruct"
     ]
@@ -2808,8 +2808,8 @@
   },
   "perplexity": {
     "category": "official",
-    "portal_kind": "api-key",
-    "discovery": "manual"
+    "discovery": "manual",
+    "portal_kind": "api-key"
   },
   "phala": {
     "discovery": "static",
@@ -2842,8 +2842,8 @@
     ]
   },
   "poe": {
-    "default_protocol": "openai-responses",
-    "portal_kind": "api-key"
+    "portal_kind": "api-key",
+    "default_protocol": "openai-responses"
   },
   "pojiaai": {
     "portal_kind": "api-key"
@@ -2872,8 +2872,8 @@
     ]
   },
   "powertokens": {
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "glm-4.7-flash"
     ]
@@ -2911,8 +2911,8 @@
     ]
   },
   "publicai": {
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "swiss-ai/apertus-v1.5-8b"
     ]
@@ -2924,8 +2924,8 @@
     ]
   },
   "puter": {
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "meta/muse-wonder",
       "gpt-5.4-nano",
@@ -2934,18 +2934,18 @@
   },
   "qianwen-ai": {
     "category": "official",
-    "portal_kind": "setup",
     "discovery": "static",
+    "portal_kind": "setup",
     "seed": [
       "qwen4-max"
     ]
   },
   "qiniu-ai": {
+    "portal_kind": "api-key",
     "setup": {
-      "base_url_placeholder": "https://api.qnaigc.com/v1",
-      "hint": "qiniu-batch"
-    },
-    "portal_kind": "api-key"
+      "hint": "qiniu-batch",
+      "base_url_placeholder": "https://api.qnaigc.com/v1"
+    }
   },
   "qorebit": {
     "discovery": "static",
@@ -2955,8 +2955,8 @@
   },
   "radium": {
     "category": "official",
-    "portal_kind": "api-key",
     "discovery": "live",
+    "portal_kind": "api-key",
     "seed": [
       "hal-1.0",
       "clarke-1.0",
@@ -2970,8 +2970,8 @@
     ]
   },
   "rayline": {
-    "default_protocol": "openai-completions",
     "discovery": "static",
+    "default_protocol": "openai-completions",
     "seed": [
       "arc-swift-1.0",
       "arc-sage-1.0"
@@ -3010,8 +3010,8 @@
     "discovery": "manual"
   },
   "requesty": {
-    "default_protocol": "openai-responses",
-    "portal_kind": "api-key"
+    "portal_kind": "api-key",
+    "default_protocol": "openai-responses"
   },
   "resetdata": {
     "discovery": "static",
@@ -3020,8 +3020,8 @@
     ]
   },
   "respan": {
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "google_gemini_ai/gemini-4-carbon:free",
       "meta/muse-ember:free"
@@ -3052,8 +3052,8 @@
     "discovery": "live"
   },
   "runcrate": {
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "deepseek-ai/DeepSeek-V4.1-Flash",
       "zai-org/GLM-5.3-Flash",
@@ -3132,15 +3132,15 @@
   },
   "sakana-fugu": {
     "category": "official",
-    "setup": {
-      "base_url_placeholder": "https://<your-fugu-endpoint>",
-      "hint": "sakana-fugu"
-    },
+    "discovery": "static",
     "endpoint_paths": {
       "openai-completions": "/v1/chat/completions",
       "openai-responses": "/v1/responses"
     },
-    "discovery": "static",
+    "setup": {
+      "hint": "sakana-fugu",
+      "base_url_placeholder": "https://<your-fugu-endpoint>"
+    },
     "seed": [
       "fugu",
       "fugu-ultra",
@@ -3233,8 +3233,8 @@
   },
   "sea-lion": {
     "category": "official",
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "aisingapore/Qwen-SEA-LION-v4.5-27B-IT",
       "aisingapore/Llama-SEA-LION-v3.5-70B-R"
@@ -3279,8 +3279,8 @@
     "portal_kind": "api-key"
   },
   "simplellm": {
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "free-gemma-4-E4B",
       "free-Llama-3.1-8B-Instruct"
@@ -3343,8 +3343,8 @@
     "discovery": "live"
   },
   "standardcompute": {
-    "default_protocol": "anthropic-messages",
     "discovery": "static",
+    "default_protocol": "anthropic-messages",
     "seed": [
       "anthropic/claude-standardcompute",
       "anthropic/claude-sonnet-5.5"
@@ -3361,14 +3361,14 @@
   },
   "stepfun": {
     "category": "official",
-    "portal_kind": "api-key",
-    "discovery": "manual"
+    "discovery": "manual",
+    "portal_kind": "api-key"
   },
   "stepfun-ai": {
     "kind": "stepfun-global",
     "category": "official",
-    "portal_kind": "api-key",
-    "discovery": "manual"
+    "discovery": "manual",
+    "portal_kind": "api-key"
   },
   "stepfun-ai-step-plan": {
     "category": "official",
@@ -3385,8 +3385,8 @@
     ]
   },
   "suanli-maas": {
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "deepseek/deepseek-v4-flash",
       "deepseek/deepseek-v4-pro",
@@ -3396,8 +3396,8 @@
     ]
   },
   "subconscious": {
-    "default_protocol": "openai-completions",
     "discovery": "static",
+    "default_protocol": "openai-completions",
     "seed": [
       "subconscious/glm-5.3-marathon"
     ]
@@ -3412,8 +3412,8 @@
     ]
   },
   "synap": {
-    "portal_kind": "api-key",
     "discovery": "live",
+    "portal_kind": "api-key",
     "seed": [
       "qwen3-coder-30b",
       "gpt-oss-20b",
@@ -3456,20 +3456,20 @@
     ]
   },
   "teleai": {
+    "display_name": "天翼AI开放平台",
     "category": "official",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "Xing4.1-Preview",
       "Xing4.0-29B-A4B",
       "Xing4.0-29B-Intent",
       "TeleChat3-438B-A24B"
-    ],
-    "portal_kind": "api-key",
-    "display_name": "天翼AI开放平台"
+    ]
   },
   "telnyx": {
-    "portal_kind": "api-key",
     "discovery": "live",
+    "portal_kind": "api-key",
     "seed": [
       "zai-org/GLM-5.3-Flash",
       "zai-org/GLM-5.3",
@@ -3540,12 +3540,12 @@
   },
   "tinfoil-proxy": {
     "category": "local",
+    "discovery": "manual",
     "local_base_url": "http://127.0.0.1:3301/v1",
     "setup": {
-      "base_url_placeholder": "http://127.0.0.1:3301/v1",
-      "hint": "tinfoil"
-    },
-    "discovery": "manual"
+      "hint": "tinfoil",
+      "base_url_placeholder": "http://127.0.0.1:3301/v1"
+    }
   },
   "toapis": {
     "discovery": "static",
@@ -3567,8 +3567,8 @@
     ]
   },
   "tokenharbor": {
-    "default_protocol": "openai-responses",
-    "portal_kind": "api-key"
+    "portal_kind": "api-key",
+    "default_protocol": "openai-responses"
   },
   "tokenhub": {
     "discovery": "live",
@@ -3607,8 +3607,8 @@
     ]
   },
   "trustedrouter": {
-    "default_protocol": "openai-responses",
-    "portal_kind": "api-key"
+    "portal_kind": "api-key",
+    "default_protocol": "openai-responses"
   },
   "trustedtokens": {
     "category": "official",
@@ -3618,8 +3618,8 @@
     ]
   },
   "twigpine-opengateway": {
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "auto",
       "qwen/qwen3.8-max",
@@ -3629,8 +3629,8 @@
   },
   "ucloud-modelverse": {
     "category": "official",
-    "portal_kind": "api-key",
     "discovery": "live",
+    "portal_kind": "api-key",
     "seed": [
       "deepseek-v4.1-flash-1017",
       "deepseek-v4-pro-0813",
@@ -3692,8 +3692,8 @@
     ]
   },
   "vectoree": {
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "vectoree/auto"
     ]
@@ -3723,16 +3723,16 @@
     "local_base_url": "http://localhost:8000/v1"
   },
   "vllm-semantic-router": {
-    "portal_kind": "api-key",
     "discovery": "static",
+    "portal_kind": "api-key",
     "seed": [
       "vllm-sr/auto"
     ]
   },
   "volcengine": {
     "category": "official",
-    "portal_kind": "api-key",
-    "discovery": "manual"
+    "discovery": "manual",
+    "portal_kind": "api-key"
   },
   "volcengine-coding-plan": {
     "category": "official",
@@ -3874,8 +3874,8 @@
   },
   "zhipuai": {
     "category": "official",
-    "portal_kind": "api-key",
-    "discovery": "manual"
+    "discovery": "manual",
+    "portal_kind": "api-key"
   },
   "zhipuai-coding-plan": {
     "category": "official",

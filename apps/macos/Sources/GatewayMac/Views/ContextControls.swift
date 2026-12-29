@@ -60,9 +60,9 @@ extension AssetCategory {
 
     var purpose: String {
         switch self {
-        case .models: "Create a profile for a provider and model."
-        case .mcp: "Connect tools through a local command or an HTTP endpoint."
-        case .skills: "Import a folder containing SKILL.md."
+        case .models: "Choose a model from AI Registry or enter your own."
+        case .mcp: "Choose a server from AI Registry or enter a command or URL."
+        case .skills: "Start from AI Registry or import a folder containing SKILL.md."
         case .subagents: "Define instructions for a specialist agent."
         case .hooks: "Choose an event and the command it should run."
         case .startup: "Define instructions to load when an agent starts."

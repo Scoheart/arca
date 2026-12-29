@@ -238,7 +238,7 @@ for (const [id, definition] of Object.entries(audited)) {
 }
 const sorted = reviewedOnly ? catalog
   : Object.fromEntries(Object.entries(catalog).sort(([a], [b]) => a.localeCompare(b)));
-await writeFile(resolve(here, "../packages/data/agent-catalog.json"), `${JSON.stringify(sorted, null, 2)}\n`);
+await writeFile(resolve(here, "../docs/analysis/agent-capability-audit/discovery-candidates.json"), `${JSON.stringify(sorted, null, 2)}\n`);
 console.log(JSON.stringify({
   entries: Object.keys(sorted).length,
   glamaSource: SOURCE,

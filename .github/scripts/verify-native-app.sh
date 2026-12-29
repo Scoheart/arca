@@ -54,13 +54,13 @@ done
   exit 1
 }
 
-for resource in agents.json agent-catalog.json agent-launchers.json instruction-files.json provider-templates.json provider-models.json provider-runtime.json servers.json aliases.json surfaces.json version.txt AgentGateway.icns providers/aliases.json; do
+for resource in agents.json agent-catalog.json agent-launchers.json instruction-files.json provider-templates.json provider-models.json provider-runtime.json servers.json gateway-directory.json aliases.json surfaces.json version.txt AgentGateway.icns providers/aliases.json; do
   [[ -s "$contents/Resources/$resource" ]] || {
     echo "native app resource is missing: $resource" >&2
     exit 1
   }
 done
-for resource in agents.json agent-catalog.json agent-launchers.json instruction-files.json provider-templates.json provider-models.json provider-runtime.json servers.json aliases.json surfaces.json providers/aliases.json; do
+for resource in agents.json agent-catalog.json agent-launchers.json instruction-files.json provider-templates.json provider-models.json provider-runtime.json servers.json gateway-directory.json aliases.json surfaces.json providers/aliases.json; do
   jq -e . "$contents/Resources/$resource" >/dev/null || {
     echo "native app resource is invalid JSON: $resource" >&2
     exit 1

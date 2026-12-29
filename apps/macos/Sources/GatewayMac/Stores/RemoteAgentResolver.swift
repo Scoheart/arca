@@ -20,35 +20,7 @@ struct RemoteAgentIdentity {
 enum RemoteAgentResolver {
     // Values are Agent catalog IDs. Keys are the actual backend IDs reported by
     // Agent Gateway's adapter registry; display names are never used to guess.
-    static let agentIDByBackendID: [String: String] = [
-        "opencode": "opencode",
-        "freehand": "freehand",
-        "kimi": "kimi-code",
-        "claude": "claude-code",
-        "qoder": "qoder-cli",
-        "codebuddy": "codebuddy-code",
-        "pi": "pi",
-        "gemini": "gemini",
-        "antigravity": "antigravity-cli",
-        "droid": "factory-droid",
-        "copilot": "copilot-cli",
-        "qwen": "qwen-code",
-        "kilo": "kilo-code",
-        "grok": "grok-build",
-        "cursor": "cursor-cli",
-        "amp": "amp",
-        "auggie": "augment",
-        "codex": "codex",
-        "dsh": "deepseek-harness",
-        "cline": "cline-cli",
-        "zcode": "zcode",
-        "minimax": "minimax-code",
-        "junie": "junie-cli",
-        "goose": "goose",
-        "vibe": "mistral-vibe",
-        "kiro": "kiro-cli",
-        "devin": "devin"
-    ]
+    static let agentIDByBackendID = GatewayDirectory.packaged?.backends.mapValues(\.agent) ?? [:]
 
     private static func resolvedAgentID(backendID: String?, hostID: String) -> String? {
         if let backendID { return agentIDByBackendID[backendID] }

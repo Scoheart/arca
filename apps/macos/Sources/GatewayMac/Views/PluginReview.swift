@@ -55,6 +55,20 @@ extension LibraryStore {
 
 struct PluginReview: View {
     @State private var plan: PluginRequest
+    @State private var source = ComposerSource.registry
+    @State private var chosen: String?
+
+    private var suggestions: [GatewayDirectory.Template] {
+        GatewayDirectory.packaged?.plugins(for: plan.host) ?? []
+    }
+
+    private var submission: PluginRequest {
+        guard plan.item == nil, source == .registry, !suggestions.isEmpty else { return plan }
+        var request = plan
+        request.file = nil
+        request.selector = suggestions.first { $0.id == chosen }?.selector ?? ""
+        return request
+    }
     @Environment(\.dismiss) private var dismiss
     let submit: (PluginRequest) -> Void
 
@@ -65,15 +79,27 @@ struct PluginReview: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Label("\(plan.action.rawValue) Plugin", systemImage: "puzzlepiece.extension.fill")
-                .font(.title2.weight(.semibold))
+            HStack {
+                Label("\(plan.action.rawValue) Plugin", systemImage: "puzzlepiece.extension.fill")
+                    .font(.title2.weight(.semibold))
+                Spacer()
+                if plan.item == nil && !suggestions.isEmpty {
+                    ComposerSourcePicker(selection: source) { source = $0 }
+                }
+            }
             VStack(alignment: .leading, spacing: 12) {
                 if plan.pinned { Text(plan.host.rawValue).font(.headline) }
                 else {
-                    Picker("Host", selection: $plan.host) {
-                        ForEach(PluginHost.allCases) { Text($0.rawValue).tag($0) }
-                    }.pickerStyle(.segmented).labelsHidden()
-                        .onChange(of: plan.host) { plan.file = nil; plan.selector = "" }
+                    GlassTabStrip(layout: .init(items: PluginHost.allCases, tabWidth: 130, tabHeight: 30, padding: 3),
+                                  selection: plan.host, select: { host in
+                        guard host != plan.host else { return }
+                        plan.host = host
+                        plan.file = nil
+                        plan.selector = ""
+                        chosen = nil
+                    }, accessibilityTitle: { $0.rawValue }, hint: { $0.rawValue }) { host, active in
+                        Text(host.rawValue).fontWeight(active ? .semibold : .medium)
+                    }.accessibilityLabel("Host")
                 }
                 Text(plan.host.scopeHint).font(.callout).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -90,11 +116,26 @@ struct PluginReview: View {
                     if plan.action == .update && item.host == .codex {
                         Text("Refresh the configured Git marketplace if applicable and reinstall the selected plugin.")
                     }
+                } else if source == .registry && !suggestions.isEmpty {
+                    ForEach(suggestions) { item in
+                        Button { chosen = item.id } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: chosen == item.id ? "checkmark.circle.fill" : "circle")
+                                    .foregroundStyle(chosen == item.id ? Color.accentColor : Color.secondary)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(item.name).font(.headline)
+                                    Text(item.selector ?? "").font(.caption.monospaced()).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                            }.padding(9).contentShape(Rectangle())
+                                .background(Color.accentColor.opacity(chosen == item.id ? 0.09 : 0), in: .rect(cornerRadius: 12))
+                        }.buttonStyle(.plain).help(item.summary).accessibilityAddTraits(chosen == item.id ? .isSelected : [])
+                    }
                 } else {
                     if plan.file == nil {
                         Text(plan.host == .opencode ? "npm package" : "Plugin from a registered marketplace").font(.headline)
                         TextField(plan.host == .opencode ? "@scope/package" : "name@marketplace", text: $plan.selector)
-                            .textFieldStyle(.roundedBorder)
+                            .textFieldStyle(LiquidInputStyle())
                         if !plan.selector.isEmpty && !plan.valid {
                             Text("Check the name and source. Use the format shown above.").foregroundStyle(.secondary)
                         }
@@ -113,11 +154,11 @@ struct PluginReview: View {
                 if plan.action == .remove {
                     Button("Uninstall", role: .destructive) { submit(plan) }.buttonStyle(.glassProminent).tint(.red)
                 } else {
-                    Button(plan.action.rawValue) { submit(plan) }
-                        .buttonStyle(LiquidPrimaryStyle()).disabled(!plan.valid).keyboardShortcut(.defaultAction)
+                    Button(plan.action.rawValue) { submit(submission) }
+                        .buttonStyle(LiquidPrimaryStyle()).disabled(!submission.valid).keyboardShortcut(.defaultAction)
                 }
             }
-        }.padding(22).frame(width: 480).liquidSheet()
+        }.padding(22).frame(width: 528).liquidSheet()
     }
 
     private var chooseFile: some View {

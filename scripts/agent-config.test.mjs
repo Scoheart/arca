@@ -24,3 +24,28 @@ test("reject unknown schemas, duplicate profiles and unsafe template paths", () 
     assert.throws(()=>projectAgents(record));
   }
 });
+
+test("the unified pin covers the runtime map, discovery, provider policy, models and MCP", () => {
+  const data = new URL("../packages/data/", import.meta.url);
+  const read = name => JSON.parse(readFileSync(new URL(name, data)));
+  const lock = verifyAgentResources(data);
+  const directory = read("gateway-directory.json");
+  assert.equal(directory.ref, lock.ref);
+  assert.equal(directory.backends.grok.agent, "grok-build");
+  assert.equal(Object.keys(directory.backends).length, 27);
+  assert.deepEqual(new Set(directory.templates.map(t => t.category)), new Set(["skills", "plugins", "subagents", "hooks", "startup"]));
+  for (const file of ["gateway-directory.json", "agent-catalog.json", "provider-models.json", "provider-templates.json",
+    "provider-runtime.json", "model-protocols.json", "servers.json"]) assert.match(lock.files[file], /^[0-9a-f]{64}$/);
+  assert.equal(lock.sources.models, read("provider-templates.json").sha256);
+  assert.equal(lock.sources.mcps, lock.files["servers.json"]);
+  const profiles = read("agents.json");
+  assert.ok(Object.keys(read("agent-catalog.json")).every(id => !Object.hasOwn(profiles, id)));
+});
+
+test("unified imports cannot fall back to mutable branch downloads", async () => {
+  const helpers = await import("./catalog-artifacts.mjs");
+  assert.equal(helpers.catalogOptions, undefined);
+  assert.equal(helpers.catalogUrl, undefined);
+  assert.equal(helpers.download, undefined);
+  await assert.rejects(helpers.readSnapshot({}, "agents/gateway.json"), /source/i);
+});

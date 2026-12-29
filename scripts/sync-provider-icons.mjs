@@ -1,25 +1,14 @@
 import { readFileSync, readdirSync, unlinkSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { catalogUrl, digest, download, publishSnapshot } from "./catalog-artifacts.mjs";
+import { digest, publishSnapshot } from "./catalog-artifacts.mjs";
 
 const directory = new URL("../packages/provider-icons/", import.meta.url);
 const assets = new URL("assets/", directory);
 const iconName = /^([a-z0-9][a-z0-9._-]*)\.(png|svg|webp|ico)$/;
 
 export async function syncProviderIcons(options, catalog, providers) {
-  const local = options.source && dirname(resolve(options.source));
-  let manifest;
-  if (local) {
-    try {
-      manifest = readFileSync(join(local, "icons.sha256"), "utf8");
-    } catch (error) {
-      if (error.code !== "ENOENT") throw error;
-      // A bare --source file can still refresh the models from local fixtures.
-      return;
-    }
-  } else {
-    manifest = (await download(catalogUrl(options.ref, "models/icons.sha256"))).toString("utf8");
-  }
+  const local = dirname(resolve(options.source));
+  const manifest = readFileSync(join(local, "icons.sha256"), "utf8");
 
   const files = new Map();
   const names = new Set();
@@ -51,9 +40,7 @@ export async function syncProviderIcons(options, catalog, providers) {
       if (error.code !== "ENOENT") throw error;
     }
     if (options.check) throw new Error(`${target.pathname} needs catalog sync.`);
-    const bytes = local
-      ? readFileSync(join(local, "icons", file))
-      : await download(catalogUrl(options.ref, `models/icons/${file}`));
+    const bytes = readFileSync(join(local, "icons", file));
     if (digest(bytes) !== sha256) throw new Error(`Shared provider icon checksum mismatch: ${file}`);
     return [target, bytes];
   }

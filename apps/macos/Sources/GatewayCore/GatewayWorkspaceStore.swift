@@ -125,7 +125,8 @@ public struct GatewayWorkspaceStore: Sendable {
         return WriteOutcome(changed ? .applied : .noOp, target: "assets/models/registry.json")
     }
 
-    public func createAsset(category: AssetCategory, key: String, record: [String: Any]) throws -> WriteOutcome {
+    public func createAsset(category: AssetCategory, key: String, record: [String: Any],
+                            newProvider: RegistryProvider? = nil) throws -> WriteOutcome {
         guard valid(key), !key.contains("/") else { throw GatewayWorkspaceError.invalidIdentifier }
         guard !containsSensitiveKey(record) else { throw GatewayWorkspaceError.sensitiveData }
         let relative: String
@@ -135,9 +136,12 @@ public struct GatewayWorkspaceStore: Sendable {
         case .skills: return WriteOutcome(.unsupported, target: "skills", detail: "Skills must be imported from a complete package containing SKILL.md.")
         default: return WriteOutcome(.unsupported, target: category.rawValue, detail: "No native storage adapter is available for this category.")
         }
-        if category == .models {
-            guard let providerID = record["provider_id"] as? String,
-                  try providers().contains(where: { $0.id == providerID }) else { throw GatewayWorkspaceError.invalidIdentifier }
+        if let newProvider {
+            guard category == .models, valid(newProvider.id), !newProvider.name.isEmpty,
+                  !containsSensitiveKey(newProvider.record), record["provider_id"] as? String == newProvider.id,
+                  record["protocol"] as? String == newProvider.endpoint.protocolName else {
+                throw GatewayWorkspaceError.invalidIdentifier
+            }
         }
         _ = try mutateJSON(at: relative) { object in
             switch category {
@@ -146,8 +150,19 @@ public struct GatewayWorkspaceStore: Sendable {
                 var values = object[field] as? [String: Any] ?? [:]
                 guard values[key] == nil else { throw GatewayWorkspaceError.conflict(relative) }
                 if category == .models {
+                    // Create both rows within the same checked write, or neither of them.
+                    guard object["providers"] == nil || object["providers"] is [String: Any],
+                          object["profiles"] == nil || object["profiles"] is [String: Any] else {
+                        throw GatewayWorkspaceError.damaged(relative)
+                    }
+                    var providers = object.object("providers")
+                    if let newProvider {
+                        guard providers[newProvider.id] == nil else { throw GatewayWorkspaceError.conflict("provider already exists") }
+                        providers[newProvider.id] = newProvider.record
+                        object["providers"] = providers
+                    }
                     guard let providerID = record["provider_id"] as? String,
-                          (object["providers"] as? [String: Any])?[providerID] != nil else { throw GatewayWorkspaceError.invalidIdentifier }
+                          providers.object(providerID).string("name") != nil else { throw GatewayWorkspaceError.invalidIdentifier }
                 }
                 values[key] = record; object[field] = values
             case .mcp:
@@ -330,7 +345,7 @@ public struct GatewayWorkspaceStore: Sendable {
 
     /// Save a definition and its intended target without running commands or changing native files.
     public func addToAgent(_ agentID: String, category: AssetCategory, key: String,
-                           record: [String: Any], skillFolder: URL? = nil) throws -> WriteOutcome {
+                           record: [String: Any], skillFolder: URL? = nil, newProvider: RegistryProvider? = nil) throws -> WriteOutcome {
         guard valid(key), !key.hasPrefix("."), valid(agentID) else { throw GatewayWorkspaceError.invalidIdentifier }
         let workspace = try read()
         guard workspace.agents.contains(where: { $0.id == agentID && $0.categories.contains(category) }) else {
@@ -359,7 +374,7 @@ public struct GatewayWorkspaceStore: Sendable {
             }
             _ = try importSkill(from: skillFolder, id: key)
         } else {
-            _ = try createAsset(category: category, key: key, record: record)
+            _ = try createAsset(category: category, key: key, record: record, newProvider: newProvider)
         }
         do {
             let result = try setAssignment(assetID: id, agentID: agentID, assigned: true)

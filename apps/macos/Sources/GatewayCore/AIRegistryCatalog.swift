@@ -69,6 +69,7 @@ public final class AIRegistryCatalog: @unchecked Sendable {
         let providerIndex: [String: ProviderTemplate]
         let models: [ModelCatalogEntry]
         let recipes: [MCPRecipe]
+        let gatewayRecipes: [MCPRecipe]
         let sourceDigests: [String: String]
         let declaredRegistrySHA: String?
     }
@@ -108,6 +109,8 @@ public final class AIRegistryCatalog: @unchecked Sendable {
         }
     }
 
+    public func provider(id: String) -> ProviderTemplate? { snapshot.providerIndex[id] }
+
     public func providerTemplates(matching query: String = "", limit: Int = 100, offset: Int = 0) -> [ProviderTemplate] {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let filtered = needle.isEmpty ? snapshot.providers : snapshot.providers.filter {
@@ -127,9 +130,19 @@ public final class AIRegistryCatalog: @unchecked Sendable {
         let filtered = snapshot.models.filter { model in
             (providerID == nil || model.providerID == providerID)
                 && (needle.isEmpty || model.modelID.lowercased().contains(needle)
-                    || model.name.lowercased().contains(needle) || model.providerName.lowercased().contains(needle))
+                    || model.name.lowercased().contains(needle) || model.providerName.lowercased().contains(needle) || model.providerID.lowercased().contains(needle))
         }
-        return Self.page(filtered, limit: limit, offset: offset)
+        return Self.page(Self.prioritizeExact(filtered, query: needle, key: \.modelID), limit: limit, offset: offset)
+    }
+
+    private static func prioritizeExact<T>(_ rows: [T], query: String, key: KeyPath<T, String>) -> [T] {
+        guard !query.isEmpty else { return rows }
+        var exact: [T] = [], partial: [T] = []
+        for row in rows {
+            if row[keyPath: key].lowercased() == query { exact.append(row) }
+            else { partial.append(row) }
+        }
+        return exact + partial
     }
 
     public func modelCount(matching query: String = "", providerID: String? = nil) -> Int {
@@ -137,17 +150,19 @@ public final class AIRegistryCatalog: @unchecked Sendable {
         return snapshot.models.reduce(into: 0) { count, model in
             if providerID != nil && model.providerID != providerID { return }
             if needle.isEmpty || model.modelID.lowercased().contains(needle)
-                || model.name.lowercased().contains(needle) || model.providerName.lowercased().contains(needle) { count += 1 }
+                || model.name.lowercased().contains(needle) || model.providerName.lowercased().contains(needle) || model.providerID.lowercased().contains(needle) { count += 1 }
         }
     }
 
-    public func mcpRecipes(matching query: String = "", limit: Int = 100, offset: Int = 0) -> [MCPRecipe] {
+    public func mcpRecipes(matching query: String = "", limit: Int = 100, offset: Int = 0,
+                           includeGatewayRemotes: Bool = false) -> [MCPRecipe] {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let filtered = needle.isEmpty ? snapshot.recipes : snapshot.recipes.filter {
+        let recipes = includeGatewayRemotes ? snapshot.gatewayRecipes : snapshot.recipes
+        let filtered = needle.isEmpty ? recipes : recipes.filter {
             $0.id.lowercased().contains(needle) || $0.name.lowercased().contains(needle)
                 || $0.summary.lowercased().contains(needle) || $0.tags.contains { $0.lowercased().contains(needle) }
         }
-        return Self.page(filtered, limit: limit, offset: offset)
+        return Self.page(Self.prioritizeExact(filtered, query: needle, key: \.name), limit: limit, offset: offset)
     }
 
     private static func page<T>(_ values: [T], limit: Int, offset: Int) -> [T] {
@@ -223,9 +238,31 @@ public final class AIRegistryCatalog: @unchecked Sendable {
                              variables: variables.values.sorted { $0.name < $1.name }, source: "ai-registry")
         }
         let uniqueRecipes = Dictionary(grouping: recipes, by: \.id).compactMap { $0.value.first }.sorted { $0.name < $1.name }
+        // Gateway-only remotes have a single explicit public transport. Embedded tools belong to their hosts.
+        var identities = Set(uniqueRecipes.map(\.id))
+        let additional = serverRows.compactMap { row -> MCPRecipe? in
+            guard let hints = (row["_meta"] as? Object)?["com.scoheart/catalog"] as? Object, hints["arca"] == nil,
+                  let gateway = hints["gateway"] as? Object, gateway.string("auth") == "none",
+                  gateway["transport"] == nil, let server = row["server"] as? Object,
+                  let remotes = server["remotes"] as? [Object], remotes.count == 1,
+                  remotes[0].string("type") == "streamable-http",
+                  let identifier = server.string("name")?.split(separator: "/").last else { return nil }
+            var name = String(identifier)
+            if identities.contains(name + "::http"), let title = server.string("title") {
+                name = title.lowercased().split(separator: " ").joined(separator: "-")
+            }
+            guard name.range(of: #"^[a-z0-9][a-z0-9._-]*$"#, options: .regularExpression) != nil,
+                  identities.insert(name + "::http").inserted,
+                  let data = try? JSONSerialization.data(withJSONObject: row, options: [.sortedKeys, .withoutEscapingSlashes]) else { return nil }
+            var variables: [String: MCPVariableRequirement] = [:]
+            Self.collectVariables(in: row, into: &variables)
+            return MCPRecipe(id: name + "::http", name: name, summary: server.string("description") ?? "", tags: [],
+                             rawJSON: data, variables: variables.values.sorted { $0.name < $1.name }, source: "ai-registry")
+        }
         let sourceDigests = [templatesURL.lastPathComponent: digest(templatesData), modelsURL.lastPathComponent: digest(modelsData),
                              serversURL.lastPathComponent: digest(serversData)]
         return Snapshot(providers: providers, providerIndex: providerIndex, models: modelRows, recipes: uniqueRecipes,
+                        gatewayRecipes: (uniqueRecipes + additional).sorted { $0.id < $1.id },
                         sourceDigests: sourceDigests, declaredRegistrySHA: templatesRoot["sha256"] as? String)
     }
 

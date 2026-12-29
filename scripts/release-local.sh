@@ -44,7 +44,7 @@ if [[ ! -d "$out" ]]; then
     bash .github/scripts/verify-native-app.sh "$app" "$version" arm64
     codesign --verify --strict "$work/cli/bin/agent-gateway"
     [[ "$("$work/cli/bin/agent-gateway" --version)" == "agent-gateway $version" ]]
-    for resource in agents agent-catalog agent-launchers instruction-files provider-templates provider-models provider-runtime servers; do
+    for resource in agents agent-catalog agent-launchers instruction-files provider-templates provider-models provider-runtime servers gateway-directory; do
       cmp "packages/data/$resource.json" "$app/Contents/Resources/$resource.json"
       cmp "packages/data/$resource.json" "$work/cli/Resources/$resource.json"
     done

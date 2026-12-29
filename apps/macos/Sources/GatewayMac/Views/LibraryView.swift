@@ -4,21 +4,8 @@ import SwiftUI
 private struct LibraryComposer: Identifiable {
     let category: AssetCategory
     let target: Agent?
+    var draft: AssetDraft? = nil
     var id: String { category.rawValue + ":" + (target?.id ?? "") }
-}
-
-private enum RegistryComposer: Identifiable {
-    case model(ModelCatalogEntry, String)
-    case mcp(MCPRecipe)
-    var id: String {
-        switch self { case .model(let item, _): "model:" + item.id; case .mcp(let item): "mcp:" + item.id }
-    }
-}
-
-private enum RegistrySelection {
-    case provider(ProviderTemplate, ModelCatalogEntry?)
-    case model(ModelCatalogEntry, String)
-    case mcp(MCPRecipe)
 }
 
 private struct ModelProviderChoice: Identifiable {
@@ -38,12 +25,9 @@ struct LibraryView: View {
     @State private var manageProviders = false
     @State private var providerToManage: String?
     @State private var providerTemplateToCreate: ProviderTemplate?
-    @State private var pendingRegistryModel: ModelCatalogEntry?
-    @State private var createdProviderID: String?
+    @State private var pendingComposer: LibraryComposer?
     @State private var browseRegistry = false
     @State private var registryBrowseCategory = AssetCategory.models
-    @State private var registrySelection: RegistrySelection?
-    @State private var registryComposer: RegistryComposer?
     @State private var modelProviderFilter = ""
     var motion = WorkspaceMotion()
 
@@ -88,8 +72,6 @@ struct LibraryView: View {
                                     Button("Manage Providers…", systemImage: "key.horizontal") {
                                         providerToManage = nil
                                         providerTemplateToCreate = nil
-                                        pendingRegistryModel = nil
-                                        createdProviderID = nil
                                         manageProviders = true
                                     }.help("Manage Providers…")
                                 }
@@ -162,17 +144,17 @@ struct LibraryView: View {
             .padding(.top, gridLayout.compact ? 12 : 19)
         }
         .frame(maxWidth: 1330)
-        .sheet(isPresented: $browseRegistry, onDismiss: handleRegistryBrowserDismiss) {
+        .sheet(isPresented: $browseRegistry, onDismiss: {
+            if let pendingComposer { composer = pendingComposer; self.pendingComposer = nil }
+            else if providerTemplateToCreate != nil { manageProviders = true }
+        }) {
             RegistryBrowserSheet(store: store, initialKind: registryBrowseCategory,
-                                 onProvider: { template, model in registrySelection = .provider(template, model) },
-                                 onModel: { model, providerID in
-                                     if let providerID { registrySelection = .model(model, providerID) }
-                                 },
-                                 onMCP: { registrySelection = .mcp($0) })
+                                 onProvider: { providerToManage = nil; providerTemplateToCreate = $0 },
+                                 onPick: { pendingComposer = LibraryComposer(category: $0, target: nil, draft: $1) })
         }
-        .sheet(isPresented: $manageProviders, onDismiss: handleProviderSheetDismiss) {
+        .sheet(isPresented: $manageProviders, onDismiss: { providerTemplateToCreate = nil }) {
             ProviderManagementSheet(store: store, selectedProviderID: providerToManage,
-                                    initialTemplate: providerTemplateToCreate) { createdProviderID = $0 }
+                                    initialTemplate: providerTemplateToCreate)
         }
         .onChange(of: rows.map(\.id)) { _, ids in
             if let id = store.library.selectedID, !ids.contains(id) {
@@ -181,15 +163,7 @@ struct LibraryView: View {
             keyboardID = nil
         }
         .sheet(item: $composer) { selection in
-            AssetComposerSheet(store: store, category: selection.category, target: selection.target)
-        }
-        .sheet(item: $registryComposer) { selection in
-            switch selection {
-            case .model(let model, let providerID):
-                AssetComposerSheet(store: store, category: .models, registryModel: model, providerID: providerID)
-            case .mcp(let recipe):
-                AssetComposerSheet(store: store, category: .mcp, registryRecipe: recipe)
-            }
+            AssetComposerSheet(store: store, category: selection.category, initialDraft: selection.draft, target: selection.target)
         }
         .onChange(of: browser.category) { _, category in
             choosingTarget = false
@@ -398,7 +372,8 @@ struct LibraryView: View {
 
     private func openRegistryBrowser(_ category: AssetCategory) {
         registryBrowseCategory = category == .mcp ? .mcp : .models
-        registrySelection = nil
+        pendingComposer = nil
+        providerTemplateToCreate = nil
         browseRegistry = true
     }
 
@@ -411,32 +386,6 @@ struct LibraryView: View {
         return names.keys.sorted {
             (names[$0] ?? $0).localizedCaseInsensitiveCompare(names[$1] ?? $1) == .orderedAscending
         }.map { ModelProviderChoice(id: $0, name: names[$0] ?? $0) }
-    }
-
-    private func handleRegistryBrowserDismiss() {
-        guard let selection = registrySelection else { return }
-        registrySelection = nil
-        switch selection {
-        case .provider(let template, let model):
-            providerTemplateToCreate = template
-            pendingRegistryModel = model
-            providerToManage = nil
-            createdProviderID = nil
-            manageProviders = true
-        case .model(let model, let providerID):
-            registryComposer = .model(model, providerID)
-        case .mcp(let recipe):
-            registryComposer = .mcp(recipe)
-        }
-    }
-
-    private func handleProviderSheetDismiss() {
-        if let model = pendingRegistryModel, let providerID = createdProviderID {
-            registryComposer = .model(model, providerID)
-        }
-        pendingRegistryModel = nil
-        providerTemplateToCreate = nil
-        createdProviderID = nil
     }
 
     private var inspectorTransition: AnyTransition {

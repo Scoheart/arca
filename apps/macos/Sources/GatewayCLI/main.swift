@@ -27,6 +27,8 @@ func usage() {
     agent-gateway instructions list <agent-id>
     agent-gateway instructions show <agent-id> <source-id> <path>
     agent-gateway instructions save <agent-id> <source-id> <path> <sha256-revision>  # content on stdin
+    agent-gateway registry status
+    agent-gateway registry agents|backends|skills|plugins|subagents|hooks|startup [search]
     agent-gateway registry providers [search]
     agent-gateway registry models [search]
     agent-gateway registry mcps [search]
@@ -91,19 +93,46 @@ do {
         guard let category = AssetCategory(rawValue: arguments[2]) else { usage(); exit(64) }
         try emit(store.projectNativeTarget(agentID: arguments[1], capability: category))
     case "registry" where arguments.count >= 2 && arguments.count <= 3:
-        let catalog = try AIRegistryCatalog(resources: resourceRoot())
-        let query = arguments.count == 3 ? arguments[2] : ""
+        let root = resourceRoot()
+        let directory = try GatewayDirectory.load(resources: root)
+        let needle = arguments.count == 3 ? arguments[2].lowercased() : ""
         switch arguments[1] {
-        case "providers":
-            try emitJSON(catalog.providerTemplates(matching: query, limit: 100, offset: 0)
-                .map { try AIRegistryCatalog.decodeJSONRow($0.rawJSON) })
-        case "models":
-            try emitJSON(catalog.models(matching: query, limit: 100, offset: 0)
-                .map { try AIRegistryCatalog.decodeJSONRow($0.rawJSON) })
-        case "mcps":
-            try emitJSON(catalog.mcpRecipes(matching: query, limit: 100, offset: 0)
-                .map { try AIRegistryCatalog.decodeJSONRow($0.rawJSON) })
-        default: usage(); exit(64)
+        case "status":
+            try emitJSON(["ref": directory.ref, "gateway_sha256": directory.sha256,
+                          "backends": directory.backends.count, "templates": directory.templates.count])
+        case "agents":
+            func rows(_ file: String) throws -> [String: Any] {
+                try AIRegistryCatalog.decodeJSONRow(Data(contentsOf: root.appending(path: file)))
+            }
+            let clients = try rows("agent-catalog.json").merging(rows("agents.json")) { _, native in native }
+            try emitJSON(clients.filter { key, entry in
+                let name = (entry as? [String: Any])?["name"] as? String ?? ""
+                return needle.isEmpty || (key + " " + name).lowercased().contains(needle)
+            })
+        case "backends":
+            try emit(directory.backends.filter { key, entry in
+                needle.isEmpty || [key, entry.label, entry.agent].joined(separator: " ").lowercased().contains(needle)
+            })
+        case "skills", "plugins", "subagents", "hooks", "startup":
+            try emit(directory.templates.filter { item in
+                item.category == arguments[1] && (needle.isEmpty || [item.id, item.name, item.summary, item.host ?? ""]
+                    .joined(separator: " ").lowercased().contains(needle))
+            })
+        default:
+            let catalog = try AIRegistryCatalog(resources: root)
+            let query = arguments.count == 3 ? arguments[2] : ""
+            switch arguments[1] {
+            case "providers":
+                try emitJSON(catalog.providerTemplates(matching: query, limit: 100, offset: 0)
+                    .map { try AIRegistryCatalog.decodeJSONRow($0.rawJSON) })
+            case "models":
+                try emitJSON(catalog.models(matching: query, limit: 100, offset: 0)
+                    .map { try AIRegistryCatalog.decodeJSONRow($0.rawJSON) })
+            case "mcps":
+                try emitJSON(catalog.mcpRecipes(matching: query, limit: 100, offset: 0, includeGatewayRemotes: true)
+                    .map { try AIRegistryCatalog.decodeJSONRow($0.rawJSON) })
+            default: usage(); exit(64)
+            }
         }
     case "instructions" where arguments.count == 3 && arguments[1] == "list":
         let store = GatewayInstructionsStore(resources: resourceRoot())

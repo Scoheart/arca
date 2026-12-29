@@ -33,7 +33,7 @@ mkdir -p "$contents/MacOS" "$resources/agents" "$resources/emblems" "$resources/
 install -m 755 "$bin/GatewayMac" "$contents/MacOS/GatewayMac"
 install -m 755 "$bin/agent-gateway" "$contents/MacOS/agent-gateway"
 
-for name in agents agent-catalog agent-launchers instruction-files provider-templates provider-models provider-runtime servers; do
+for name in agents agent-catalog agent-launchers instruction-files provider-templates provider-models provider-runtime servers gateway-directory; do
   install -m 644 "$root/packages/data/$name.json" "$resources/$name.json"
 done
 install -m 644 "$root/apps/macos/Artwork/agents/aliases.json" "$resources/aliases.json"

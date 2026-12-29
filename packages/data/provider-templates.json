@@ -1,5 +1,5 @@
 {
-  "sha256": "12edbad392caf5ba0de9088b9d073171ec4d53cbe7b6df552da80acf7c632886",
+  "sha256": "9a98f595ef59118bb9a73ee3cfd8fede22f850e72a09a961ce529f98acb5b34d",
   "protocols": [
     {
       "id": "anthropic-messages",
@@ -2089,8 +2089,8 @@
       },
       "category": "official",
       "setup": {
-        "base_url_placeholder": "https://bedrock-runtime.<region>.amazonaws.com",
-        "hint": "bedrock-converse"
+        "hint": "bedrock-converse",
+        "base_url_placeholder": "https://bedrock-runtime.<region>.amazonaws.com"
       },
       "model_discovery_supported": false,
       "discovery": "manual",
@@ -2119,8 +2119,8 @@
       },
       "category": "official",
       "setup": {
-        "base_url_placeholder": "https://bedrock-mantle.<region>.api.aws/v1",
-        "hint": "bedrock"
+        "hint": "bedrock",
+        "base_url_placeholder": "https://bedrock-mantle.<region>.api.aws/v1"
       },
       "model_discovery_supported": true,
       "discovery": "static",
@@ -3748,8 +3748,8 @@
       },
       "category": "official",
       "setup": {
-        "base_url_placeholder": "https://<resource>.openai.azure.com/openai/v1",
-        "hint": "azure"
+        "hint": "azure",
+        "base_url_placeholder": "https://<resource>.openai.azure.com/openai/v1"
       },
       "model_discovery_supported": false,
       "discovery": "manual",
@@ -5571,8 +5571,8 @@
       },
       "category": "gateway",
       "setup": {
-        "base_url_placeholder": "https://api.cloudflare.com/client/v4/accounts/<account-id>/ai/v1",
-        "hint": "cloudflare"
+        "hint": "cloudflare",
+        "base_url_placeholder": "https://api.cloudflare.com/client/v4/accounts/<account-id>/ai/v1"
       },
       "model_discovery_supported": true,
       "discovery": "static",
@@ -6851,6 +6851,33 @@
       "has_free_models": false,
       "free_model_count": 0,
       "all_models_free": false
+    },
+    {
+      "id": "deep-image",
+      "catalog_id": "deep-image",
+      "name": "Deep-Image.ai",
+      "aliases": [],
+      "docs_url": "https://documentation.deep-image.ai/api-methods",
+      "portal": {
+        "url": "https://documentation.deep-image.ai/api-methods",
+        "kind": "setup"
+      },
+      "default_base_url": "https://deep-image.ai/rest_api",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://deep-image.ai/rest_api",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live",
+      "has_free_models": true,
+      "free_model_count": 3,
+      "all_models_free": true
     },
     {
       "id": "deepinfra",
@@ -8305,6 +8332,33 @@
       "has_free_models": false,
       "free_model_count": 0,
       "all_models_free": false
+    },
+    {
+      "id": "fapihub",
+      "catalog_id": "fapihub",
+      "name": "FAPIhub",
+      "aliases": [],
+      "docs_url": "https://fapihub.com/alternatives/remove-bg/",
+      "portal": {
+        "url": "https://fapihub.com/alternatives/remove-bg/",
+        "kind": "setup"
+      },
+      "default_base_url": "https://fapihub.com/v2",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://fapihub.com/v2",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live",
+      "has_free_models": true,
+      "free_model_count": 1,
+      "all_models_free": true
     },
     {
       "id": "fastinfra",
@@ -10853,8 +10907,8 @@
       },
       "category": "official",
       "setup": {
-        "base_url_placeholder": "https://spark-api-open.xf-yun.com/v1",
-        "hint": "spark-classic"
+        "hint": "spark-classic",
+        "base_url_placeholder": "https://spark-api-open.xf-yun.com/v1"
       },
       "model_discovery_supported": true,
       "discovery": "static",
@@ -11320,7 +11374,7 @@
       "has_free_models": true,
       "free_model_count": 1,
       "all_models_free": false,
-      "free_until": "2027-03-30"
+      "free_until": "2027-01-08"
     },
     {
       "id": "inferall",
@@ -11941,8 +11995,8 @@
       },
       "category": "gateway",
       "setup": {
-        "base_url_placeholder": "https://api.infomaniak.com/2/ai/<product_id>/openai/v1",
-        "hint": "infomaniak"
+        "hint": "infomaniak",
+        "base_url_placeholder": "https://api.infomaniak.com/2/ai/<product_id>/openai/v1"
       },
       "model_discovery_supported": true,
       "discovery": "static",
@@ -14068,6 +14122,33 @@
       "has_free_models": false,
       "free_model_count": 0,
       "all_models_free": false
+    },
+    {
+      "id": "localenlp",
+      "catalog_id": "localenlp",
+      "name": "LocaleNLP",
+      "aliases": [],
+      "docs_url": "https://localenlp.com/resources/api-reference",
+      "portal": {
+        "url": "https://localenlp.com/resources/api-reference",
+        "kind": "setup"
+      },
+      "default_base_url": "https://api.localenlp.com",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://api.localenlp.com",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live",
+      "has_free_models": true,
+      "free_model_count": 2,
+      "all_models_free": true
     },
     {
       "id": "logits",
@@ -19084,6 +19165,33 @@
       "all_models_free": false
     },
     {
+      "id": "pennyocr",
+      "catalog_id": "pennyocr",
+      "name": "PennyOCR",
+      "aliases": [],
+      "docs_url": "https://pennyocr.com/docs/",
+      "portal": {
+        "url": "https://pennyocr.com/docs/",
+        "kind": "setup"
+      },
+      "default_base_url": "https://api.pennyocr.com/v1",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://api.pennyocr.com/v1",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live",
+      "has_free_models": true,
+      "free_model_count": 2,
+      "all_models_free": true
+    },
+    {
       "id": "perplexity",
       "catalog_id": "perplexity",
       "name": "Perplexity",
@@ -20230,8 +20338,8 @@
       },
       "category": "gateway",
       "setup": {
-        "base_url_placeholder": "https://api.qnaigc.com/v1",
-        "hint": "qiniu-batch"
+        "hint": "qiniu-batch",
+        "base_url_placeholder": "https://api.qnaigc.com/v1"
       },
       "model_discovery_supported": true,
       "discovery": "live",
@@ -21477,8 +21585,8 @@
       },
       "category": "official",
       "setup": {
-        "base_url_placeholder": "https://<your-fugu-endpoint>",
-        "hint": "sakana-fugu"
+        "hint": "sakana-fugu",
+        "base_url_placeholder": "https://<your-fugu-endpoint>"
       },
       "model_discovery_supported": true,
       "discovery": "static",
@@ -21946,6 +22054,33 @@
       "has_free_models": false,
       "free_model_count": 0,
       "all_models_free": false
+    },
+    {
+      "id": "scrimba",
+      "catalog_id": "scrimba",
+      "name": "Scrimba",
+      "aliases": [],
+      "docs_url": "https://docs.scrimba.com/explain/api",
+      "portal": {
+        "url": "https://docs.scrimba.com/explain/api",
+        "kind": "setup"
+      },
+      "default_base_url": "https://scrimba.com/api/v1",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://scrimba.com/api/v1",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live",
+      "has_free_models": true,
+      "free_model_count": 1,
+      "all_models_free": true
     },
     {
       "id": "scx-ai",
@@ -24599,8 +24734,8 @@
       },
       "category": "local",
       "setup": {
-        "base_url_placeholder": "http://127.0.0.1:3301/v1",
-        "hint": "tinfoil"
+        "hint": "tinfoil",
+        "base_url_placeholder": "http://127.0.0.1:3301/v1"
       },
       "model_discovery_supported": false,
       "discovery": "manual",
@@ -25909,7 +26044,7 @@
       "model_discovery_supported": true,
       "discovery": "live",
       "has_free_models": true,
-      "free_model_count": 5,
+      "free_model_count": 6,
       "all_models_free": false
     },
     {

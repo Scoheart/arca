@@ -10,7 +10,7 @@ mkdir -p "$TMP/source/apps/macos/Artwork/agents" "$TMP/source/apps/macos/Artwork
 
 printf '4.14.0\n' >"$TMP/source/version.txt"
 printf '// swift-tools-version: 6.2\n' >"$TMP/source/apps/macos/Package.swift"
-for file in agents agent-catalog agent-launchers instruction-files provider-templates provider-models provider-runtime servers; do printf '{}\n' >"$TMP/source/packages/data/$file.json"; done
+for file in agents agent-catalog agent-launchers instruction-files provider-templates provider-models provider-runtime servers gateway-directory; do printf '{}\n' >"$TMP/source/packages/data/$file.json"; done
 printf '{"sha256":"%064d","protocols":[{"id":"openai-responses"}],"providers":[{"id":"demo"}]}\n' 0 >"$TMP/source/packages/data/provider-templates.json"
 printf '{"demo":{"catalog":[{"id":"model","name":"Model"}]}}\n' >"$TMP/source/packages/data/provider-models.json"
 printf '{"demo":{"discovery":"static"}}\n' >"$TMP/source/packages/data/provider-runtime.json"
@@ -44,7 +44,7 @@ test -s "$cli/Resources/provider-runtime.json"
 test -s "$cli/Resources/aliases.json"
 test -s "$cli/Resources/agents/demo.svg"
 test -s "$cli/Resources/providers/demo.png"
-for resource in agents agent-catalog agent-launchers instruction-files provider-templates provider-models provider-runtime servers; do
+for resource in agents agent-catalog agent-launchers instruction-files provider-templates provider-models provider-runtime servers gateway-directory; do
   cmp "$TMP/source/packages/data/$resource.json" "$cli/Resources/$resource.json"
 done
 test "$("$cli/bin/agent-gateway" --version)" = 'agent-gateway 4.14.0'
@@ -59,7 +59,7 @@ test -s "$app/Contents/Resources/instruction-files.json"
 test -s "$app/Contents/Resources/provider-templates.json"
 test -s "$app/Contents/Resources/provider-models.json"
 test -s "$app/Contents/Resources/provider-runtime.json"
-for resource in agents agent-catalog agent-launchers instruction-files provider-templates provider-models provider-runtime servers; do
+for resource in agents agent-catalog agent-launchers instruction-files provider-templates provider-models provider-runtime servers gateway-directory; do
   cmp "$TMP/source/packages/data/$resource.json" "$app/Contents/Resources/$resource.json"
 done
 codesign --force --sign - --timestamp=none "$app/Contents/MacOS/agent-gateway"

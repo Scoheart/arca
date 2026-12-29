@@ -1,265 +1,281 @@
 import SwiftUI
 import GatewayCore
 
-private enum RegistryBrowseKind: String, CaseIterable, Identifiable {
+private enum RegistryBrowseKind: String, CaseIterable {
     case providers = "Providers", models = "Models", mcps = "MCPs"
-    var id: String { rawValue }
-    var symbol: String { self == .providers ? "key.horizontal" : self == .models ? "cube" : "point.3.connected.trianglepath.dotted" }
 }
 
 struct RegistryBrowserSheet: View {
     let store: LibraryStore
-    var onProvider: (ProviderTemplate, ModelCatalogEntry?) -> Void
-    var onModel: (ModelCatalogEntry, String?) -> Void
-    var onMCP: (MCPRecipe) -> Void
+    var onProvider: (ProviderTemplate) -> Void
+    var onPick: (AssetCategory, AssetDraft) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var kind: RegistryBrowseKind
-    @State private var query = ""
-    @State private var providerFilter = ""
-    @State private var catalog: AIRegistryCatalog?
-    @State private var providers = [ProviderTemplate]()
-    @State private var providerChoices = [ProviderTemplate]()
-    @State private var models = [ModelCatalogEntry]()
-    @State private var recipes = [MCPRecipe]()
-    @State private var requestToken = UUID()
-    @State private var total = 0
-    @State private var loading = false
-    @State private var message: String?
-    private let pageSize = 40
+    @State private var search = RegistrySearch()
 
-    init(store: LibraryStore, initialKind: AssetCategory = .models,
-         onProvider: @escaping (ProviderTemplate, ModelCatalogEntry?) -> Void,
-         onModel: @escaping (ModelCatalogEntry, String?) -> Void,
-         onMCP: @escaping (MCPRecipe) -> Void) {
-        self.store = store; self.onProvider = onProvider; self.onModel = onModel; self.onMCP = onMCP
+    init(store: LibraryStore, initialKind: AssetCategory, onProvider: @escaping (ProviderTemplate) -> Void,
+         onPick: @escaping (AssetCategory, AssetDraft) -> Void) {
+        self.store = store
+        self.onProvider = onProvider
+        self.onPick = onPick
         _kind = State(initialValue: initialKind == .mcp ? .mcps : .models)
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
-                Text("AI Registry").font(.system(size: 20, weight: .bold))
-                Picker("Catalog", selection: $kind) {
-                    ForEach(RegistryBrowseKind.allCases) { item in Label(item.rawValue, systemImage: item.symbol).tag(item) }
-                }
-                .pickerStyle(.segmented).frame(width: 330)
+        let category = kind == .mcps ? AssetCategory.mcp : .models
+        VStack(spacing: 16) {
+            HStack {
+                Text("AI Registry").font(.title2.bold())
                 Spacer()
-                Button("Close", systemImage: "xmark") { dismiss() }.buttonStyle(GlassButtonStyle(width: 72))
+                GlassTabStrip(layout: .init(items: RegistryBrowseKind.allCases, tabWidth: 90, tabHeight: 30, padding: 3),
+                              selection: kind, select: { kind = $0; search = RegistrySearch() },
+                              accessibilityTitle: { $0.rawValue }, hint: { $0.rawValue }) { item, active in
+                    Text(item.rawValue).fontWeight(active ? .semibold : .medium)
+                }
+                Spacer()
+                Button("Close") { dismiss() }.keyboardShortcut(.cancelAction).buttonStyle(InlineCommandStyle())
             }
+            RegistryPicker(store: store, category: category, search: $search, providersOnly: kind == .providers,
+                           onProvider: { onProvider($0); dismiss() }) { draft in
+                onPick(category, draft)
+                dismiss()
+            }.id(kind)
+        }.padding(22).frame(width: 720, height: 510).liquidSheet()
+    }
+}
+
+struct RegistrySearch: Hashable, Sendable {
+    var query = "" { didSet { page = 0 } }
+    var provider = "" { didSet { page = 0 } }
+    var page = 0
+}
+
+private struct RegistryPage: Sendable {
+    var providers = [ProviderTemplate]()
+    var models = [ModelCatalogEntry]()
+    var recipes = [MCPRecipe]()
+    var templates = [GatewayDirectory.Template]()
+    var total = 0
+    static let size = 40
+
+    init() {}
+
+    init(resources: URL, category: AssetCategory, providersOnly: Bool, search: RegistrySearch) throws {
+        let query = search.query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let offset = search.page * Self.size
+        if category == .models || category == .mcp {
+            let catalog = try AIRegistryCatalog(resources: resources)
+            if providersOnly {
+                let all = catalog.providerTemplates(matching: query, limit: 10_000)
+                providers = Array(all.dropFirst(offset).prefix(Self.size))
+                total = all.count
+            } else if category == .models {
+                providers = catalog.providerTemplates(limit: 10_000)
+                let id = search.provider.isEmpty ? nil : search.provider
+                models = catalog.models(matching: query, providerID: id, limit: Self.size, offset: offset)
+                total = catalog.modelCount(matching: query, providerID: id)
+            } else {
+                let all = catalog.mcpRecipes(matching: query, limit: 10_000, includeGatewayRemotes: true)
+                recipes = Array(all.dropFirst(offset).prefix(Self.size))
+                total = all.count
+            }
+        } else {
+            let directory = try GatewayDirectory.load(resources: resources)
+            let matches = directory.templates.filter {
+                $0.category == category.rawValue && (query.isEmpty ||
+                    "\($0.id) \($0.name) \($0.summary)".localizedCaseInsensitiveContains(query))
+            }
+            templates = Array(matches.dropFirst(offset).prefix(Self.size))
+            total = matches.count
+        }
+    }
+}
+
+struct RegistryPicker: View {
+    let store: LibraryStore
+    let category: AssetCategory
+    @Binding var search: RegistrySearch
+    var providersOnly = false
+    var onProvider: ((ProviderTemplate) -> Void)?
+    let onPick: (AssetDraft) -> Void
+    @State private var result = RegistryPage()
+    @State private var loaded: RegistrySearch?
+    @State private var error: String?
+    @State private var selected: ModelCatalogEntry?
+    @State private var showProviders = false
+    @State private var providerQuery = ""
+    @FocusState private var focused: Bool
+
+    private var title: String { providersOnly ? "Providers" : category.title }
+
+    var body: some View {
+        VStack(spacing: 10) {
             HStack(spacing: 10) {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                    TextField("Search \(kind.rawValue.lowercased())", text: $query).textFieldStyle(.plain)
-                        .accessibilityLabel("Search AI Registry \(kind.rawValue)")
-                }
-                .padding(.horizontal, 12).frame(height: 34).liquidSurface(17)
-                if kind == .models {
-                    Picker("Provider", selection: $providerFilter) {
-                        Text("All providers").tag("")
-                        ForEach(providerChoices) { provider in Text(provider.name).tag(provider.id) }
+                    TextField("Search \(title.lowercased())", text: $search.query)
+                        .textFieldStyle(.plain).focused($focused).accessibilityLabel("Search AI Registry \(title)")
+                    if !search.query.isEmpty {
+                        Button("Clear", systemImage: "xmark.circle.fill") { search.query = ""; focused = true }
+                            .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary)
                     }
-                    .frame(width: 190)
-                    .help("Filter Models by their exact provider ID")
-                }
+                }.padding(.horizontal, 12).frame(height: 34).liquidSurface(17)
+                if category == .models && !providersOnly { providerFilter }
             }
-            if let message {
-                Label(message, systemImage: "info.circle").font(.caption).foregroundStyle(.secondary)
-            }
-            if loading && providers.isEmpty && models.isEmpty && recipes.isEmpty {
-                ProgressView("Loading AI Registry snapshot…").frame(maxWidth: .infinity, maxHeight: .infinity)
+            if let error {
+                Label(error, systemImage: "info.circle").foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if loaded != search || selected != nil {
+                ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if result.total == 0 {
+                ContentUnavailableView("No matches", systemImage: "magnifyingglass",
+                    description: Text("Try another search or enter the details manually."))
             } else {
                 ScrollView {
-                    LazyVStack(spacing: 5) {
-                        switch kind {
-                        case .providers:
-                            ForEach(providers) { provider in providerRow(provider) }
-                        case .models:
-                            ForEach(models) { model in modelRow(model) }
-                        case .mcps:
-                            ForEach(recipes) { recipe in mcpRow(recipe) }
+                    LazyVStack(spacing: 2) {
+                        if providersOnly {
+                            ForEach(result.providers) { item in
+                                row(item.name, item.baseURL ?? item.defaultBaseURL ?? item.id, mark: item.id) { onProvider?(item) }
+                            }
                         }
-                        if hasMore {
-                            Button("Load More") { Task { await loadMore() } }
-                                .buttonStyle(GlassButtonStyle(height: 32)).padding(.top, 8)
+                        ForEach(result.models) { item in
+                            row(item.name, "\(item.providerName) · \(item.modelID)", mark: item.providerID,
+                                note: item.contextLength.map { "\($0.formatted()) ctx" }) { selected = item }
+                        }
+                        ForEach(result.recipes) { item in
+                            let draft = AssetDraft(recipe: item)
+                            let note = draft.endpoint.isEmpty ? (draft.command.isEmpty ? "Setup" : draft.command) : "HTTPS"
+                            row(item.name, item.summary.isEmpty ? item.id : item.summary, note: note) { onPick(draft) }
+                        }
+                        ForEach(result.templates) { item in
+                            row(item.name, item.summary) { onPick(AssetDraft(template: item)) }
                         }
                     }
-                    .padding(.vertical, 2)
-                }
+                }.id(search).background(.quaternary.opacity(0.3), in: .rect(cornerRadius: 15))
             }
             HStack {
-                Text("Public catalog suggestions only. Selecting an item fills an add form; nothing is installed or executed here.")
-                    .font(.caption).foregroundStyle(.secondary)
+                Text("Select to review").foregroundStyle(.secondary)
                 Spacer()
-                Text("\(min(total, currentCount)) of \(total)").font(.caption.monospacedDigit()).foregroundStyle(.tertiary)
-            }
-        }
-        .padding(18).frame(width: 850, height: 590).liquidSheet()
-        .task { await loadCatalog() }
-        .onChange(of: kind) { _, _ in Task { await reload() } }
-        .onChange(of: query) { _, _ in Task { await reload() } }
-        .onChange(of: providerFilter) { _, _ in Task { await reload() } }
-    }
-
-    private var currentCount: Int {
-        switch kind { case .providers: providers.count; case .models: models.count; case .mcps: recipes.count }
-    }
-
-    private var hasMore: Bool { currentCount < total }
-
-    private func loadCatalog() async {
-        guard let resources = Bundle.main.resourceURL else { message = "The AI Registry Resources folder is unavailable."; return }
-        loading = true; defer { loading = false }
-        do {
-            let loaded = try await Task.detached(priority: .utility) { try AIRegistryCatalog(resources: resources) }.value
-            catalog = loaded
-            providerChoices = await Task.detached(priority: .utility) { loaded.providerTemplates(limit: 200, offset: 0) }.value
-            await reload()
-        } catch { message = "AI Registry snapshot could not be loaded: \(error.localizedDescription)" }
-    }
-
-    private func reload() async {
-        guard let catalog else { return }
-        let token = UUID(); requestToken = token
-        loading = true; defer { if requestToken == token { loading = false } }
-        let selectedKind = kind
-        let query = self.query
-        let providerID = providerFilter.isEmpty ? nil : providerFilter
-        do {
-            switch selectedKind {
-            case .providers:
-                let result = await Task.detached(priority: .utility) { catalog.providerTemplates(matching: query, limit: pageSize, offset: 0) }.value
-                let count = await Task.detached(priority: .utility) { catalog.providerTemplates(matching: query, limit: 10_000).count }.value
-                guard requestToken == token else { return }
-                providers = result; total = count
-            case .models:
-                async let result = Task.detached(priority: .utility) { catalog.models(matching: query, providerID: providerID, limit: pageSize, offset: 0) }.value
-                async let count = Task.detached(priority: .utility) { catalog.modelCount(matching: query, providerID: providerID) }.value
-                let values = await result; let totalCount = await count
-                guard requestToken == token else { return }
-                models = values; total = totalCount
-            case .mcps:
-                let result = await Task.detached(priority: .utility) { catalog.mcpRecipes(matching: query, limit: pageSize, offset: 0) }.value
-                let count = await Task.detached(priority: .utility) { catalog.mcpRecipes(matching: query, limit: 10_000).count }.value
-                guard requestToken == token else { return }
-                recipes = result; total = count
-            }
-            message = nil
-        }
-    }
-
-    private func loadMore() async {
-        guard let catalog, !loading else { return }
-        let token = requestToken
-        loading = true; defer { if requestToken == token { loading = false } }
-        let next = currentCount
-        let query = self.query
-        let providerID = providerFilter.isEmpty ? nil : providerFilter
-        switch kind {
-        case .providers:
-            let page = await Task.detached(priority: .utility) { catalog.providerTemplates(matching: query, limit: pageSize, offset: next) }.value
-            guard requestToken == token else { return }
-            providers += page
-        case .models:
-            let page = await Task.detached(priority: .utility) { catalog.models(matching: query, providerID: providerID, limit: pageSize, offset: next) }.value
-            guard requestToken == token else { return }
-            models += page
-        case .mcps:
-            let page = await Task.detached(priority: .utility) { catalog.mcpRecipes(matching: query, limit: pageSize, offset: next) }.value
-            guard requestToken == token else { return }
-            recipes += page
-        }
-    }
-
-    private func providerRow(_ item: ProviderTemplate) -> some View {
-        Button {
-            dismiss(); onProvider(item, nil)
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "key.horizontal").foregroundStyle(.secondary)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(item.name).font(.system(size: 13, weight: .semibold))
-                    Text("\(item.id) · \(item.catalogID ?? "No catalog alias") · \(item.defaultBaseURL ?? item.baseURL ?? "No base URL")")
-                        .font(.system(size: 10.5, design: .monospaced)).foregroundStyle(.secondary).lineLimit(1)
-                }
-                Spacer()
-                Text("Use Template").font(.caption.weight(.medium)).foregroundStyle(.secondary)
-            }
-            .padding(.horizontal, 11).frame(height: 50)
-            .liquidSurface(14, interactive: true)
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func modelRow(_ item: ModelCatalogEntry) -> some View {
-        Button { Task { await choose(item) } } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "cube").foregroundStyle(.secondary)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(item.name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                    Text("\(item.providerName) · \(item.providerID) · \(item.modelID)")
-                        .font(.system(size: 10.5, design: .monospaced)).foregroundStyle(.secondary).lineLimit(1)
-                }
-                Spacer()
-                if let contextLength = item.contextLength {
-                    Text("\(contextLength.formatted()) context").font(.caption2).foregroundStyle(.tertiary)
-                }
-                Image(systemName: "arrow.down.to.line").foregroundStyle(.secondary)
-            }
-            .padding(.horizontal, 11).frame(height: 50)
-            .liquidSurface(14, interactive: true)
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func mcpRow(_ item: MCPRecipe) -> some View {
-        let ready = gatewaySafeRegistryMCPURL(item) != nil
-        return Button {
-            guard ready else { return }
-            dismiss(); onMCP(item)
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "point.3.connected.trianglepath.dotted").foregroundStyle(.secondary)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(item.name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                    Text(item.summary.isEmpty ? item.tags.joined(separator: " · ") : item.summary)
-                        .font(.system(size: 10.5)).foregroundStyle(.secondary).lineLimit(1)
-                    if !item.requiredVariables.isEmpty {
-                        Text("Configure variables: " + item.requiredVariables.joined(separator: ", "))
-                            .font(.caption2).foregroundStyle(.orange)
-                    } else if !ready {
-                        Text("No credential-free HTTPS remote recipe is available for prefill.")
-                            .font(.caption2).foregroundStyle(.secondary)
+                if result.total > 0 && loaded == search {
+                    let start = search.page * RegistryPage.size
+                    let end = min(start + RegistryPage.size, result.total)
+                    Text("\(start + 1)–\(end) of \(result.total)").monospacedDigit().foregroundStyle(.secondary)
+                    if result.total > RegistryPage.size {
+                        Button("Previous", systemImage: "chevron.left") { search.page -= 1 }.disabled(start == 0)
+                        Button("Next", systemImage: "chevron.right") { search.page += 1 }.disabled(end == result.total)
                     }
                 }
-                Spacer()
-                Text(ready ? "Review Recipe" : "Configuration Required").font(.caption.weight(.medium)).foregroundStyle(.secondary)
-            }
-            .padding(.horizontal, 11).frame(minHeight: 50)
-            .liquidSurface(14, interactive: true)
+            }.labelStyle(.iconOnly).font(.caption).buttonStyle(.plain).frame(height: 20)
         }
-        .buttonStyle(.plain).disabled(!ready)
+        .onAppear { focused = true }
+        .task(id: search) { await load() }
+        .task(id: selected?.id) { if let selected { await choose(selected) } }
+    }
+
+    private var providerFilter: some View {
+        Button {
+            providerQuery = ""
+            showProviders = true
+        } label: {
+            HStack {
+                Text(result.providers.first { $0.id == search.provider }?.name ?? "All providers").lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down").font(.caption)
+            }.padding(.horizontal, 12).frame(maxWidth: 166, minHeight: 34).liquidSurface(17, interactive: true)
+        }.buttonStyle(.plain).accessibilityLabel("Filter by provider")
+            .popover(isPresented: $showProviders) {
+                VStack {
+                    TextField("Find provider", text: $providerQuery).textFieldStyle(LiquidInputStyle())
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 0) {
+                            providerChoice("All providers", id: "")
+                            ForEach(result.providers.filter { providerQuery.isEmpty ||
+                                "\($0.name) \($0.id)".localizedCaseInsensitiveContains(providerQuery) }) { item in
+                                providerChoice(item.name, id: item.id)
+                            }
+                        }
+                    }
+                }.padding(12).frame(width: 270, height: 280)
+            }
+    }
+
+    private func providerChoice(_ name: String, id: String) -> some View {
+        Button { search.provider = id; showProviders = false } label: {
+            HStack {
+                Text(name).lineLimit(1)
+                Spacer()
+                if id == search.provider { Image(systemName: "checkmark") }
+            }.padding(7).contentShape(Rectangle())
+        }.buttonStyle(.plain).help(id.isEmpty ? name : id)
+    }
+
+    private func row(_ name: String, _ detail: String, mark: String? = nil, note: String? = nil,
+                     action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Group {
+                    if let mark, let image = store.assetArt.cache.mark(mark).icon {
+                        Image(nsImage: image).resizable().scaledToFit().padding(5)
+                    } else {
+                        ResourceMark(kind: category, size: 16).foregroundStyle(category.ink)
+                    }
+                }.frame(width: 30, height: 30).background(category.ink.opacity(0.08), in: .rect(cornerRadius: 9))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(name).fontWeight(.semibold)
+                    Text(detail).font(.caption).foregroundStyle(.secondary)
+                }.lineLimit(1)
+                Spacer(minLength: 4)
+                if let note { Text(note).font(.caption).foregroundStyle(.secondary).fixedSize() }
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+            }.padding(.horizontal, 11).frame(height: 50).contentShape(Rectangle())
+        }.buttonStyle(RegistryRowStyle()).help(detail)
+    }
+
+    private func load() async {
+        let request = search, resources = store.reader.resources, category = category, providersOnly = providersOnly
+        error = nil
+        do {
+            if !request.query.isEmpty { try await Task.sleep(for: .milliseconds(120)) }
+            let page = try await Task.detached(priority: .userInitiated) {
+                try RegistryPage(resources: resources, category: category, providersOnly: providersOnly, search: request)
+            }.value
+            guard !Task.isCancelled, request == search else { return }
+            result = page
+            loaded = request
+        } catch {
+            if !Task.isCancelled { self.error = "Unable to load AI Registry. \(error.localizedDescription)" }
+        }
     }
 
     private func choose(_ model: ModelCatalogEntry) async {
-        let manager = store.providerManager
-        let catalogProviderID = model.providerID
+        let manager = store.providerManager, resources = store.reader.resources
+        defer { selected = nil }
         do {
-            let matches = try await Task.detached(priority: .utility) { try manager.localProviderIDs(for: catalogProviderID) }.value
-            if matches.count == 1 { dismiss(); onModel(model, matches[0]); return }
-            if matches.count > 1 {
-                message = "More than one local Provider is mapped to \(catalogProviderID). Resolve that ambiguity before adding this Model."
-                return
-            }
-            guard let catalog else { message = "AI Registry catalog is unavailable."; return }
-            let templates = await Task.detached(priority: .utility) {
-                catalog.providerTemplates(matching: catalogProviderID, limit: 20, offset: 0)
+            let draft = try await Task.detached(priority: .userInitiated) {
+                let matches = try manager.localProviderIDs(for: model.providerID)
+                let template = try AIRegistryCatalog(resources: resources).provider(id: model.providerID)
+                return AssetDraft(model: model, template: template, matches: matches)
             }.value
-            guard let template = templates.first(where: { $0.id == catalogProviderID }) else {
-                message = "No configured Provider or matching Provider template exists for \(catalogProviderID)."
-                return
+            guard !Task.isCancelled else { return }
+            var checked = draft
+            if let proposed = draft.newProvider, store.providerChoices.contains(where: { $0.id == proposed.id }) {
+                checked.offeredProvider = nil
+                checked.providerTemplate = nil
+                checked.provider = ""
+                checked.registryNote = "This provider ID is already in use. Choose a local provider."
             }
-            dismiss(); onProvider(template, model)
-            message = ""
-        } catch { message = "Could not resolve the exact Provider: \(error.localizedDescription)" }
+            onPick(checked)
+        } catch {
+            if !Task.isCancelled { self.error = "Unable to read local providers. \(error.localizedDescription)" }
+        }
+    }
+}
+
+private struct RegistryRowStyle: ButtonStyle {
+    @State private var hovered = false
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(Color.accentColor.opacity(configuration.isPressed ? 0.16 : hovered ? 0.09 : 0),
+                        in: .rect(cornerRadius: 12))
+            .onHover { hovered = $0 }
     }
 }

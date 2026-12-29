@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { dirname, join, resolve, basename } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { catalogUrl, digest, download, readSnapshot } from "./catalog-artifacts.mjs";
+import { digest, readSnapshot } from "./catalog-artifacts.mjs";
 
 const providerId = /^[a-z0-9][a-z0-9._-]{0,249}$/;
 const reserved = new Set(["__proto__", "constructor", "prototype"]);
@@ -143,9 +143,7 @@ export async function readProviderCatalog(options) {
     while (cursor < packs.length) {
       const [pack, ids] = packs[cursor++];
       const file = "packs/" + pack + ".jsonl";
-      const data = options.source
-        ? await readFile(join(dirname(resolve(options.source)), file))
-        : await download(catalogUrl(options.ref, "models/" + file));
+      const data = await readFile(join(dirname(resolve(options.source)), file));
       readPack(data, ids, index, catalog);
     }
   }

@@ -22,3 +22,22 @@ import Testing
                                  variables: [], source: "ai-registry")
     #expect(gatewaySafeRegistryMCPURL(inlineHeader) == nil)
 }
+
+@Test func registryHeaderArraysNeverBecomeAnonymousEndpoints() {
+    let item = MCPRecipe(id: "docs::http", name: "docs", summary: "", tags: [],
+        rawJSON: Data(#"{"server":{"remotes":[{"url":"https://docs.example/mcp","headers":[{"name":"Api-Version","value":"v1"}]}]}}"#.utf8),
+        variables: [], source: "ai-registry")
+    #expect(gatewaySafeRegistryMCPURL(item) == nil)
+}
+
+@Test func registryStartsInsideBothAddEntrypoints() throws {
+    let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        .deletingLastPathComponent().appending(path: "Sources/GatewayMac/Views")
+    let composer = try String(contentsOf: views.appending(path: "AssetManagementSheets.swift"), encoding: .utf8)
+    #expect(composer.contains("RegistryPicker("))
+    #expect(composer.contains("GlassTabStrip("))
+    for name in ["AgentDetail", "LibraryView"] {
+        let source = try String(contentsOf: views.appending(path: name + ".swift"), encoding: .utf8)
+        #expect(source.contains("AssetComposerSheet("))
+    }
+}
