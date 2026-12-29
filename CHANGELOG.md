@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.12.0](https://github.com/Scoheart/agent-gateway/compare/v5.11.0...v5.12.0) (2026-12-29)
+
+### Changes
+
+* feat(gateway): ship Desktop, CLI and Runtime from one product repository ([c0f01f2](https://github.com/Scoheart/agent-gateway/commit/c0f01f29ccf91b831fedebebc3d7b8b9b5ba4dc0))
+
 ## [5.11.0](https://github.com/Scoheart/agent-gateway/compare/v5.10.1...v5.11.0) (2026-12-29)
 
 ### Changes
