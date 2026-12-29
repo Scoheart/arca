@@ -103,3 +103,21 @@ extension GlassTabLayout where Item == Bool {
         Self(items: [false, true], tabWidth: 33, tabHeight: 28, padding: 3)
     }
 }
+
+/// Keep every command reachable when the title or window leaves little room.
+struct InlineActions<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { content() }
+                .labelStyle(.titleAndIcon)
+                .buttonStyle(GlassButtonStyle(height: 32))
+                .fixedSize()
+            HStack(spacing: 8) { content() }
+                .labelStyle(.iconOnly)
+                .buttonStyle(GlassButtonStyle(width: 32, height: 32))
+                .fixedSize()
+        }
+    }
+}

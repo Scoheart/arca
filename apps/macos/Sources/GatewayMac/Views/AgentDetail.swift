@@ -84,6 +84,7 @@ struct AgentDetail: View {
                         }
                     }
                     .panelSwap(agent.id, x: 8)
+                    .layoutPriority(1)
                     Spacer(minLength: 8)
                     Button { store.pin(agent.id) } label: {
                         Image(systemName: pinned ? "pin.fill" : "pin")
@@ -95,24 +96,19 @@ struct AgentDetail: View {
                     .help(pinned ? "Unpin \(agent.name)" : "Pin \(agent.name)")
                     .contentTransition(.symbolEffect(.replace))
                     .animation(motion.feedback, value: pinned)
-                    Menu {
+                    InlineActions {
                         Button("Open in Remote", systemImage: "antenna.radiowaves.left.and.right") {
                             Task { await store.openRemote(for: agent.id) }
-                        }
+                        }.help("Open in Remote")
                         Button("Launch…", systemImage: "arrow.up.right.square") { launchAgent = agent }
+                            .help("Launch…")
                         Button("Instructions…", systemImage: "text.alignleft") { instructionsAgent = agent }
+                            .help("Instructions…")
                         if category == .skills {
-                            Divider()
                             Button("Apply Skills…", systemImage: "arrow.clockwise") { applySkills(for: agent.id) }
+                                .help("Apply Skills…").disabled(store.writing)
                         }
-                    } label: {
-                        Image(systemName: "ellipsis").font(.system(size: 14, weight: .medium))
-                            .frame(width: 30, height: 30).contentShape(Circle())
                     }
-                    .menuStyle(.borderlessButton)
-                    .buttonStyle(GlassButtonStyle(width: 34, height: 31))
-                    .accessibilityLabel("More Agent actions")
-                    .help("More Agent actions")
                 }
                 Connections(
                     store: store, agent: agent, category: category,
@@ -190,6 +186,7 @@ private struct Connections: View {
     @State private var assignmentQuery = ""
     @State private var filterOpen = false
     @State private var assignerOpen = false
+    @State private var removal: Connection?
     @State private var receiptDetailsOpen = false
     @FocusState private var filterFocused: Bool
     @FocusState private var assignmentFocused: Bool
@@ -263,6 +260,18 @@ private struct Connections: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: showAssignmentEmpty ? .center : .topLeading)
         .panelSwap(AgentDetailPage(agentID: agent.id, category: category), y: 7)
         .animation(motion.panel, value: showAssignmentEmpty)
+        .confirmationDialog("Unassign from \(agent.name)?", isPresented: Binding(
+            get: { removal != nil }, set: { if !$0 { removal = nil } }
+        ), titleVisibility: .visible, presenting: removal) { selected in
+            Button("Unassign", role: .destructive) {
+                guard let live = allRows.first(where: { $0.id == selected.id }),
+                      live.asset.source == .central, !live.asset.externalAgents.contains(agent.id) else { return }
+                performAssignment(live.asset, assigned: false)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { selected in
+            Text(selected.title)
+        }
         .onChange(of: category) { resetTransientState() }
         .onChange(of: agent.id) { resetTransientState() }
         .onChange(of: projectionGeneration) { scopedOperationMessage = nil }
@@ -532,21 +541,20 @@ private struct Connections: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             connectionStatus(entry)
             if entry.asset.source == .central && !entry.asset.externalAgents.contains(agent.id) {
-                Menu {
+                HStack(spacing: 12) {
                     if category == .models && !entry.current {
                         Button("Set as current model", systemImage: "checkmark.circle") {
                             performCurrentModel(entry.asset)
-                        }
+                        }.help("Set as current model")
                     }
                     Button("Unassign", systemImage: "minus.circle", role: .destructive) {
-                        performAssignment(entry.asset, assigned: false)
-                    }
-                } label: {
-                    Image(systemName: "ellipsis").font(.system(size: 12, weight: .medium))
-                        .frame(width: 27, height: 28).contentShape(Circle())
+                        removal = entry
+                    }.help("Unassign")
                 }
-                .menuStyle(.borderlessButton).buttonStyle(PressFeedback(scale: 0.94))
-                .accessibilityLabel("Actions for \(entry.title)")
+                .labelStyle(.titleAndIcon)
+                .buttonStyle(.borderless)
+                .controlSize(.small)
+                .fixedSize()
                 .disabled(store.writing)
             }
         }
@@ -625,6 +633,7 @@ private struct Connections: View {
     }
 
     private func resetTransientState() {
+        removal = nil
         query = ""
         assignmentQuery = ""
         filterOpen = false

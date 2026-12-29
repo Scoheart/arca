@@ -284,7 +284,7 @@ private struct Face: View, Equatable {
                                     .rotationEffect(.degrees(tilt ? 6 : 0)).offset(x: tilt ? 2 : -3, y: -1)
                             }
                             .frame(width: 23 * focus)
-                            .opacity(active && (hovering || focused) ? 1 : 0)
+                            .opacity(active ? (hovering || focused ? 1 : 0.7) : 0)
                         }.contentShape(.rect)
                     }
                     .buttonStyle(PressFeedback(scale: 0.986)).focused($focused)

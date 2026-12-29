@@ -182,12 +182,18 @@ struct RemoteView: View {
                     HStack(spacing: 6) {
                         Text(displayName)
                             .font(.system(size: 20, weight: .bold)).tracking(-0.45).lineLimit(1)
-                        Button { beginRename(host) } label: {
-                            Image(systemName: "pencil")
+                        Button("Rename…", systemImage: "pencil") { beginRename(host) }
+                            .labelStyle(.titleAndIcon)
+                            .buttonStyle(GlassButtonStyle(height: 28))
+                            .help("Rename on this Mac")
+                        if let id = host["id"]?.stringValue, store.remote.localName(for: id) != nil {
+                            Button("Restore Default Name", systemImage: "arrow.uturn.backward") {
+                                store.remote.setLocalName("", for: id)
+                            }
+                            .labelStyle(.iconOnly)
+                            .buttonStyle(GlassButtonStyle(width: 28, height: 28))
+                            .help("Restore Default Name")
                         }
-                        .buttonStyle(GlassButtonStyle(width: 27, height: 27))
-                        .help("Rename on this Mac")
-                        .accessibilityLabel("Rename Agent on this Mac")
                     }
                     Text(profileSummary)
                         .font(.system(size: 11.5)).foregroundStyle(.secondary).lineLimit(1)

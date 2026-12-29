@@ -67,6 +67,26 @@ struct LibraryView: View {
                 HStack(spacing: 16) {
                     heading(browser.category, total: items.count)
                     Spacer(minLength: 0)
+                    InlineActions {
+                        Button("Add Model", systemImage: AssetCategory.models.symbol) { composerCategory = .models }
+                            .help("Add Model")
+                        Button("Add MCP Server", systemImage: AssetCategory.mcp.symbol) { composerCategory = .mcp }
+                            .help("Add MCP Server")
+                        Button("Add Skill", systemImage: AssetCategory.skills.symbol) { composerCategory = .skills }
+                            .help("Add Skill")
+                        Button("AI Registry…", systemImage: "globe") { openRegistryBrowser(browser.category) }
+                            .help("Browse AI Registry…")
+                        Button("Manage Providers…", systemImage: "key.horizontal") {
+                            providerToManage = nil
+                            providerTemplateToCreate = nil
+                            pendingRegistryModel = nil
+                            createdProviderID = nil
+                            manageProviders = true
+                        }.help("Manage Providers…")
+                    }
+                    .disabled(store.writing)
+                }
+                HStack(spacing: 11) {
                     tools(agents: store.ordered.filter { linked.contains($0.id) }, count: rows.count)
                     if browser.category == .models {
                         Menu {
@@ -76,34 +96,12 @@ struct LibraryView: View {
                             ForEach(modelProviderChoices(items)) { item in
                                 Button(item.name) { modelProviderFilter = item.id }
                             }
-                            Divider()
-                            Button("Browse AI Registry…", systemImage: "globe") { openRegistryBrowser(.models) }
-                            Button("Manage Providers…", systemImage: "slider.horizontal.3") {
-                                providerToManage = nil; providerTemplateToCreate = nil; pendingRegistryModel = nil; createdProviderID = nil
-                                manageProviders = true
-                            }
                         } label: {
                             Label("Provider", systemImage: "key.horizontal")
                                 .font(.system(size: 12.5, weight: .medium))
                         }
                         .buttonStyle(GlassButtonStyle(height: 31))
                     }
-                    Menu {
-                        Button("Model", systemImage: AssetCategory.models.symbol) { composerCategory = .models }
-                        Button("Browse AI Registry…", systemImage: "globe") { openRegistryBrowser(browser.category) }
-                        Button("Manage Providers…", systemImage: "key.horizontal") {
-                            providerToManage = nil; providerTemplateToCreate = nil; pendingRegistryModel = nil; createdProviderID = nil
-                            manageProviders = true
-                        }
-                        Button("MCP Server", systemImage: AssetCategory.mcp.symbol) { composerCategory = .mcp }
-                        Button("Skill", systemImage: AssetCategory.skills.symbol) { composerCategory = .skills }
-                    } label: {
-                        Label("Add", systemImage: "plus")
-                            .font(.system(size: 12.5, weight: .medium))
-                    }
-                    .buttonStyle(GlassButtonStyle(width: 66))
-                    .disabled(store.writing)
-                        .frame(maxWidth: 530)
                 }
                 ScrollViewReader { scroll in
                     HStack(alignment: .top, spacing: gridLayout.inspectorGap) {

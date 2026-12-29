@@ -185,7 +185,7 @@ struct AgentFinder: View {
             .labelStyle(.iconOnly).buttonStyle(PressFeedback(scale: 0.88))
             .foregroundStyle(.secondary).frame(width: 24, height: 30)
             .background(.black.opacity(showPin ? 0.035 : 0), in: .capsule)
-            .opacity(showPin ? 1 : 0).allowsHitTesting(showPin)
+            .opacity(showPin ? 1 : 0.7)
             .help(pinLabel)
             .animation(motion.feedback, value: showPin)
         }

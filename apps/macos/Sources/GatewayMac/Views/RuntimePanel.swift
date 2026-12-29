@@ -111,7 +111,14 @@ struct RuntimePanel: View {
     private func cloud(_ runtime: RuntimeSnapshot) -> some View {
         GroupBox {
             VStack(alignment: .leading, spacing: 10) {
-                LabeledContent("AI Gateway", value: runtime.health).font(.headline)
+                HStack {
+                    Text("AI Gateway").font(.headline)
+                    if runtime.bound {
+                        control(runtime.running ? .disconnect : .connect).disabled(runtime.running && active != 0)
+                    }
+                    Spacer()
+                    Text(runtime.health).font(.headline)
+                }
                 if runtime.bound {
                     if let device = runtime.raw["deviceId"]?.stringValue {
                         LabeledContent("Device", value: device).textSelection(.enabled)
@@ -123,7 +130,6 @@ struct RuntimePanel: View {
                     LabeledContent("Share message content", value: runtime.raw["shareContent"]?.boolValue == true ? "On" : "Off")
                     LabeledContent("Delivery backlog", value: "\(runtime.raw["pendingEvents"]?.intValue ?? 0) events · \(runtime.raw["pendingReceipts"]?.intValue ?? 0) receipts")
                     if let n = runtime.raw["pendingApprovals"]?.intValue { LabeledContent("Pending cloud approvals", value: String(n)) }
-                    control(runtime.running ? .disconnect : .connect).disabled(runtime.running && active != 0)
                 } else { Text("Pair this Mac with agrctl runtime bind to enable cloud tasks.").foregroundStyle(.secondary) }
             }.padding(8)
         }
