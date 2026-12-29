@@ -1,6 +1,12 @@
 import GatewayCore
 import SwiftUI
 
+private struct LibraryComposer: Identifiable {
+    let category: AssetCategory
+    let target: Agent?
+    var id: String { category.rawValue + ":" + (target?.id ?? "") }
+}
+
 private enum RegistryComposer: Identifiable {
     case model(ModelCatalogEntry, String)
     case mcp(MCPRecipe)
@@ -25,7 +31,8 @@ struct LibraryView: View {
     @AppStorage("grid") private var grid = false
     @FocusState private var searchFocused: Bool
     @State private var keyboardID: String?
-    @State private var composerCategory: AssetCategory?
+    @State private var composer: LibraryComposer?
+    @State private var choosingTarget = false
     @State private var manageProviders = false
     @State private var providerToManage: String?
     @State private var providerTemplateToCreate: ProviderTemplate?
@@ -59,7 +66,8 @@ struct LibraryView: View {
                                                inspectorPresented: selected != nil)
             VStack(spacing: 10) {
                 if let message = store.operationMessage {
-                    Label(message, systemImage: message.hasPrefix("Not applied") ? "exclamationmark.circle" : "checkmark.circle")
+                    Label(message, systemImage: message.hasPrefix("Pending") ? "clock" :
+                            message.hasPrefix("Not applied") || message.hasPrefix("Failed") ? "exclamationmark.circle" : "checkmark.circle")
                         .font(.system(size: 11.5, weight: .medium)).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
                         .accessibilityAddTraits(.updatesFrequently)
@@ -67,40 +75,44 @@ struct LibraryView: View {
                 HStack(spacing: 16) {
                     heading(browser.category, total: items.count)
                     Spacer(minLength: 0)
-                    InlineActions {
-                        Button("Add Model", systemImage: AssetCategory.models.symbol) { composerCategory = .models }
-                            .help("Add Model")
-                        Button("Add MCP Server", systemImage: AssetCategory.mcp.symbol) { composerCategory = .mcp }
-                            .help("Add MCP Server")
-                        Button("Add Skill", systemImage: AssetCategory.skills.symbol) { composerCategory = .skills }
-                            .help("Add Skill")
-                        Button("AI Registry…", systemImage: "globe") { openRegistryBrowser(browser.category) }
-                            .help("Browse AI Registry…")
-                        Button("Manage Providers…", systemImage: "key.horizontal") {
-                            providerToManage = nil
-                            providerTemplateToCreate = nil
-                            pendingRegistryModel = nil
-                            createdProviderID = nil
-                            manageProviders = true
-                        }.help("Manage Providers…")
-                    }
-                    .disabled(store.writing)
-                }
-                HStack(spacing: 11) {
-                    tools(agents: store.ordered.filter { linked.contains($0.id) }, count: rows.count)
-                    if browser.category == .models {
-                        Menu {
-                            Button(modelProviderFilter.isEmpty ? "All Providers" : "Clear Provider Filter") {
-                                modelProviderFilter = ""
+                    if browser.category == .models || browser.category == .mcp {
+                        InlineActions {
+                            Button("AI Registry…", systemImage: "globe") { openRegistryBrowser(browser.category) }
+                                .help("Browse AI Registry…")
+                            if browser.category == .models {
+                                Button("Manage Providers…", systemImage: "key.horizontal") {
+                                    providerToManage = nil
+                                    providerTemplateToCreate = nil
+                                    pendingRegistryModel = nil
+                                    createdProviderID = nil
+                                    manageProviders = true
+                                }.help("Manage Providers…")
                             }
-                            ForEach(modelProviderChoices(items)) { item in
-                                Button(item.name) { modelProviderFilter = item.id }
-                            }
-                        } label: {
-                            Label("Provider", systemImage: "key.horizontal")
-                                .font(.system(size: 12.5, weight: .medium))
                         }
-                        .buttonStyle(GlassButtonStyle(height: 31))
+                        .disabled(store.writing)
+                    }
+                    if !items.isEmpty { createAction(browser.category) }
+                }
+                if !items.isEmpty || !browser.query.isEmpty || browser.scope != .all || !modelProviderFilter.isEmpty {
+                    HStack(spacing: 11) {
+                        tools(agents: store.ordered.filter { linked.contains($0.id) }, count: rows.count)
+                        if browser.category == .models {
+                            let choices = modelProviderChoices(items)
+                            if !choices.isEmpty || !modelProviderFilter.isEmpty {
+                                Menu {
+                                    Picker("Filter by provider", selection: $modelProviderFilter) {
+                                        Text("All Providers").tag("")
+                                        ForEach(choices) { item in Text(item.name).tag(item.id) }
+                                    }.pickerStyle(.inline)
+                                } label: {
+                                    Label(choices.first { $0.id == modelProviderFilter }?.name ?? "Provider",
+                                          systemImage: "key.horizontal")
+                                        .lineLimit(1).frame(maxWidth: 125)
+                                }
+                                .menuStyle(.borderlessButton).fixedSize()
+                                .accessibilityLabel("Filter by provider")
+                            }
+                        }
                     }
                 }
                 ScrollViewReader { scroll in
@@ -128,15 +140,14 @@ struct LibraryView: View {
                     .animation(motion.panel, value: rows.isEmpty)
                     .animation(layoutAnimation, value: selected != nil)
                 }
+                // Reserve a separate row so neither scroll column can move under the dock.
+                LibraryDock(selection: $store.library.category, counts: inventory.mapValues(\.count),
+                            layout: LibraryDockLayout(availableWidth: proxy.size.width))
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(.horizontal, gridLayout.horizontalPadding / 2)
             .padding(.top, gridLayout.compact ? 12 : 19)
-            // Both scrolling columns and empty states share the dock's safe area.
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                LibraryDock(selection: $store.library.category, counts: inventory.mapValues(\.count),
-                            layout: LibraryDockLayout(availableWidth: proxy.size.width))
-            }
         }
         .frame(maxWidth: 1330)
         .sheet(isPresented: $browseRegistry, onDismiss: handleRegistryBrowserDismiss) {
@@ -157,8 +168,8 @@ struct LibraryView: View {
             }
             keyboardID = nil
         }
-        .sheet(item: $composerCategory) { category in
-            AssetComposerSheet(store: store, category: category)
+        .sheet(item: $composer) { selection in
+            AssetComposerSheet(store: store, category: selection.category, target: selection.target)
         }
         .sheet(item: $registryComposer) { selection in
             switch selection {
@@ -168,15 +179,19 @@ struct LibraryView: View {
                 AssetComposerSheet(store: store, category: .mcp, registryRecipe: recipe)
             }
         }
-        .onChange(of: browser.category) { _, category in if category != .models { modelProviderFilter = "" } }
+        .onChange(of: browser.category) { _, category in
+            choosingTarget = false
+            if category != .models { modelProviderFilter = "" }
+        }
         .background {
-            Button("Find in \(Route.library.title)") { searchFocused = true }
+            Button("Find in \(Route.library.title)") { if !items.isEmpty { searchFocused = true } }
                 .keyboardShortcut("f").hidden()
         }
     }
 
     private func heading(_ category: AssetCategory, total: Int) -> some View {
         HStack(spacing: 7) {
+            ResourceMark(kind: category, size: 19).foregroundStyle(category.ink)
             Text(category.title)
                 .font(.system(size: 22, weight: .semibold))
                 .tracking(-0.55)
@@ -189,7 +204,7 @@ struct LibraryView: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.82)
-        .frame(width: 187, alignment: .leading)
+        .fixedSize(horizontal: true, vertical: false)
         .animation(motion.panel, value: category)
         .animation(motion.feedback, value: total)
         .accessibilityElement(children: .combine)
@@ -200,7 +215,7 @@ struct LibraryView: View {
         HStack(spacing: 11) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("Search", text: $store.library.query)
+                TextField("Search " + store.library.category.searchName, text: $store.library.query)
                     .accessibilityLabel("Search " + store.library.category.searchName)
                     .textFieldStyle(.plain)
                     .focused($searchFocused)
@@ -301,19 +316,70 @@ struct LibraryView: View {
         }
     }
 
+    @ViewBuilder private func createAction(_ category: AssetCategory) -> some View {
+        let plan = LibraryCreation(category: category, agents: store.ordered)
+        if plan.available {
+            Button(category.addTitle, systemImage: "plus") {
+                if plan.needsAgent {
+                    choosingTarget = true
+                } else {
+                    composer = LibraryComposer(category: category, target: nil)
+                }
+            }
+            .labelStyle(.titleAndIcon).buttonStyle(LiquidPrimaryStyle())
+            .disabled(store.writing || store.busy)
+            .popover(isPresented: $choosingTarget, attachmentAnchor: .point(.bottomLeading), arrowEdge: .leading) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Choose an agent").font(.headline)
+                    Text("Review the definition before applying it to the agent’s files.")
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    ScrollView {
+                        LazyVStack(spacing: 2) {
+                            ForEach(plan.targets) { agent in
+                                Button {
+                                    choosingTarget = false
+                                    composer = LibraryComposer(category: category, target: agent)
+                                } label: {
+                                    HStack {
+                                        AgentGlyph(agent: agent, cache: store.marks, size: 24)
+                                        Text(agent.name).lineLimit(1)
+                                        Spacer()
+                                        Text(agent.kind).foregroundStyle(.secondary)
+                                        Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                                    }
+                                }.buttonStyle(InlineCommandStyle())
+                            }
+                        }
+                    }.frame(height: min(238, CGFloat(plan.targets.count) * 34))
+                }.padding(16).frame(width: 318)
+                    .presentationBackground { LiquidCanvas() }
+            }
+        } else {
+            Label("No compatible agents", systemImage: "info.circle").foregroundStyle(.secondary)
+        }
+    }
+
     @ViewBuilder private func emptyResults(_ emptyCategory: Bool) -> some View {
-        let name = store.library.category.searchName
-        ContentUnavailableView {
-            Label(emptyCategory ? "No \(name) yet" : "No matching \(name)",
-                  systemImage: emptyCategory ? "tray" : "magnifyingglass")
-        } description: {
-            Text(emptyCategory ? "New \(name) will appear here when detected." : "Try a different name or filter.")
-        } actions: {
-            if !emptyCategory {
-                Button("Clear filters") { store.library.clearFilters() }.buttonStyle(GlassButtonStyle())
-            } else if store.library.category == .models {
-                Button("Browse AI Registry…", systemImage: "globe") { openRegistryBrowser(.models) }
-                    .buttonStyle(GlassButtonStyle())
+        let category = store.library.category
+        if emptyCategory {
+            VStack(spacing: 10) {
+                CapabilityEmblem(category: category)
+                Text("No \(category.searchName) yet").font(.title2.weight(.semibold))
+                Text(category.purpose).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    .padding(.bottom, 8)
+                createAction(category)
+            }
+        } else {
+            ContentUnavailableView {
+                Label("No matching \(category.searchName)", systemImage: "magnifyingglass")
+            } description: {
+                Text("Try a different name or filter.")
+            } actions: {
+                Button("Clear filters") {
+                    store.library.clearFilters()
+                    modelProviderFilter = ""
+                    searchFocused = true
+                }.buttonStyle(.link)
             }
         }
     }
@@ -401,8 +467,9 @@ struct LibraryView: View {
                 if grid {
                     gridResultRows(rows, selection: selection, layout: layout)
                 } else {
-                    LazyVStack(spacing: 2) {
+                    LazyVStack(spacing: 0) {
                         ForEach(rows) { asset in
+                            if asset.id != rows.first?.id { Divider().padding(.leading, 61) }
                             LibraryItem(store: store, asset: asset, grid: false,
                                         selected: (selection ?? keyboardID) == asset.id) {
                                 inspect(asset.id)
@@ -411,6 +478,8 @@ struct LibraryView: View {
                             .transition(.opacity)
                         }
                     }
+                    .padding(4)
+                    .liquidSurface(18)
                 }
             }
             .padding(.trailing, 5).padding(.vertical, 2)

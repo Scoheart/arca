@@ -5,6 +5,15 @@ struct GatewaySettingsView: View {
     @Bindable var updates: DesktopUpdates
     @State private var confirm = false
 
+    private func preference(_ label: String, isOn: Binding<Bool>) -> some View {
+        HStack {
+            Text(label)
+            Spacer()
+            Toggle(label, isOn: isOn).labelsHidden().tint(.blue)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -40,15 +49,15 @@ struct GatewaySettingsView: View {
                         }
                     }
                     Divider()
-                    Toggle("Automatically check for updates", isOn: $updates.automatic)
-                    Toggle("Download updates automatically", isOn: $updates.autoDownload)
+                    preference("Automatically check for updates", isOn: $updates.automatic)
+                    preference("Download updates automatically", isOn: $updates.autoDownload)
                         .disabled(!updates.automatic)
                     Text("Checks at launch and every 6 hours. Installation requires confirmation and waits for Gateway to be idle.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 DesktopProxySection(updates: updates)
                 SettingsPanel("Appearance", symbol: "circle.lefthalf.filled") {
-                    Toggle("Animate connection pulses", isOn: Binding(
+                    preference("Animate connection pulses", isOn: Binding(
                         get: { UserDefaults.standard.object(forKey: "pulses") as? Bool ?? true },
                         set: { UserDefaults.standard.set($0, forKey: "pulses") }
                     ))
@@ -93,7 +102,7 @@ private struct DesktopProxySection: View {
                     ForEach(DesktopProxy.Mode.allCases, id: \.self) { mode in
                         Text(mode.rawValue).tag(mode)
                     }
-                }.labelsHidden().frame(width: 142)
+                }.labelsHidden().pickerStyle(.segmented).frame(width: 355)
             }
             if draft.mode.manual {
                 HStack(spacing: 12) {
@@ -114,18 +123,19 @@ private struct DesktopProxySection: View {
                         } catch { result = error.localizedDescription }
                     }
                 }
+                .buttonStyle(.link)
                 if testing { ProgressView().controlSize(.small) }
                 Spacer()
                 if draft != updates.proxy {
                     Button("Revert") { draft = updates.proxy }
+                    Button("Save Proxy") {
+                        do {
+                            try updates.saveProxy(draft)
+                            draft = updates.proxy
+                            result = "Proxy saved."
+                        } catch { result = error.localizedDescription }
+                    }.buttonStyle(LiquidPrimaryStyle()).disabled(updates.busy)
                 }
-                Button("Save Proxy") {
-                    do {
-                        try updates.saveProxy(draft)
-                        draft = updates.proxy
-                        result = "Proxy saved."
-                    } catch { result = error.localizedDescription }
-                }.disabled(draft == updates.proxy || updates.busy)
             }
             if let result {
                 Text(result).font(.callout).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
@@ -153,7 +163,10 @@ private struct SettingsPanel<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 11) {
-            Label(title, systemImage: symbol).font(.headline).accessibilityAddTraits(.isHeader)
+            HStack(spacing: 8) {
+                Image(systemName: symbol).foregroundStyle(.tint).font(.title3).accessibilityHidden(true)
+                Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+            }
             content
         }
         .padding(16)

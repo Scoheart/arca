@@ -64,8 +64,17 @@ struct AgentHand: View {
         }
         .clipped()
         .overlay(alignment: .bottom) {
-            AgentSearchButton { store.finding = true }
-                .padding(.bottom, 20)
+            VStack(spacing: 6) {
+                if !store.expanded, agents.count > 1, let current = store.selection,
+                   let index = agents.firstIndex(where: { $0.id == current.id }) {
+                    DeckPosition(index: index, agents: agents, color: store.marks.mark(current.logo).color(black: 0.18)) { slot in
+                        guard agents.indices.contains(slot), dragging == nil else { return }
+                        move(to: slot)
+                    }
+                }
+                AgentSearchButton { store.finding = true }
+            }
+            .padding(.bottom, 20)
         }
     }
 
@@ -170,6 +179,83 @@ struct AgentHand: View {
 
     private func toggle() {
         store.expanded.toggle()
+    }
+}
+
+struct DeckPosition: View {
+    let index: Int
+    let agents: [Agent]
+    let color: Color
+    let select: (Int) -> Void
+    @State private var preview: Int?
+    @GestureState private var dragging = false
+    private let width: CGFloat = 184
+    var motion = WorkspaceMotion()
+
+    static func slot(at x: CGFloat, width: CGFloat, count: Int) -> Int? {
+        guard width > 0, count > 0 else { return nil }
+        return Int((min(1, max(0, x / width)) * CGFloat(count - 1)).rounded())
+    }
+
+    var body: some View {
+        let count = agents.count
+        let visible = preview.flatMap { agents.indices.contains($0) ? $0 : nil }
+        let shown = visible ?? index
+        let slots = min(count, 32)
+        let selected = Int((Double(shown * (slots - 1)) / Double(max(1, count - 1))).rounded())
+        HStack(spacing: 9) {
+            Text(String(format: "%02d", shown + 1)).contentTransition(motion.number)
+            HStack(spacing: 0) {
+                ForEach(0..<slots, id: \.self) { i in
+                    Capsule()
+                        .fill(i == selected ? color : .secondary.opacity(0.34))
+                        .frame(width: 3, height: i == selected ? 15 : abs(i - selected) == 1 ? 9 : 5)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .frame(width: width, height: 22).contentShape(.rect)
+            .onContinuousHover { phase in
+                guard !dragging else { return }
+                switch phase {
+                case .active(let point): preview = Self.slot(at: point.x, width: width, count: count)
+                case .ended: preview = nil
+                }
+            }
+            .gesture(DragGesture(minimumDistance: 0)
+                .updating($dragging) { _, active, _ in active = true }
+                .onChanged { event in
+                    preview = Self.slot(at: event.location.x, width: width, count: count)
+                }
+                .onEnded { event in
+                    defer { preview = nil }
+                    guard (-16...38).contains(event.location.y),
+                          let target = Self.slot(at: event.location.x, width: width, count: count) else { return }
+                    select(target)
+                })
+            Text(String(format: "%02d", count)).foregroundStyle(.secondary)
+        }
+        .font(.system(size: 11, weight: .medium, design: .rounded).monospacedDigit())
+        .animation(motion.feedback, value: index)
+        .overlay(alignment: .top) {
+            if let visible {
+                let agent = agents[visible]
+                Text(agent.name + " · " + agent.kind).lineLimit(1)
+                    .font(.callout.weight(.medium)).padding(.horizontal, 12).padding(.vertical, 6)
+                    .liquidSurface(14).offset(y: -33).allowsHitTesting(false)
+            }
+        }
+        .accessibilityRepresentation {
+            Slider(value: Binding(
+                get: { Double(index + 1) },
+                set: { value in
+                    guard value.isFinite, value >= 1, value <= Double(count) else { return }
+                    select(Int(value.rounded()) - 1)
+                }
+            ), in: 1...Double(max(count, 2)), step: 1) {
+                Text("Agent position")
+            }
+            .accessibilityValue("Agent \(index + 1) of \(count)")
+        }
     }
 }
 

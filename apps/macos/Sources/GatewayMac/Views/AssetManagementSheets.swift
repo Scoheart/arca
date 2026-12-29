@@ -35,7 +35,7 @@ struct AssetComposerSheet: View {
     let target: Agent?
     let didAdd: () -> Void
     @State private var showProviders = false
-    @State private var category: AssetCategory
+    let category: AssetCategory
     @State private var identifier = ""
     @State private var title = ""
     @State private var model = ""
@@ -58,7 +58,7 @@ struct AssetComposerSheet: View {
         self.target = target
         self.didAdd = didAdd
         self.store = store
-        _category = State(initialValue: category)
+        self.category = category
         if let registryModel {
             _identifier = State(initialValue: gatewaySuggestedProfileID(providerID: registryModel.providerID, modelID: registryModel.modelID))
             _title = State(initialValue: registryModel.name)
@@ -86,11 +86,11 @@ struct AssetComposerSheet: View {
                 if let target {
                     AgentGlyph(agent: target, cache: store.marks, size: 38)
                 } else {
-                    Image(systemName: category.symbol).font(.title2).frame(width: 38, height: 38)
+                    ResourceMark(kind: category, size: 20).foregroundStyle(category.ink).frame(width: 38, height: 38)
                         .liquidSurface(11)
                 }
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(target == nil ? "Add Capability" : category.addTitle)
+                    Text(category.addTitle)
                         .font(.system(size: 18, weight: .semibold)).tracking(-0.3)
                     Text(target.map { "\($0.name) · \($0.kind)" } ?? "Capability Library")
                         .foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
@@ -116,7 +116,7 @@ struct AssetComposerSheet: View {
                         .buttonStyle(LiquidPrimaryStyle())
                         .disabled(saving || store.writing)
                 } else {
-                    Button(target == nil ? "Add Capability" : category.addTitle) { Task { await save() } }
+                    Button(category.addTitle) { Task { await save() } }
                         .buttonStyle(LiquidPrimaryStyle())
                         .disabled(!valid || saving || store.writing)
                 }
@@ -126,18 +126,13 @@ struct AssetComposerSheet: View {
         }
         .frame(width: 536).liquidSheet()
         .interactiveDismissDisabled(saving)
-        .navigationTitle(target == nil ? "Add Capability" : category.addTitle)
+        .navigationTitle(category.addTitle)
         .task { await refreshProviderProtocols() }
         .onChange(of: provider) { _, _ in Task { await refreshProviderProtocols() } }
     }
 
     private var fields: some View {
         VStack(alignment: .leading, spacing: 16) {
-            if target == nil {
-                Picker("Category", selection: $category) {
-                    ForEach([AssetCategory.models, .mcp, .skills]) { item in Text(item.title).tag(item) }
-                }.pickerStyle(.segmented).labelsHidden()
-            }
             switch category {
             case .models:
                 modelFields

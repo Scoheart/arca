@@ -18,7 +18,8 @@ struct RuntimePanel: View {
             HStack {
                 Label("Runtime", systemImage: "server.rack").font(.title2.bold())
                 Spacer()
-                Button("Refresh", systemImage: "arrow.clockwise") { Task { await remote.refresh() } }.disabled(busy)
+                Button("Refresh", systemImage: "arrow.clockwise") { Task { await remote.refresh() } }
+                    .labelStyle(.iconOnly).buttonStyle(InlineCommandStyle()).help("Refresh").disabled(busy)
                 Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
             }.padding(18)
             Divider()
@@ -45,6 +46,7 @@ struct RuntimePanel: View {
             }
         }
         .groupBoxStyle(LiquidBoxStyle())
+        .labeledContentStyle(RuntimeFieldStyle())
         .frame(minWidth: 490, idealWidth: 580, minHeight: 390, idealHeight: 490).liquidSheet()
         .sheet(isPresented: Binding(get: { workspace != nil }, set: { if !$0 { workspace = nil } })) {
             if let workspace {
@@ -85,7 +87,7 @@ struct RuntimePanel: View {
     }
 
     private func control(_ value: RuntimeAction) -> some View {
-        Button(value.rawValue) { action = value }.disabled(busy)
+        Button(value.rawValue) { action = value }.buttonStyle(.borderless).disabled(busy)
     }
 
     private var service: some View {
@@ -98,7 +100,11 @@ struct RuntimePanel: View {
                     LabeledContent("Active turns", value: active.map(String.init) ?? "Unknown")
                     LabeledContent("Remote profiles", value: String(remote.hosts.filter { $0["enabled"]?.boolValue == true }.count))
                     if !supportsDrain { Text("Update the service to enable safe stop and restart.").foregroundStyle(.secondary) }
-                    HStack { control(.restart); control(.stop) }.disabled(!supportsDrain || active != 0)
+                    Divider()
+                    HStack(spacing: 15) {
+                        control(.restart)
+                        control(.stop).foregroundStyle(.red)
+                    }.disabled(!supportsDrain || active != 0)
                 } else {
                     HStack {
                         if !RuntimeAction.availablePackages.contains(.install) { control(.start) }
@@ -114,13 +120,24 @@ struct RuntimePanel: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Text("AI Gateway").font(.headline)
-                    if runtime.bound {
-                        control(runtime.running ? .disconnect : .connect).disabled(runtime.running && active != 0)
-                    }
                     Spacer()
-                    Text(runtime.health).font(.headline)
+                    Text(runtime.health).font(.callout).foregroundStyle(.secondary)
                 }
                 if runtime.bound {
+                    if runtime.raw["connected"]?.boolValue != nil {
+                        Toggle(isOn: Binding(
+                            get: { runtime.running },
+                            set: { value in
+                                guard value != runtime.running, !busy, value || active == 0 else { return }
+                                action = value ? .connect : .disconnect
+                            }
+                        )) {
+                            HStack { Text("Cloud sync"); Spacer() }
+                        }
+                        .toggleStyle(.switch).tint(.blue)
+                        .disabled(busy || (runtime.running && active != 0))
+                        .help("Changes require confirmation. Sync can only be paused when idle.")
+                    }
                     if let device = runtime.raw["deviceId"]?.stringValue {
                         LabeledContent("Device", value: device).textSelection(.enabled)
                     }
@@ -147,6 +164,16 @@ struct RuntimePanel: View {
                     }
                 }
             }.padding(8)
+        }
+    }
+}
+
+private struct RuntimeFieldStyle: LabeledContentStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            configuration.label.foregroundStyle(.secondary)
+            Spacer(minLength: 0)
+            configuration.content.multilineTextAlignment(.trailing).monospacedDigit()
         }
     }
 }

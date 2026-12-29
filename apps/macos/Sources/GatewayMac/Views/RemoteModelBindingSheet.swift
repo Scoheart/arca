@@ -46,12 +46,16 @@ struct RemoteModelBindingSheet: View {
             if let error { Label(error, systemImage: "exclamationmark.triangle.fill").font(.system(size: 11.5)).foregroundStyle(.red) }
             if profiles.isEmpty {
                 ContentUnavailableView(error == nil ? "No matching model profiles" : "Stored models unavailable", systemImage: "cpu",
-                                       description: Text(error ?? "Create a provider and model for \(target.model) at \(target.destination) in Capabilities → Manage Providers, then return here."))
+                                       description: Text(error ?? "Create a provider and model for \(target.model) at \(target.destination) in Capabilities → Models → Manage Providers, then return here."))
                     .frame(maxWidth: .infinity, minHeight: 150)
                 HStack {
                     Spacer()
-                    Button("Open Capabilities") { store.route = .library; dismiss() }
-                        .buttonStyle(GlassButtonStyle(height: 34))
+                    Button("Open Capabilities") {
+                        store.library.category = .models
+                        store.route = .library
+                        dismiss()
+                    }
+                        .buttonStyle(LiquidPrimaryStyle())
                 }
             } else {
                 List(profiles, selection: $selectedID) { profile in
@@ -67,7 +71,7 @@ struct RemoteModelBindingSheet: View {
                 HStack {
                     Spacer()
                     Button("Save Binding") { save() }
-                        .buttonStyle(GlassButtonStyle(height: 34))
+                        .buttonStyle(LiquidPrimaryStyle())
                         .disabled(selectedID == nil || saving)
                 }
             }

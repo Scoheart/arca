@@ -90,8 +90,8 @@ struct LibraryInspector: View {
                 .font(.system(size: 11.5)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if !store.ordered.isEmpty {
-                Text("Agent assignments").font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
-                ForEach(store.ordered) { agent in
+                Text("Assigned agents").font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
+                ForEach(store.ordered.filter { $0.categories.contains(asset.category) || asset.connections[$0.id] != nil }) { agent in
                     AssignmentRow(store: store, asset: asset, agent: agent)
                 }
             }
@@ -157,20 +157,24 @@ private struct AssignmentRow: View {
             AgentGlyph(agent: agent, cache: store.marks, size: 25)
             Text(agent.name).font(.system(size: 12.5, weight: .medium)).lineLimit(1)
             Spacer(minLength: 3)
-            if pending {
-                Text("Pending projection").font(.system(size: 10.5)).foregroundStyle(.secondary)
+            if asset.externalAgents.contains(agent.id) {
+                Text("External").font(.caption).foregroundStyle(.secondary)
+            } else if pending || asset.changed.contains(agent.id) {
+                Text(pending ? "Pending" : "Changed").font(.caption).foregroundStyle(.secondary)
             } else if let observed {
-                Text(observed ? "On" : "Off").font(.system(size: 10.5)).foregroundStyle(.secondary)
-            } else if asset.externalAgents.contains(agent.id) {
-                Text("External").font(.system(size: 10.5)).foregroundStyle(.secondary)
+                Text(observed ? "On" : "Off").font(.caption).foregroundStyle(.secondary)
             }
-            if asset.source == .central && !asset.externalAgents.contains(agent.id) {
-                Button(desired ? "Unassign" : "Assign", systemImage: desired ? "minus.circle" : "plus.circle") {
-                    Task { await store.setAssignment(asset: asset, agentID: agent.id, assigned: !desired) }
-                }
-                .labelStyle(.iconOnly).buttonStyle(PressFeedback(scale: 0.94))
-                .accessibilityLabel(desired ? "Unassign from \(agent.name)" : "Assign to \(agent.name)")
-                .disabled(store.writing)
+            if asset.source == .central && !asset.externalAgents.contains(agent.id) && agent.categories.contains(asset.category) {
+                Toggle("Assigned to \(agent.name)", isOn: Binding(
+                    get: { desired },
+                    set: { value in
+                        guard value != desired, !store.writing, !store.busy else { return }
+                        Task { await store.setAssignment(asset: asset, agentID: agent.id, assigned: value) }
+                    }
+                ))
+                .labelsHidden().toggleStyle(.checkbox)
+                .help(desired ? "Unassign from \(agent.name)" : "Assign to \(agent.name)")
+                .disabled(store.writing || store.busy)
             } else {
                 Image(systemName: "lock").font(.system(size: 11)).foregroundStyle(.tertiary)
                     .accessibilityLabel(asset.externalAgents.contains(agent.id) ? "External native assignment is read only" : "Read only")

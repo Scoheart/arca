@@ -110,20 +110,13 @@ struct InlineActions<Content: View>: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { content() }
-                .labelStyle(.titleAndIcon)
-                .buttonStyle(GlassButtonStyle(height: 32))
-                .fixedSize()
-            HStack(spacing: 6) { content() }
-                .labelStyle(.titleOnly)
-                .buttonStyle(GlassButtonStyle(height: 32))
-                .fixedSize()
-            HStack(spacing: 8) { content() }
-                .labelStyle(.iconOnly)
-                .buttonStyle(GlassButtonStyle(width: 32, height: 32))
-                .fixedSize()
+            HStack(spacing: 2) { content() }.labelStyle(.titleAndIcon).fixedSize()
+            HStack(spacing: 2) { content() }.labelStyle(.titleOnly).fixedSize()
+            HStack(spacing: 2) { content() }.labelStyle(.iconOnly).fixedSize()
         }
-        .liquidGroup()
+        .buttonStyle(InlineCommandStyle())
+        .padding(3)
+        .liquidSurface(18)
     }
 }
 
@@ -176,14 +169,14 @@ extension View {
         modifier(LiquidSurface(radius: radius, interactive: interactive, tint: tint))
     }
 
+    func liquidGroup() -> some View {
+        GlassEffectContainer(spacing: 3) { self }
+    }
+
     func liquidSheet() -> some View {
         self.buttonStyle(.glass)
             .textFieldStyle(LiquidInputStyle())
             .presentationBackground { LiquidCanvas() }
-    }
-
-    func liquidGroup() -> some View {
-        GlassEffectContainer(spacing: 3) { self }
     }
 }
 

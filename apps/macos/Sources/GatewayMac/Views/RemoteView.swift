@@ -19,8 +19,10 @@ struct RemoteView: View {
                         store.remote.setLocalName(value, for: target.id, defaultName: target.defaultName)
                     }
                 }
-            detail
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // Measure inside the remaining split width, even for a long, unbroken profile name.
+            GeometryReader { pane in
+                detail.frame(width: pane.size.width, height: pane.size.height)
+            }
         }
         .confirmationDialog(confirmationTitle, isPresented: Binding(
             get: { store.remote.confirmation != nil },
@@ -43,8 +45,8 @@ struct RemoteView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Agents").font(.system(size: 15, weight: .semibold))
-                    Text(store.remote.isOnline ? "\(store.remote.hosts.count) local profiles" : "Agent Gateway")
+                    Text("Profiles").font(.system(size: 15, weight: .semibold))
+                    Text(store.remote.isOnline ? "\(store.remote.hosts.count) on this Mac" : "Agent Gateway")
                         .font(.system(size: 11.5)).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 6)
@@ -66,7 +68,8 @@ struct RemoteView: View {
                     }
                     Spacer()
                     Image(systemName: "chevron.right").foregroundStyle(.tertiary)
-                }.padding(10).liquidSurface(12, interactive: true)
+                }.padding(10).contentShape(.rect)
+                    .background(.primary.opacity(0.04), in: .rect(cornerRadius: 12))
             }.buttonStyle(.plain)
             if let error = store.remote.error {
                 Label(error, systemImage: "wifi.exclamationmark")
@@ -95,10 +98,13 @@ struct RemoteView: View {
                             }
                             .padding(.horizontal, 10).padding(.vertical, 9)
                             .contentShape(.rect(cornerRadius: 11))
-                            .background { if picked { Color.clear.liquidSurface(12) } }
-                            .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(.black.opacity(picked ? 0.06 : 0)))
+                            .background(.blue.opacity(picked ? 0.105 : 0), in: .rect(cornerRadius: 11))
+                            .overlay(alignment: .leading) {
+                                if picked { Capsule().fill(.blue).frame(width: 3, height: 21) }
+                            }
                         }
                         .buttonStyle(.plain)
+                        .accessibilityAddTraits(picked ? .isSelected : [])
                         .disabled(store.remote.loading || store.remote.operating)
                         .help(identity?.originalDescription ?? "Remote profile identity unavailable")
                         .contextMenu {
@@ -144,7 +150,7 @@ struct RemoteView: View {
                         } label: {
                             Label("Open \(matchedAgent.name) details", systemImage: "arrow.up.right.square")
                         }
-                        .buttonStyle(GlassButtonStyle(height: 34))
+                        .buttonStyle(.link)
                         .padding(.top, 2)
                     }
                 }
@@ -173,23 +179,27 @@ struct RemoteView: View {
             ?? identity?.originalProfileID ?? "Unknown profile"
         let duplicateHint = identity?.instanceHint.flatMap { $0 == profileName ? nil : $0 }
         let profileSummary = ([profileName, hostState(host)] + (duplicateHint.map { [$0] } ?? [])).joined(separator: " · ")
-        return VStack(alignment: .leading, spacing: 12) {
+        let exclusive = isExclusive(host)
+        let access = RemoteAccessControl(host: host, exclusive: exclusive,
+                                         busy: store.remote.operating || store.remote.loading)
+        return VStack(alignment: .leading, spacing: 15) {
             HStack(alignment: .top, spacing: 12) {
-                agentIcon(host, identity: identity, size: 42)
+                agentIcon(host, identity: identity, size: 46)
                 VStack(alignment: .leading, spacing: 5) {
                     HStack(spacing: 6) {
                         Text(displayName)
                             .font(.system(size: 20, weight: .bold)).tracking(-0.45).lineLimit(1)
+                            .truncationMode(.middle).help(displayName)
                         Button("Rename…", systemImage: "pencil") { beginRename(host) }
-                            .labelStyle(.titleAndIcon)
-                            .buttonStyle(GlassButtonStyle(height: 28))
+                            .labelStyle(.iconOnly)
+                            .buttonStyle(InlineCommandStyle())
                             .help("Rename on this Mac")
                         if let id = host["id"]?.stringValue, store.remote.localName(for: id) != nil {
                             Button("Restore Default Name", systemImage: "arrow.uturn.backward") {
                                 store.remote.setLocalName("", for: id)
                             }
                             .labelStyle(.iconOnly)
-                            .buttonStyle(GlassButtonStyle(width: 28, height: 28))
+                            .buttonStyle(InlineCommandStyle())
                             .help("Restore Default Name")
                         }
                     }
@@ -198,48 +208,63 @@ struct RemoteView: View {
                         .help(identity?.originalDescription ?? "Remote profile identity unavailable")
                 }
                 Spacer(minLength: 8)
-                Button(host["enabled"]?.boolValue == true ? "Disable Remote" : "Enable Remote") {
-                    guard let id = host["id"]?.stringValue else { return }
-                    store.remote.confirmation = host["enabled"]?.boolValue == true ? .disable(id) : .enable(id)
+                if exclusive {
+                    Label("Cloud only", systemImage: "cloud").foregroundStyle(.secondary)
+                } else if host["enabled"]?.boolValue != nil {
+                    Toggle("Remote access", isOn: Binding(
+                        get: { access.enabled },
+                        set: { value in
+                            if let request = access.request(value) { store.remote.confirmation = request }
+                        }
+                    ))
+                    .toggleStyle(.switch).tint(.blue).fixedSize()
+                    .disabled(!access.editable)
+                    .help(access.editable ? "Changes require confirmation" : "Remote access is currently unavailable")
                 }
-                .buttonStyle(GlassButtonStyle(height: 32))
-                .disabled(store.remote.operating || isExclusive(host) || (host["enabled"]?.boolValue != true && host["available"]?.boolValue != true))
             }
-            HStack(spacing: 8) {
+            Divider()
+            HStack(spacing: 12) {
                 metric("Running", value: String(store.remote.runtime?.raw["cloudActive"]?[host["id"]?.stringValue ?? ""]?.intValue ?? host["active"]?.intValue ?? 0))
+                Divider().frame(height: 30)
                 metric("Paired", value: "\(host["clients"]?.intValue ?? 0)")
+                    .help("Reported by the profile. The device list may be incomplete.")
+                Divider().frame(height: 30)
                 metric("Availability", value: host["available"]?.boolValue == true ? "Ready" : "Missing")
-            }
-            HStack(spacing: 9) {
-                Button("Pair device", systemImage: "qrcode") {
-                    guard let id = host["id"]?.stringValue else { return }
-                    store.remote.confirmation = .pair(id)
-                }
-                .buttonStyle(GlassButtonStyle(height: 33))
-                .disabled(host["enabled"]?.boolValue != true || host["status"]?.stringValue != "connected" || store.remote.operating)
-                if store.remote.pairing != nil {
-                    Button("Hide pairing code", systemImage: "eye.slash") { store.remote.clearPairing() }
-                        .buttonStyle(GlassButtonStyle(height: 33))
-                }
-                Spacer(minLength: 0)
                 if store.remote.loading || store.remote.operating { ProgressView().controlSize(.small) }
             }
-            Text("The status count is separate from the detailed devices listed below.")
-                .font(.system(size: 10.5)).foregroundStyle(.tertiary)
+            HStack(spacing: 9) {
+                if store.remote.validPairing == nil {
+                    Button("Pair device", systemImage: "qrcode") {
+                        guard let id = host["id"]?.stringValue else { return }
+                        store.remote.confirmation = .pair(id)
+                    }
+                    .labelStyle(.titleAndIcon)
+                    .buttonStyle(LiquidPrimaryStyle())
+                    .disabled(!access.enabled || host["status"]?.stringValue != "connected" || store.remote.operating || store.remote.loading)
+                }
+                if store.remote.pairing != nil {
+                    Button("Hide pairing code", systemImage: "eye.slash") { store.remote.clearPairing() }
+                        .buttonStyle(InlineCommandStyle())
+                }
+            }
         }
-        .padding(15)
-        .liquidSurface(17)
-        .overlay(RoundedRectangle(cornerRadius: 17).strokeBorder(.black.opacity(0.055)))
+        .padding(18)
+        .background {
+            LinearGradient(colors: [statusColor(host["status"]?.stringValue).opacity(0.085), .clear],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+                .clipShape(.rect(cornerRadius: 20))
+        }
+        .liquidSurface(20)
     }
 
     private func metric(_ name: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(name).font(.system(size: 10.5)).foregroundStyle(.secondary)
-            Text(value).font(.system(size: 12.5, weight: .semibold).monospacedDigit())
+            Text(value).font(.system(size: 18, weight: .semibold, design: .rounded).monospacedDigit())
+                .contentTransition(motion.number)
+            Text(name).font(.caption).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 10).padding(.vertical, 8)
-        .liquidSurface(10)
+        .accessibilityElement(children: .combine)
     }
 
     private func pairingCard(_ pairing: RemoteJSON, host: RemoteJSON) -> some View {
@@ -359,7 +384,7 @@ struct RemoteView: View {
                                 guard let hostID = host["id"]?.stringValue else { return }
                                 store.remote.confirmation = .revoke(hostID, id)
                             }
-                            .buttonStyle(GlassButtonStyle(height: 29))
+                            .buttonStyle(.borderless).foregroundStyle(.red)
                             .disabled(store.remote.operating)
                         }
                     }
@@ -390,13 +415,13 @@ struct RemoteView: View {
                     bindingTarget = RemoteModelBindingTarget(id: hostID, model: model, protocolName: protocolName,
                                                              currentProfileID: host["profileId"]?.stringValue)
                 }
-                .buttonStyle(GlassButtonStyle(height: 34))
+                .buttonStyle(.link)
                 .disabled(protocolName.isEmpty || store.remote.operating || host["bindingTargetValid"]?.boolValue == false)
                 Text(isBound
                      ? "The saved binding is checked again when a Freehand worker starts or resumes. Existing workers are not changed."
                      : host["bindingTargetValid"]?.boolValue == false
                         ? "This Freehand configuration does not declare the exact Gateway URL, model and protocol. Fix it in the local Agent Gateway configuration before binding."
-                        : "Choose a stored Gateway model profile. If none matches, create a new model and provider in Capabilities → Manage Providers, then return here.")
+                        : "Choose a stored Gateway model profile. If none matches, create a new model and provider in Capabilities → Models → Manage Providers, then return here.")
                     .font(.system(size: 10.5)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -430,8 +455,8 @@ struct RemoteView: View {
             } else {
                 RoundedRectangle(cornerRadius: size * 0.245, style: .continuous)
                     .fill(.white)
-                    .overlay(Image(systemName: "person.crop.square.dashed")
-                        .font(.system(size: size * 0.52, weight: .regular)).foregroundStyle(.secondary))
+                    .overlay(Image(systemName: "desktopcomputer")
+                        .font(.system(size: size * 0.50, weight: .medium)).foregroundStyle(Color.indigo))
                     .frame(width: size, height: size)
             }
             Circle()

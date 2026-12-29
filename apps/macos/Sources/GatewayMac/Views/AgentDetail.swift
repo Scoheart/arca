@@ -81,29 +81,31 @@ struct AgentDetail: View {
                 connections: store.snapshot.assets.lazy.map { ($0.category, $0.connections[agent.id]) }
             )
             let category = store.detailCategory
-            VStack(alignment: .leading, spacing: 17) {
+            let brand = store.marks.mark(agent.logo).color()
+            VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 16) {
                     HStack(spacing: 16) {
                         AgentGlyph(agent: agent, cache: store.marks, size: 50)
                         VStack(alignment: .leading, spacing: 5) {
-                            Text(agent.name).font(.system(size: 20, weight: .semibold)).tracking(-0.45)
+                            Text(agent.name).font(.system(size: 22, weight: .semibold)).tracking(-0.55)
+                                .lineLimit(1).minimumScaleFactor(0.8).help(agent.name)
                             Text([agent.kind, agent.version].compactMap { $0 }.joined(separator: " · "))
                                 .foregroundStyle(.secondary)
                         }
                     }
                     .panelSwap(agent.id, x: 8)
                     .layoutPriority(1)
-                    Spacer(minLength: 8)
                     Button { store.pin(agent.id) } label: {
                         Image(systemName: pinned ? "pin.fill" : "pin")
                             .font(.system(size: 13, weight: .medium)).frame(width: 30, height: 30)
                     }
                     .buttonStyle(PressFeedback(scale: 0.94))
-                    .foregroundStyle(pinned ? .primary : .secondary)
+                    .foregroundStyle(pinned ? brand : Color.secondary)
                     .accessibilityLabel(pinned ? "Unpin \(agent.name)" : "Pin \(agent.name)")
                     .help(pinned ? "Unpin \(agent.name)" : "Pin \(agent.name)")
                     .contentTransition(.symbolEffect(.replace))
                     .animation(motion.feedback, value: pinned)
+                    Spacer(minLength: 4)
                     InlineActions {
                         Button("Open in Remote", systemImage: "antenna.radiowaves.left.and.right") {
                             Task { await store.openRemote(for: agent.id) }
@@ -118,6 +120,13 @@ struct AgentDetail: View {
                         }
                     }
                 }
+                .padding(.horizontal, 16).padding(.vertical, 13)
+                .background {
+                    LinearGradient(colors: [brand.opacity(0.14), brand.opacity(0.035), .clear],
+                                   startPoint: .leading, endPoint: .trailing)
+                        .clipShape(.rect(cornerRadius: 20))
+                }
+                .liquidSurface(20)
                 ConfigurationBar(store: store, agent: agent, category: category)
                     .id(agent.id)
                 Connections(
@@ -218,9 +227,10 @@ private struct Connections: View {
         )
 
         VStack(alignment: .leading, spacing: 12) {
-            if category.definitionFolder != nil {
+            if category.definitionFolder != nil && allRows.isEmpty {
                 DefinitionActions(store: store, agent: agent, category: category)
                     .id(AgentDetailPage(agentID: agent.id, category: category))
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
             if showAssignmentEmpty {
                 VStack(spacing: 12) {
@@ -230,12 +240,12 @@ private struct Connections: View {
                     }
                     if category == .skills && skillNeedsApply { skillsStatusRow(allRows: allRows, pending: true) }
                     skillReceipts
-                    assignmentEmpty(candidates: assignable, pending: category == .skills && skillNeedsApply)
+                    assignmentEmpty(candidates: assignable)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .transition(motion.reveal(y: 5))
             } else if allRows.isEmpty {
-                assignmentEmpty(candidates: assignable, pending: false)
+                assignmentEmpty(candidates: assignable)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .transition(motion.reveal(y: 5))
             } else {
@@ -259,13 +269,15 @@ private struct Connections: View {
                     .transition(motion.reveal(y: 5))
                 } else {
                     ScrollView {
-                        LazyVStack(spacing: 8) {
+                        LazyVStack(spacing: 0) {
                             ForEach(rows) { entry in
+                                if entry.id != rows.first?.id { Divider().padding(.leading, 45) }
                                 connectionRow(entry)
-                                    .padding(.horizontal, 14)
-                                    .liquidSurface(16)
                             }
-                        }.padding(.horizontal, 3).padding(.vertical, 5)
+                        }
+                        .padding(.horizontal, 14)
+                        .liquidSurface(18)
+                        .padding(.horizontal, 3).padding(.vertical, 5)
                         .animation(motion.fade, value: rows.map(\.id))
                     }
                     .scrollIndicators(.hidden)
@@ -352,10 +364,14 @@ private struct Connections: View {
                 .keyboardShortcut("f", modifiers: .command)
                 .transition(motion.reveal(x: -8))
             }
+            if category.definitionFolder != nil {
+                DefinitionActions(store: store, agent: agent, category: category)
+                    .id(AgentDetailPage(agentID: agent.id, category: category))
+            }
             if !candidates.isEmpty { existingButton(candidates) }
             Button(category.addTitle, systemImage: "plus") { adding = category }
                 .labelStyle(.titleAndIcon)
-                .buttonStyle(GlassButtonStyle(height: 31))
+                .buttonStyle(LiquidPrimaryStyle())
                 .disabled(store.writing)
         }
         .animation(motion.feedback, value: filterOpen)
@@ -364,7 +380,7 @@ private struct Connections: View {
     private func existingButton(_ candidates: [Asset]) -> some View {
         Button("Assign Existing", systemImage: "link") { assignmentQuery = ""; assignerOpen = true }
             .labelStyle(.titleAndIcon)
-            .buttonStyle(.glass)
+            .buttonStyle(InlineCommandStyle())
             .disabled(store.writing)
             .popover(isPresented: $assignerOpen, arrowEdge: .bottom) { assignmentPopover(candidates: candidates) }
     }
@@ -427,17 +443,18 @@ private struct Connections: View {
         .onAppear { assignmentFocused = true }
     }
 
-    private func assignmentEmpty(candidates: [Asset], pending: Bool) -> some View {
+    private func assignmentEmpty(candidates: [Asset]) -> some View {
         VStack(spacing: 11) {
-            ResourceMark(kind: category, size: 28).foregroundStyle(.black.opacity(0.48))
-            Text(emptyTitle).font(.system(size: 16, weight: .medium)).tracking(-0.2)
+            CapabilityEmblem(category: category)
+            Text(emptyTitle).font(.system(size: 18, weight: .semibold)).tracking(-0.3)
+            Text(category.purpose).font(.callout).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center).padding(.bottom, 4)
             Button { adding = category } label: {
                 Label(category.addTitle, systemImage: "plus")
                     .labelStyle(.titleAndIcon)
-                    .font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
-                    .padding(.horizontal, 5).frame(height: 23)
+                    .padding(.horizontal, 3)
             }
-            .buttonStyle(.glassProminent).controlSize(.large).tint(.black.opacity(pending ? 0.78 : 1))
+            .buttonStyle(LiquidPrimaryStyle())
             .disabled(store.writing)
             if !candidates.isEmpty { existingButton(candidates) }
         }
@@ -537,21 +554,31 @@ private struct Connections: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             connectionStatus(entry)
             if entry.asset.source == .central && !entry.asset.externalAgents.contains(agent.id) {
-                HStack(spacing: 12) {
+                HStack(spacing: 8) {
+                    if entry.asset.canToggleConsumption(for: agent) {
+                        Toggle("Enable \(entry.title) for \(agent.name)", isOn: Binding(
+                            get: { entry.enabled },
+                            set: { value in
+                                guard value != entry.enabled else { return }
+                                changeConsumption(entry.asset, enabled: value)
+                            }
+                        ))
+                        .labelsHidden().toggleStyle(.switch).tint(category.ink)
+                        .help("Enable in Gateway without changing the assignment. Native configuration may need to be applied.")
+                    }
                     if category == .models && !entry.current {
                         Button("Set as current model", systemImage: "checkmark.circle") {
                             performCurrentModel(entry.asset)
-                        }.help("Set as current model")
+                        }.labelStyle(.iconOnly).help("Set as current model")
                     }
                     Button("Unassign", systemImage: "minus.circle", role: .destructive) {
                         removal = entry
-                    }.help("Unassign")
+                    }.labelStyle(.iconOnly).help("Unassign")
                 }
-                .labelStyle(.titleAndIcon)
-                .buttonStyle(.glass)
+                .buttonStyle(InlineCommandStyle())
                 .controlSize(.small)
                 .fixedSize()
-                .disabled(store.writing)
+                .disabled(store.writing || store.busy)
             }
         }
         .padding(.vertical, 12)
@@ -559,20 +586,20 @@ private struct Connections: View {
     }
 
     private var pendingTitle: String {
-        category == .skills && !agent.hasSkillTarget ? "Gateway only" : "Pending projection"
+        category == .skills && !agent.hasSkillTarget ? "Gateway only" : "Not yet applied"
     }
 
     private func connectionStatus(_ entry: Connection) -> some View {
         Group {
-            if entry.pending {
-                Text(pendingTitle)
+            if entry.asset.externalAgents.contains(agent.id) {
+                Label("External", systemImage: "lock").labelStyle(.titleAndIcon)
+            } else if entry.pending {
+                Label(pendingTitle, systemImage: "clock").labelStyle(.titleAndIcon)
             } else if entry.asset.changed.contains(agent.id) {
-                Text("External change")
+                Text("Native state differs")
             } else if entry.current {
                 Label("Current", systemImage: "checkmark.circle.fill")
-            } else if entry.asset.externalAgents.contains(agent.id) {
-                Text("External")
-            } else {
+            } else if !entry.asset.canToggleConsumption(for: agent) {
                 Text(entry.observedEnabled == true ? "On" : entry.observedEnabled == false ? "Off" : "Not projected")
             }
         }
@@ -586,7 +613,7 @@ private struct Connections: View {
 
     private func statusAccessibilityLabel(_ entry: Connection) -> String {
         if entry.pending { return pendingTitle }
-        if entry.asset.changed.contains(agent.id) { return "External change" }
+        if entry.asset.changed.contains(agent.id) { return "Native state differs" }
         if entry.current { return "Current" }
         if let enabled = entry.observedEnabled { return enabled ? "On" : "Off" }
         return "Not projected"
@@ -609,6 +636,23 @@ private struct Connections: View {
                 return
             }
             scopedOperationMessage = store.operationMessage
+        }
+    }
+
+    private func changeConsumption(_ asset: Asset, enabled: Bool) {
+        guard !store.writing, !store.busy, asset.canToggleConsumption(for: agent) else { return }
+        let id = agent.id
+        Task {
+            guard store.selection?.id == id, store.detailCategory == asset.category else { return }
+            let outcome = await store.setConsumption(asset: asset, agentID: id, enabled: enabled)
+            guard store.selection?.id == id, store.detailCategory == asset.category else { return }
+            if agentDetailAssignmentNeedsApply(category: asset.category, outcome: outcome) {
+                skillsNeedApply = true
+                projectionOutcomes = []
+                scopedOperationMessage = nil
+            } else {
+                scopedOperationMessage = store.operationMessage
+            }
         }
     }
 
@@ -650,7 +694,6 @@ private struct DefinitionActions: View {
             if let message {
                 Text(message).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
             }
-            Spacer()
             Button("Apply \(category.title)…", systemImage: "arrow.down.doc") {
                 reviewing = true
                 message = nil
@@ -664,7 +707,7 @@ private struct DefinitionActions: View {
                     } catch { message = error.localizedDescription }
                 }
             }
-            .buttonStyle(.glass)
+            .buttonStyle(InlineCommandStyle())
             .disabled(store.writing || reviewing)
         }
         .sheet(item: $review) { plan in

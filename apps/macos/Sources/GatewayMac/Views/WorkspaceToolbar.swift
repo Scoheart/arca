@@ -129,6 +129,7 @@ private struct WorkspaceActions: View {
             .padding(.horizontal, 2)
             .glassEffect(.regular, in: .capsule)
         }
+        .liquidGroup()
         .foregroundStyle(Color(white: 0.11))
         .padding(.trailing, 4)
         .fixedSize()

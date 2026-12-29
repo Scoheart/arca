@@ -57,7 +57,7 @@ struct AssetIcon: View {
             if let icon = mark.icon {
                 Image(nsImage: icon).resizable().interpolation(.high).scaledToFit().padding(size * 0.16)
             } else {
-                LibrarySymbol(asset: asset, size: size * 0.51).foregroundStyle(Color(white: 0.13))
+                LibrarySymbol(asset: asset, size: size * 0.51).foregroundStyle(asset.category.ink)
             }
         }
         .frame(width: size, height: size)
@@ -120,9 +120,17 @@ struct LibraryItem: View {
             .id(asset.id).transition(contentSwap)
             .padding(.horizontal, grid ? 15 : 12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: grid ? 119 : 61)
-            .liquidSurface(grid ? 15 : 12, interactive: true, tint: .primary.opacity(selected ? 0.09 : hover ? 0.04 : 0))
-            .overlay(shape.strokeBorder(.black.opacity(selected ? 0.12 : grid ? 0.075 : 0), lineWidth: 0.8))
+            .frame(height: grid ? 119 : 54)
+            .background {
+                let tint = selected ? asset.category.ink.opacity(0.11) : Color.primary.opacity(hover ? 0.04 : 0)
+                if grid {
+                    Color.clear.liquidSurface(15, interactive: true, tint: tint)
+                } else {
+                    shape.fill(tint)
+                }
+            }
+            .overlay(shape.strokeBorder(selected ? asset.category.ink.opacity(0.62) : .black.opacity(grid ? 0.075 : 0),
+                                        lineWidth: selected ? 1.5 : 0.8))
             .contentShape(.interaction, shape)
         }
         .buttonStyle(PressFeedback(scale: 0.988)).accessibilityAddTraits(selected ? .isSelected : [])

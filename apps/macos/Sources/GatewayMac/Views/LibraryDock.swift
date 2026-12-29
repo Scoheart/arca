@@ -28,7 +28,7 @@ struct LibraryDock: View {
             hint: { "\($0.title) · \(counts[$0, default: 0])" }
         ) { kind, active in
             HStack(spacing: 6) {
-                ResourceMark(kind: kind, size: 16)
+                ResourceMark(kind: kind, size: 16).foregroundStyle(active ? kind.ink : .secondary)
                 Text(kind.title)
                     .font(.system(size: 12, weight: active ? .semibold : .medium))
                     .tracking(-0.2)
@@ -38,10 +38,5 @@ struct LibraryDock: View {
         .accessibilityLabel("Capability categories")
         .padding(.bottom, layout.bottomMargin)
         .frame(maxWidth: .infinity, minHeight: layout.bottomInset, alignment: .bottom)
-        .background {
-            LinearGradient(colors: [.clear, .white.opacity(0.45), .white.opacity(0.96)],
-                           startPoint: .top, endPoint: .bottom)
-                .allowsHitTesting(false)
-        }
     }
 }
