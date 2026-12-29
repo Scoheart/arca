@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.7.1](https://github.com/Scoheart/agent-gateway/compare/v5.7.0...v5.7.1) (2026-12-29)
+
+### Changes
+
+* fix(macos): give capability forms full-width inputs and stable actions ([252f239](https://github.com/Scoheart/agent-gateway/commit/252f239e337246a4c55991732fc5950eca2e319a))
+
 ## [5.7.0](https://github.com/Scoheart/agent-gateway/compare/v5.6.1...v5.7.0) (2026-12-29)
 
 ### Changes
