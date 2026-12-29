@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.6.1](https://github.com/Scoheart/agent-gateway/compare/v5.6.0...v5.6.1) (2026-12-29)
+
+### Changes
+
+* fix(macos): restore configuration paths on Agent detail pages ([049a9e2](https://github.com/Scoheart/agent-gateway/commit/049a9e27e4a55593ae62a767a5f5f255c7b7fe4a))
+
 ## [5.6.0](https://github.com/Scoheart/agent-gateway/compare/v5.5.0...v5.6.0) (2026-12-29)
 
 ### Changes
