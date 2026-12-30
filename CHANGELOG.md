@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.0.0](https://github.com/Scoheart/agent-gateway/compare/v5.12.0...v6.0.0) (2026-12-30)
+
+### Changes
+
+* feat(gateway)!: use the versioned Agent and Model APIs ([1afbd8c](https://github.com/Scoheart/agent-gateway/commit/1afbd8cda0a93edea221cc653cb52567ceb67e6e))
+
 ## [5.12.0](https://github.com/Scoheart/agent-gateway/compare/v5.11.0...v5.12.0) (2026-12-29)
 
 ### Changes
