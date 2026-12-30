@@ -10,7 +10,7 @@ from agw.gateway_model import read_gateway_key
 
 REV = "00000000-0000-4000-8000-000000000001"
 SECRET = "synthetic-test-key"
-BASE = "https://ai-gateway.scoheart.com/models/v1"
+BASE = "https://ai-gateway.scoheart.com/api/model/v1"
 
 
 class GatewayModelBindingTests(unittest.TestCase):
@@ -27,7 +27,7 @@ class GatewayModelBindingTests(unittest.TestCase):
             "profiles": {"fresh-profile": {"provider_id": "fresh-provider", "model": "openai/gpt-6-luna", "protocol": "openai-completions"}},
             "providers": {"fresh-provider": {
                 "base_url": "https://ai-gateway.scoheart.com",
-                "protocols": {"openai-completions": {"endpoint_path": "/models/v1/chat/completions"}},
+                "protocols": {"openai-completions": {"endpoint_path": "/api/model/v1/chat/completions"}},
                 "credential": {"kind": "keychain", "store_id": "keychain", "locator": REV, "revision": REV,
                                "service": "com.scoheart.agent-gateway.provider-credential." + REV},
             }},
@@ -72,10 +72,10 @@ class GatewayModelBindingTests(unittest.TestCase):
 
     def test_protocol_destination_model_and_envelope_are_exact(self):
         for protocol, model, api_base, route, envelope in (
-            ("openai-responses", "openai/gpt-6-luna", BASE, "/models/v1/responses", self.envelope(protocolName="openai-responses", destination=BASE + "/responses")),
+            ("openai-responses", "openai/gpt-6-luna", BASE, "/api/model/v1/responses", self.envelope(protocolName="openai-responses", destination=BASE + "/responses")),
             ("openai-completions", "openai/gpt-6-luna", BASE, "/model/v1/chat/completions", self.envelope()),
-            ("openai-completions", "openai/gpt-6-astra", BASE, "/models/v1/chat/completions", self.envelope()),
-            ("openai-completions", "openai/gpt-6-luna", "https://other.example/v1", "/models/v1/chat/completions", self.envelope()),
+            ("openai-completions", "openai/gpt-6-astra", BASE, "/api/model/v1/chat/completions", self.envelope()),
+            ("openai-completions", "openai/gpt-6-luna", "https://other.example/v1", "/api/model/v1/chat/completions", self.envelope()),
         ):
             with self.subTest(protocol=protocol, model=model, api_base=api_base, route=route):
                 self.registry["profiles"]["fresh-profile"].update(model=model, protocol=protocol)
@@ -122,6 +122,6 @@ class GatewayModelBindingTests(unittest.TestCase):
             security.assert_not_called()
         self.save(self.registry_path, self.registry)
         with patch("agw.gateway_model.subprocess.run", return_value=subprocess.CompletedProcess([], 0,
-                b'{"providerID":"fresh-provider","providerID":"other","protocolName":"openai-completions","destination":"https://ai-gateway.scoheart.com/models/v1/chat/completions","secret":"synthetic-test-key"}')):
+                b'{"providerID":"fresh-provider","providerID":"other","protocolName":"openai-completions","destination":"https://ai-gateway.scoheart.com/api/model/v1/chat/completions","secret":"synthetic-test-key"}')):
             with self.assertRaises(LoginRequired):
                 read_gateway_key("freehand-local", "openai-completions", "openai/gpt-6-luna", BASE)

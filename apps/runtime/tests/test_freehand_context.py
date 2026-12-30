@@ -204,7 +204,7 @@ class FreehandPrepareTests(unittest.IsolatedAsyncioTestCase):
             "openai/gpt-6-luna",
             options={
                 "provider": "openai-responses",
-                "api_base": "https://ai-gateway.scoheart.com/models/v1",
+                "api_base": "https://ai-gateway.scoheart.com/api/model/v1",
                 "_agw_host_id": "freehand-local",
             },
             workspace_root=self.root,

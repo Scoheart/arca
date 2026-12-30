@@ -11,12 +11,13 @@ import subprocess
 import uuid
 from urllib.parse import urlsplit
 
+from .api_paths import MODEL_BASE, MODEL_ROOT, MODEL_ORIGIN
 from .backend import LoginRequired
 
-GATEWAY_BASE = "https://ai-gateway.scoheart.com/models/v1"
+GATEWAY_BASE = MODEL_BASE
 PROTOCOLS = {
-    "openai-responses": ("openai-responses", "/models/v1/responses"),
-    "openai-completions": ("openai-chat", "/models/v1/chat/completions"),
+    "openai-responses": ("openai-responses", MODEL_ROOT + "/responses"),
+    "openai-completions": ("openai-chat", MODEL_ROOT + "/chat/completions"),
 }
 
 
@@ -97,7 +98,7 @@ def gateway_profile(host_id: str) -> tuple[str, str, str, str, dict, dict]:
     base_path = "/" + base_url.path.strip("/") if base_url.path.strip("/") else ""
     composed = endpoint if base_path and (endpoint == base_path or endpoint.startswith(base_path + "/")) else base_path + endpoint
     expected = GATEWAY_BASE + ("/responses" if protocol_name == "openai-responses" else "/chat/completions")
-    target = urlsplit("https://ai-gateway.scoheart.com" + composed)
+    target = urlsplit(MODEL_ORIGIN + composed)
     if target.scheme != "https" or target.hostname != "ai-gateway.scoheart.com" or target.path != urlsplit(expected).path:
         raise ValueError("wrong destination")
     credential = provider["credential"]

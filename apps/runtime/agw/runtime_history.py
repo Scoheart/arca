@@ -16,6 +16,7 @@ from urllib.parse import quote
 
 import aiohttp
 
+from .api_paths import HISTORY_PATH
 from .native_history import iter_native_turns, native_thread_id
 from .runtime import MAX_BODY, safe_text, validate_endpoint
 from .session_archive import sensitive_text
@@ -299,7 +300,7 @@ def build_batches(agent_id, turns, limit=MAX_BODY):
 
 class RuntimeHistoryClient:
     def __init__(self, binding, *, timeout=32):
-        self.endpoint = validate_endpoint(binding.get("endpoint")).rstrip("/") + "/runtime/history"
+        self.endpoint = validate_endpoint(binding.get("endpoint")) + HISTORY_PATH
         self.token = binding.get("token")
         self.timeout = timeout
 

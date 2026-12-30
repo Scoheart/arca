@@ -8,7 +8,7 @@ from unittest.mock import patch
 from agw.config import Profile
 from agw.service import Service
 
-BASE = "https://ai-gateway.scoheart.com/models/v1"
+BASE = "https://ai-gateway.scoheart.com/api/model/v1"
 MODEL = "openai/gpt-6-luna"
 REVISION = "00000000-0000-4000-8000-000000000001"
 
@@ -27,7 +27,7 @@ class ServiceModelBindingStatusTests(unittest.TestCase):
                 "new-provider": {
                     "name": "Synthetic Gateway",
                     "base_url": "https://ai-gateway.scoheart.com",
-                    "protocols": {"openai-responses": {"endpoint_path": "/models/v1/responses"}},
+                    "protocols": {"openai-responses": {"endpoint_path": "/api/model/v1/responses"}},
                     "credential": {
                         "kind": "keychain", "store_id": "keychain", "locator": REVISION,
                         "revision": REVISION,

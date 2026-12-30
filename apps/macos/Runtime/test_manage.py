@@ -1,3 +1,4 @@
+import json
 import os
 import plistlib
 import tempfile
@@ -47,6 +48,37 @@ class Lifecycle(unittest.TestCase):
         self.assertEqual(data.read_text(),"preserved")
         m.apply("install")
         self.assertFalse(m.optout.exists())
+
+    def test_binding_migration_and_rollback(self):
+        m = self.owner
+        m.apply("install")
+        path = m.socket.parent / "runtime-binding.json"
+        path.parent.mkdir(mode=0o700)
+        before = dict(endpoint="https://gateway.example/api/agent-gateway", deviceId="d",
+                      token="synthetic", accountScope="scope", allowedAgents=["pi"])
+        path.write_text(json.dumps(before))
+        path.chmod(0o600)
+        (self.source / "fail").touch()
+        with self.assertRaises(RuntimeError):
+            m.apply("upgrade")
+        self.assertEqual(json.loads(path.read_bytes()), before)
+        (self.source / "fail").unlink()
+        m.apply("upgrade")
+        self.assertEqual(json.loads(path.read_bytes()), dict(before, endpoint="https://gateway.example/api/agent/v1"))
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        inode = path.stat().st_ino
+        m.apply("repair")
+        self.assertEqual(path.stat().st_ino, inode)
+
+    def test_binding_refuses_unsafe_files(self):
+        m = self.owner
+        m.apply("install")
+        path = m.socket.parent / "runtime-binding.json"
+        path.parent.mkdir(mode=0o700)
+        path.symlink_to(self.source / "desktop-version")
+        with self.assertRaises(ValueError):
+            m.apply("upgrade")
+        self.assertTrue(path.is_symlink())
 
     def test_refuse_downgrade_even_during_repair(self):
         self.owner.apply("install")

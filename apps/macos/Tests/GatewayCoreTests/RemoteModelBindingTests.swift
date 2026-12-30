@@ -31,13 +31,13 @@ private func pythonGatewayAssertion(root: URL, expectedBound: Bool, protocolName
     with patch("agw.gateway_model.subprocess.run", side_effect=keychain):
         if expected:
             assert read_gateway_key("freehand-local", protocol, "openai/gpt-6-luna",
-                "https://ai-gateway.scoheart.com/models/v1") == "synthetic-cross-contract-secret"
+                "https://ai-gateway.scoheart.com/api/model/v1") == "synthetic-cross-contract-secret"
             assert len(calls) == 1
         else:
             from agw.backend import LoginRequired
             try:
                 read_gateway_key("freehand-local", protocol, "openai/gpt-6-luna",
-                    "https://ai-gateway.scoheart.com/models/v1")
+                    "https://ai-gateway.scoheart.com/api/model/v1")
                 raise AssertionError("unbound host returned a credential")
             except LoginRequired:
                 pass
@@ -73,8 +73,8 @@ private func remoteBindingFixture(_ root: URL, baseURL: String, endpoint: String
 
 @Test func remoteBindingAcceptsOnlyExactComposedGatewayDestination() throws {
     for (base, endpoint) in [
-        ("https://ai-gateway.scoheart.com", "/models/v1/responses"),
-        ("https://ai-gateway.scoheart.com/models/v1", "/responses"),
+        ("https://ai-gateway.scoheart.com", "/api/model/v1/responses"),
+        ("https://ai-gateway.scoheart.com/api/model/v1", "/responses"),
     ] {
         let root = URL(filePath: "/private/tmp/remote-model-binding-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
@@ -86,7 +86,7 @@ private func remoteBindingFixture(_ root: URL, baseURL: String, endpoint: String
 @Test func remoteBindingRejectsOtherDestinationsAndModelProtocol() throws {
     let root = URL(filePath: "/private/tmp/remote-model-binding-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: root) }
-    try remoteBindingFixture(root, baseURL: "https://other.example", endpoint: "/models/v1/responses")
+    try remoteBindingFixture(root, baseURL: "https://other.example", endpoint: "/api/model/v1/responses")
     let store = GatewayWorkspaceStore(root: root)
     #expect(try store.remoteModelProfiles(model: "openai/gpt-6-luna", protocolName: "openai-responses").isEmpty)
     #expect(try store.remoteModelProfiles(model: "openai/gpt-6-luna", protocolName: "openai-completions").isEmpty)
@@ -95,7 +95,7 @@ private func remoteBindingFixture(_ root: URL, baseURL: String, endpoint: String
 @Test func remoteBindingUsesCASAndPreservesOtherHostMappings() throws {
     let root = URL(filePath: "/private/tmp/remote-model-binding-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: root) }
-    try remoteBindingFixture(root, baseURL: "https://ai-gateway.scoheart.com", endpoint: "/models/v1/responses")
+    try remoteBindingFixture(root, baseURL: "https://ai-gateway.scoheart.com", endpoint: "/api/model/v1/responses")
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
     try Data(#"{"bindings":{"other-freehand":"other-profile"},"keep":true}"#.utf8).write(to: root.appending(path: "remote-bindings.json"))
     let store = GatewayWorkspaceStore(root: root)
@@ -112,14 +112,14 @@ private func remoteBindingFixture(_ root: URL, baseURL: String, endpoint: String
                "Opt-in Runtime integration smoke; set AGW_PYTHON and AGW_SOURCE."))
 func swiftCreatedProviderAndBindingAreConsumedByPythonWithoutKeychain() throws {
     let routes = [
-        ("openai-completions", "/chat/completions", "https://ai-gateway.scoheart.com/models/v1/chat/completions"),
-        ("openai-responses", "/models/v1/responses", "https://ai-gateway.scoheart.com/models/v1/responses"),
+        ("openai-completions", "/chat/completions", "https://ai-gateway.scoheart.com/api/model/v1/chat/completions"),
+        ("openai-responses", "/api/model/v1/responses", "https://ai-gateway.scoheart.com/api/model/v1/responses"),
     ]
     for (protocolName, endpointPath, destination) in routes {
         let root = URL(filePath: "/private/tmp/remote-model-cross-contract-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         let store = GatewayWorkspaceStore(root: root)
-        let endpoint = try ProviderEndpoint(baseURL: "https://ai-gateway.scoheart.com/models/v1",
+        let endpoint = try ProviderEndpoint(baseURL: "https://ai-gateway.scoheart.com/api/model/v1",
                                             protocolName: protocolName, endpointPath: endpointPath)
         let vault = InMemoryProviderCredentialVault()
         let manager = ProviderManager(workspace: store, vault: vault)

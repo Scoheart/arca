@@ -5,6 +5,7 @@ This module contains protocol facts only. It never discovers or enables models.
 
 from dataclasses import dataclass
 
+from .api_paths import MODEL_BASE
 from .catalog import STANDARD_LEVELS
 
 
@@ -30,7 +31,7 @@ OPENAI_ROUTES = {
 }
 PI_APIS = frozenset({"openai-completions", "openai-responses"})
 GATEWAY_PROVIDER = "scoheart-ai-gateway"
-GATEWAY_BASE_URL = "https://ai-gateway.scoheart.com/models/v1"
+GATEWAY_BASE_URL = MODEL_BASE
 FREEHAND_RESPONSES_ROUTES = frozenset({"openai/gpt-6-luna"})
 GROK_GATEWAY_MODELS = {
     "scoheart-gateway-luna": {

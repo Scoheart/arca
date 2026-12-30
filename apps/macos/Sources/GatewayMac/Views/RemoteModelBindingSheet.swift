@@ -8,11 +8,7 @@ struct RemoteModelBindingTarget: Identifiable {
     let currentProfileID: String?
 
     var destination: String {
-        protocolName == "openai-responses"
-            ? "https://ai-gateway.scoheart.com/models/v1/responses"
-            : protocolName == "openai-completions"
-                ? "https://ai-gateway.scoheart.com/models/v1/chat/completions"
-                : "Unknown Gateway destination"
+        GatewayWorkspaceStore.remoteEndpoint(protocolName) ?? "Unknown Gateway destination"
     }
 }
 

@@ -72,7 +72,7 @@ def _child_env(agent_id, model_id):
         "FNM_MULTISHELL_PATH",
     }
     result = {key: value for key, value in os.environ.items() if key in allowed}
-    result.update(AGW_E2E_AGENT_ID=agent_id, AGW_E2E_MODEL_ID=model_id)
+    result.update(AGW_E2E_PUBLIC_ROUTES="1", AGW_E2E_AGENT_ID=agent_id, AGW_E2E_MODEL_ID=model_id)
     return result
 
 
@@ -222,7 +222,7 @@ async def _exercise(ready):
                     await local.configure(
                         "bind",
                         {
-                            "endpoint": base + "/api/agent-gateway",
+                            "endpoint": base + "/api/agent/v1",
                             "deviceId": ready["deviceId"],
                             "token": ready["deviceToken"],
                             "accountScope": "synthetic-e2e-scope",
@@ -231,13 +231,23 @@ async def _exercise(ready):
                             "enabled": False,
                         },
                     )
+                    history = {"version": 1, "agentId": agent_id, "threadId": str(uuid.uuid4()),
+                               "turns": [{"turnId": str(uuid.uuid4()), "status": "completed",
+                                          "startedAt": 1700000000, "completedAt": 1700000001,
+                                          "userText": "synthetic question", "assistantText": "synthetic answer"}]}
+                    from agw.runtime_history import RuntimeHistoryClient
+                    importer = RuntimeHistoryClient(local.binding.load())
+                    if await importer.post(history) != {"accepted": 1, "alreadyPresent": 0, "conflicts": 0}:
+                        raise RuntimeError("History import failed")
+                    if await importer.post(history) != {"accepted": 0, "alreadyPresent": 1, "conflicts": 0}:
+                        raise RuntimeError("History import was not idempotent")
                     await local.configure("connect")
 
                     async def web(method, path, payload=None, expected=(200,)):
                         return await _http(
                             http,
                             method,
-                            base + "/api/agent-gateway" + path,
+                            base + "/api/agent/v1" + path,
                             web_headers,
                             payload,
                             expected,
@@ -419,7 +429,7 @@ def main():
     finally:
         _stop(process)
     print(
-        "Synthetic HTTP E2E passed: start, resume, schedule, cancel, approval, expiry and session receipts"
+        "Synthetic HTTP E2E passed: history import and deduplication, start, resume, schedule, cancel, approval, expiry and session receipts"
     )
 
 

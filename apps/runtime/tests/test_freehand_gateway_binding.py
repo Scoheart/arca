@@ -8,7 +8,7 @@ from agw.backend import Context
 from agw.native import freehand_options
 
 MODEL = "openai/gpt-6-luna"
-BASE = "https://ai-gateway.scoheart.com/models/v1"
+BASE = "https://ai-gateway.scoheart.com/api/model/v1"
 
 
 class FreehandGatewayOptionsTests(unittest.TestCase):
@@ -23,7 +23,7 @@ class FreehandGatewayOptionsTests(unittest.TestCase):
             directory.chmod(0o700)
         registry = {
             "profiles": {"fresh": {"provider_id": "gw", "model": MODEL, "protocol": "openai-responses"}},
-            "providers": {"gw": {"base_url": "https://ai-gateway.scoheart.com/models/v1",
+            "providers": {"gw": {"base_url": "https://ai-gateway.scoheart.com/api/model/v1",
                 "protocols": {"openai-responses": {"endpoint_path": "/responses"}},
                 "credential": {"kind": "keychain", "store_id": "keychain",
                     "locator": "00000000-0000-4000-8000-000000000001",

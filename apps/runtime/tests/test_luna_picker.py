@@ -34,7 +34,7 @@ class LunaPickerTests(unittest.IsolatedAsyncioTestCase):
             ("openai/gpt-6-luna",),
             {
                 "provider": "openai-responses",
-                "api_base": "https://ai-gateway.scoheart.com/models/v1",
+                "api_base": "https://ai-gateway.scoheart.com/api/model/v1",
                 "model_display_name": "GPT-6 Luna",
             },
         )

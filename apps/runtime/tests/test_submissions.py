@@ -49,7 +49,7 @@ class SubmissionTests(unittest.IsolatedAsyncioTestCase):
             (config.LUNA_ROUTE,),
             {
                 "provider": "openai-responses",
-                "api_base": "https://ai-gateway.scoheart.com/models/v1",
+                "api_base": "https://ai-gateway.scoheart.com/api/model/v1",
             },
         )
         cfg = SimpleNamespace(limit=4, approval=1, idle=60)

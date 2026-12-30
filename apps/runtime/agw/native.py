@@ -14,6 +14,7 @@ import uuid
 from urllib.parse import quote, urlsplit
 
 import aiohttp
+from .api_paths import MODEL_BASE
 from .backend import Backend, Context, Emit, Approve, ModelRequestError, FreehandTurnError
 from .catalog import create as create
 from .gateway_model import gateway_profile, read_gateway_key
@@ -93,7 +94,7 @@ def freehand_options(ctx: Context) -> dict:
     gateway_host = ctx.options.get("_agw_host_id")
     legacy_marker = "arca_profile_id" in ctx.options
     gateway_target = (
-        opts.get("api_base") == "https://ai-gateway.scoheart.com/models/v1"
+        opts.get("api_base") == MODEL_BASE
         and opts.get("provider") in ("openai-chat", "openai-responses")
         and isinstance(opts.get("model"), str)
         and bool(opts.get("model"))
@@ -258,7 +259,7 @@ class Freehand(Owned):
                     env["PATH"] = str(python.parent) + os.pathsep + env["PATH"]
             await self.spawn(argv, env, True)
             if ("_agw_host_id" in self.ctx.options
-                    and overrides.get("api_base") == "https://ai-gateway.scoheart.com/models/v1"
+                    and overrides.get("api_base") == MODEL_BASE
                     and overrides.get("provider") in ("openai-chat", "openai-responses")
                     and bool(overrides.get("model")) and "api_key_env" not in overrides):
                 init["chat_key"] = await asyncio.to_thread(

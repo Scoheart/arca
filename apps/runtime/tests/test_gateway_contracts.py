@@ -31,7 +31,7 @@ class GatewayContractTests(unittest.TestCase):
 
     def test_pi_model_validation_rejects_wrong_protocol_and_effort_without_echo(self):
         data = {"providers": {"scoheart-ai-gateway": {
-            "baseUrl": "https://ai-gateway.scoheart.com/models/v1",
+            "baseUrl": "https://ai-gateway.scoheart.com/api/model/v1",
             "api": "openai-responses",
             "apiKey": "secret-placeholder",
             "models": [{
@@ -60,7 +60,7 @@ class GatewayContractTests(unittest.TestCase):
             "baseUrl": "https://private.invalid/v1", "api": "openai-responses",
             "apiKey": "synthetic", "models": [{"id": "openai/gpt-6-luna", "reasoning": True}],
         }, "gateway": {
-            "baseUrl": "https://ai-gateway.scoheart.com/models/v1", "api": "openai-responses",
+            "baseUrl": "https://ai-gateway.scoheart.com/api/model/v1", "api": "openai-responses",
             "models": [{"id": "openai/gpt-6-luna", "reasoning": True}],
         }}}
         result = validate_pi_models(data)
@@ -79,7 +79,7 @@ class GatewayContractTests(unittest.TestCase):
             },
         }
         data = {"providers": {"scoheart-ai-gateway": {
-            "baseUrl": "https://ai-gateway.scoheart.com/models/v1",
+            "baseUrl": "https://ai-gateway.scoheart.com/api/model/v1",
             "api": "openai-responses", "models": [model],
         }}}
         self.assertEqual(validate_pi_models(data)[0]["status"], "ok")
@@ -115,7 +115,7 @@ class GatewayContractTests(unittest.TestCase):
                 "api_base": "https://secret.invalid/hidden",
             }, ("openai/gpt-6-luna",)),
             "freehand-chat": Profile("freehand", "/bin/freehand", {
-                "provider": "openai-chat", "api_base": "https://ai-gateway.scoheart.com/models/v1",
+                "provider": "openai-chat", "api_base": "https://ai-gateway.scoheart.com/api/model/v1",
             }, ("openai/gpt-6-luna",)),
             "pi-one": Profile("pi", "/bin/pi", {}),
         }
@@ -132,7 +132,7 @@ class GatewayContractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "models.json"
             original = json.dumps({"providers": {"scoheart-ai-gateway": {
-                "api": "openai-responses", "baseUrl": "https://ai-gateway.scoheart.com/models/v1",
+                "api": "openai-responses", "baseUrl": "https://ai-gateway.scoheart.com/api/model/v1",
                 "apiKey": "synthetic", "models": [{"id": "openai/gpt-6-luna", "reasoning": True,
                     "thinkingLevelMap": {"off": "none", "max": "max"},
                     "samplingParams": {"reasoning_effort": "none"}}]

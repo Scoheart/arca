@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from urllib.parse import urlsplit, urlunsplit
 
 LABEL = "dev.scoheart.agent-gateway"
 DOMAIN = f"gui/{os.getuid()}/{LABEL}"
@@ -124,6 +125,41 @@ class Manager:
             time.sleep(0.2)
         raise RuntimeError("Service did not stop")
 
+    def binding_change(self):
+        # A one-time disk migration. No legacy endpoint is accepted by the client.
+        path = self.socket.parent / "runtime-binding.json"
+        if not path.exists() and not path.is_symlink():
+            return None
+        owned(path.parent)
+        owned(path)
+        st = path.lstat()
+        if not stat.S_ISREG(st.st_mode) or st.st_mode & 0o077 or st.st_nlink != 1 or st.st_size > 16384:
+            raise ValueError("Unsafe binding")
+        raw = path.read_bytes()
+        data = json.loads(raw)
+        url = urlsplit(data["endpoint"])
+        if url.path.rstrip("/") != "/api/agent-gateway":
+            return None
+        if (not url.hostname or url.username is not None or url.password is not None or url.query or url.fragment
+                or not (url.scheme == "https" or
+                        (url.scheme == "http" and url.hostname in {"127.0.0.1", "localhost", "::1"}))):
+            raise ValueError("Invalid binding origin")
+        data["endpoint"] = urlunsplit((url.scheme, url.netloc, "/api/agent/v1", "", ""))
+        return path, raw, json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode()
+
+    @staticmethod
+    def replace_binding(path, before, after):
+        owned(path)
+        if path.read_bytes() != before:
+            raise ValueError("Binding changed during upgrade")
+        with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+            stage = Path(folder) / "binding"
+            with os.fdopen(os.open(stage, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as stream:
+                stream.write(after)
+                stream.flush()
+                os.fsync(stream.fileno())
+            stage.replace(path)
+
     def apply(self, action):
         if action not in ("install", "upgrade", "repair", "uninstall"):
             raise ValueError("Unknown action")
@@ -147,6 +183,8 @@ class Manager:
             self.validate(action)
             plist = self.plist.read_bytes() if self.plist.exists() else None
             linked = self.link.is_symlink()
+            change = self.binding_change() if action != "uninstall" else None
+            migrated = False
             running = self.drain()
             if action == "uninstall":
                 self.optout.touch(mode=0o600)
@@ -159,11 +197,14 @@ class Manager:
                 self.current.rename(old)
             try:
                 stage.rename(self.current)
+                if change:
+                    self.replace_binding(*change)
+                    migrated = True
                 self.run(str(self.current / "agrctl"), "install")
                 self.optout.unlink(missing_ok=True)
             except BaseException:
                 if self.current.exists():
-                    if self.run is run and self.plist.exists():
+                    if self.run is run and self.plist.exists() and self.inspect_job() is not None:
                         subprocess.run([self.current / "agrctl", "stop"], check=False, timeout=40)
                     self.current.rename(stage)
                 if old.exists():
@@ -174,6 +215,9 @@ class Manager:
                     self.plist.unlink(missing_ok=True)
                 if not linked and self.link.is_symlink() and self.link.readlink() == self.current / "agrctl":
                     self.link.unlink()
+                if migrated:
+                    path, before, after = change
+                    self.replace_binding(path, after, before)
                 if running:
                     self.run(str(self.current / "agrctl"), "start")
                 raise

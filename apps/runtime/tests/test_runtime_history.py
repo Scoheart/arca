@@ -33,7 +33,7 @@ def turn(agent, thread, ident, user, answer, *, started=1, status="completed"):
 
 def binding(**overrides):
     return {
-        "endpoint": "https://gateway.example/api/agent-gateway",
+        "endpoint": "https://gateway.example/api/agent/v1",
         "deviceId": "device-synthetic",
         "token": "synthetic-token",
         "accountScope": "550e8400-e29b-41d4-a716-446655440000",
@@ -302,13 +302,13 @@ class RuntimeHistoryClientTests(unittest.IsolatedAsyncioTestCase):
             )
             history = runtime_history.RuntimeHistory(
                 Path(tempfile.gettempdir()),
-                binding(endpoint=f"http://127.0.0.1:{port}/api/agent-gateway"),
+                binding(endpoint=f"http://127.0.0.1:{port}/api/agent/v1"),
                 native_iter=lambda _agents: iter([source]),
             )
             result = await history.upload(consent=True)
             self.assertEqual(result["accepted"], 1)
             self.assertEqual(len(requests), 1)
-            self.assertEqual(requests[0][0:2], ("POST", "/api/agent-gateway/runtime/history"))
+            self.assertEqual(requests[0][0:2], ("POST", "/api/agent/v1/runtime/history"))
             self.assertEqual(
                 requests[0][2].get("authorization"), "Bearer synthetic-token"
             )
@@ -316,7 +316,7 @@ class RuntimeHistoryClientTests(unittest.IsolatedAsyncioTestCase):
             redirect = True
             with self.assertRaisesRegex(RuntimeError, "rejected"):
                 await runtime_history.RuntimeHistoryClient(
-                    binding(endpoint=f"http://127.0.0.1:{port}/api/agent-gateway")
+                    binding(endpoint=f"http://127.0.0.1:{port}/api/agent/v1")
                 ).post(requests[0][3])
             self.assertEqual(len(requests), 2)
         finally:

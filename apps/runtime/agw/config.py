@@ -14,6 +14,7 @@ from pathlib import Path
 from dataclasses import dataclass
 from functools import cached_property
 
+from .api_paths import MODEL_BASE
 from . import mobile_approval
 from .backend import Context
 from .catalog import ADAPTERS
@@ -253,7 +254,7 @@ class Profile:
             self.kind == "freehand"
             and self.models == (LUNA_ROUTE,)
             and self.options.get("provider") == "openai-responses"
-            and self.options.get("api_base") == "https://ai-gateway.scoheart.com/models/v1"
+            and self.options.get("api_base") == MODEL_BASE
             and "api_key_env" not in self.options
         )
 

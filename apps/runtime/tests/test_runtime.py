@@ -129,20 +129,27 @@ class RuntimeTests(unittest.TestCase):
                 runtime.local_agent(profile, None, binding, ["m2"], [])["enabled"]
             )
 
+    def test_retired_endpoint_is_never_contacted(self):
+        old = "https://gateway.example/api/agent-gateway"
+        with self.assertRaises(ValueError):
+            runtime.validate_endpoint(old)
+        with self.assertRaises(ValueError):
+            runtime.SyncClient({"endpoint": old})
+
     def test_only_https_and_loopback_http_endpoints_are_allowed(self):
         self.assertEqual(
-            runtime.validate_endpoint("https://gateway.example/api/agent-gateway"),
-            "https://gateway.example/api/agent-gateway",
+            runtime.validate_endpoint("https://gateway.example/api/agent/v1"),
+            "https://gateway.example/api/agent/v1",
         )
         self.assertEqual(
-            runtime.validate_endpoint("http://127.0.0.1:8787/api/agent-gateway"),
-            "http://127.0.0.1:8787/api/agent-gateway",
+            runtime.validate_endpoint("http://127.0.0.1:8787/api/agent/v1"),
+            "http://127.0.0.1:8787/api/agent/v1",
         )
         for url in (
-            "http://gateway.example/api/agent-gateway",
-            "https://user:pass@gateway.example/api/agent-gateway",
-            "https://gateway.example/api/agent-gateway?token=secret",
-            "https://gateway.example/api/agent-gateway#fragment",
+            "http://gateway.example/api/agent/v1",
+            "https://user:pass@gateway.example/api/agent/v1",
+            "https://gateway.example/api/agent/v1?token=secret",
+            "https://gateway.example/api/agent/v1#fragment",
         ):
             with self.subTest(url=url), self.assertRaises(ValueError):
                 runtime.validate_endpoint(url)
@@ -157,9 +164,9 @@ class RuntimeTests(unittest.TestCase):
         for endpoint in (
             None,
             "x" * 2049,
-            "https:///api/agent-gateway",
+            "https:///api/agent/v1",
             "https://gateway.test/other",
-            "http://[::1/api/agent-gateway",
+            "http://[::1/api/agent/v1",
         ):
             with self.subTest(endpoint=endpoint), self.assertRaises(ValueError):
                 runtime.validate_endpoint(endpoint)
@@ -171,7 +178,7 @@ class RuntimeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 binding.save(None)
             base = {
-                "endpoint": "https://gateway.test/api/agent-gateway",
+                "endpoint": "https://gateway.test/api/agent/v1",
                 "deviceId": "d",
                 "token": "t",
                 "accountScope": "scope",
@@ -207,7 +214,7 @@ class RuntimeTests(unittest.TestCase):
                 binding.load()
             path.chmod(0o600)
             path.write_text(
-                '{"endpoint":"https://gateway.test/api/agent-gateway","deviceId":"d","accountScope":"s"}'
+                '{"endpoint":"https://gateway.test/api/agent/v1","deviceId":"d","accountScope":"s"}'
             )
             with self.assertRaisesRegex(ValueError, "Invalid runtime binding"):
                 binding.load()
@@ -324,7 +331,7 @@ class RuntimeTests(unittest.TestCase):
             binding = runtime.Binding(path)
             binding.save(
                 {
-                    "endpoint": "https://gateway.example/api/agent-gateway",
+                    "endpoint": "https://gateway.example/api/agent/v1",
                     "deviceId": "device-1",
                     "token": "secret",
                     "accountScope": "local-account",
@@ -340,7 +347,7 @@ class RuntimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             binding = runtime.Binding(Path(tmp) / "runtime-binding.json")
             value = {
-                "endpoint": "https://gateway.example/api/agent-gateway",
+                "endpoint": "https://gateway.example/api/agent/v1",
                 "deviceId": "device-1",
                 "token": "secret",
                 "accountScope": "550e8400-e29b-41d4-a716-446655440000",
@@ -509,7 +516,7 @@ class RuntimeCommandTests(unittest.IsolatedAsyncioTestCase):
             self.addAsyncCleanup(agent.close)
             agent.binding.save(
                 {
-                    "endpoint": "http://127.0.0.1:8123/api/agent-gateway",
+                    "endpoint": "http://127.0.0.1:8123/api/agent/v1",
                     "deviceId": "device-synthetic",
                     "token": "synthetic-token",
                     "accountScope": "local-scope",
@@ -573,7 +580,7 @@ class RuntimeCommandTests(unittest.IsolatedAsyncioTestCase):
                 binding = {"allowedAgents": ["echo-a"], "allowedModels": {}}
                 agent.binding.save(
                     {
-                        "endpoint": "http://127.0.0.1:8123/api/agent-gateway",
+                        "endpoint": "http://127.0.0.1:8123/api/agent/v1",
                         "deviceId": "device-synthetic",
                         "token": "synthetic-token",
                         "accountScope": "local-scope",
@@ -667,7 +674,7 @@ class RuntimeCommandTests(unittest.IsolatedAsyncioTestCase):
             self.addAsyncCleanup(agent.close)
             agent.binding.save(
                 {
-                    "endpoint": "http://127.0.0.1:8123/api/agent-gateway",
+                    "endpoint": "http://127.0.0.1:8123/api/agent/v1",
                     "deviceId": "device-synthetic",
                     "token": "synthetic-token",
                     "accountScope": "local-scope",
@@ -707,11 +714,11 @@ class RuntimeCommandTests(unittest.IsolatedAsyncioTestCase):
             }
             body = await reader.readexactly(int(headers.get("content-length", "0")))
             seen.append((method, path, headers, body))
-            if path == "/api/agent-gateway/runtime/sync" and redirect[0]:
+            if path == "/api/agent/v1/runtime/sync" and redirect[0]:
                 writer.write(
                     b"HTTP/1.1 302 Found\r\nLocation: /moved\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
                 )
-            elif path == "/api/agent-gateway/runtime/sync":
+            elif path == "/api/agent/v1/runtime/sync":
                 data = b'{"ack":[],"commands":[],"policies":[]}'
                 writer.write(
                     b"HTTP/1.1 200 OK\r\nContent-Length: "
@@ -730,7 +737,7 @@ class RuntimeCommandTests(unittest.IsolatedAsyncioTestCase):
         server = await asyncio.start_server(handle, "127.0.0.1", 0)
         port = server.sockets[0].getsockname()[1]
         binding = {
-            "endpoint": f"http://127.0.0.1:{port}/api/agent-gateway",
+            "endpoint": f"http://127.0.0.1:{port}/api/agent/v1",
             "token": "private-device-token",
         }
         try:
@@ -740,7 +747,7 @@ class RuntimeCommandTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result["commands"], [])
             method, path, headers, body = seen[-1]
             self.assertEqual(
-                (method, path), ("POST", "/api/agent-gateway/runtime/sync")
+                (method, path), ("POST", "/api/agent/v1/runtime/sync")
             )
             self.assertEqual(headers["authorization"], "Bearer private-device-token")
             self.assertNotIn("accountKey", body.decode())
@@ -892,7 +899,7 @@ class RuntimeCommandTests(unittest.IsolatedAsyncioTestCase):
                 self.addAsyncCleanup(host.close)
                 self.addAsyncCleanup(agent.close)
                 binding = {
-                    "endpoint": "http://127.0.0.1:8123/api/agent-gateway",
+                    "endpoint": "http://127.0.0.1:8123/api/agent/v1",
                     "deviceId": "device-synthetic",
                     "token": "synthetic-token",
                     "accountScope": "local-scope",
@@ -978,7 +985,7 @@ class RuntimeCommandTests(unittest.IsolatedAsyncioTestCase):
                 binding = {"allowedAgents": ["echo-a"], "allowedModels": {}}
                 agent.binding.save(
                     {
-                        "endpoint": "http://127.0.0.1:8123/api/agent-gateway",
+                        "endpoint": "http://127.0.0.1:8123/api/agent/v1",
                         "deviceId": "device-synthetic",
                         "token": "synthetic-token",
                         "accountScope": "local-scope",
@@ -1087,7 +1094,7 @@ class RuntimeCommandTests(unittest.IsolatedAsyncioTestCase):
 class SyncClientTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.binding = {
-            "endpoint": "http://127.0.0.1:8123/api/agent-gateway",
+            "endpoint": "http://127.0.0.1:8123/api/agent/v1",
             "token": "synthetic-token",
         }
         self.url = self.binding["endpoint"] + "/runtime/sync"
@@ -1102,7 +1109,7 @@ class SyncClientTests(unittest.IsolatedAsyncioTestCase):
             ):
                 self.body = body
                 self.status = status
-                self.url = url or "http://127.0.0.1:8123/api/agent-gateway/runtime/sync"
+                self.url = url or "http://127.0.0.1:8123/api/agent/v1/runtime/sync"
 
             def __enter__(self):
                 return self
@@ -1181,7 +1188,7 @@ class SyncClientTests(unittest.IsolatedAsyncioTestCase):
                 url=None,
             ):
                 self.status = status
-                self.url = url or "http://127.0.0.1:8123/api/agent-gateway/runtime/sync"
+                self.url = url or "http://127.0.0.1:8123/api/agent/v1/runtime/sync"
                 self.content = Content(body)
 
             async def __aenter__(self):
@@ -1257,7 +1264,7 @@ class RuntimeBranchTests(unittest.IsolatedAsyncioTestCase):
     @staticmethod
     def binding(enabled=True):
         return {
-            "endpoint": "http://127.0.0.1:8123/api/agent-gateway",
+            "endpoint": "http://127.0.0.1:8123/api/agent/v1",
             "deviceId": "device-synthetic",
             "token": "synthetic-token",
             "accountScope": "local-scope",
@@ -1279,7 +1286,7 @@ class RuntimeBranchTests(unittest.IsolatedAsyncioTestCase):
             )
             instance = runtime.Runtime(service, Path(temporary))
             binding = {
-                "endpoint": "http://127.0.0.1:8123/api/agent-gateway",
+                "endpoint": "http://127.0.0.1:8123/api/agent/v1",
                 "deviceId": "device-synthetic",
                 "token": "synthetic-token",
                 "accountScope": "local-scope",
@@ -1349,7 +1356,7 @@ class RuntimeBranchTests(unittest.IsolatedAsyncioTestCase):
                         self.closed = True
 
                 binding = {
-                    "endpoint": "http://127.0.0.1:8123/api/agent-gateway",
+                    "endpoint": "http://127.0.0.1:8123/api/agent/v1",
                     "deviceId": "device-synthetic",
                     "token": "synthetic-token",
                     "accountScope": "550e8400-e29b-41d4-a716-446655440000",
@@ -1427,7 +1434,7 @@ class RuntimeBranchTests(unittest.IsolatedAsyncioTestCase):
             agent = runtime.Runtime(service, root / "runtime")
             self.addAsyncCleanup(agent.close)
             binding = {
-                "endpoint": "http://127.0.0.1:8123/api/agent-gateway",
+                "endpoint": "http://127.0.0.1:8123/api/agent/v1",
                 "deviceId": "device-synthetic",
                 "token": "synthetic-token",
                 "accountScope": "550e8400-e29b-41d4-a716-446655440000",
@@ -1539,7 +1546,7 @@ class RuntimeBranchTests(unittest.IsolatedAsyncioTestCase):
             service.cfg = cfg
             service.runtime = Runtime()
             value = {
-                "endpoint": "https://gateway.example/api/agent-gateway",
+                "endpoint": "https://gateway.example/api/agent/v1",
                 "deviceId": "device-synthetic",
                 "token": "synthetic-token",
                 "accountScope": "550e8400-e29b-41d4-a716-446655440000",

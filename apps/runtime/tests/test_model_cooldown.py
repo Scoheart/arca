@@ -227,7 +227,7 @@ class CooldownTests(unittest.IsolatedAsyncioTestCase):
 
 class RouteAndClassificationTests(unittest.TestCase):
     def test_public_responses_route_is_exact_and_never_sent(self):
-        base = "https://ai-gateway.scoheart.com/models/v1"
+        base = "https://ai-gateway.scoheart.com/api/model/v1"
         ctx = Context(
             "freehand",
             Path("/tmp"),
@@ -257,7 +257,7 @@ class RouteAndClassificationTests(unittest.TestCase):
         for url, model in (
             (base + "/chat/completions", ctx.model),
             (base + "/responses?unexpected=1", ctx.model),
-            ("https://other.invalid/models/v1/responses", ctx.model),
+            ("https://other.invalid/api/model/v1/responses", ctx.model),
             (base + "/responses", "other-model"),
         ):
             with self.assertRaises(ValueError):

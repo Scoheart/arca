@@ -6,6 +6,7 @@ import sqlite3
 import time
 from types import SimpleNamespace
 
+from .api_paths import MODEL_BASE
 from . import mobile_approval
 from . import config, history_page, session_archive
 from . import protocol as rpc
@@ -677,7 +678,7 @@ class Turn:
         except LoginRequired:
             self.failure_reason = "Agent sign-in required"
             if ("arca_profile_id" in self.h.profile.options
-                    or (self.h.profile.options.get("api_base") == "https://ai-gateway.scoheart.com/models/v1"
+                    or (self.h.profile.options.get("api_base") == MODEL_BASE
                         and self.h.profile.options.get("provider") in ("openai-chat", "openai-responses")
                         and "api_key_env" not in self.h.profile.options)):
                 message = "Configure Model for this Freehand host in Remote, then start or resume the session again."

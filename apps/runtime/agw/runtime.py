@@ -18,6 +18,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 import aiohttp
 
+from .api_paths import AGENT_ROOT, SYNC_PATH
 from .store import dump, uid
 
 MAX_BODY = 1_048_576
@@ -63,10 +64,10 @@ def validate_endpoint(value):
             parsed.scheme == "http"
             and parsed.hostname.casefold() not in {"localhost", "127.0.0.1", "::1"}
         )
-        or parsed.path.rstrip("/") != "/api/agent-gateway"
+        or parsed.path.rstrip("/") != AGENT_ROOT
     ):
         raise ValueError("Invalid runtime endpoint")
-    return urlunsplit((parsed.scheme, parsed.netloc, "/api/agent-gateway", "", ""))
+    return urlunsplit((parsed.scheme, parsed.netloc, AGENT_ROOT, "", ""))
 
 
 def safe_text(value, limit=4000):
@@ -495,11 +496,12 @@ class RuntimeUnauthorized(RuntimeError):
 class SyncClient:
     def __init__(self, binding, timeout=SYNC_TIMEOUT):
         self.binding = binding
+        self.url = validate_endpoint(binding.get("endpoint")) + SYNC_PATH
         self.timeout = timeout
         self.opener = build_opener(_NoRedirect())
 
     def post(self, body):
-        url = self.binding["endpoint"].rstrip("/") + "/runtime/sync"
+        url = self.url
         payload = dump(body).encode("utf-8")
         if len(payload) > MAX_BODY:
             raise RuntimeError("Runtime sync request too large")
@@ -542,7 +544,7 @@ class SyncClient:
         return value
 
     async def post_async(self, body):
-        url = self.binding["endpoint"].rstrip("/") + "/runtime/sync"
+        url = self.url
         payload = dump(body).encode("utf-8")
         if len(payload) > MAX_BODY:
             raise RuntimeError("Runtime sync request too large")

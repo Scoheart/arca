@@ -80,10 +80,10 @@ public extension GatewayWorkspaceStore {
         }
     }
 
-    private static func remoteEndpoint(_ protocolName: String) -> String? {
+    static func remoteEndpoint(_ protocolName: String) -> String? {
         switch protocolName {
-        case "openai-responses": "https://ai-gateway.scoheart.com/models/v1/responses"
-        case "openai-completions": "https://ai-gateway.scoheart.com/models/v1/chat/completions"
+        case "openai-responses": "https://ai-gateway.scoheart.com/api/model/v1/responses"
+        case "openai-completions": "https://ai-gateway.scoheart.com/api/model/v1/chat/completions"
         default: nil
         }
     }

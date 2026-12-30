@@ -9,6 +9,7 @@ import re
 import signal
 import time
 
+from .api_paths import MODEL_BASE
 from .config import BINARY, DEFAULT_MAX_ACTIVE_GLOBAL, HOME, SOCKET, mkdir
 from . import diagnostics
 from . import host_ops
@@ -452,7 +453,7 @@ class Service:
                 row["modelBindingRequired"] = False
             gateway_target = (
                 profile.kind == "freehand"
-                and profile.options.get("api_base") == "https://ai-gateway.scoheart.com/models/v1"
+                and profile.options.get("api_base") == MODEL_BASE
                 and profile.options.get("provider") in ("openai-chat", "openai-responses")
                 and bool(profile.options.get("model") or next((m for m in profile.models if m), ""))
                 and "api_key_env" not in profile.options
