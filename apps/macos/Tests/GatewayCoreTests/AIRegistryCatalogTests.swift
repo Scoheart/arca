@@ -7,7 +7,7 @@ import Testing
     defer { try? FileManager.default.removeItem(at: root) }
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
     try Data(#"{"sha256":"template-sha","protocols":[],"providers":[{"id":"alpha","catalog_id":"alpha-catalog","name":"Alpha Provider","base_url":"https://alpha.example/v1","default_base_url":"https://alpha.example/v1","default_protocol":"openai-completions","protocols":{"openai-completions":{"endpoint_path":"/chat/completions","x-extra":7}}}]}"#.utf8).write(to: root.appending(path: "provider-templates.json"))
-    try Data(#"{"alpha":{"seed":[{"id":"m1","name":"Seed Model"}],"catalog":[{"id":"m1","name":"Model One","context_length":32000},{"id":"m2","name":"Model Two","context_length":64000}]},"beta":{"catalog":[{"id":"m1","name":"Model One"}]}}"#.utf8).write(to: root.appending(path: "provider-models.json"))
+    try Data(#"{"alpha":{"seed":[{"id":"m1","name":"Seed Model"}],"catalog":[{"id":"m1","name":"Model One","context_length":32000,"quota_label":"50 requests/day"},{"id":"m2","name":"Model Two","context_length":64000}]},"beta":{"catalog":[{"id":"m1","name":"Model One"}]}}"#.utf8).write(to: root.appending(path: "provider-models.json"))
     try Data(#"{"servers":[{"server":{"name":"docs","description":"Docs server","remotes":[{"url":"https://docs.example/mcp","headers":{"Authorization":"Bearer {DOCS_TOKEN}"},"variables":{"DOCS_TOKEN":{"isRequired":true,"isSecret":true}}}]},"_meta":{"com.scoheart/catalog":{"arca":{"name":"docs","tags":["docs"],"remote":0}}}},{"server":{"name":"unselected"},"_meta":{"com.scoheart/catalog":{}}}],"metadata":{"count":1}}"#.utf8).write(to: root.appending(path: "servers.json"))
 
     let catalog = try AIRegistryCatalog(resources: root)
@@ -18,6 +18,7 @@ import Testing
     #expect(catalog.models(matching: "model", limit: 1).map(\.modelID) == ["m1"])
     #expect(catalog.models(providerID: "alpha").count == 2)
     #expect(catalog.models(providerID: "alpha").first { $0.modelID == "m1" }?.name == "Model One")
+    #expect(catalog.models(providerID: "alpha").first { $0.modelID == "m1" }?.quotaLabel == "50 requests/day")
     #expect(catalog.modelCount() == 3)
     let recipes = catalog.mcpRecipes(matching: "docs")
     #expect(recipes.first?.source == "ai-registry")

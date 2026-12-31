@@ -80,8 +80,8 @@ test("native stable build creates only the Swift app, native CLI and four new as
   assert.match(cliSource, /deletingLastPathComponent\(\)\.deletingLastPathComponent\(\)\.appending\(path: "Resources\/version\.txt"\)/);
   assert.match(cliSource, /GatewayInstructionsStore\(resources: resourceRoot\(\)\)/);
   assert.match(workspaceSource, /executable\.deletingLastPathComponent\(\)\.deletingLastPathComponent\(\)\.appending\(path: "Resources"\)/);
-  assert.match(providerPacks, /index\.version !== 3/);
-  assert.doesNotMatch(providerPacks, /index\.version !== 2/);
+  assert.match(providerPacks, /index\.version !== 4/);
+  assert.doesNotMatch(providerPacks, /index\.version !== [23]/);
   assert.match(providerPacks, /model\.free === true/);
   assert.match(providerSync, /free: model\.free === true/);
   for (const resource of ["provider-templates", "provider-models", "provider-runtime"]) {

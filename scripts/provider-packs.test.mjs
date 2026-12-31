@@ -16,7 +16,7 @@ function fixture(t) {
   const rows = {};
   for (const id of ["alpha", "beta2"]) {
     const provider = { id, name: id, aliases: [id + "-alias"],
-      models: { model: { id: "model", name: "Model", type: "chat", canonical_model_id: "lab/model", ...(id === "alpha" ? { free: true } : {}) } } };
+      models: { model: { id: "model", name: "Model", type: "chat", canonical_model_id: "lab/model", ...(id === "alpha" ? { free: true, free_quota: {status: "unknown", reason: "no_terms"} } : {}) } } };
     rows[id] = { ...provider, has_free_models: id === "alpha", free_model_count: id === "alpha" ? 1 : 0,
       all_models_free: id === "alpha" };
     providers[id] = { id, name: id, aliases: provider.aliases, model_count: 1, types: ["chat"], pack: "8",
@@ -24,7 +24,7 @@ function fixture(t) {
       hash: "0".repeat(64), bytes: 1 };
   }
   const source = join(root, "index.json");
-  const index = { version: 3, providers };
+  const index = { version: 4, providers };
   const packFile = join(root, "packs", "8.jsonl");
   const saveIndex = () => {
     const bytes = Buffer.from(JSON.stringify(index) + "\n");
@@ -61,6 +61,7 @@ test("rejects free-model aggregates that disagree with index, packs, or model fl
     f => { f.index.providers.alpha.free_model_count = 0; f.saveIndex(); },
     f => { f.index.providers.alpha.all_models_free = false; f.saveIndex(); },
     f => { f.rows.alpha.free_model_count = 0; f.savePack(); },
+    f => { delete f.rows.alpha.models.model.free_quota; f.savePack(); },
     f => { f.rows.alpha.models.model.free = false; f.savePack(); },
     f => { f.rows.beta2.models.model.free = "false"; f.savePack(); },
   ]) {
@@ -73,6 +74,7 @@ test("rejects free-model aggregates that disagree with index, packs, or model fl
 test("rejects incompatible or unsafe indexes", async t => {
   for (const change of [
     f => { f.index.version = 2; },
+    f => { f.index.version = 3; },
     f => { f.index.providers.alpha.id = "../alpha"; },
     f => { f.index.providers.alpha.pack = "../a"; },
     f => { f.index.providers.alpha.pack = "7"; },

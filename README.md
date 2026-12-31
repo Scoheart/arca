@@ -76,3 +76,5 @@ Run commands from the product root on Apple silicon with macOS 26, Xcode, Node 2
 | `make release TAG=vX.Y.Z` | Upload checked assets to the matching draft and dispatch signing |
 
 Stable packaging reads version.txt from the tag for Desktop, CLI and the managed Runtime. Dependency manifests and transport compatibility versions are internal. For a transport change, review the pinned sources, build and test on Apple silicon, then refresh the input hashes and binary SHA-256 in apps/macos/Runtime/runtime.lock.json. Supply the reviewed executable via GATEWAY_TRANSPORT or the digest-keyed local cache. Packaging fails if either source or binary differs.
+
+The catalog sync requires AI Registry v4 packs. It validates per-model free quotas, projects the public conditions and quota label into the bundled catalog, and never reads account balances. Sync with `node scripts/sync-agent-config.mjs --source PATH --ref SHA` and repeat with `--check`.

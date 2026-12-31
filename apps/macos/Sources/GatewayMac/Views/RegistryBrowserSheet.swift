@@ -140,7 +140,7 @@ struct RegistryPicker: View {
                         }
                         ForEach(result.models) { item in
                             row(item.name, "\(item.providerName) · \(item.modelID)", mark: item.providerID,
-                                note: item.contextLength.map { "\($0.formatted()) ctx" }) { selected = item }
+                                note: item.contextLength.map { "\($0.formatted()) ctx" }, quota: item.quotaLabel) { selected = item }
                         }
                         ForEach(result.recipes) { item in
                             let draft = AssetDraft(recipe: item)
@@ -208,7 +208,7 @@ struct RegistryPicker: View {
         }.buttonStyle(.plain).help(id.isEmpty ? name : id)
     }
 
-    private func row(_ name: String, _ detail: String, mark: String? = nil, note: String? = nil,
+    private func row(_ name: String, _ detail: String, mark: String? = nil, note: String? = nil, quota: String? = nil,
                      action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 10) {
@@ -220,13 +220,17 @@ struct RegistryPicker: View {
                     }
                 }.frame(width: 30, height: 30).background(category.ink.opacity(0.08), in: .rect(cornerRadius: 9))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(name).fontWeight(.semibold)
-                    Text(detail).font(.caption).foregroundStyle(.secondary)
-                }.lineLimit(1)
+                    Text(name).fontWeight(.semibold).lineLimit(1)
+                    Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    if let quota {
+                        Text(quota).font(.caption).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading)
                 Spacer(minLength: 4)
                 if let note { Text(note).font(.caption).foregroundStyle(.secondary).fixedSize() }
                 Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
-            }.padding(.horizontal, 11).frame(height: 50).contentShape(Rectangle())
+            }.padding(.horizontal, 11).padding(.vertical, 7).frame(minHeight: 50).contentShape(Rectangle())
         }.buttonStyle(RegistryRowStyle()).help(detail)
     }
 

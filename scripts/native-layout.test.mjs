@@ -22,3 +22,10 @@ test('release and development tools use the canonical repository', () => {
   }
   assert.doesNotMatch(read('.github/dependabot.yml'), /apps\/desktop|ecosystem: cargo/);
 });
+
+test('registry rows wrap quotas independently of the model and context columns', () => {
+  const picker = read('apps/macos/Sources/GatewayMac/Views/RegistryBrowserSheet.swift');
+  assert.ok(picker.includes('quota: item.quotaLabel'));
+  assert.ok(picker.includes('Text(quota)') && picker.includes('.fixedSize(horizontal: false, vertical: true)'));
+  assert.ok(picker.includes('.frame(minHeight: 50)'));
+});

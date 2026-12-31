@@ -1,3 +1,4 @@
+import {validModelQuotas} from "./free-quota.mjs";
 import { readFile } from "node:fs/promises";
 import { dirname, join, resolve, basename } from "node:path";
 import { isDeepStrictEqual } from "node:util";
@@ -11,7 +12,7 @@ const maxDeclaredBytes = 32 * 1024 * 1024;
 const indexFields = new Set(["id", "name", "doc", "aliases", "search_names", "hash", "bytes", "model_count", "types", "pack",
   "has_free_models", "free_model_count", "all_models_free", "free_until"]);
 const providerFields = new Set(["id", "name", "npm", "api", "models_url", "api_key_url", "doc", "icon",
-  "connections", "aliases", "search_names", "source", "sources", "free", "free_until", "models",
+  "connections", "aliases", "search_names", "source", "sources", "free_until", "models",
   "has_free_models", "free_model_count", "all_models_free"]);
 const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const strings = value => Array.isArray(value) && value.every(item => typeof item === "string");
@@ -53,7 +54,7 @@ function strictJson(bytes) {
 }
 
 function validateIndex(index) {
-  if (!record(index) || index.version !== 3 || Object.keys(index).some(key => !["version", "providers"].includes(key)) ||
+  if (!record(index) || index.version !== 4 || Object.keys(index).some(key => !["version", "providers"].includes(key)) ||
       !record(index.providers) || !Object.keys(index.providers).length) throw new Error("Invalid shared provider index.");
   const groups = new Map();
   let declaredBytes = 0;
@@ -110,6 +111,7 @@ function readPack(bytes, ids, index, catalog) {
         provider.free_model_count !== entry.free_model_count || provider.all_models_free !== entry.all_models_free) {
       throw new Error("Shared provider pack metadata mismatch.");
     }
+    if (!validModelQuotas(provider.models)) throw new Error("Invalid model quota.");
     const models = Object.entries(provider.models);
     if (models.length !== entry.model_count || models.some(([key, model]) => !record(model) || model.id !== key ||
       (model.free !== undefined && typeof model.free !== "boolean"))) {

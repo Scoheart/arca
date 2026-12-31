@@ -1,3 +1,10 @@
+import {quotaLabel} from "./free-quota.mjs";
+
+function modelAccess(model) {
+  return { free: model.free === true, free_quota: model.free_quota, quota_label: quotaLabel(model.free_quota) || undefined,
+    free_conditions: model.free_conditions, free_until: model.free_until };
+}
+
 export function projectProviders(catalog, sha256, definitions, runtime) {
   const paths = new Map(definitions.map(({ id, endpoint_path }) => [id, endpoint_path]));
 
@@ -107,12 +114,12 @@ export function projectProviders(catalog, sha256, definitions, runtime) {
       const item = typeof entry === "string" ? { id: entry } : entry;
       const model = provider.models[item.id];
       if (!model) throw new Error(`Missing model ${id}/${item.id} in shared catalog`);
-      return { id: item.id, name: item.name ?? null, context_length: item.context ?? null, free: model.free === true };
+      return { id: item.id, name: item.name ?? null, context_length: item.context ?? null, ...modelAccess(model) };
     });
     const bundledModels = Object.entries(provider.models).flatMap(([id, model]) => {
       if (model.status === "deprecated" || model.type && !["language", "chat"].includes(model.type)) return [];
       if (model.modalities?.output && !model.modalities.output.includes("text")) return [];
-      return [{ id, name: model.name, context_length: model.limit?.context ?? null, free: model.free === true }];
+      return [{ id, name: model.name, context_length: model.limit?.context ?? null, ...modelAccess(model) }];
     });
     if (seed?.length || bundledModels.length) {
       models[kind] = {

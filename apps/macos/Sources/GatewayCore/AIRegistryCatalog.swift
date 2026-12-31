@@ -38,6 +38,7 @@ public struct ModelCatalogEntry: Identifiable, Sendable, Equatable {
     public let providerName: String
     public let name: String
     public let contextLength: Int?
+    public let quotaLabel: String?
     public let source: String
     public let rawJSON: Data
 }
@@ -216,7 +217,7 @@ public final class AIRegistryCatalog: @unchecked Sendable {
                       let data = try? JSONSerialization.data(withJSONObject: item, options: [.sortedKeys, .withoutEscapingSlashes]) else { continue }
                 modelRows.append(ModelCatalogEntry(id: providerID + "::" + modelID, modelID: modelID, providerID: providerID,
                                                    providerName: providerName, name: item["name"] as? String ?? modelID,
-                                                   contextLength: item["context_length"] as? Int, source: "ai-registry", rawJSON: data))
+                                                   contextLength: item["context_length"] as? Int, quotaLabel: item["quota_label"] as? String, source: "ai-registry", rawJSON: data))
             }
         }
         modelRows = Dictionary(grouping: modelRows, by: \.id).compactMap { $0.value.first }.sorted {

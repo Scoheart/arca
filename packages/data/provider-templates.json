@@ -1,5 +1,5 @@
 {
-  "sha256": "9a98f595ef59118bb9a73ee3cfd8fede22f850e72a09a961ce529f98acb5b34d",
+  "sha256": "b80a21c00035a99e7dae216012e68c8b81b3be5627bab78539bbfa52fb16045f",
   "protocols": [
     {
       "id": "anthropic-messages",
@@ -18468,7 +18468,7 @@
       "model_discovery_supported": true,
       "discovery": "live",
       "has_free_models": true,
-      "free_model_count": 17,
+      "free_model_count": 18,
       "all_models_free": false
     },
     {
@@ -20496,6 +20496,33 @@
       "discovery": "static",
       "has_free_models": false,
       "free_model_count": 0,
+      "all_models_free": false
+    },
+    {
+      "id": "rapid-router",
+      "catalog_id": "rapid-router",
+      "name": "Rapid Router",
+      "aliases": [],
+      "docs_url": "https://rapidrouter.ai/pricing",
+      "portal": {
+        "url": "https://rapidrouter.ai/pricing",
+        "kind": "setup"
+      },
+      "default_base_url": "https://rapidrouter.ai/api/v1",
+      "default_protocol": "openai-completions",
+      "additional_endpoints": [],
+      "base_url": "https://rapidrouter.ai/api/v1",
+      "protocols": {
+        "openai-completions": {
+          "endpoint_path": "/chat/completions"
+        }
+      },
+      "category": "gateway",
+      "setup": null,
+      "model_discovery_supported": true,
+      "discovery": "live",
+      "has_free_models": true,
+      "free_model_count": 2,
       "all_models_free": false
     },
     {
