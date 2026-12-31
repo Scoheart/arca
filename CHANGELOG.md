@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.1.0](https://github.com/Scoheart/agent-gateway/compare/v6.0.0...v6.1.0) (2026-12-31)
+
+### Changes
+
+* feat(registry): show structured free limits in the model picker ([7e6a31f](https://github.com/Scoheart/agent-gateway/commit/7e6a31f31c04d5e25d10738a3ade31b748521eba))
+
 ## [6.0.0](https://github.com/Scoheart/agent-gateway/compare/v5.12.0...v6.0.0) (2026-12-30)
 
 ### Changes
