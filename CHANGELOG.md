@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.2.0](https://github.com/Scoheart/agent-gateway/compare/v6.1.0...v6.2.0) (2026-12-31)
+
+### Changes
+
+* feat(agents): surface Registry links and contextual guides ([2cce3e7](https://github.com/Scoheart/agent-gateway/commit/2cce3e7fc3c82084fb9268e5a7fc65ace42c5ced))
+
 ## [6.1.0](https://github.com/Scoheart/agent-gateway/compare/v6.0.0...v6.1.0) (2026-12-31)
 
 ### Changes
