@@ -29,3 +29,15 @@ test('registry rows wrap quotas independently of the model and context columns',
   assert.ok(picker.includes('Text(quota)') && picker.includes('.fixedSize(horizontal: false, vertical: true)'));
   assert.ok(picker.includes('.frame(minHeight: 50)'));
 });
+
+test('Agent detail and CLI expose the same pinned resources without relying on launch', () => {
+  const page = read('apps/macos/Sources/GatewayMac/Views/AgentDetail.swift');
+  assert.ok(page.includes('!agent.custom') && page.includes('GatewayDirectory.packaged?.links[agent.id]'));
+  assert.ok(page.includes('showingPlugins ? "plugins" : category.rawValue'));
+  const strip = read('apps/macos/Sources/GatewayMac/Views/AgentResourceLinks.swift');
+  assert.ok(strip.includes('Link(destination:') && strip.includes('resources.guide(for: section)'));
+  assert.ok(read('apps/macos/Sources/GatewayCLI/main.swift').includes('directory.links'));
+  for (const name of ['agent-docs-home', 'agent-install-links', 'agent-capability-guides']) {
+    assert.equal(existsSync(new URL('packages/data/' + name + '.json', root)), false);
+  }
+});

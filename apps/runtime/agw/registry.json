@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "ref": "257739d80e0e1a1759b81cb9aa68373a35bec3b1",
-  "sha256": "7975c3d7e99fce64e6ab308e98c038b9587832f5d2e285dfb9587cc4b0fd3450",
+  "ref": "6e6cdc6c10df7336c84cf4493bf1466eadb58961",
+  "sha256": "8563b30842adda444e5de4d07075bdddfa577249f55317b4dbbf7490659fc9a8",
   "backends": {
     "amp": {
       "agent": "amp",

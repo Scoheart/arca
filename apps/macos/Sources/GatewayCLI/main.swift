@@ -104,7 +104,12 @@ do {
             func rows(_ file: String) throws -> [String: Any] {
                 try AIRegistryCatalog.decodeJSONRow(Data(contentsOf: root.appending(path: file)))
             }
-            let clients = try rows("agent-catalog.json").merging(rows("agents.json")) { _, native in native }
+            var clients = try rows("agent-catalog.json").merging(rows("agents.json")) { _, native in native }
+            for (id, links) in directory.links {
+                guard var row = clients[id] as? [String: Any] else { continue }
+                row["links"] = try JSONSerialization.jsonObject(with: encoder.encode(links))
+                clients[id] = row
+            }
             try emitJSON(clients.filter { key, entry in
                 let name = (entry as? [String: Any])?["name"] as? String ?? ""
                 return needle.isEmpty || (key + " " + name).lowercased().contains(needle)

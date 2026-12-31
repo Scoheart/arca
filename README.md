@@ -4,6 +4,8 @@
 
 Agent Gateway is a native Swift desktop app and CLI for macOS 26 and later. Both use GatewayCore. The desktop manages a dedicated `~/.agent-gateway/` workspace. The bundled Agent Gateway Runtime handles remote sessions and approval requests.
 
+Agent details and the CLI share [official links and setup guides](docs/agent-install-links.md) from the pinned AI Registry catalog.
+
 ## Install and run
 
 Download the Apple silicon DMG, open it, and drag **Agent Gateway.app** to **Applications**. Launch the app on macOS 26 or later. Browse the bundled provider and model catalog, choose MCP templates, and configure a new Agent Gateway workspace. Only declared, verified native adapters can project capabilities into an Agent; unsupported operations remain visible as pending or unsupported. Agent Gateway uses `~/.agent-gateway/` for its own workspace and preferences.

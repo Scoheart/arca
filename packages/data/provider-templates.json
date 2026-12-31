@@ -1,5 +1,5 @@
 {
-  "sha256": "b80a21c00035a99e7dae216012e68c8b81b3be5627bab78539bbfa52fb16045f",
+  "sha256": "4ede3d3875f72555ca26affc25757f1d6852a672d46f8516f0fb5bafced93eab",
   "protocols": [
     {
       "id": "anthropic-messages",

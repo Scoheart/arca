@@ -86,41 +86,47 @@ struct AgentDetail: View {
             let category = store.detailCategory
             let brand = store.marks.mark(agent.logo).color()
             VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 16) {
+                VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 16) {
-                        AgentGlyph(agent: agent, cache: store.marks, size: 50)
-                        VStack(alignment: .leading, spacing: 5) {
-                            Text(agent.name).font(.system(size: 22, weight: .semibold)).tracking(-0.55)
-                                .lineLimit(1).minimumScaleFactor(0.8).help(agent.name)
-                            Text([agent.kind, agent.version].compactMap { $0 }.joined(separator: " · "))
-                                .foregroundStyle(.secondary)
+                        HStack(spacing: 16) {
+                            AgentGlyph(agent: agent, cache: store.marks, size: 50)
+                            VStack(alignment: .leading, spacing: 5) {
+                                Text(agent.name).font(.system(size: 22, weight: .semibold)).tracking(-0.55)
+                                    .lineLimit(1).minimumScaleFactor(0.8).help(agent.name)
+                                Text([agent.kind, agent.version].compactMap { $0 }.joined(separator: " · "))
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .panelSwap(agent.id, x: 8)
+                        .layoutPriority(1)
+                        Button { store.pin(agent.id) } label: {
+                            Image(systemName: pinned ? "pin.fill" : "pin")
+                                .font(.system(size: 13, weight: .medium)).frame(width: 30, height: 30)
+                        }
+                        .buttonStyle(PressFeedback(scale: 0.94))
+                        .foregroundStyle(pinned ? brand : Color.secondary)
+                        .accessibilityLabel(pinned ? "Unpin \(agent.name)" : "Pin \(agent.name)")
+                        .help(pinned ? "Unpin \(agent.name)" : "Pin \(agent.name)")
+                        .contentTransition(.symbolEffect(.replace))
+                        .animation(motion.feedback, value: pinned)
+                        Spacer(minLength: 4)
+                        InlineActions {
+                            Button("Open in Remote", systemImage: "antenna.radiowaves.left.and.right") {
+                                Task { await store.openRemote(for: agent.id) }
+                            }.help("Open in Remote")
+                            Button("Launch…", systemImage: "arrow.up.right.square") { launchAgent = agent }
+                                .help("Launch…")
+                            Button("Instructions…", systemImage: "text.alignleft") { instructionsAgent = agent }
+                                .help("Instructions…")
+                            if !showingPlugins && category == .skills && agent.hasSkillTarget {
+                                Button("Apply Skills…", systemImage: "arrow.clockwise") { applySkills(for: agent.id) }
+                                    .help("Apply Skills…").disabled(store.writing)
+                            }
                         }
                     }
-                    .panelSwap(agent.id, x: 8)
-                    .layoutPriority(1)
-                    Button { store.pin(agent.id) } label: {
-                        Image(systemName: pinned ? "pin.fill" : "pin")
-                            .font(.system(size: 13, weight: .medium)).frame(width: 30, height: 30)
-                    }
-                    .buttonStyle(PressFeedback(scale: 0.94))
-                    .foregroundStyle(pinned ? brand : Color.secondary)
-                    .accessibilityLabel(pinned ? "Unpin \(agent.name)" : "Pin \(agent.name)")
-                    .help(pinned ? "Unpin \(agent.name)" : "Pin \(agent.name)")
-                    .contentTransition(.symbolEffect(.replace))
-                    .animation(motion.feedback, value: pinned)
-                    Spacer(minLength: 4)
-                    InlineActions {
-                        Button("Open in Remote", systemImage: "antenna.radiowaves.left.and.right") {
-                            Task { await store.openRemote(for: agent.id) }
-                        }.help("Open in Remote")
-                        Button("Launch…", systemImage: "arrow.up.right.square") { launchAgent = agent }
-                            .help("Launch…")
-                        Button("Instructions…", systemImage: "text.alignleft") { instructionsAgent = agent }
-                            .help("Instructions…")
-                        if !showingPlugins && category == .skills && agent.hasSkillTarget {
-                            Button("Apply Skills…", systemImage: "arrow.clockwise") { applySkills(for: agent.id) }
-                                .help("Apply Skills…").disabled(store.writing)
-                        }
+                    if !agent.custom, let resources = GatewayDirectory.packaged?.links[agent.id] {
+                        AgentResourceLinks(resources: resources, section: showingPlugins ? "plugins" : category.rawValue)
+                            .padding(.leading, 66)
                     }
                 }
                 .padding(.horizontal, 16).padding(.vertical, 13)

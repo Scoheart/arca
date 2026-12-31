@@ -39,12 +39,15 @@ try {
   ]);
   const snapshot = JSON.parse(config.bytes);
   const profiles = projectAgents(snapshot);
-  const { version, discovery, backends, templates, protocols, providers } = JSON.parse(gateway.bytes);
+  const { version, discovery, links, backends, templates, protocols, providers } = JSON.parse(gateway.bytes);
   const clients = new Set(snapshot.agents.map(item => item.id));
   if (version !== 1 || !templates?.length || !Object.keys(backends).length) throw new Error("Invalid Gateway directory");
   for (const id of Object.keys(discovery)) {
     if (clients.has(id) || !/^[a-z0-9][a-z0-9_-]*$/.test(id)) throw new Error("Invalid discovery identity");
     clients.add(id);
+  }
+  if (!links || Object.keys(links).length !== clients.size || [...clients].some(id => !Object.hasOwn(links, id))) {
+    throw new Error("Missing or orphaned Agent resources");
   }
   for (const backend of Object.values(backends)) {
     if (!clients.has(backend.agent)) throw new Error("Unknown backend identity");
@@ -54,7 +57,7 @@ try {
   const sources = {agents: config.sha256, gateway: gateway.sha256, models: models.sha256, mcps: mcps.sha256};
   const files = {...profiles, ...Object.fromEntries(output),
     "agent-catalog.json": json(discovery),
-    "gateway-directory.json": json({version, ref, sha256: gateway.sha256, backends, templates}),
+    "gateway-directory.json": json({version, ref, sha256: gateway.sha256, backends, templates, links}),
     "model-protocols.json": json(protocols), "provider-runtime.json": json(providers), "servers.json": mcps.bytes};
   const lock = { version, ref, sha256: config.sha256, count: snapshot.agents.length, sources,
     files: Object.fromEntries(Object.entries(files).map(([name, data]) => [name, digest(data)])) };

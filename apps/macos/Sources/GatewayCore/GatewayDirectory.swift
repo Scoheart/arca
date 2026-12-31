@@ -11,12 +11,14 @@ public struct GatewayDirectory: Codable, Sendable {
     public let ref, sha256: String
     public let backends: [String: Backend]
     public let templates: [Template]
+    public let links: [String: AgentResources]
 
     public static func load(resources: URL) throws -> Self {
         let file = resources.appending(path: "gateway-directory.json")
         guard let data = try? Data(contentsOf: file), data.count < 2_000_000,
               let directory = try? JSONDecoder().decode(Self.self, from: data), directory.version == 1,
               directory.ref.range(of: #"^[0-9a-f]{40}$"#, options: .regularExpression) != nil,
+              !directory.links.isEmpty, directory.links.values.allSatisfy({ $0.valid }),
               Set(directory.templates.map(\.id)).count == directory.templates.count,
               Set(directory.backends.values.map(\.agent)).count == directory.backends.count
         else { throw AIRegistryCatalogError.damaged(file.lastPathComponent) }

@@ -9881,9 +9881,732 @@
           }
         }
       }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/toolercat",
+        "description": "Free remote MCP with 22 web/data tools; no sign-up or API key.",
+        "title": "ToolerCat",
+        "version": "1.0.0",
+        "websiteUrl": "https://toolercat.com/api/mcp-server/",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://toolercat.com/mcp"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Free remote MCP server with 22 web/data tools; no sign-up, API key or payment; 3,000 tool calls/IP/day resetting 00:00 UTC. Official page: free, no sign-up/API key/payment; 22 tools; 3,000 tool calls/IP/day resetting 00:00 UTC, plus an overall daily limit. Verified 2026-12-31 (Beijing). Not in repo servers.json (269 servers) or mcps/offers (115). Evidence: https://toolercat.com/api/mcp-server/",
+          "arca": {
+            "name": "toolercat",
+            "tags": [
+              "tools",
+              "web"
+            ],
+            "remote": 0
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/fieldgrid",
+        "description": "Key-free remote MCP with 18 read-only web-data tools.",
+        "title": "FieldGrid",
+        "version": "1.0.0",
+        "websiteUrl": "https://github.com/fieldgridapi/fieldgrid-mcp",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://fg-api.viewcourier.com/mcp",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {FIELDGRID_API_KEY}",
+                "variables": {
+                  "FIELDGRID_API_KEY": {
+                    "isRequired": false,
+                    "isSecret": true
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Key-free remote MCP with 18 read-only web-data tools; free tier 50 tool calls/day/IP; optional Bearer key for higher limits. Official repo README: key-free remote MCP, 18 read-only web-data tools; free tier 50 tool calls/day/IP plus shared daily cap; Pro $19/mo 10,000 calls/month. Local Apify-backed variant needs own APIFY_TOKEN and is not the free route. Not in repo. Evidence: https://github.com/fieldgridapi/fieldgrid-mcp",
+          "arca": {
+            "name": "fieldgrid",
+            "tags": [
+              "web",
+              "data"
+            ],
+            "remote": 0
+          },
+          "gateway": {
+            "auth": "bearer"
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/hproxy",
+        "description": "Free proxy list, checker and IP lookup MCP tools; no key needed.",
+        "title": "HProxy",
+        "version": "1.0.0",
+        "websiteUrl": "https://github.com/hproxy-com/hproxy-mcp",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://mcp.hproxy.com/mcp"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Free proxy list, checker and IP lookup MCP tools; no key or account for the 3 free tools. Official repo: free proxy list/checker/IP lookup, no key/account/install; checker limits per IP 120 burst then 5/s and 300,000 proxies/day. Note: server itself dates to 2026-09-30 in registry, newly promoted Dec 2026; still unrecorded in repo. Public proxies warning applies. Evidence: https://github.com/hproxy-com/hproxy-mcp",
+          "arca": {
+            "name": "hproxy",
+            "tags": [
+              "proxy",
+              "network"
+            ],
+            "remote": 0
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/domain-audit-free",
+        "description": "Free MCP for email-security, AI-readiness and domain audits.",
+        "title": "Domain Audit Free",
+        "version": "1.0.0",
+        "websiteUrl": "https://domain-audit-free.timotheebusch.workers.dev/mcp-server",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://domain-audit-free.timotheebusch.workers.dev/mcp"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Free remote MCP for email-security, AI-readiness and full domain audits; no account, API key or payment. Official site: free, no account/API key/payment; 3 tools (email security, AI readiness, full domain audit); no numeric rate limit published, asks reasonable use, batches limited to 10 requests. Published to official MCP registry 2026-12-28 per author post (lead only). Not in repo. Evidence: https://domain-audit-free.timotheebusch.workers.dev/mcp-server",
+          "arca": {
+            "name": "domain-audit-free",
+            "tags": [
+              "domain",
+              "audit"
+            ],
+            "remote": 0
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/nene-video",
+        "description": "Free MCP video planning with preview keyframes and storyboards.",
+        "title": "NENE Video",
+        "version": "1.0.0",
+        "websiteUrl": "https://nene.video/can-claude-make-videos",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://mcp.nene.video/mcp"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Free MCP video planning: preview keyframes (3/hr/IP), storyboards and motion code; watermark-free MP4 export is paid. Official page (updated 2026-12-16): connecting 100% free, zero API key/login; free preview keyframe image 3/hr/IP, storyboard and motion-code tools free; watermark-free MP4 export is paid one-time packs from $9.90, so free scope is preview/planning only. Not in repo. Evidence: https://nene.video/can-claude-make-videos",
+          "arca": {
+            "name": "nene-video",
+            "tags": [
+              "video"
+            ],
+            "remote": 0
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/logbrew",
+        "description": "Hosted MCP included on every LogBrew tier, including Free.",
+        "title": "LogBrew",
+        "version": "1.0.0",
+        "websiteUrl": "https://logbrew.co/en/pricing",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://logbrew.co/mcp"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Hosted MCP included on every tier including Free ($0/mo, no card to start); account sign-in with per-project approval for write actions. Official pricing: Free $0/mo, start without a card; 100,000 errors, 50 GB logs/actions, 50 GB app metrics, 50M trace spans/month, 30-day retention, unlimited members/projects; hosted MCP included on every tier including Free. Not in repo servers/offers. Evidence: https://logbrew.co/en/pricing https://docs.logbrew.co",
+          "arca": {
+            "name": "logbrew",
+            "tags": [
+              "observability",
+              "logs"
+            ],
+            "remote": 0
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/clockcc",
+        "description": "Free remote MCP clock/time tools; no authentication.",
+        "title": "ClockCC",
+        "version": "1.0.0",
+        "websiteUrl": "https://clockcc.com/mcp",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://clockcc.com/mcp"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Free remote MCP (official registry name com.clockcc/clockcc, 10 tools), no authentication or API key. Official numeric quota not published (unknown); a third-party listing relays 60 req/min/IP, unverified. Verified 2026-12-31. Evidence: https://clockcc.com/mcp",
+          "arca": {
+            "name": "clockcc",
+            "tags": [
+              "time",
+              "tools"
+            ],
+            "remote": 0
+          },
+          "gateway": {
+            "auth": "none"
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/nerfcheck",
+        "description": "Zero-auth remote MCP checking live AI model nerfs and outages.",
+        "title": "NerfCheck",
+        "version": "1.0.0",
+        "websiteUrl": "https://www.nerfcheck.com/api/mcp",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://www.nerfcheck.com/api/mcp"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Free zero-auth remote MCP, 4 read-only tools checking live AI model nerfs/outages; no account. Quota and end date not published (unknown). Verified 2026-12-31. Evidence: https://nerfcheck.com/mcp",
+          "arca": {
+            "name": "nerfcheck",
+            "tags": [
+              "ai",
+              "status"
+            ],
+            "remote": 0
+          },
+          "gateway": {
+            "auth": "none"
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/treatmentswise",
+        "description": "Free no-auth remote MCP for treatment information.",
+        "title": "TreatmentsWise",
+        "version": "1.0.0",
+        "websiteUrl": "https://github.com/madrank8/treatmentswise-mcp",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://mcp.treatmentswise.com/mcp"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Free remote MCP, no authentication, 6 tools, MIT. Quota and end date not published (unknown); no account. Verified 2026-12-31. Evidence: https://github.com/madrank8/treatmentswise-mcp",
+          "arca": {
+            "name": "treatmentswise",
+            "tags": [
+              "health",
+              "data"
+            ],
+            "remote": 0
+          },
+          "gateway": {
+            "auth": "none"
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/96claw",
+        "description": "Remote MCP with free $0 tools and x402-paid tools.",
+        "title": "96Claw",
+        "version": "1.0.0",
+        "websiteUrl": "https://github.com/chatmcp/mcpso/issues/10964",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://96claw.com/mcp"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Remote MCP (registry name com.96claw/truthtoll-mcp): 3 unlimited $0 tools plus paid tools free for the first 2 calls/day per tool, then $0.003-0.018 USDC/call via x402 or optional X-96CLAW-KEY. Paid/x402 scope is not free; no registration for free tier. Verified 2026-12-31. Evidence: https://github.com/chatmcp/mcpso/issues/10964",
+          "arca": {
+            "name": "96claw",
+            "tags": [
+              "tools",
+              "web"
+            ],
+            "remote": 0
+          },
+          "gateway": {
+            "auth": "none"
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/cardz",
+        "description": "Free no-auth remote MCP for trading-card price data.",
+        "title": "CARDZ",
+        "version": "1.0.0",
+        "websiteUrl": "https://price.cardz.game/data",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://mcp.cardz.game/mcp"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Free remote MCP, no authentication, 3 read-only tools, rate-limited (numeric limit unknown); no account. Official data page updated 2026-12-30. Verified 2026-12-31. Evidence: https://price.cardz.game/data",
+          "arca": {
+            "name": "cardz",
+            "tags": [
+              "data",
+              "games"
+            ],
+            "remote": 0
+          },
+          "gateway": {
+            "auth": "none"
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/page2sheet",
+        "description": "Free-tier remote MCP extracting web pages to sheets.",
+        "title": "Page2Sheet",
+        "version": "1.0.0",
+        "websiteUrl": "https://page2sheet-mcp.dodamy-official.workers.dev/",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://page2sheet-mcp.dodamy-official.workers.dev/mcp"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Free-tier remote MCP, no authentication on free tier: 6 single-page tools, first 10 rows per table/list, 1 URL per call; Pro $19 one-time. No account for free tier. Verified 2026-12-31. Evidence: https://page2sheet-mcp.dodamy-official.workers.dev/",
+          "arca": {
+            "name": "page2sheet",
+            "tags": [
+              "web",
+              "data"
+            ],
+            "remote": 0
+          },
+          "gateway": {
+            "auth": "none"
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/pslscore",
+        "description": "Keyless free remote MCP with read-only scoring tools.",
+        "title": "PSLScore",
+        "version": "1.0.0",
+        "websiteUrl": "https://pslscore.ai/mcp",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://pslscore.ai/api/mcp"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Free keyless remote MCP, 8 read-only tools, official limit 60 req/min/IP; no account. End date not published (unknown). Verified 2026-12-31. Evidence: https://pslscore.ai/mcp",
+          "arca": {
+            "name": "pslscore",
+            "tags": [
+              "data",
+              "tools"
+            ],
+            "remote": 0
+          },
+          "gateway": {
+            "auth": "none"
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/free-tier-radar",
+        "description": "Free no-auth remote MCP tracking free tiers.",
+        "title": "Free Tier Radar",
+        "version": "1.0.0",
+        "websiteUrl": "https://github.com/chaladshop/free-tier-radar",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://www.chaladshop.store/mcp/free-tier-radar"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Free ($0, no auth) remote MCP, 5 read-only tools, MIT; no account. Quota and end date not published (unknown). Verified 2026-12-31. Evidence: https://github.com/chaladshop/free-tier-radar",
+          "arca": {
+            "name": "free-tier-radar",
+            "tags": [
+              "tools",
+              "free-tier"
+            ],
+            "remote": 0
+          },
+          "gateway": {
+            "auth": "none"
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/nzxplorer",
+        "description": "Free remote MCP for New Zealand NZX company data.",
+        "title": "NZXplorer",
+        "version": "1.0.0",
+        "websiteUrl": "https://nzxplorer.co.nz/llms-full.txt",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://mcp.nzxplorer.co.nz"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Free remote MCP for NZX (New Zealand) company/financial data, 190 tools total: anonymous access 23 read-only tools, 30 calls/hour, 100/day/IP, no registration; free API key raises to 184 tools, 10 req/min, 250 calls/day. Card requirement not stated (unknown). Verified 2026-12-31. Evidence: https://nzxplorer.co.nz/llms-full.txt",
+          "arca": {
+            "name": "nzxplorer",
+            "tags": [
+              "finance",
+              "data"
+            ],
+            "remote": 0
+          },
+          "gateway": {
+            "auth": "none"
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/shipstatic",
+        "description": "Free remote MCP for publishing static sites; no account or card for publish.",
+        "title": "ShipStatic",
+        "version": "1.0.0",
+        "websiteUrl": "https://docs.shipstatic.com/mcp",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://mcp.shipstatic.com"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Free remote MCP for publishing static sites; no account, signup, API key or card for publish, unclaimed sites expire after 3 days. Free, no account/signup/API key/card for publish; unclaimed site expires 3 days, claim link keeps permanently; free account keeps sites + subdomain; custom domain paid. Quota/rate limit: unknown (not stated on official docs page read). End date: unknown/none stated. Auth: none for deployments_upload; optional free account OAuth / SHIP_TOKEN for other 14 tools. Verified 2026-12-31 official. Evidence: https://docs.shipstatic.com/mcp https://mcp.shipstatic.com/ https://github.com/shipstatic/mcp",
+          "arca": {
+            "name": "shipstatic",
+            "tags": [
+              "hosting",
+              "deploy"
+            ],
+            "remote": 0
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/saasfreetier",
+        "description": "Zero-auth read-only MCP over SaaS free tiers and billing cliffs.",
+        "title": "SaaSFreeTier",
+        "version": "1.0.0",
+        "websiteUrl": "https://freetier.shadow-lark.com/articles/remote-mcp-server-coding-agents-free-tiers",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://freetier.shadow-lark.com/mcp"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Zero-auth read-only remote MCP over SaaS free tiers: search, inspect and estimate billing cliffs; no signup or API key. Public read-only Streamable HTTP, 3 tools (search_free_tiers/get_free_tier/estimate_billing_cliff) over 868 free tiers; no card. Quota/reset/end date: unknown (not stated). Auth: none (zero signup, zero API keys). Verified 2026-12-31 official. Evidence: https://freetier.shadow-lark.com/articles/remote-mcp-server-coding-agents-free-tiers",
+          "arca": {
+            "name": "saasfreetier",
+            "tags": [
+              "free-tier",
+              "data"
+            ],
+            "remote": 0
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/s0u7a",
+        "description": "Remote MCP, 89 tools; public web/DNS tools free, no signup.",
+        "title": "s0u7a.net",
+        "version": "1.0.0",
+        "websiteUrl": "https://s0u7a.net/en/blog/agent-friendly-site-design",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://s0u7a.net/mcp",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {S0U7A_API_KEY}",
+                "variables": {
+                  "S0U7A_API_KEY": {
+                    "isRequired": false,
+                    "isSecret": true
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Remote MCP with 89 tools; public web/DNS/network tools free with no signup, account tools need an API key. 89 tools, 243 free browser tools no signup; public web/DNS/network tools free no card. Quota: unknown for MCP (inspector tool 120 req/h/IP stated, not MCP quota). End date unknown. Auth: none for public tools + initialize/tools/list; optional s0u7a API key Bearer / Roost token for account tools. Verified 2026-12-31 official. Evidence: https://s0u7a.net/en/blog/agent-friendly-site-design",
+          "arca": {
+            "name": "s0u7a",
+            "tags": [
+              "web",
+              "network"
+            ],
+            "remote": 0
+          },
+          "gateway": {
+            "auth": "bearer"
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/panda-federation-public",
+        "description": "Keyless public MCP with 9 read-only public-data tools; $0 stated.",
+        "title": "Panda Federation",
+        "version": "1.0.0",
+        "websiteUrl": "https://pandafederation.com/mcp/remote/",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://mcp.pandafederation.com/mcp"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Keyless public remote MCP with 9 read-only public-data tools; $0 stated, no signup or card. $0 free forever stated, MIT, 9 read-only public-data tools, no card; shared upstream limits (Crossref/OpenAlex etc), numeric quota unknown; metadata at /metadata.json. End date: none stated. Auth: none (keyless, no signup). Verified 2026-12-31 official. Evidence: https://pandafederation.com/mcp/remote/",
+          "arca": {
+            "name": "panda-federation-public",
+            "tags": [
+              "data",
+              "research"
+            ],
+            "remote": 0
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/weir",
+        "description": "X data MCP; 2,000 free credits/month, no card, resets on the 1st.",
+        "title": "Weir",
+        "version": "1.0.0",
+        "websiteUrl": "https://weirapp.io/pricing",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://api.weirapp.io/mcp"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "X data MCP with 2,000 free credits/month, no card, resetting on the 1st without rollover; OAuth sign-in. 2,000 free credits/month, no card, reset 1st of month, no rollover (accounts before 2026-12-18 keep 5,000; some new email signups start 1,000); ~1,900 X posts. End date: none stated. Auth: OAuth sign-in to Weir (or API key); no X account/developer app needed. Verified 2026-12-31 official. Evidence: https://weirapp.io/pricing https://weirapp.io/x-mcp-server https://docs.weirapp.io/billing",
+          "arca": {
+            "name": "weir",
+            "tags": [
+              "social",
+              "data"
+            ],
+            "remote": 0
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/travelhub",
+        "description": "34 read-only travel tools, no API key.",
+        "title": "TravelHub",
+        "version": "1.0.0",
+        "websiteUrl": "https://travelh.io/tools/",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://mcp.travelh.io/mcp"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Remote MCP with 34 read-only travel tools across 12 services; no API key stated on official tools page, affiliate booking links at no extra cost; explicit price/quota/card/end date unknown. Official page (crawled 2026-12-31) verifies endpoint, 34 read-only tools across 12 travel services, no API key, affiliate booking links at no extra cost, never processes bookings/payments. Explicit $0 price, numeric quota/rate limit, card requirement and end date: not stated on official page read (unknown; no account/key implies no card to connect, not asserted as verified). Secondary listings say free/no paid tier/no published rate limits — not used as evidence. Auth: none (official tools page: Read-Only · No API Key; no sign-in stated). Verified 2026-12-31 official. Evidence: https://travelh.io/tools/",
+          "arca": {
+            "name": "travelhub",
+            "tags": [
+              "travel",
+              "data"
+            ],
+            "remote": 0
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/corsair",
+        "description": "MCP gateway, Free $0 plan, 1,000 credits/month.",
+        "title": "Corsair",
+        "version": "1.0.0",
+        "websiteUrl": "https://corsair.dev/blog/free-mcp-servers-no-api-key",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://mcp.corsair.dev/mcp"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "MCP gateway aggregator: Free $0 plan with 30 connections and 1,000 credits/month expiring at month end, free account sign-in, no per-app API key for listed free apps; card requirement unknown. Free plan $0: 30 connections, unlimited app actions, 1,000 credits/month (credit=$0.001; monthly credits expire end of month, no rollover; extra $1.50/1,000). ~29 apps free/no-key or free on Corsair's key with unpublished per-workspace call cap; paid-on-Corsair-key apps (Exa/Firecrawl/Tavily/Serper etc) spend credits. Card requirement: unknown (not stated on official pricing/blog read). End date: none stated. Auth: free Corsair account required to hold MCP address; sign-in via client (Claude Code /mcp sign in); no per-app API key for listed free apps. Verified 2026-12-31 official. Evidence: https://corsair.dev/blog/free-mcp-servers-no-api-key https://corsair.dev/pricing https://docs.corsair.dev/cloud/mcp",
+          "arca": {
+            "name": "corsair",
+            "tags": [
+              "gateway",
+              "integrations"
+            ],
+            "remote": 0
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.scoheart/irrigating-intelligence",
+        "description": "16 Australian data tools, free sandbox 250 calls/month.",
+        "title": "Irrigating Intelligence",
+        "version": "1.0.0",
+        "websiteUrl": "https://irrigatingintelligence.com/apis",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://irrigatingintelligence.com/api/mcp"
+          }
+        ]
+      },
+      "_meta": {
+        "com.scoheart/catalog": {
+          "description": "Hosted MCP with 16 Australian business/data tools; free sandbox 250 calls/month, 5 RPM, no card, X-API-Key free key. Free sandbox: 250 calls/month, 5 RPM, no card, no expiry stated. Auth: X-API-Key header (free sandbox key). Verified 2026-12-31 official. Evidence: https://irrigatingintelligence.com/apis",
+          "arca": {
+            "name": "irrigating-intelligence",
+            "tags": [
+              "data",
+              "australia"
+            ],
+            "remote": 0
+          }
+        }
+      }
     }
   ],
   "metadata": {
-    "count": 269
+    "count": 292
   }
 }

@@ -49,3 +49,12 @@ test("unified imports cannot fall back to mutable branch downloads", async () =>
   assert.equal(helpers.download, undefined);
   await assert.rejects(helpers.readSnapshot({}, "agents/gateway.json"), /source/i);
 });
+
+test("the shipped resource directory covers every catalog surface and keeps native and CLI links separate", () => {
+  const read = name => JSON.parse(readFileSync(new URL("../packages/data/" + name + ".json", import.meta.url)));
+  const {links} = read("gateway-directory");
+  assert.deepEqual(Object.keys(links).sort(), Object.keys({...read("agents"),...read("agent-catalog")}).sort());
+  assert.equal(links.windsurf.access.kind, "download");
+  assert.equal(links.windsurf.guides.mcp, "https://docs.devin.ai/desktop/cascade/mcp");
+  assert.equal(links.devin.github, "https://github.com/CognitionAI/devin-cli");
+});

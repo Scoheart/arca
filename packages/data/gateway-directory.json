@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "ref": "257739d80e0e1a1759b81cb9aa68373a35bec3b1",
-  "sha256": "7975c3d7e99fce64e6ab308e98c038b9587832f5d2e285dfb9587cc4b0fd3450",
+  "ref": "6e6cdc6c10df7336c84cf4493bf1466eadb58961",
+  "sha256": "8563b30842adda444e5de4d07075bdddfa577249f55317b4dbbf7490659fc9a8",
   "backends": {
     "amp": {
       "agent": "amp",
@@ -225,5 +225,3605 @@
       "selector": "opencode-wakatime",
       "source": "https://www.npmjs.com/package/opencode-wakatime"
     }
-  ]
+  ],
+  "links": {
+    "5ire": {
+      "website": "https://5ire.app",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/nanbingxyz/5ire/releases"
+      },
+      "docs": "https://github.com/nanbingxyz/5ire",
+      "github": "https://github.com/nanbingxyz/5ire",
+      "guides": {}
+    },
+    "adcode": {
+      "website": "https://adcode.bluethenics.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://adcode.bluethenics.com/versions"
+      },
+      "docs": "https://adcode.bluethenics.com/versions",
+      "github": null,
+      "guides": {}
+    },
+    "ag-ui": {
+      "website": "https://ag-ui.com/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/ag-ui-protocol/ag-ui#readme"
+      },
+      "docs": "https://docs.ag-ui.com/",
+      "github": "https://github.com/ag-ui-protocol/ag-ui",
+      "guides": {
+        "mcp": "https://docs.ag-ui.com/"
+      }
+    },
+    "agent-bridge": {
+      "website": "https://glama.ai/mcp/clients/agent-bridge",
+      "access": {
+        "kind": "directory",
+        "url": "https://glama.ai/mcp/clients/agent-bridge"
+      },
+      "docs": "https://glama.ai/mcp/clients/agent-bridge",
+      "github": null,
+      "guides": {}
+    },
+    "agent-cli": {
+      "website": "https://github.com/belowthetree/agent-cli",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/belowthetree/agent-cli/releases"
+      },
+      "docs": "https://github.com/belowthetree/agent-cli#readme",
+      "github": "https://github.com/belowthetree/agent-cli",
+      "guides": {}
+    },
+    "agent-connectoragent-connector": {
+      "website": "https://agent-connector.ai/",
+      "access": {
+        "kind": "install",
+        "url": "https://agent-connector.ai/docs/dev/installation"
+      },
+      "docs": "https://agent-connector.ai/docs/dev/introduction",
+      "github": "https://github.com/ken-jo/agent-connector",
+      "guides": {}
+    },
+    "agent-one": {
+      "website": "https://www.agent-one.dev",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/AgentOne-Dev/agent-one-public#readme"
+      },
+      "docs": "https://github.com/AgentOne-Dev/agent-one-public",
+      "github": "https://github.com/AgentOne-Dev/agent-one-public",
+      "guides": {}
+    },
+    "agentai": {
+      "website": "https://docs.rs/agentai",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/AxonPod/agentai#readme"
+      },
+      "docs": "https://github.com/AdamStrojek/rust-agentai",
+      "github": "https://github.com/AxonPod/agentai",
+      "guides": {}
+    },
+    "agenticflow": {
+      "website": "https://agenticflow.ai",
+      "access": {
+        "kind": "web",
+        "url": "https://agenticflow.ai"
+      },
+      "docs": "https://docs.agenticflow.ai/",
+      "github": null,
+      "guides": {}
+    },
+    "agentkube": {
+      "website": "https://agentkube.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://agentkube.com/downloads"
+      },
+      "docs": "https://docs.agentkube.com/",
+      "github": "https://github.com/agentkube/agentkube",
+      "guides": {
+        "mcp": "https://agentkube.mintlify.app/agents/mcp"
+      }
+    },
+    "agoragentic-acp": {
+      "website": "https://agoragentic.com",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/Agoragentic/agoragentic-integrations#readme"
+      },
+      "docs": "https://github.com/rhein1/agoragentic-integrations",
+      "github": "https://github.com/Agoragentic/agoragentic-integrations",
+      "guides": {}
+    },
+    "aiaw": {
+      "website": "https://aiaw.app",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/NitroRCr/AIaW/releases"
+      },
+      "docs": "https://github.com/NitroRCr/AIaW",
+      "github": "https://github.com/NitroRCr/AIaW",
+      "guides": {}
+    },
+    "aider": {
+      "website": "https://aider.chat/",
+      "access": {
+        "kind": "install",
+        "url": "https://aider.chat/docs/install.html"
+      },
+      "docs": "https://aider.chat/docs/",
+      "github": null,
+      "guides": {}
+    },
+    "aiql-tuui": {
+      "website": "https://www.tuui.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/AI-QL/tuui/releases"
+      },
+      "docs": "https://github.com/AI-QL/tuui",
+      "github": "https://github.com/AI-QL/tuui",
+      "guides": {}
+    },
+    "alysis-code": {
+      "website": "https://alysiscode.com/",
+      "access": {
+        "kind": "install",
+        "url": "https://alysiscode.com/docs/getting-started/installation"
+      },
+      "docs": "https://alysiscode.com/docs/getting-started/installation",
+      "github": null,
+      "guides": {}
+    },
+    "amazon-q": {
+      "website": "https://aws.amazon.com/q/developer/",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/what-is.html"
+      },
+      "docs": "https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/what-is.html",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/mcp-ide.html"
+      }
+    },
+    "amazon-q-cli": {
+      "website": "https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/command-line-installing.html",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/aws/amazon-q-developer-cli#readme"
+      },
+      "docs": "https://github.com/aws/amazon-q-developer-cli",
+      "github": "https://github.com/aws/amazon-q-developer-cli",
+      "guides": {}
+    },
+    "amp": {
+      "website": "https://ampcode.com/",
+      "access": {
+        "kind": "install",
+        "url": "https://ampcode.com/docs/cli#install"
+      },
+      "docs": "https://ampcode.com/manual",
+      "github": null,
+      "guides": {
+        "mcp": "https://ampcode.com/manual#model-context-protocol-mcp",
+        "skills": "https://ampcode.com/manual#agent-skills"
+      }
+    },
+    "antigravity": {
+      "website": "https://antigravity.google/",
+      "access": {
+        "kind": "download",
+        "url": "https://antigravity.google/download"
+      },
+      "docs": "https://antigravity.google/docs/",
+      "github": null,
+      "guides": {
+        "mcp": "https://antigravity.google/docs/mcp",
+        "skills": "https://antigravity.google/docs/skills",
+        "subagents": "https://antigravity.google/docs/subagents"
+      }
+    },
+    "antigravity-acp": {
+      "website": "https://antigravity.google/",
+      "access": {
+        "kind": "product",
+        "url": "https://antigravity.google/"
+      },
+      "docs": "https://antigravity.google/docs/ide/extensions",
+      "github": null,
+      "guides": {}
+    },
+    "antigravity-cli": {
+      "website": "https://antigravity.google/",
+      "access": {
+        "kind": "install",
+        "url": "https://antigravity.google/docs/"
+      },
+      "docs": "https://antigravity.google/docs/",
+      "github": null,
+      "guides": {
+        "mcp": "https://www.antigravity.google/docs/cli/mcp"
+      }
+    },
+    "anythingllm": {
+      "website": "https://anythingllm.com/",
+      "access": {
+        "kind": "install",
+        "url": "https://anythingllm.com/desktop"
+      },
+      "docs": "https://docs.anythingllm.com/mcp-compatibility/desktop",
+      "github": "https://github.com/Mintplex-Labs/anything-llm",
+      "guides": {
+        "mcp": "https://docs.anythingllm.com/mcp-compatibility/desktop"
+      }
+    },
+    "apidog": {
+      "website": "https://apidog.com",
+      "access": {
+        "kind": "download",
+        "url": "https://apidog.com/download/"
+      },
+      "docs": "https://docs.apidog.com/mcp-client-1930835m0",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.apidog.com/mcp-client-1930835m0"
+      }
+    },
+    "apigene-mcp-client": {
+      "website": "https://apigene.ai",
+      "access": {
+        "kind": "product",
+        "url": "https://apigene.ai"
+      },
+      "docs": "https://docs.apigene.ai/user-guide/copilot",
+      "github": null,
+      "guides": {}
+    },
+    "archestra": {
+      "website": "https://archestra.ai",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/archestra-ai/archestra#readme"
+      },
+      "docs": "https://github.com/archestra-ai/archestra",
+      "github": "https://github.com/archestra-ai/archestra",
+      "guides": {}
+    },
+    "argo-local-ai": {
+      "website": "https://xark-argo.com",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/xark-argo/argo/releases"
+      },
+      "docs": "https://github.com/xark-argo/argo",
+      "github": "https://github.com/xark-argo/argo",
+      "guides": {}
+    },
+    "askit-mcp": {
+      "website": "https://github.com/johnrobinsn/askit",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/johnrobinsn/askit/releases"
+      },
+      "docs": "https://github.com/johnrobinsn/askit#readme",
+      "github": "https://github.com/johnrobinsn/askit",
+      "guides": {}
+    },
+    "astr-bot": {
+      "website": "https://astrbot.app",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/AstrBotDevs/AstrBot#readme"
+      },
+      "docs": "https://github.com/AstrBotDevs/AstrBot",
+      "github": "https://github.com/AstrBotDevs/AstrBot",
+      "guides": {}
+    },
+    "atomic-agent": {
+      "website": "https://atomicagent.io/",
+      "access": {
+        "kind": "product",
+        "url": "https://atomicagent.io/"
+      },
+      "docs": "https://atomicagent.io/",
+      "github": null,
+      "guides": {}
+    },
+    "atomic-chat": {
+      "website": "https://atomic.chat/",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/AtomicBot-ai/Atomic-Chat/releases"
+      },
+      "docs": "https://atomic.chat/mcp-connectors",
+      "github": "https://github.com/AtomicBot-ai/Atomic-Chat",
+      "guides": {}
+    },
+    "augment": {
+      "website": "https://www.augmentcode.com/",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.augmentcode.com/cli/overview#getting-started"
+      },
+      "docs": "https://docs.augmentcode.com/",
+      "github": "https://github.com/augmentcode/auggie",
+      "guides": {
+        "mcp": "https://docs.augmentcode.com/cli/integrations",
+        "skills": "https://docs.augmentcode.com/cli/skills"
+      }
+    },
+    "autoclaw": {
+      "website": "https://autoclaw.zhipuai.cn/",
+      "access": {
+        "kind": "product",
+        "url": "https://autoclaw.zhipuai.cn/"
+      },
+      "docs": "https://autoclaw.zhipuai.cn/",
+      "github": null,
+      "guides": {}
+    },
+    "autohand": {
+      "website": "https://www.autohand.ai/cli/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/autohandai/autohand-acp#readme"
+      },
+      "docs": "https://github.com/autohandai/autohand-acp",
+      "github": "https://github.com/autohandai/autohand-acp",
+      "guides": {}
+    },
+    "avatar-shell": {
+      "website": "https://github.com/mfukushim/avatar-shell",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/mfukushim/avatar-shell/releases"
+      },
+      "docs": "https://github.com/mfukushim/avatar-shell#readme",
+      "github": "https://github.com/mfukushim/avatar-shell",
+      "guides": {}
+    },
+    "beeai-framework": {
+      "website": "https://framework.beeai.dev",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/i-am-bee/beeai-framework#readme"
+      },
+      "docs": "https://github.com/i-am-bee/beeai-framework",
+      "github": "https://github.com/i-am-bee/beeai-framework",
+      "guides": {}
+    },
+    "blackbox-cli": {
+      "website": "https://www.blackbox.ai/",
+      "access": {
+        "kind": "product",
+        "url": "https://www.blackbox.ai/"
+      },
+      "docs": "https://docs.blackbox.ai/blackbox-ai-1/blackbox-cli/mcp-server",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.blackbox.ai/blackbox-ai-1/blackbox-cli/mcp-server"
+      }
+    },
+    "bob-shell": {
+      "website": "https://bob.ibm.com/",
+      "access": {
+        "kind": "product",
+        "url": "https://bob.ibm.com/"
+      },
+      "docs": "https://bob.ibm.com/docs/shell",
+      "github": null,
+      "guides": {}
+    },
+    "boltai": {
+      "website": "https://boltai.com/",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.boltai.com/"
+      },
+      "docs": "https://docs.boltai.com/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.boltai.com/docs/plugins/mcp-servers"
+      }
+    },
+    "browse-wiz": {
+      "website": "https://browsewiz.com",
+      "access": {
+        "kind": "download",
+        "url": "https://browsewiz.com/api/download"
+      },
+      "docs": "https://browsewiz.com/docs",
+      "github": null,
+      "guides": {}
+    },
+    "call-chirp": {
+      "website": "https://www.call-chirp.com",
+      "access": {
+        "kind": "web",
+        "url": "https://www.call-chirp.com"
+      },
+      "docs": "https://glama.ai/mcp/clients/call-chirp",
+      "github": null,
+      "guides": {}
+    },
+    "call-my-bot": {
+      "website": "https://callmybot.app",
+      "access": {
+        "kind": "web",
+        "url": "https://callmybot.app"
+      },
+      "docs": "https://glama.ai/mcp/clients/call-my-bot",
+      "github": null,
+      "guides": {}
+    },
+    "capy": {
+      "website": "https://capy.ai/",
+      "access": {
+        "kind": "download",
+        "url": "https://capy.ai/download"
+      },
+      "docs": "https://docs.capy.ai/welcome",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.capy.ai/integrations/mcp",
+        "models": "https://docs.capy.ai/models-and-pricing",
+        "skills": "https://docs.capy.ai/skills"
+      }
+    },
+    "ccode": {
+      "website": "https://ccode.si/",
+      "access": {
+        "kind": "product",
+        "url": "https://ccode.si/"
+      },
+      "docs": "https://ccode.si/",
+      "github": null,
+      "guides": {}
+    },
+    "chainlit": {
+      "website": "https://chainlit.io/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/Chainlit/chainlit#readme"
+      },
+      "docs": "https://github.com/Chainlit/chainlit",
+      "github": "https://github.com/Chainlit/chainlit",
+      "guides": {}
+    },
+    "chat-frame": {
+      "website": "https://www.chatframe.co/",
+      "access": {
+        "kind": "web",
+        "url": "https://www.chatframe.co/"
+      },
+      "docs": "https://glama.ai/mcp/clients/chat-frame",
+      "github": null,
+      "guides": {}
+    },
+    "chatbox": {
+      "website": "https://chatboxai.app/",
+      "access": {
+        "kind": "download",
+        "url": "https://chatboxai.app/"
+      },
+      "docs": "https://docs.chatboxai.app/guides/mcp",
+      "github": "https://github.com/chatboxai/chatbox",
+      "guides": {
+        "mcp": "https://docs.chatboxai.app/guides/mcp"
+      }
+    },
+    "chatgpt": {
+      "website": "https://chatgpt.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://chatgpt.com/download/"
+      },
+      "docs": "https://help.openai.com/",
+      "github": null,
+      "guides": {
+        "mcp": "https://platform.openai.com/docs/guides/developer-mode"
+      }
+    },
+    "chatmcp": {
+      "website": "https://daodao97.github.io/chatmcp/",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/daodao97/chatmcp/releases"
+      },
+      "docs": "https://github.com/daodao97/chatmcp",
+      "github": "https://github.com/daodao97/chatmcp",
+      "guides": {
+        "mcp": "https://github.com/daodao97/chatmcp"
+      }
+    },
+    "chatty": {
+      "website": "https://github.com/x00real/chatty",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/mipsel64/chatty/releases"
+      },
+      "docs": "https://github.com/x00real/chatty",
+      "github": "https://github.com/mipsel64/chatty",
+      "guides": {}
+    },
+    "chatwise": {
+      "website": "https://chatwise.app",
+      "access": {
+        "kind": "download",
+        "url": "https://chatwise.app/"
+      },
+      "docs": "https://docs.chatwise.app/",
+      "github": "https://github.com/egoist/chatwise-releases",
+      "guides": {}
+    },
+    "cherry-studio": {
+      "website": "https://cherry-ai.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/CherryHQ/cherry-studio/releases"
+      },
+      "docs": "https://github.com/CherryHQ/cherry-studio",
+      "github": "https://github.com/CherryHQ/cherry-studio",
+      "guides": {}
+    },
+    "chorus": {
+      "website": "https://chorus.sh",
+      "access": {
+        "kind": "product",
+        "url": "https://chorus.sh"
+      },
+      "docs": "https://glama.ai/mcp/clients/chorus",
+      "github": null,
+      "guides": {}
+    },
+    "claude-ai": {
+      "website": "https://claude.ai/",
+      "access": {
+        "kind": "web",
+        "url": "https://claude.ai/"
+      },
+      "docs": "https://support.claude.com/",
+      "github": null,
+      "guides": {
+        "mcp": "https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp"
+      }
+    },
+    "claude-code": {
+      "website": "https://code.claude.com/",
+      "access": {
+        "kind": "install",
+        "url": "https://code.claude.com/docs/en/quickstart#step-1-install-claude-code"
+      },
+      "docs": "https://code.claude.com/docs/en/overview",
+      "github": "https://github.com/anthropics/claude-code",
+      "guides": {
+        "models": "https://code.claude.com/docs/en/model-config",
+        "hooks": "https://code.claude.com/docs/en/hooks",
+        "plugins": "https://code.claude.com/docs/en/plugins",
+        "mcp": "https://docs.anthropic.com/en/docs/claude-code/mcp",
+        "skills": "https://code.claude.com/docs/en/skills",
+        "subagents": "https://code.claude.com/docs/en/subagents"
+      }
+    },
+    "claude-desktop": {
+      "website": "https://claude.ai/",
+      "access": {
+        "kind": "download",
+        "url": "https://claude.ai/download"
+      },
+      "docs": "https://support.claude.com/",
+      "github": null,
+      "guides": {
+        "mcp": "https://modelcontextprotocol.io/quickstart/user"
+      }
+    },
+    "claude-mind": {
+      "website": "https://claudemind.com",
+      "access": {
+        "kind": "download",
+        "url": "https://claudemind.com/download"
+      },
+      "docs": "https://github.com/73signals/clinde-releases#readme",
+      "github": "https://github.com/73signals/clinde-releases",
+      "guides": {}
+    },
+    "cline": {
+      "website": "https://cline.bot/",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.cline.bot/getting-started/installing-cline#ide-extension"
+      },
+      "docs": "https://docs.cline.bot/",
+      "github": "https://github.com/cline/cline",
+      "guides": {
+        "mcp": "https://docs.cline.bot/mcp/configuring-mcp-servers",
+        "skills": "https://docs.cline.bot/customization/skills"
+      }
+    },
+    "cline-cli": {
+      "website": "https://cline.bot/",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.cline.bot/getting-started/installing-cline#cli"
+      },
+      "docs": "https://docs.cline.bot/",
+      "github": "https://github.com/cline/cline",
+      "guides": {
+        "mcp": "https://github.com/cline/cline/blob/39ff2359f7e08231281539696e48a166ce49270c/sdk/packages/shared/src/storage/paths.ts",
+        "skills": "https://docs.cline.bot/customization/skills"
+      }
+    },
+    "cline-desktop": {
+      "website": "https://cline.bot/",
+      "access": {
+        "kind": "download",
+        "url": "https://cline.bot/desktop"
+      },
+      "docs": "https://cline.bot/desktop",
+      "github": null,
+      "guides": {
+        "mcp": "https://cline.bot/desktop"
+      }
+    },
+    "codar": {
+      "website": "https://codar.speedai.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://codar.speedai.com/download"
+      },
+      "docs": "https://codar.speedai.com/download",
+      "github": null,
+      "guides": {}
+    },
+    "codearts-agent": {
+      "website": "https://activity.huaweicloud.com/codearts_agent.html",
+      "access": {
+        "kind": "product",
+        "url": "https://activity.huaweicloud.com/codearts_agent.html"
+      },
+      "docs": "https://activity.huaweicloud.com/codearts_agent.html",
+      "github": null,
+      "guides": {}
+    },
+    "codebuddy-cn-ide": {
+      "website": "https://www.codebuddy.cn/",
+      "access": {
+        "kind": "install",
+        "url": "https://www.codebuddy.cn/docs/ide/Getting-Started/Installation"
+      },
+      "docs": "https://www.codebuddy.cn/docs/ide/Getting-Started/Installation",
+      "github": null,
+      "guides": {
+        "mcp": "https://www.codebuddy.cn/docs/ide/User-guide/MCP",
+        "skills": "https://www.codebuddy.ai/docs/ide/Features/Skills"
+      }
+    },
+    "codebuddy-code": {
+      "website": "https://www.codebuddy.ai/",
+      "access": {
+        "kind": "install",
+        "url": "https://www.codebuddy.ai/docs/cli/installation"
+      },
+      "docs": "https://www.codebuddy.ai/docs/cli/",
+      "github": null,
+      "guides": {
+        "mcp": "https://www.codebuddy.ai/docs/cli/mcp",
+        "skills": "https://www.codebuddy.ai/docs/cli/skills"
+      }
+    },
+    "codebuddy-ide": {
+      "website": "https://www.codebuddy.ai/",
+      "access": {
+        "kind": "install",
+        "url": "https://www.codebuddy.ai/docs/ide/Getting-Started/Installation"
+      },
+      "docs": "https://www.codebuddy.ai/docs/ide/Introduction",
+      "github": null,
+      "guides": {
+        "mcp": "https://www.codebuddy.ai/docs/ide/User-guide/MCP",
+        "models": "https://www.codebuddy.ai/docs/ide/Features/models",
+        "skills": "https://www.codebuddy.ai/docs/ide/Features/Skills"
+      }
+    },
+    "codegpt": {
+      "website": "https://codegpt.co",
+      "access": {
+        "kind": "install",
+        "url": "https://marketplace.visualstudio.com/items?itemName=DanielSanMedium.dscodegpt"
+      },
+      "docs": "https://www.codegpt.co/docs",
+      "github": null,
+      "guides": {}
+    },
+    "coderabbit-cli": {
+      "website": "https://www.coderabbit.ai/",
+      "access": {
+        "kind": "product",
+        "url": "https://www.coderabbit.ai/"
+      },
+      "docs": "https://docs.coderabbit.ai/cli/index",
+      "github": null,
+      "guides": {}
+    },
+    "codewhale": {
+      "website": "https://codewhale.net/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/codewhale-hq/Codewhale#readme"
+      },
+      "docs": "https://github.com/Hmbown/CodeWhale",
+      "github": "https://github.com/codewhale-hq/Codewhale",
+      "guides": {
+        "mcp": "https://github.com/Hmbown/CodeWhale/blob/main/docs/MCP.md",
+        "skills": "https://github.com/Hmbown/CodeWhale/blob/main/docs/CONFIGURATION.md"
+      }
+    },
+    "codex": {
+      "website": "https://openai.com/codex/",
+      "access": {
+        "kind": "install",
+        "url": "https://developers.openai.com/codex/quickstart"
+      },
+      "docs": "https://developers.openai.com/codex/",
+      "github": "https://github.com/openai/codex",
+      "guides": {
+        "models": "https://developers.openai.com/codex/config-basic/",
+        "hooks": "https://developers.openai.com/codex/hooks/",
+        "plugins": "https://developers.openai.com/plugins",
+        "mcp": "https://developers.openai.com/codex/mcp",
+        "skills": "https://developers.openai.com/codex/skills"
+      }
+    },
+    "codex-desktop": {
+      "website": "https://openai.com/codex/",
+      "access": {
+        "kind": "download",
+        "url": "https://chatgpt.com/download/"
+      },
+      "docs": "https://developers.openai.com/codex/",
+      "github": null,
+      "guides": {
+        "mcp": "https://developers.openai.com/codex",
+        "skills": "https://developers.openai.com/codex/skills"
+      }
+    },
+    "codex-ide": {
+      "website": "https://openai.com/codex/",
+      "access": {
+        "kind": "install",
+        "url": "https://developers.openai.com/codex/ide/"
+      },
+      "docs": "https://developers.openai.com/codex/",
+      "github": null,
+      "guides": {
+        "mcp": "https://learn.chatgpt.com/docs/config-file/config-basic",
+        "skills": "https://developers.openai.com/codex/skills",
+        "models": "https://learn.chatgpt.com/docs/config-file/config-basic"
+      }
+    },
+    "cody": {
+      "website": "https://sourcegraph.com/cody",
+      "access": {
+        "kind": "product",
+        "url": "https://sourcegraph.com/cody"
+      },
+      "docs": "https://glama.ai/mcp/clients/cody",
+      "github": null,
+      "guides": {}
+    },
+    "command-code": {
+      "website": "https://commandcode.ai/",
+      "access": {
+        "kind": "install",
+        "url": "https://commandcode.ai/docs/quickstart"
+      },
+      "docs": "https://commandcode.ai/docs/quickstart",
+      "github": null,
+      "guides": {}
+    },
+    "conductor": {
+      "website": "https://www.conductor.build/",
+      "access": {
+        "kind": "product",
+        "url": "https://www.conductor.build/"
+      },
+      "docs": "https://www.conductor.build/docs",
+      "github": null,
+      "guides": {}
+    },
+    "console-chat-gpt": {
+      "website": "https://github.com/amidabuddha/console-chat-gpt",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/amidabuddha/console-chat-gpt#readme"
+      },
+      "docs": "https://github.com/amidabuddha/console-chat-gpt#readme",
+      "github": "https://github.com/amidabuddha/console-chat-gpt",
+      "guides": {}
+    },
+    "continue": {
+      "website": "https://www.continue.dev/",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.continue.dev/ide-extensions/install"
+      },
+      "docs": "https://docs.continue.dev/",
+      "github": "https://github.com/continuedev/continue",
+      "guides": {
+        "mcp": "https://docs.continue.dev/customize/deep-dives/mcp"
+      }
+    },
+    "continue-cli": {
+      "website": "https://www.continue.dev/",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.continue.dev/cli/quickstart#install"
+      },
+      "docs": "https://docs.continue.dev/",
+      "github": "https://github.com/continuedev/continue",
+      "guides": {
+        "mcp": "https://docs.continue.dev/cli/configuration"
+      }
+    },
+    "copilot-cli": {
+      "website": "https://github.com/features/copilot",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli#installing-or-updating-copilot-cli"
+      },
+      "docs": "https://docs.github.com/en/copilot",
+      "github": "https://github.com/github/copilot-cli",
+      "guides": {
+        "mcp": "https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/extend-coding-agent-with-mcp",
+        "skills": "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#skills-reference"
+      }
+    },
+    "copilot-desktop": {
+      "website": "https://github.com/features/copilot",
+      "access": {
+        "kind": "product",
+        "url": "https://github.com/features/copilot"
+      },
+      "docs": "https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app",
+      "github": null,
+      "guides": {}
+    },
+    "copilot-mcp": {
+      "website": "https://github.com/VikashLoomba/copilot-mcp",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/VikashLoomba/copilot-mcp/releases"
+      },
+      "docs": "https://github.com/VikashLoomba/copilot-mcp#readme",
+      "github": "https://github.com/VikashLoomba/copilot-mcp",
+      "guides": {}
+    },
+    "copilot-xcode": {
+      "website": "https://github.com/features/copilot",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/github/CopilotForXcode/releases"
+      },
+      "docs": "https://docs.github.com/en/copilot/customizing-copilot/extending-copilot-chat-with-mcp",
+      "github": "https://github.com/github/CopilotForXcode",
+      "guides": {
+        "mcp": "https://docs.github.com/en/copilot/customizing-copilot/extending-copilot-chat-with-mcp"
+      }
+    },
+    "copilotkit": {
+      "website": "https://www.copilotkit.ai/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/CopilotKit/CopilotKit#readme"
+      },
+      "docs": "https://docs.copilotkit.ai/",
+      "github": "https://github.com/CopilotKit/CopilotKit",
+      "guides": {
+        "mcp": "https://docs.copilotkit.ai/"
+      }
+    },
+    "cortex-code": {
+      "website": "https://www.snowflake.com/",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code"
+      },
+      "docs": "https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code",
+        "skills": "https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/skills"
+      }
+    },
+    "cortex-code-desktop": {
+      "website": "https://www.snowflake.com/",
+      "access": {
+        "kind": "product",
+        "url": "https://www.snowflake.com/"
+      },
+      "docs": "https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/plugins",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/plugins"
+      }
+    },
+    "corust-agent": {
+      "website": "https://corust.ai/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/rustingai/corust-agent-release#readme"
+      },
+      "docs": "https://github.com/Corust-ai/corust-agent-release",
+      "github": "https://github.com/rustingai/corust-agent-release",
+      "guides": {}
+    },
+    "crow-cli": {
+      "website": "https://crow-ai.dev",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/crow-cli/crow-cli#readme"
+      },
+      "docs": "https://github.com/crow-cli/crow-cli",
+      "github": "https://github.com/crow-cli/crow-cli",
+      "guides": {}
+    },
+    "crush": {
+      "website": "https://crush.charm.land",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/charmbracelet/crush#readme"
+      },
+      "docs": "https://github.com/charmbracelet/crush",
+      "github": "https://github.com/charmbracelet/crush",
+      "guides": {
+        "mcp": "https://github.com/charmbracelet/crush#model-context-protocol-mcp",
+        "skills": "https://github.com/charmbracelet/crush#skills"
+      }
+    },
+    "cursor": {
+      "website": "https://cursor.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://cursor.com/download"
+      },
+      "docs": "https://cursor.com/docs",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.cursor.com/context/model-context-protocol",
+        "skills": "https://cursor.com/docs/skills"
+      }
+    },
+    "cursor-cli": {
+      "website": "https://cursor.com/",
+      "access": {
+        "kind": "install",
+        "url": "https://cursor.com/install"
+      },
+      "docs": "https://cursor.com/docs/cli/overview",
+      "github": null,
+      "guides": {
+        "mcp": "https://cursor.com/docs/cli/overview",
+        "skills": "https://cursor.com/docs/skills"
+      }
+    },
+    "daydreams": {
+      "website": "https://docs.daydreams.systems/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/daydreamsai/daydreams#readme"
+      },
+      "docs": "https://github.com/daydreamsai/daydreams",
+      "github": "https://github.com/daydreamsai/daydreams",
+      "guides": {}
+    },
+    "deepagents": {
+      "website": "https://docs.langchain.com/oss/javascript/deepagents/overview",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/langchain-ai/deepagentsjs#readme"
+      },
+      "docs": "https://github.com/langchain-ai/deepagentsjs",
+      "github": "https://github.com/langchain-ai/deepagentsjs",
+      "guides": {}
+    },
+    "deepai-code": {
+      "website": "https://deepai.org/chat/ai-code",
+      "access": {
+        "kind": "web",
+        "url": "https://deepai.org/chat/ai-code"
+      },
+      "docs": "https://deepai.org/chat/ai-code",
+      "github": null,
+      "guides": {}
+    },
+    "deepchat": {
+      "website": "https://deepchat.thinkinai.xyz/",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/ThinkInAIXYZ/deepchat/releases"
+      },
+      "docs": "https://github.com/ThinkInAIXYZ/deepchat",
+      "github": "https://github.com/ThinkInAIXYZ/deepchat",
+      "guides": {}
+    },
+    "deepgram-saga": {
+      "website": "https://deepgram.com/product/saga",
+      "access": {
+        "kind": "product",
+        "url": "https://deepgram.com/product/saga"
+      },
+      "docs": "https://glama.ai/mcp/clients/deepgram-saga",
+      "github": null,
+      "guides": {}
+    },
+    "deepseek-harness": {
+      "website": "https://www.deepseek.com/en/harness/",
+      "access": {
+        "kind": "install",
+        "url": "https://www.deepseek.com/en/harness/"
+      },
+      "docs": "https://github.com/deepseek-ai/deepseek-harness/blob/fcc0ad462172522aaf5c93a7b2e01f6b9f0b0159/docs/user/guide/index.md",
+      "github": "https://github.com/deepseek-ai/deepseek-harness",
+      "guides": {
+        "mcp": "https://github.com/deepseek-ai/deepseek-harness/blob/fcc0ad462172522aaf5c93a7b2e01f6b9f0b0159/packages/mcp/mcp-client/README.md",
+        "models": "https://github.com/deepseek-ai/deepseek-harness/blob/fcc0ad462172522aaf5c93a7b2e01f6b9f0b0159/docs/user/guide/providers.md",
+        "skills": "https://github.com/deepseek-ai/deepseek-harness/blob/fcc0ad462172522aaf5c93a7b2e01f6b9f0b0159/packages/skill/skill-filesystem/README.md"
+      }
+    },
+    "deepseek-harness-desktop": {
+      "website": "https://www.deepseek.com/en/harness/",
+      "access": {
+        "kind": "install",
+        "url": "https://www.deepseek.com/en/harness/"
+      },
+      "docs": "https://github.com/deepseek-ai/deepseek-harness/blob/fcc0ad462172522aaf5c93a7b2e01f6b9f0b0159/apps/desktop/README.md",
+      "github": "https://github.com/deepseek-ai/deepseek-harness",
+      "guides": {
+        "mcp": "https://github.com/deepseek-ai/deepseek-harness/blob/fcc0ad462172522aaf5c93a7b2e01f6b9f0b0159/packages/mcp/mcp-client/README.md",
+        "models": "https://github.com/deepseek-ai/deepseek-harness/blob/fcc0ad462172522aaf5c93a7b2e01f6b9f0b0159/docs/user/guide/providers.md",
+        "skills": "https://github.com/deepseek-ai/deepseek-harness/blob/fcc0ad462172522aaf5c93a7b2e01f6b9f0b0159/packages/skill/skill-filesystem/README.md"
+      }
+    },
+    "deepworks": {
+      "website": "https://deepworks.cn/",
+      "access": {
+        "kind": "product",
+        "url": "https://deepworks.cn/"
+      },
+      "docs": "https://deepworks.cn/",
+      "github": null,
+      "guides": {}
+    },
+    "devin": {
+      "website": "https://devin.ai/",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/CognitionAI/devin-cli/releases"
+      },
+      "docs": "https://docs.devin.ai/cli",
+      "github": "https://github.com/CognitionAI/devin-cli",
+      "guides": {}
+    },
+    "dimcode": {
+      "website": "https://dimcode.dev/docs/acp.html",
+      "access": {
+        "kind": "product",
+        "url": "https://dimcode.dev/docs/acp.html"
+      },
+      "docs": "https://dimcode.dev/docs/acp.html",
+      "github": null,
+      "guides": {}
+    },
+    "dirac": {
+      "website": "https://github.com/dirac-run/dirac",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/dirac-run/dirac/releases"
+      },
+      "docs": "https://github.com/dirac-run/dirac#readme",
+      "github": "https://github.com/dirac-run/dirac",
+      "guides": {
+        "mcp": "https://github.com/dirac-run/dirac",
+        "skills": "https://github.com/dirac-run/dirac/blob/main/src/core/storage/skillsStorage.ts"
+      }
+    },
+    "dl": {
+      "website": "https://directionallylocal.com/",
+      "access": {
+        "kind": "install",
+        "url": "https://directionallylocal.com/docs/install/"
+      },
+      "docs": "https://directionallylocal.com/docs/install/",
+      "github": null,
+      "guides": {}
+    },
+    "docker-agent": {
+      "website": "https://docker.github.io/docker-agent/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/docker/docker-agent#readme"
+      },
+      "docs": "https://github.com/docker/docker-agent",
+      "github": "https://github.com/docker/docker-agent",
+      "guides": {
+        "mcp": "https://github.com/docker/docker-agent",
+        "skills": "https://github.com/docker/docker-agent/blob/main/docs/features/skills/index.md"
+      }
+    },
+    "docker-gordon": {
+      "website": "https://www.docker.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://www.docker.com/products/docker-desktop/"
+      },
+      "docs": "https://docs.docker.com/ai/gordon/",
+      "github": null,
+      "guides": {}
+    },
+    "dolphin-mcp": {
+      "website": "https://github.com/QuixiAI/dolphin-mcp",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/QuixiAI/dolphin-mcp#readme"
+      },
+      "docs": "https://github.com/QuixiAI/dolphin-mcp#readme",
+      "github": "https://github.com/QuixiAI/dolphin-mcp",
+      "guides": {}
+    },
+    "eaon-code": {
+      "website": "https://eaon.dev",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/eaonlabs/eaon-code#readme"
+      },
+      "docs": "https://github.com/eaonlabs/eaon-code",
+      "github": "https://github.com/eaonlabs/eaon-code",
+      "guides": {}
+    },
+    "eca-editor-code-assistant": {
+      "website": "https://eca.dev",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/editor-code-assistant/eca#readme"
+      },
+      "docs": "https://github.com/editor-code-assistant/eca",
+      "github": "https://github.com/editor-code-assistant/eca",
+      "guides": {}
+    },
+    "eigent": {
+      "website": "https://www.eigent.ai/",
+      "access": {
+        "kind": "download",
+        "url": "https://www.eigent.ai/download"
+      },
+      "docs": "https://www.eigent.ai/download",
+      "github": "https://github.com/eigent-ai/eigent",
+      "guides": {}
+    },
+    "emacs-mcp": {
+      "website": "https://github.com/lizqwerscott/mcp.el",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/lizqwerscott/mcp.el#readme"
+      },
+      "docs": "https://github.com/lizqwerscott/mcp.el#readme",
+      "github": "https://github.com/lizqwerscott/mcp.el",
+      "guides": {}
+    },
+    "emdash": {
+      "website": "https://emdash.com/classic",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/generalaction/emdash#readme"
+      },
+      "docs": "https://github.com/generalaction/emdash",
+      "github": "https://github.com/generalaction/emdash",
+      "guides": {}
+    },
+    "explyt": {
+      "website": "https://explyt.ai/",
+      "access": {
+        "kind": "download",
+        "url": "https://explyt.ai/en/download"
+      },
+      "docs": "https://explyt.ai/docs/cli/configuration/mcp",
+      "github": "https://github.com/explyt/explyt",
+      "guides": {}
+    },
+    "factory-desktop": {
+      "website": "https://factory.ai/",
+      "access": {
+        "kind": "download",
+        "url": "https://factory.com/product/desktop"
+      },
+      "docs": "https://docs.factory.ai/factory-app/overview",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.factory.ai/harness/mcp",
+        "skills": "https://docs.factory.ai/harness/skills"
+      }
+    },
+    "factory-droid": {
+      "website": "https://factory.ai/",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.factory.com/droid-cli/quickstart#step-1-install-and-start-droid"
+      },
+      "docs": "https://docs.factory.ai/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.factory.ai/cli/configuration/mcp",
+        "skills": "https://docs.factory.ai/cli/configuration/skills"
+      }
+    },
+    "fast-agent": {
+      "website": "https://fast-agent.ai",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/evalstate/fast-agent#readme"
+      },
+      "docs": "https://github.com/evalstate/fast-agent",
+      "github": "https://github.com/evalstate/fast-agent",
+      "guides": {}
+    },
+    "firebender": {
+      "website": "https://firebender.com/",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.firebender.com/"
+      },
+      "docs": "https://docs.firebender.com/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.firebender.com/context/mcp",
+        "skills": "https://docs.firebender.com/multi-agent/skills"
+      }
+    },
+    "flowdown": {
+      "website": "https://github.com/Lakr233/FlowDown",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/Lakr233/FlowDown/releases"
+      },
+      "docs": "https://github.com/Lakr233/FlowDown#readme",
+      "github": "https://github.com/Lakr233/FlowDown",
+      "guides": {}
+    },
+    "flujo": {
+      "website": "https://flujo.com.co/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/mario-andreschak/FLUJO#readme"
+      },
+      "docs": "https://github.com/mario-andreschak/FLUJO",
+      "github": "https://github.com/mario-andreschak/FLUJO",
+      "guides": {}
+    },
+    "flujo-ai": {
+      "website": "https://flujo.com.co/",
+      "access": {
+        "kind": "product",
+        "url": "https://glama.ai/mcp/clients/flujo-ai"
+      },
+      "docs": "https://github.com/mario-andreschak/FLUJO",
+      "github": "https://github.com/mario-andreschak/FLUJO",
+      "guides": {}
+    },
+    "free-pi": {
+      "website": "https://freepi.ai/",
+      "access": {
+        "kind": "product",
+        "url": "https://freepi.ai"
+      },
+      "docs": "https://freepi.ai",
+      "github": null,
+      "guides": {}
+    },
+    "freebuff": {
+      "website": "https://www.npmjs.com/package/freebuff",
+      "access": {
+        "kind": "install",
+        "url": "https://www.npmjs.com/package/freebuff"
+      },
+      "docs": "https://freebuff.com/",
+      "github": null,
+      "guides": {
+        "mcp": "https://freebuff.com/"
+      }
+    },
+    "freehand": {
+      "website": "https://microsoft.github.io/FreeHand/",
+      "access": {
+        "kind": "install",
+        "url": "https://github.com/microsoft/FreeHand#install"
+      },
+      "docs": "https://github.com/microsoft/FreeHand",
+      "github": "https://github.com/microsoft/FreeHand",
+      "guides": {
+        "mcp": "https://github.com/microsoft/FreeHand/blob/main/docs/usage.md#mcp-servers",
+        "skills": "https://github.com/microsoft/FreeHand/blob/main/docs/usage.md",
+        "models": "https://github.com/microsoft/FreeHand/blob/main/docs/config.md"
+      }
+    },
+    "freemilk": {
+      "website": "https://apps.apple.com/us/app/freemilk-ai-code-ide-agents/id6767423666",
+      "access": {
+        "kind": "download",
+        "url": "https://apps.apple.com/us/app/freemilk-ai-code-ide-agents/id6767423666"
+      },
+      "docs": "https://apps.apple.com/us/app/freemilk-ai-code-ide-agents/id6767423666",
+      "github": null,
+      "guides": {}
+    },
+    "fx": {
+      "website": "https://fx.sh/",
+      "access": {
+        "kind": "install",
+        "url": "https://fx.sh/docs/getting-started/authentication"
+      },
+      "docs": "https://fx.sh/docs/getting-started/authentication",
+      "github": null,
+      "guides": {}
+    },
+    "gemini": {
+      "website": "https://geminicli.com/",
+      "access": {
+        "kind": "install",
+        "url": "https://geminicli.com/docs/#install"
+      },
+      "docs": "https://geminicli.com/docs/",
+      "github": "https://github.com/google-gemini/gemini-cli",
+      "guides": {
+        "mcp": "https://geminicli.com/docs/tools/mcp-server/",
+        "skills": "https://geminicli.com/docs/cli/using-agent-skills/"
+      }
+    },
+    "genaiscript": {
+      "website": "https://microsoft.github.io/genaiscript",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/microsoft/genaiscript#readme"
+      },
+      "docs": "https://github.com/microsoft/genaiscript",
+      "github": "https://github.com/microsoft/genaiscript",
+      "guides": {}
+    },
+    "genkit": {
+      "website": "https://genkit.dev/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/genkit-ai/genkit#readme"
+      },
+      "docs": "https://github.com/genkit-ai/genkit",
+      "github": "https://github.com/genkit-ai/genkit",
+      "guides": {}
+    },
+    "github-copilot": {
+      "website": "https://github.com/features/copilot",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/github/copilot-language-server-release#readme"
+      },
+      "docs": "https://github.com/github/copilot-language-server-release",
+      "github": "https://github.com/github/copilot-language-server-release",
+      "guides": {}
+    },
+    "github-copilot-coding-agent": {
+      "website": "https://github.com/features/copilot",
+      "access": {
+        "kind": "web",
+        "url": "https://github.com/copilot"
+      },
+      "docs": "https://docs.github.com/en/copilot",
+      "github": null,
+      "guides": {}
+    },
+    "glm-acp-agent": {
+      "website": "https://www.npmjs.com/package/glm-acp-agent",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/natchster/glm-acp-agent#readme"
+      },
+      "docs": "https://github.com/stefandevo/glm-acp-agent",
+      "github": "https://github.com/natchster/glm-acp-agent",
+      "guides": {}
+    },
+    "glue": {
+      "website": "https://glue.ai",
+      "access": {
+        "kind": "web",
+        "url": "https://glue.ai"
+      },
+      "docs": "https://docs.glue.ai/",
+      "github": null,
+      "guides": {}
+    },
+    "goose": {
+      "website": "https://goose-docs.ai/",
+      "access": {
+        "kind": "install",
+        "url": "https://goose-docs.ai/docs/getting-started/installation/"
+      },
+      "docs": "https://goose-docs.ai/docs/",
+      "github": "https://github.com/aaif-goose/goose",
+      "guides": {
+        "mcp": "https://goose-docs.ai/docs/guides/config-files/",
+        "skills": "https://goose-docs.ai/docs/guides/context-engineering/using-skills/"
+      }
+    },
+    "goose-desktop": {
+      "website": "https://goose-docs.ai/",
+      "access": {
+        "kind": "install",
+        "url": "https://goose-docs.ai/docs/getting-started/installation/"
+      },
+      "docs": "https://goose-docs.ai/docs/",
+      "github": "https://github.com/aaif-goose/goose",
+      "guides": {
+        "mcp": "https://github.com/aaif-goose/goose/blob/591edd47cf2cfea4957d720c607cf2a4def8673d/crates/goose/src/config/paths.rs",
+        "skills": "https://goose-docs.ai/docs/guides/context-engineering/using-skills/",
+        "models": "https://goose-docs.ai/docs/getting-started/providers/"
+      }
+    },
+    "gptme": {
+      "website": "https://gptme.org/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/gptme/gptme#readme"
+      },
+      "docs": "https://github.com/gptme/gptme",
+      "github": "https://github.com/gptme/gptme",
+      "guides": {}
+    },
+    "grok-build": {
+      "website": "https://x.ai/cli",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.x.ai/build/overview"
+      },
+      "docs": "https://docs.x.ai/build/overview",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.x.ai/build/features/mcp-servers",
+        "skills": "https://docs.x.ai/build/features/skills-plugins-marketplaces"
+      }
+    },
+    "harn": {
+      "website": "https://harnlang.com",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/burin-labs/harn#readme"
+      },
+      "docs": "https://github.com/burin-labs/harn",
+      "github": "https://github.com/burin-labs/harn",
+      "guides": {}
+    },
+    "hermes": {
+      "website": "https://hermes-agent.nousresearch.com/",
+      "access": {
+        "kind": "install",
+        "url": "https://hermes-agent.nousresearch.com/docs#without-hermes-desktop"
+      },
+      "docs": "https://hermes-agent.nousresearch.com/docs/",
+      "github": "https://github.com/NousResearch/hermes-agent",
+      "guides": {
+        "models": "https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models",
+        "mcp": "https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/mcp.md",
+        "skills": "https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/skills.md"
+      }
+    },
+    "heym-mcp-client": {
+      "website": "https://heym.run",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/heymrun/heym#readme"
+      },
+      "docs": "https://github.com/heymrun/heym",
+      "github": "https://github.com/heymrun/heym",
+      "guides": {}
+    },
+    "highlight-ai": {
+      "website": "https://highlightai.com",
+      "access": {
+        "kind": "download",
+        "url": "https://highlightai.com/download/arm64"
+      },
+      "docs": "https://help.highlightai.com/",
+      "github": null,
+      "guides": {}
+    },
+    "hyper-chat": {
+      "website": "https://github.com/BigSweetPotatoStudio/HyperChat",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/BigSweetPotatoStudio/HyperChat/releases"
+      },
+      "docs": "https://github.com/BigSweetPotatoStudio/HyperChat#readme",
+      "github": "https://github.com/BigSweetPotatoStudio/HyperChat",
+      "guides": {}
+    },
+    "hyperagent": {
+      "website": "https://hyperbrowser.ai/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/hyperbrowserai/HyperAgent#readme"
+      },
+      "docs": "https://hyperbrowser.ai/docs/hyperagent/mcp",
+      "github": "https://github.com/hyperbrowserai/HyperAgent",
+      "guides": {
+        "mcp": "https://hyperbrowser.ai/docs/hyperagent/mcp"
+      }
+    },
+    "ibm-bob": {
+      "website": "https://bob.ibm.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://bob.ibm.com/"
+      },
+      "docs": "https://bob.ibm.com/docs/ide/configuration/mcp/mcp-in-bob",
+      "github": null,
+      "guides": {
+        "mcp": "https://bob.ibm.com/docs/ide/configuration/mcp/mcp-in-bob"
+      }
+    },
+    "inspector": {
+      "website": "https://tryinspector.com",
+      "access": {
+        "kind": "product",
+        "url": "https://tryinspector.com"
+      },
+      "docs": "https://tryinspector.com/docs",
+      "github": null,
+      "guides": {}
+    },
+    "instabox": {
+      "website": "https://instabox.sh/",
+      "access": {
+        "kind": "product",
+        "url": "https://instabox.sh"
+      },
+      "docs": "https://instabox.sh",
+      "github": null,
+      "guides": {}
+    },
+    "jan-cli": {
+      "website": "https://www.jan.ai/",
+      "access": {
+        "kind": "install",
+        "url": "https://www.jan.ai/docs/agent"
+      },
+      "docs": "https://www.jan.ai/docs/",
+      "github": "https://github.com/janhq/jan",
+      "guides": {
+        "mcp": "https://github.com/janhq/jan/blob/14a720628f9592c8e60f7e081ef733076db8a6a9/src-tauri/src/core/mcp/commands.rs",
+        "skills": "https://github.com/janhq/jan/blob/14a720628f9592c8e60f7e081ef733076db8a6a9/src-tauri/src/core/agent/skills.rs"
+      }
+    },
+    "jan-desktop": {
+      "website": "https://www.jan.ai/",
+      "access": {
+        "kind": "install",
+        "url": "https://www.jan.ai/download"
+      },
+      "docs": "https://www.jan.ai/docs/",
+      "github": "https://github.com/janhq/jan",
+      "guides": {
+        "mcp": "https://github.com/janhq/jan/blob/14a720628f9592c8e60f7e081ef733076db8a6a9/src-tauri/src/core/mcp/commands.rs",
+        "skills": "https://github.com/janhq/jan/blob/14a720628f9592c8e60f7e081ef733076db8a6a9/src-tauri/src/core/agent/skills.rs"
+      }
+    },
+    "jcode": {
+      "website": "https://jcode.sh/",
+      "access": {
+        "kind": "install",
+        "url": "https://jcode.sh/docs"
+      },
+      "docs": "https://jcode.sh/docs",
+      "github": "https://github.com/1jehuang/jcode",
+      "guides": {
+        "mcp": "https://github.com/1jehuang/jcode/blob/77f4f9d50bb41ae849da9ffaab7ea25e7815e096/crates/jcode-base/src/mcp/protocol.rs",
+        "skills": "https://github.com/1jehuang/jcode/blob/77f4f9d50bb41ae849da9ffaab7ea25e7815e096/crates/jcode-base/src/skill.rs"
+      }
+    },
+    "jdbcx": {
+      "website": "https://jdbcx.github.io",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/jdbcx/jdbcx#readme"
+      },
+      "docs": "https://github.com/jdbcx/jdbcx",
+      "github": "https://github.com/jdbcx/jdbcx",
+      "guides": {}
+    },
+    "jenova": {
+      "website": "https://jenova.ai",
+      "access": {
+        "kind": "web",
+        "url": "https://jenova.ai"
+      },
+      "docs": "https://www.jenova.ai/platform/docs",
+      "github": null,
+      "guides": {}
+    },
+    "jetbrains-ai-assistant": {
+      "website": "https://www.jetbrains.com/ai/",
+      "access": {
+        "kind": "install",
+        "url": "https://plugins.jetbrains.com/plugin/22282-jetbrains-ai-assistant"
+      },
+      "docs": "https://www.jetbrains.com/help/ai-assistant/mcp.html",
+      "github": null,
+      "guides": {
+        "mcp": "https://www.jetbrains.com/help/ai-assistant/mcp.html"
+      }
+    },
+    "jetbrains-air": {
+      "website": "https://www.jetbrains.com/air/",
+      "access": {
+        "kind": "product",
+        "url": "https://www.jetbrains.com/air/"
+      },
+      "docs": "https://www.jetbrains.com/help/air/mcp-servers.html",
+      "github": null,
+      "guides": {
+        "mcp": "https://www.jetbrains.com/help/air/mcp-servers.html"
+      }
+    },
+    "joey": {
+      "website": "https://benkaiser.github.io/joey-mcp-client",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/benkaiser/joey-mcp-client#readme"
+      },
+      "docs": "https://github.com/benkaiser/joey-mcp-client",
+      "github": "https://github.com/benkaiser/joey-mcp-client",
+      "guides": {}
+    },
+    "junie": {
+      "website": "https://junie.jetbrains.com/",
+      "access": {
+        "kind": "install",
+        "url": "https://www.jetbrains.com/help/ai-assistant/junie-agent.html#junie-get-started"
+      },
+      "docs": "https://www.jetbrains.com/help/junie/",
+      "github": "https://github.com/JetBrains/junie",
+      "guides": {
+        "mcp": "https://www.jetbrains.com/help/junie/model-context-protocol-mcp.html"
+      }
+    },
+    "junie-cli": {
+      "website": "https://junie.jetbrains.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/JetBrains/junie/releases"
+      },
+      "docs": "https://junie.jetbrains.com/docs/junie-cli-mcp-configuration.html",
+      "github": "https://github.com/JetBrains/junie",
+      "guides": {
+        "mcp": "https://junie.jetbrains.com/docs/junie-cli-mcp-configuration.html",
+        "skills": "https://junie.jetbrains.com/docs/agent-skills.html"
+      }
+    },
+    "kibitz": {
+      "website": "https://kibi.tz",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/nick1udwig/kibitz#readme"
+      },
+      "docs": "https://github.com/nick1udwig/kibitz",
+      "github": "https://github.com/nick1udwig/kibitz",
+      "guides": {}
+    },
+    "kiln-ai": {
+      "website": "https://kiln.tech",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/Kiln-AI/Kiln/releases"
+      },
+      "docs": "https://github.com/Kiln-AI/Kiln",
+      "github": "https://github.com/Kiln-AI/Kiln",
+      "guides": {}
+    },
+    "kilo-code": {
+      "website": "https://kilo.ai/",
+      "access": {
+        "kind": "install",
+        "url": "https://kilo.ai/docs/"
+      },
+      "docs": "https://kilo.ai/docs/",
+      "github": "https://github.com/Kilo-Org/kilocode",
+      "guides": {
+        "mcp": "https://kilo.ai/docs/automate/mcp/using-in-kilo-code",
+        "skills": "https://kilo.ai/docs/customize/skills"
+      }
+    },
+    "kilo-desktop": {
+      "website": "https://kilo.ai/",
+      "access": {
+        "kind": "download",
+        "url": "https://kilo.ai/install"
+      },
+      "docs": "https://kilo.ai/docs/desktop/overview",
+      "github": null,
+      "guides": {
+        "mcp": "https://kilo.ai/docs/desktop/settings/ai",
+        "skills": "https://kilo.ai/docs/customize/skills",
+        "models": "https://kilo.ai/docs/desktop/settings/ai"
+      }
+    },
+    "kilo-vscode": {
+      "website": "https://kilo.ai/",
+      "access": {
+        "kind": "install",
+        "url": "https://kilo.ai/docs/getting-started/installing"
+      },
+      "docs": "https://kilo.ai/docs/",
+      "github": "https://github.com/Kilo-Org/kilocode",
+      "guides": {
+        "mcp": "https://github.com/kilo-org/kilocode/blob/76bcfd40be616a72f4697b3041565f322245b462/packages/kilo-vscode/src/kilo-provider/config-file.ts",
+        "skills": "https://kilo.ai/docs/customize/skills",
+        "models": "https://github.com/Kilo-Org/kilocode/tree/76bcfd40be616a72f4697b3041565f322245b462/packages/kilo-vscode"
+      }
+    },
+    "kimchi": {
+      "website": "https://kimchi.dev",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/getkimchi/kimchi#readme"
+      },
+      "docs": "https://github.com/getkimchi/kimchi",
+      "github": "https://github.com/getkimchi/kimchi",
+      "guides": {}
+    },
+    "kimi-code": {
+      "website": "https://www.kimi.com/code/",
+      "access": {
+        "kind": "install",
+        "url": "https://www.kimi.com/code/docs/en/kimi-code-cli/guides/getting-started.html"
+      },
+      "docs": "https://www.kimi.com/code/docs/en/kimi-code-cli/guides/getting-started.html",
+      "github": "https://github.com/MoonshotAI/kimi-cli",
+      "guides": {
+        "mcp": "https://www.kimi.com/code/docs/en/kimi-code-cli/customization/mcp.html",
+        "skills": "https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html"
+      }
+    },
+    "kimi-code-desktop": {
+      "website": "https://www.kimi.com/code/",
+      "access": {
+        "kind": "download",
+        "url": "https://www.kimi.com/code/docs/en/kimi-code-desktop/getting-started.html"
+      },
+      "docs": "https://www.kimi.com/code/docs/en/kimi-code-desktop/getting-started.html",
+      "github": null,
+      "guides": {
+        "mcp": "https://www.kimi.com/code/docs/en/kimi-code-desktop/getting-started.html",
+        "skills": "https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html"
+      }
+    },
+    "kiro": {
+      "website": "https://kiro.dev/",
+      "access": {
+        "kind": "download",
+        "url": "https://kiro.dev/downloads/"
+      },
+      "docs": "https://kiro.dev/docs/",
+      "github": null,
+      "guides": {
+        "mcp": "https://kiro.dev/docs/mcp/configuration/",
+        "skills": "https://kiro.dev/docs/skills/"
+      }
+    },
+    "kiro-cli": {
+      "website": "https://kiro.dev/",
+      "access": {
+        "kind": "install",
+        "url": "https://kiro.dev/downloads/"
+      },
+      "docs": "https://kiro.dev/docs/cli/chat/configuration/",
+      "github": null,
+      "guides": {
+        "mcp": "https://kiro.dev/docs/cli/chat/configuration/",
+        "skills": "https://kiro.dev/docs/skills/"
+      }
+    },
+    "klavis-ai-slack-discord-web": {
+      "website": "https://www.klavis.ai",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/Klavis-AI/klavis#readme"
+      },
+      "docs": "https://github.com/Klavis-AI/klavis",
+      "github": "https://github.com/Klavis-AI/klavis",
+      "guides": {}
+    },
+    "lang-bot": {
+      "website": "https://langbot.app/en",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/RockChinQ/LangBot#readme"
+      },
+      "docs": "https://github.com/RockChinQ/LangBot",
+      "github": "https://github.com/RockChinQ/LangBot",
+      "guides": {}
+    },
+    "langdock": {
+      "website": "https://langdock.com/",
+      "access": {
+        "kind": "web",
+        "url": "https://langdock.com/"
+      },
+      "docs": "https://docs.langdock.com/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.langdock.com/resources/integrations/mcp"
+      }
+    },
+    "langflow": {
+      "website": "https://www.langflow.org/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/langflow-ai/langflow#readme"
+      },
+      "docs": "https://docs.langflow.org/",
+      "github": "https://github.com/langflow-ai/langflow",
+      "guides": {
+        "mcp": "https://docs.langflow.org/mcp-client"
+      }
+    },
+    "libre-chat": {
+      "website": "https://www.librechat.ai",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/LibreChat-AI/LibreChat#readme"
+      },
+      "docs": "https://github.com/danny-avila/LibreChat",
+      "github": "https://github.com/LibreChat-AI/LibreChat",
+      "guides": {}
+    },
+    "librechat": {
+      "website": "https://www.librechat.ai/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/LibreChat-AI/LibreChat#readme"
+      },
+      "docs": "https://www.librechat.ai/docs/configuration/librechat_yaml/object_structure/mcp_servers",
+      "github": "https://github.com/LibreChat-AI/LibreChat",
+      "guides": {
+        "mcp": "https://www.librechat.ai/docs/configuration/librechat_yaml/object_structure/mcp_servers"
+      }
+    },
+    "lightvela": {
+      "website": "https://lightvela.com/",
+      "access": {
+        "kind": "product",
+        "url": "https://lightvela.com"
+      },
+      "docs": "https://lightvela.com",
+      "github": null,
+      "guides": {}
+    },
+    "lm-kit-net": {
+      "website": "https://lm-kit.com/products/lm-kit-net",
+      "access": {
+        "kind": "product",
+        "url": "https://lm-kit.com/products/lm-kit-net"
+      },
+      "docs": "https://docs.lm-kit.com/",
+      "github": null,
+      "guides": {}
+    },
+    "lmstudio": {
+      "website": "https://lmstudio.ai/",
+      "access": {
+        "kind": "download",
+        "url": "https://lmstudio.ai/download"
+      },
+      "docs": "https://lmstudio.ai/docs",
+      "github": null,
+      "guides": {
+        "mcp": "https://lmstudio.ai/docs/app/plugins/mcp"
+      }
+    },
+    "lovable": {
+      "website": "https://lovable.dev/",
+      "access": {
+        "kind": "web",
+        "url": "https://lovable.dev/"
+      },
+      "docs": "https://docs.lovable.dev/integrations/mcp-servers",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.lovable.dev/integrations/mcp-servers"
+      }
+    },
+    "lutra": {
+      "website": "https://lutra.ai",
+      "access": {
+        "kind": "web",
+        "url": "https://lutra.ai"
+      },
+      "docs": "https://glama.ai/mcp/clients/lutra",
+      "github": null,
+      "guides": {}
+    },
+    "manus-desktop": {
+      "website": "https://manus.im/",
+      "access": {
+        "kind": "download",
+        "url": "https://manus.im/desktop"
+      },
+      "docs": "https://manus.im/desktop",
+      "github": null,
+      "guides": {}
+    },
+    "maximo-syntax": {
+      "website": "https://maximoai.co/syntax/",
+      "access": {
+        "kind": "product",
+        "url": "https://maximoai.co/syntax/"
+      },
+      "docs": "https://maximoai.co/syntax/",
+      "github": null,
+      "guides": {}
+    },
+    "mcp-agent": {
+      "website": "https://www.mcp-agent.com/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/lastmile-ai/mcp-agent#readme"
+      },
+      "docs": "https://docs.mcp-agent.com/reference/configuration",
+      "github": "https://github.com/lastmile-ai/mcp-agent",
+      "guides": {
+        "mcp": "https://docs.mcp-agent.com/reference/configuration"
+      }
+    },
+    "mcp-assistant": {
+      "website": "https://www.mcp-assistant.in",
+      "access": {
+        "kind": "product",
+        "url": "https://www.mcp-assistant.in"
+      },
+      "docs": "https://glama.ai/mcp/clients/mcp-assistant",
+      "github": null,
+      "guides": {}
+    },
+    "mcp-bundler-for-macos": {
+      "website": "https://mcp-bundler.maketry.xyz",
+      "access": {
+        "kind": "product",
+        "url": "https://mcp-bundler.maketry.xyz"
+      },
+      "docs": "https://mcp-bundler.maketry.xyz/",
+      "github": null,
+      "guides": {
+        "mcp": "https://mcp-bundler.maketry.xyz"
+      }
+    },
+    "mcp-chatbot": {
+      "website": "https://github.com/3choff/mcp-chatbot",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/3choff/mcp-chatbot#readme"
+      },
+      "docs": "https://github.com/3choff/mcp-chatbot#readme",
+      "github": "https://github.com/3choff/mcp-chatbot",
+      "guides": {}
+    },
+    "mcp-cli-client": {
+      "website": "https://github.com/adhikasp/mcp-client-cli",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/adhikasp/mcp-client-cli/releases"
+      },
+      "docs": "https://github.com/adhikasp/mcp-client-cli#readme",
+      "github": "https://github.com/adhikasp/mcp-client-cli",
+      "guides": {}
+    },
+    "mcp-client-chatbot": {
+      "website": "https://app.keinsaas.com/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/keinsaasforever/better-chatbot#readme"
+      },
+      "docs": "https://github.com/cgoinglove/better-chatbot",
+      "github": "https://github.com/keinsaasforever/better-chatbot",
+      "guides": {}
+    },
+    "mcp-client-go": {
+      "website": "https://github.com/yincongcyincong/mcp-client-go",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/yincongcyincong/mcp-client-go/releases"
+      },
+      "docs": "https://github.com/yincongcyincong/mcp-client-go#readme",
+      "github": "https://github.com/yincongcyincong/mcp-client-go",
+      "guides": {}
+    },
+    "mcp-partner": {
+      "website": "https://ericwyn.github.io/mcp-partner",
+      "access": {
+        "kind": "product",
+        "url": "https://ericwyn.github.io/mcp-partner"
+      },
+      "docs": "https://ericwyn.github.io/mcp-partner",
+      "github": null,
+      "guides": {
+        "mcp": "https://ericwyn.github.io/mcp-partner"
+      }
+    },
+    "mcp-peek": {
+      "website": "https://mcppeek.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://mcppeek.com/#download"
+      },
+      "docs": "https://mcppeek.com/docs/",
+      "github": null,
+      "guides": {}
+    },
+    "mcp-simple-slackbot": {
+      "website": "https://github.com/sooperset/mcp-client-slackbot",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/sooperset/mcp-client-slackbot#readme"
+      },
+      "docs": "https://github.com/sooperset/mcp-client-slackbot#readme",
+      "github": "https://github.com/sooperset/mcp-client-slackbot",
+      "guides": {}
+    },
+    "mcp-super-assistant": {
+      "website": "https://mcpsuperassistant.ai",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/srbhptl39/MCP-SuperAssistant/releases"
+      },
+      "docs": "https://mcpsuperassistant.ai",
+      "github": "https://github.com/srbhptl39/MCP-SuperAssistant",
+      "guides": {
+        "mcp": "https://mcpsuperassistant.ai"
+      }
+    },
+    "mcp-use": {
+      "website": "https://mcp-use.com/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/mcp-use/mcp-use#readme"
+      },
+      "docs": "https://mcp-use.com/docs",
+      "github": "https://github.com/mcp-use/mcp-use",
+      "guides": {
+        "mcp": "https://mcp-use.com/docs"
+      }
+    },
+    "mcp-use-inspector": {
+      "website": "https://mcp-use.com/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/mcp-use/mcp-use#readme"
+      },
+      "docs": "https://mcp-use.com/docs/inspector",
+      "github": "https://github.com/mcp-use/mcp-use",
+      "guides": {
+        "mcp": "https://mcp-use.com/docs/inspector"
+      }
+    },
+    "mcpbundles": {
+      "website": "https://www.mcpbundles.com/studio",
+      "access": {
+        "kind": "web",
+        "url": "https://www.mcpbundles.com/studio"
+      },
+      "docs": "https://www.mcpbundles.com/docs",
+      "github": "https://github.com/thinkchainai/mcpbundles",
+      "guides": {}
+    },
+    "mcpc": {
+      "website": "https://www.npmjs.com/package/@apify/mcpc",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/apify/mcpc#readme"
+      },
+      "docs": "https://www.npmjs.com/package/@apify/mcpc",
+      "github": "https://github.com/apify/mcpc",
+      "guides": {
+        "mcp": "https://www.npmjs.com/package/@apify/mcpc"
+      }
+    },
+    "mcphub": {
+      "website": "https://ravitemer.github.io/mcphub.nvim/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/ravitemer/mcphub.nvim#readme"
+      },
+      "docs": "https://github.com/ravitemer/mcphub.nvim",
+      "github": "https://github.com/ravitemer/mcphub.nvim",
+      "guides": {}
+    },
+    "mcpjam": {
+      "website": "https://www.mcpjam.com/",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.mcpjam.com/installation"
+      },
+      "docs": "https://docs.mcpjam.com/inspector/playground",
+      "github": "https://github.com/MCPJam/inspector",
+      "guides": {
+        "mcp": "https://docs.mcpjam.com/inspector/playground"
+      }
+    },
+    "mcplato": {
+      "website": "https://mcplato.com/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/mcplato-ai/MCPlato#readme"
+      },
+      "docs": "https://github.com/mcplato-ai/MCPlato",
+      "github": "https://github.com/mcplato-ai/MCPlato",
+      "guides": {}
+    },
+    "mcpomni-connect": {
+      "website": "https://docs-omnicoreagent.omnirexfloralabs.com/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/omnirexflora-labs/omnicoreagent#readme"
+      },
+      "docs": "https://github.com/omnirexflora-labs/omnicoreagent",
+      "github": "https://github.com/omnirexflora-labs/omnicoreagent",
+      "guides": {}
+    },
+    "mcps-playground": {
+      "website": "https://mcpsplayground.com/chat",
+      "access": {
+        "kind": "web",
+        "url": "https://mcpsplayground.com/chat"
+      },
+      "docs": "https://mcpsplayground.com/chat",
+      "github": null,
+      "guides": {
+        "mcp": "https://mcpsplayground.com/chat"
+      }
+    },
+    "mcpx": {
+      "website": "https://github.com/lydakis/mcpx",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/lydakis/mcpx/releases"
+      },
+      "docs": "https://github.com/lydakis/mcpx#readme",
+      "github": "https://github.com/lydakis/mcpx",
+      "guides": {}
+    },
+    "mektup-mcp": {
+      "website": "https://usemektup.com/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/WeeCi/mektup-mcp#readme"
+      },
+      "docs": "https://usemektup.com/mcp/",
+      "github": "https://github.com/WeeCi/mektup-mcp",
+      "guides": {}
+    },
+    "memex": {
+      "website": "https://workshop.ai/",
+      "access": {
+        "kind": "download",
+        "url": "https://workshop.ai/download"
+      },
+      "docs": "https://docs.workshop.ai/",
+      "github": null,
+      "guides": {}
+    },
+    "memgraph-lab": {
+      "website": "https://memgraph.com/lab",
+      "access": {
+        "kind": "product",
+        "url": "https://memgraph.com/lab"
+      },
+      "docs": "https://memgraph.com/docs/memgraph-lab",
+      "github": null,
+      "guides": {}
+    },
+    "microsoft-365-copilot": {
+      "website": "https://www.microsoft.com/microsoft-365/copilot",
+      "access": {
+        "kind": "web",
+        "url": "https://www.microsoft.com/microsoft-365/copilot"
+      },
+      "docs": "https://learn.microsoft.com/en-us/microsoft-365-copilot/",
+      "github": null,
+      "guides": {
+        "mcp": "https://learn.microsoft.com/en-us/microsoft-agent-365/admin/manage-plugins-skills-mcp-servers"
+      }
+    },
+    "microsoft-copilot-studio": {
+      "website": "https://www.microsoft.com/microsoft-copilot/microsoft-copilot-studio",
+      "access": {
+        "kind": "web",
+        "url": "https://www.microsoft.com/microsoft-copilot/microsoft-copilot-studio"
+      },
+      "docs": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/",
+      "github": null,
+      "guides": {}
+    },
+    "mimo-code": {
+      "website": "https://mimo.xiaomi.com/mimocode",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/XiaomiMiMo/MiMo-Code/releases"
+      },
+      "docs": "https://github.com/XiaomiMiMo/MiMo-Code#readme",
+      "github": "https://github.com/XiaomiMiMo/MiMo-Code",
+      "guides": {
+        "mcp": "https://github.com/XiaomiMiMo/MiMo-Code/blob/6babeb0b98f9b4818bddf04a4331edfee04dbf85/packages/cli/src/config/config.ts",
+        "skills": "https://github.com/XiaomiMiMo/MiMo-Code/blob/6babeb0b98f9b4818bddf04a4331edfee04dbf85/packages/cli/src/skill/index.ts"
+      }
+    },
+    "mimo-desktop": {
+      "website": "https://mimo.xiaomi.com/mimocode",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/XiaomiMiMo/MiMo-Code#readme"
+      },
+      "docs": "https://github.com/XiaomiMiMo/MiMo-Code#xiaomi-mimo-desktop-beta",
+      "github": "https://github.com/XiaomiMiMo/MiMo-Code",
+      "guides": {}
+    },
+    "mindpal": {
+      "website": "https://mindpal.io",
+      "access": {
+        "kind": "web",
+        "url": "https://mindpal.io"
+      },
+      "docs": "https://glama.ai/mcp/clients/mindpal",
+      "github": null,
+      "guides": {}
+    },
+    "minimax-code": {
+      "website": "https://agent.minimax.io/",
+      "access": {
+        "kind": "download",
+        "url": "https://agent.minimax.io/download"
+      },
+      "docs": "https://agent.minimax.io/",
+      "github": null,
+      "guides": {
+        "mcp": "https://agent.minimax.io/download"
+      }
+    },
+    "minion-code": {
+      "website": "https://github.com/femto/minion-code",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/femto/minion-code/releases"
+      },
+      "docs": "https://github.com/femto/minion-code#readme",
+      "github": "https://github.com/femto/minion-code",
+      "guides": {
+        "mcp": "https://github.com/femto/minion-code",
+        "skills": "https://github.com/femto/minion-code/blob/main/minion_code/skills/skill_loader.py"
+      }
+    },
+    "mistral-ai-le-chat": {
+      "website": "https://chat.mistral.ai/",
+      "access": {
+        "kind": "web",
+        "url": "https://chat.mistral.ai/"
+      },
+      "docs": "https://help.mistral.ai/",
+      "github": null,
+      "guides": {}
+    },
+    "mistral-vibe": {
+      "website": "https://mistral.ai/products/vibe",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.mistral.ai/vibe/"
+      },
+      "docs": "https://docs.mistral.ai/vibe/",
+      "github": "https://github.com/mistralai/mistral-vibe",
+      "guides": {
+        "mcp": "https://docs.mistral.ai/vibe/code/cli/mcp-servers",
+        "skills": "https://docs.mistral.ai/vibe/code/cli/commands-shortcuts"
+      }
+    },
+    "modelcontextchat-com": {
+      "website": "https://modelcontextchat.com",
+      "access": {
+        "kind": "web",
+        "url": "https://modelcontextchat.com"
+      },
+      "docs": "https://glama.ai/mcp/clients/modelcontextchat-com",
+      "github": null,
+      "guides": {}
+    },
+    "monkeycode": {
+      "website": "https://github.com/chaitin/MonkeyCode",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/chaitin/MonkeyAI#readme"
+      },
+      "docs": "https://github.com/chaitin/MonkeyCode",
+      "github": "https://github.com/chaitin/MonkeyAI",
+      "guides": {}
+    },
+    "moopoint": {
+      "website": "https://glama.ai/mcp/clients/moopoint",
+      "access": {
+        "kind": "directory",
+        "url": "https://glama.ai/mcp/clients/moopoint"
+      },
+      "docs": "https://glama.ai/mcp/clients/moopoint",
+      "github": null,
+      "guides": {}
+    },
+    "msty-studio": {
+      "website": "https://msty.ai",
+      "access": {
+        "kind": "product",
+        "url": "https://msty.ai"
+      },
+      "docs": "https://docs.msty.ai/studio",
+      "github": null,
+      "guides": {}
+    },
+    "navigator": {
+      "website": "https://beta.keinsaas.com",
+      "access": {
+        "kind": "product",
+        "url": "https://beta.keinsaas.com"
+      },
+      "docs": "https://glama.ai/mcp/clients/navigator",
+      "github": null,
+      "guides": {}
+    },
+    "needle": {
+      "website": "https://needle.app/",
+      "access": {
+        "kind": "web",
+        "url": "https://needle.app/"
+      },
+      "docs": "https://docs.needle.app/docs/guides/mcp/getting-started",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.needle.app/docs/guides/mcp/getting-started"
+      }
+    },
+    "nerve": {
+      "website": "https://github.com/evilsocket/nerve",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/evilsocket/nerve/releases"
+      },
+      "docs": "https://github.com/evilsocket/nerve#readme",
+      "github": "https://github.com/evilsocket/nerve",
+      "guides": {}
+    },
+    "nextchat": {
+      "website": "https://nextchat.club",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/ChatGPTNextWeb/NextChat/releases"
+      },
+      "docs": "https://github.com/ChatGPTNextWeb/NextChat",
+      "github": "https://github.com/ChatGPTNextWeb/NextChat",
+      "guides": {}
+    },
+    "nimblebrain": {
+      "website": "https://nimblebrain.ai/",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.nimblebrain.ai/installation/"
+      },
+      "docs": "https://docs.nimblebrain.ai/",
+      "github": "https://github.com/NimbleBrainInc/nimblebrain",
+      "guides": {}
+    },
+    "nodecode": {
+      "website": "https://nodecode.ai/",
+      "access": {
+        "kind": "install",
+        "url": "https://nodecode.ai/docs/install"
+      },
+      "docs": "https://nodecode.ai/docs/install",
+      "github": null,
+      "guides": {}
+    },
+    "nova": {
+      "website": "https://www.compassap.ai/portfolio/nova.html",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/Compass-Agentic-Platform/nova#readme"
+      },
+      "docs": "https://github.com/Compass-Agentic-Platform/nova",
+      "github": "https://github.com/Compass-Agentic-Platform/nova",
+      "guides": {}
+    },
+    "nulla": {
+      "website": "https://pypi.org/project/nulla/",
+      "access": {
+        "kind": "install",
+        "url": "https://pypi.org/project/nulla/"
+      },
+      "docs": "https://pypi.org/project/nulla/",
+      "github": "https://github.com/Tsoxer/nulla",
+      "guides": {}
+    },
+    "nvidia-agent-intelligence-aiq-toolkit": {
+      "website": "https://docs.nvidia.com/nemo/agent-toolkit/latest/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/NVIDIA/NeMo-Agent-Toolkit#readme"
+      },
+      "docs": "https://github.com/NVIDIA/NeMo-Agent-Toolkit",
+      "github": "https://github.com/NVIDIA/NeMo-Agent-Toolkit",
+      "guides": {}
+    },
+    "ollamac-pro": {
+      "website": "https://ollamac.com",
+      "access": {
+        "kind": "product",
+        "url": "https://ollamac.com"
+      },
+      "docs": "https://ollamac.com/docs/getting-started/overview",
+      "github": null,
+      "guides": {}
+    },
+    "omi-cli": {
+      "website": "https://cli.builditomi.com/",
+      "access": {
+        "kind": "install",
+        "url": "https://cli.builditomi.com/docs"
+      },
+      "docs": "https://cli.builditomi.com/docs",
+      "github": null,
+      "guides": {
+        "mcp": "https://cli.builditomi.com/docs"
+      }
+    },
+    "omnirush": {
+      "website": "https://omnirush.ai/",
+      "access": {
+        "kind": "install",
+        "url": "https://omnirush.ai/docs"
+      },
+      "docs": "https://omnirush.ai/docs",
+      "github": null,
+      "guides": {}
+    },
+    "ontheia": {
+      "website": "https://ontheia.ai/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/Ontheia/ontheia#readme"
+      },
+      "docs": "https://docs.ontheia.ai/en/getting-started/03_compatible-mcp-servers/",
+      "github": "https://github.com/Ontheia/ontheia",
+      "guides": {}
+    },
+    "open-webui": {
+      "website": "https://openwebui.com/",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.openwebui.com/getting-started/quick-start/"
+      },
+      "docs": "https://docs.openwebui.com/",
+      "github": "https://github.com/open-webui/open-webui",
+      "guides": {
+        "mcp": "https://docs.openwebui.com/features/tools/mcp/"
+      }
+    },
+    "openclaw": {
+      "website": "https://openclaw.ai/",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.openclaw.ai/install"
+      },
+      "docs": "https://docs.openclaw.ai/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.openclaw.ai/tools/skills",
+        "skills": "https://docs.openclaw.ai/tools/skills"
+      }
+    },
+    "openclaw-desktop": {
+      "website": "https://openclaw.ai/",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/openclaw/openclaw/releases"
+      },
+      "docs": "https://docs.openclaw.ai/",
+      "github": "https://github.com/openclaw/openclaw",
+      "guides": {
+        "mcp": "https://github.com/openclaw/openclaw/blob/39f4baf9968201ac9ae743eb314eab5686d8db64/apps/macos/Sources/OpenClaw/NodeMode/BundledNodeWorker.swift"
+      }
+    },
+    "opencode": {
+      "website": "https://opencode.ai/",
+      "access": {
+        "kind": "install",
+        "url": "https://opencode.ai/docs/#install"
+      },
+      "docs": "https://opencode.ai/docs/",
+      "github": "https://github.com/anomalyco/opencode",
+      "guides": {
+        "models": "https://opencode.ai/docs/models/",
+        "plugins": "https://opencode.ai/docs/plugins/",
+        "mcp": "https://opencode.ai/docs/mcp-servers/",
+        "skills": "https://opencode.ai/docs/skills/"
+      }
+    },
+    "opencode-desktop": {
+      "website": "https://opencode.ai/",
+      "access": {
+        "kind": "download",
+        "url": "https://opencode.ai/download"
+      },
+      "docs": "https://opencode.ai/docs/",
+      "github": "https://github.com/anomalyco/opencode",
+      "guides": {
+        "mcp": "https://opencode.ai/docs/mcp-servers/",
+        "skills": "https://opencode.ai/docs/skills/"
+      }
+    },
+    "opencrabs": {
+      "website": "https://opencrabs.com",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/opencrabs/opencrabs/releases/latest"
+      },
+      "docs": "https://github.com/opencrabs/opencrabs/releases/latest",
+      "github": "https://github.com/opencrabs/opencrabs",
+      "guides": {}
+    },
+    "openhands": {
+      "website": "https://openhands.dev/",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.openhands.dev/"
+      },
+      "docs": "https://docs.openhands.dev/",
+      "github": "https://github.com/OpenHands/OpenHands-CLI",
+      "guides": {
+        "mcp": "https://docs.openhands.dev/openhands/usage/cli/mcp-servers",
+        "skills": "https://docs.openhands.dev/overview/skills/adding"
+      }
+    },
+    "opensumi": {
+      "website": "https://opensumi.com",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/opensumi/core#readme"
+      },
+      "docs": "https://github.com/opensumi/core",
+      "github": "https://github.com/opensumi/core",
+      "guides": {}
+    },
+    "oterm": {
+      "website": "https://ggozad.github.io/oterm/",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/ggozad/oterm/releases"
+      },
+      "docs": "https://github.com/ggozad/oterm",
+      "github": "https://github.com/ggozad/oterm",
+      "guides": {}
+    },
+    "perch": {
+      "website": "https://www.perchai.app/",
+      "access": {
+        "kind": "product",
+        "url": "https://www.perchai.app/"
+      },
+      "docs": "https://www.perchai.app/",
+      "github": null,
+      "guides": {}
+    },
+    "pi": {
+      "website": "https://pi.dev/",
+      "access": {
+        "kind": "install",
+        "url": "https://pi.dev/docs/latest/quickstart#1-install-pi"
+      },
+      "docs": "https://pi.dev/docs/latest",
+      "github": "https://github.com/earendil-works/pi",
+      "guides": {
+        "models": "https://pi.dev/docs/latest/models",
+        "mcp": "https://pi.dev/docs/latest/mcp",
+        "skills": "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md"
+      }
+    },
+    "poolside": {
+      "website": "https://poolside.ai/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/poolsideai/pool#readme"
+      },
+      "docs": "https://github.com/poolsideai/pool",
+      "github": "https://github.com/poolsideai/pool",
+      "guides": {
+        "mcp": "https://github.com/poolsideai/pool",
+        "skills": "https://github.com/poolsideai/pool/blob/main/CHANGELOG.md"
+      }
+    },
+    "posthog-code": {
+      "website": "https://posthog.com/desktop",
+      "access": {
+        "kind": "download",
+        "url": "https://posthog.com/desktop"
+      },
+      "docs": "https://posthog.com/docs",
+      "github": null,
+      "guides": {}
+    },
+    "postman": {
+      "website": "https://www.postman.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://www.postman.com/downloads/"
+      },
+      "docs": "https://learning.postman.com/docs/postman-ai/mcp-requests/overview/",
+      "github": null,
+      "guides": {
+        "mcp": "https://learning.postman.com/docs/postman-ai/mcp-requests/overview/"
+      }
+    },
+    "praex": {
+      "website": "https://praex.ai/",
+      "access": {
+        "kind": "product",
+        "url": "https://praex.ai"
+      },
+      "docs": "https://praex.ai",
+      "github": null,
+      "guides": {}
+    },
+    "proxyman": {
+      "website": "https://proxyman.com",
+      "access": {
+        "kind": "download",
+        "url": "https://proxyman.com/"
+      },
+      "docs": "https://docs.proxyman.com/mcp",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.proxyman.com/mcp"
+      }
+    },
+    "qoder": {
+      "website": "https://qoder.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://qoder.com/en/download"
+      },
+      "docs": "https://docs.qoder.com/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.qoder.com/user-guide/chat/model-context-protocol",
+        "skills": "https://docs.qoder.com/zh/extensions/skills"
+      }
+    },
+    "qoder-cli": {
+      "website": "https://qoder.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://qoder.com/en/download"
+      },
+      "docs": "https://docs.qoder.com/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.qoder.com/en/cli/mcp-servers",
+        "skills": "https://docs.qoder.com/zh/extensions/skills"
+      }
+    },
+    "qoder-cli-cn": {
+      "website": "https://qoder.cn/",
+      "access": {
+        "kind": "download",
+        "url": "https://qoder.cn/download"
+      },
+      "docs": "https://docs.qoder.cn/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.qoder.cn/"
+      }
+    },
+    "qoder-cn": {
+      "website": "https://qoder.cn/",
+      "access": {
+        "kind": "download",
+        "url": "https://qoder.cn/download"
+      },
+      "docs": "https://docs.qoder.cn/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.qoder.cn/"
+      }
+    },
+    "qoder-desktop": {
+      "website": "https://qoder.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://qoder.com/en/download"
+      },
+      "docs": "https://docs.qoder.com/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.qoder.com/qoder/connectors",
+        "skills": "https://docs.qoder.com/zh/extensions/skills"
+      }
+    },
+    "qoderwake": {
+      "website": "https://qoder.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://qoder.com/download?product=qoderwake"
+      },
+      "docs": "https://docs.qoder.com/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.qoder.com/"
+      }
+    },
+    "qoderwake-cn": {
+      "website": "https://qoder.cn/",
+      "access": {
+        "kind": "download",
+        "url": "https://qoder.cn/download"
+      },
+      "docs": "https://docs.qoder.cn/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.qoder.cn/"
+      }
+    },
+    "qoderwork": {
+      "website": "https://qoder.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://qoder.com/en/download"
+      },
+      "docs": "https://docs.qoder.com/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.qoder.com/qoderwork/connectors",
+        "skills": "https://docs.qoder.com/qoderwork/skills"
+      }
+    },
+    "qoderwork-cn": {
+      "website": "https://qoder.cn/",
+      "access": {
+        "kind": "download",
+        "url": "https://qoder.cn/download"
+      },
+      "docs": "https://docs.qoder.cn/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.qoder.cn/"
+      }
+    },
+    "qodo": {
+      "website": "https://www.qodo.ai/",
+      "access": {
+        "kind": "product",
+        "url": "https://www.qodo.ai/"
+      },
+      "docs": "https://docs.qodo.ai/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.qodo.ai/developer-tools/context-engine-mcp"
+      }
+    },
+    "qordinate": {
+      "website": "https://qordinate.ai",
+      "access": {
+        "kind": "web",
+        "url": "https://qordinate.ai"
+      },
+      "docs": "https://glama.ai/mcp/clients/qordinate",
+      "github": null,
+      "guides": {}
+    },
+    "qwen-code": {
+      "website": "https://qwenlm.github.io/qwen-code-docs/en/",
+      "access": {
+        "kind": "install",
+        "url": "https://qwenlm.github.io/qwen-code-docs/en/"
+      },
+      "docs": "https://qwenlm.github.io/qwen-code-docs/en/",
+      "github": "https://github.com/QwenLM/qwen-code",
+      "guides": {
+        "mcp": "https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/",
+        "skills": "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/"
+      }
+    },
+    "qwenpaw": {
+      "website": "https://qwenpaw.agentscope.io/",
+      "access": {
+        "kind": "install",
+        "url": "https://qwenpaw.agentscope.io/docs/quickstart"
+      },
+      "docs": "https://qwenpaw.agentscope.io/docs/quickstart",
+      "github": null,
+      "guides": {}
+    },
+    "qwenwork": {
+      "website": "https://qwenwork.ai/",
+      "access": {
+        "kind": "download",
+        "url": "https://qwenwork.ai/#download"
+      },
+      "docs": "https://docs.qwenwork.ai/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.qwenwork.ai/desktop/connectors",
+        "skills": "https://docs.qwenwork.ai/desktop/skills"
+      }
+    },
+    "qwenwork-cn": {
+      "website": "https://qwenwork.cn/",
+      "access": {
+        "kind": "download",
+        "url": "https://qwenwork.cn/download"
+      },
+      "docs": "https://qwenwork.cn/docs/",
+      "github": null,
+      "guides": {
+        "mcp": "https://qwenwork.cn/docs/features/connectors",
+        "skills": "https://qwenwork.cn/docs/features/skills"
+      }
+    },
+    "ravenala": {
+      "website": "https://ravenala.ai",
+      "access": {
+        "kind": "web",
+        "url": "https://ravenala.ai"
+      },
+      "docs": "https://glama.ai/mcp/clients/ravenala",
+      "github": null,
+      "guides": {}
+    },
+    "raxol-code": {
+      "website": "https://raxol.io/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/DROOdotFOO/raxol#readme"
+      },
+      "docs": "https://github.com/DROOdotFOO/raxol/blob/master/docs/features/CODING_AGENT.md",
+      "github": "https://github.com/DROOdotFOO/raxol",
+      "guides": {}
+    },
+    "raycast": {
+      "website": "https://www.raycast.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://www.raycast.com/"
+      },
+      "docs": "https://manual.raycast.com/",
+      "github": null,
+      "guides": {
+        "mcp": "https://manual.raycast.com/ai/skills",
+        "skills": "https://manual.raycast.com/ai/skills"
+      }
+    },
+    "recurse-chat": {
+      "website": "https://recurse.chat",
+      "access": {
+        "kind": "download",
+        "url": "https://apps.apple.com/us/app/recursechat/id6476835702"
+      },
+      "docs": "https://recurse.chat/docs/introduction/introduction/",
+      "github": null,
+      "guides": {}
+    },
+    "refact": {
+      "website": "https://refact.ai",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/smallcloudai/refact#readme"
+      },
+      "docs": "https://github.com/smallcloudai/refact",
+      "github": "https://github.com/smallcloudai/refact",
+      "guides": {}
+    },
+    "replit": {
+      "website": "https://replit.com/products/agent",
+      "access": {
+        "kind": "web",
+        "url": "https://replit.com/products/agent"
+      },
+      "docs": "https://docs.replit.com/",
+      "github": null,
+      "guides": {}
+    },
+    "replit-agent": {
+      "website": "https://replit.com/products/agent",
+      "access": {
+        "kind": "web",
+        "url": "https://replit.com/products/agent"
+      },
+      "docs": "https://docs.replit.com/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.replit.com/features/mcp/overview"
+      }
+    },
+    "rms-memory-mcp": {
+      "website": "https://rms-ds.com/en/products/rms-memory",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/max-ramas/rms-memory-mcp#readme"
+      },
+      "docs": "https://github.com/max-ramas/rms-memory-mcp",
+      "github": "https://github.com/max-ramas/rms-memory-mcp",
+      "guides": {}
+    },
+    "roo-code": {
+      "website": "https://roocode.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/RooCodeInc/Roo-Code/releases"
+      },
+      "docs": "https://docs.roocode.com/",
+      "github": "https://github.com/RooCodeInc/Roo-Code",
+      "guides": {
+        "mcp": "https://docs.roocode.com/features/mcp/using-mcp-in-roo",
+        "skills": "https://docs.roocode.com/features/skills"
+      }
+    },
+    "rovo-dev": {
+      "website": "https://www.atlassian.com/software/rovo-dev",
+      "access": {
+        "kind": "install",
+        "url": "https://support.atlassian.com/rovo/docs/install-and-run-rovo-dev-cli-on-your-device"
+      },
+      "docs": "https://support.atlassian.com/rovo/",
+      "github": null,
+      "guides": {
+        "mcp": "https://support.atlassian.com/rovo/docs/connect-to-an-mcp-server-in-rovo-dev-cli/",
+        "skills": "https://support.atlassian.com/rovo/docs/extend-rovo-dev-cli-with-agent-skills/"
+      }
+    },
+    "roxy": {
+      "website": "https://roxy.gg/",
+      "access": {
+        "kind": "install",
+        "url": "https://roxy.gg/install"
+      },
+      "docs": "https://github.com/roxy-gg/roxy",
+      "github": "https://github.com/roxy-gg/roxy",
+      "guides": {}
+    },
+    "rtrvr-ai": {
+      "website": "https://rtrvr.ai",
+      "access": {
+        "kind": "web",
+        "url": "https://rtrvr.ai"
+      },
+      "docs": "https://www.rtrvr.ai/docs/tool-calling",
+      "github": null,
+      "guides": {}
+    },
+    "runbear": {
+      "website": "https://runbear.io",
+      "access": {
+        "kind": "web",
+        "url": "https://runbear.io"
+      },
+      "docs": "https://docs.runbear.io/",
+      "github": null,
+      "guides": {}
+    },
+    "seekchat": {
+      "website": "https://seekrays.com/chat/",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/seekrays/seekchat/releases"
+      },
+      "docs": "https://github.com/seekrays/seekchat",
+      "github": "https://github.com/seekrays/seekchat",
+      "guides": {}
+    },
+    "sema4": {
+      "website": "https://sema4.ai/",
+      "access": {
+        "kind": "product",
+        "url": "https://sema4.ai/"
+      },
+      "docs": "https://sema4.ai/docs/build-agents/mcp",
+      "github": null,
+      "guides": {
+        "mcp": "https://sema4.ai/docs/build-agents/mcp"
+      }
+    },
+    "shelbula": {
+      "website": "https://shelbula.com",
+      "access": {
+        "kind": "download",
+        "url": "https://shelbula.com/#download"
+      },
+      "docs": "https://glama.ai/mcp/clients/shelbula",
+      "github": null,
+      "guides": {}
+    },
+    "shortwave": {
+      "website": "https://www.shortwave.com",
+      "access": {
+        "kind": "download",
+        "url": "https://www.shortwave.com/download/"
+      },
+      "docs": "https://www.shortwave.com/docs/guides/method/",
+      "github": null,
+      "guides": {}
+    },
+    "sigit": {
+      "website": "https://sigitcode.com/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/getsigit/sigit#readme"
+      },
+      "docs": "https://github.com/getsigit/sigit",
+      "github": "https://github.com/getsigit/sigit",
+      "guides": {}
+    },
+    "simtheory": {
+      "website": "https://simtheory.ai",
+      "access": {
+        "kind": "web",
+        "url": "https://simtheory.ai"
+      },
+      "docs": "https://simtheory.ai/support/",
+      "github": null,
+      "guides": {}
+    },
+    "slack-mcp-client": {
+      "website": "https://docs.tuannvm.com/slack-mcp-client",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.tuannvm.com/slack-mcp-client"
+      },
+      "docs": "https://docs.tuannvm.com/slack-mcp-client",
+      "github": null,
+      "guides": {}
+    },
+    "smithery-playground": {
+      "website": "https://smithery.ai/",
+      "access": {
+        "kind": "web",
+        "url": "https://smithery.ai/"
+      },
+      "docs": "https://smithery.ai/playground",
+      "github": null,
+      "guides": {
+        "mcp": "https://smithery.ai/playground"
+      }
+    },
+    "spinai": {
+      "website": "https://spinai.dev/",
+      "access": {
+        "kind": "product",
+        "url": "https://spinai.dev/"
+      },
+      "docs": "https://docs.spinai.dev",
+      "github": null,
+      "guides": {}
+    },
+    "stakpak": {
+      "website": "https://stakpak.dev/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/stakpak/agent#readme"
+      },
+      "docs": "https://github.com/stakpak/agent",
+      "github": "https://github.com/stakpak/agent",
+      "guides": {
+        "mcp": "https://github.com/stakpak/agent#mcp-proxy-server",
+        "skills": "https://github.com/stakpak/agent/blob/760cd2b5984d29c2d513bb15ca33e995fae45f17/libs/api/src/local/skills/mod.rs"
+      }
+    },
+    "step-code": {
+      "website": "https://platform.stepfun.com/",
+      "access": {
+        "kind": "install",
+        "url": "https://platform.stepfun.com/docs/zh/step-code/quickstart"
+      },
+      "docs": "https://platform.stepfun.com/docs/zh/step-code/quickstart",
+      "github": null,
+      "guides": {
+        "mcp": "https://platform.stepfun.com/docs/zh/step-code/customization/mcp",
+        "skills": "https://platform.stepfun.com/docs/zh/step-code/customization/skills"
+      }
+    },
+    "strands-cli": {
+      "website": "https://strandsagents.com/",
+      "access": {
+        "kind": "install",
+        "url": "https://github.com/strands-agents/harness-sdk/tree/main/strands-cli"
+      },
+      "docs": "https://strandsagents.com/docs/user-guide/harness/quickstart/",
+      "github": "https://github.com/strands-agents/harness-sdk",
+      "guides": {
+        "mcp": "https://github.com/strands-agents/harness-sdk/tree/main/strands-cli#mcp-configuration",
+        "skills": "https://github.com/strands-agents/harness-sdk/tree/main/strands-cli",
+        "models": "https://github.com/strands-agents/harness-sdk/tree/main/strands-cli"
+      }
+    },
+    "superinterface": {
+      "website": "https://superinterface.ai",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/supercorp-ai/superinterface#readme"
+      },
+      "docs": "https://github.com/supercorp-ai/superinterface",
+      "github": "https://github.com/supercorp-ai/superinterface",
+      "guides": {}
+    },
+    "superjoin": {
+      "website": "https://superjoin.ai",
+      "access": {
+        "kind": "web",
+        "url": "https://superjoin.ai"
+      },
+      "docs": "https://docs.superjoin.ai/introduction",
+      "github": null,
+      "guides": {}
+    },
+    "superset": {
+      "website": "https://superset.sh/",
+      "access": {
+        "kind": "product",
+        "url": "https://superset.sh/"
+      },
+      "docs": "https://superset.sh/",
+      "github": null,
+      "guides": {}
+    },
+    "swarms": {
+      "website": "https://docs.swarms.world",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/kyegomez/swarms#readme"
+      },
+      "docs": "https://github.com/kyegomez/swarms",
+      "github": "https://github.com/kyegomez/swarms",
+      "guides": {}
+    },
+    "systemprompt": {
+      "website": "https://systemprompt.io",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/Ejb503/multimodal-mcp-client#readme"
+      },
+      "docs": "https://github.com/Ejb503/multimodal-mcp-client",
+      "github": "https://github.com/Ejb503/multimodal-mcp-client",
+      "guides": {}
+    },
+    "t3-code": {
+      "website": "https://t3.codes",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/pingdotgg/t3code/releases"
+      },
+      "docs": "https://github.com/pingdotgg/t3code",
+      "github": "https://github.com/pingdotgg/t3code",
+      "guides": {}
+    },
+    "tabbit": {
+      "website": "https://www.tabbit.ai/",
+      "access": {
+        "kind": "product",
+        "url": "https://www.tabbit.ai/"
+      },
+      "docs": "https://www.tabbit.ai/",
+      "github": null,
+      "guides": {}
+    },
+    "tabby": {
+      "website": "https://tabbyml.com",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/TabbyML/tabby/releases"
+      },
+      "docs": "https://github.com/TabbyML/tabby",
+      "github": "https://github.com/TabbyML/tabby",
+      "guides": {}
+    },
+    "tabnine": {
+      "website": "https://www.tabnine.com/",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.tabnine.com/"
+      },
+      "docs": "https://docs.tabnine.com/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.tabnine.com/main/getting-started/tabnine-agent/mcp-intro-and-setup"
+      }
+    },
+    "tambo": {
+      "website": "https://tambo.co",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/tambo-ai/tambo#readme"
+      },
+      "docs": "https://github.com/tambo-ai/tambo",
+      "github": "https://github.com/tambo-ai/tambo",
+      "guides": {}
+    },
+    "tencent-cloudbase-ai-devkit": {
+      "website": "https://cloudbase.net/",
+      "access": {
+        "kind": "product",
+        "url": "https://cloudbase.net/"
+      },
+      "docs": "https://docs.cloudbase.net/ai/agent/mcp",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.cloudbase.net/ai/agent/mcp"
+      }
+    },
+    "tester-mcp-client": {
+      "website": "https://apify.com/jiri.spilka/tester-mcp-client",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/apify/tester-mcp-client#readme"
+      },
+      "docs": "https://github.com/apify/tester-mcp-client",
+      "github": "https://github.com/apify/tester-mcp-client",
+      "guides": {}
+    },
+    "theiaai-theiaide": {
+      "website": "https://theia-ide.org/",
+      "access": {
+        "kind": "install",
+        "url": "https://theia-ide.org/docs/"
+      },
+      "docs": "https://theia-ide.org/docs/",
+      "github": "https://github.com/eclipse-theia/theia",
+      "guides": {
+        "mcp": "https://theia-ide.org/docs/user_ai/",
+        "skills": "https://github.com/eclipse-theia/theia/blob/master/packages/ai-core/README.md"
+      }
+    },
+    "tiles-notebook": {
+      "website": "https://www.tiles.run",
+      "access": {
+        "kind": "download",
+        "url": "https://tiles.run/download"
+      },
+      "docs": "https://tiles.run/help",
+      "github": "https://github.com/tilesprivacy/tiles",
+      "guides": {}
+    },
+    "today-ai": {
+      "website": "https://todayai.cn/",
+      "access": {
+        "kind": "product",
+        "url": "https://todayai.cn"
+      },
+      "docs": "https://todayai.cn",
+      "github": null,
+      "guides": {}
+    },
+    "tome": {
+      "website": "https://gettome.app",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/runebookai/tome/releases"
+      },
+      "docs": "https://github.com/runebookai/tome",
+      "github": "https://github.com/runebookai/tome",
+      "guides": {}
+    },
+    "trae-agent": {
+      "website": "https://github.com/bytedance/TRAE-agent",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/bytedance/trae-agent#readme"
+      },
+      "docs": "https://github.com/bytedance/TRAE-agent",
+      "github": "https://github.com/bytedance/trae-agent",
+      "guides": {}
+    },
+    "trae-cli": {
+      "website": "https://www.trae.cn/",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.trae.cn/"
+      },
+      "docs": "https://docs.trae.cn/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.trae.cn/cli_config-file"
+      }
+    },
+    "trae-cn": {
+      "website": "https://www.trae.cn/",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.trae.cn/"
+      },
+      "docs": "https://docs.trae.cn/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.trae.cn/"
+      }
+    },
+    "trae-ide": {
+      "website": "https://www.trae.ai/",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.trae.ai/"
+      },
+      "docs": "https://docs.trae.ai/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.trae.ai/ide/skills",
+        "skills": "https://docs.trae.ai/ide/skills"
+      }
+    },
+    "traycer": {
+      "website": "https://traycer.ai/",
+      "access": {
+        "kind": "product",
+        "url": "https://traycer.ai/"
+      },
+      "docs": "https://traycer.ai/",
+      "github": null,
+      "guides": {}
+    },
+    "twent-android-app": {
+      "website": "https://twent.xyz/",
+      "access": {
+        "kind": "download",
+        "url": "https://play.google.com/store/apps/details?id=com.twent"
+      },
+      "docs": "https://glama.ai/mcp/clients/twent-android-app",
+      "github": null,
+      "guides": {}
+    },
+    "typingmind-app": {
+      "website": "https://www.typingmind.com",
+      "access": {
+        "kind": "web",
+        "url": "https://www.typingmind.com"
+      },
+      "docs": "https://docs.typingmind.com/",
+      "github": null,
+      "guides": {}
+    },
+    "v0": {
+      "website": "https://v0.app",
+      "access": {
+        "kind": "web",
+        "url": "https://v0.app"
+      },
+      "docs": "https://v0.app/docs",
+      "github": null,
+      "guides": {
+        "mcp": "https://v0.app/docs/MCP"
+      }
+    },
+    "velork": {
+      "website": "https://velork.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://velork.com/download"
+      },
+      "docs": "https://velork.com",
+      "github": null,
+      "guides": {}
+    },
+    "visual-studio": {
+      "website": "https://visualstudio.microsoft.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://visualstudio.microsoft.com/downloads/"
+      },
+      "docs": "https://learn.microsoft.com/en-us/visualstudio/ide/mcp-servers",
+      "github": null,
+      "guides": {
+        "mcp": "https://learn.microsoft.com/en-us/visualstudio/ide/mcp-servers"
+      }
+    },
+    "vscode": {
+      "website": "https://code.visualstudio.com/",
+      "access": {
+        "kind": "download",
+        "url": "https://code.visualstudio.com/download"
+      },
+      "docs": "https://code.visualstudio.com/docs",
+      "github": "https://github.com/microsoft/vscode",
+      "guides": {
+        "models": "https://code.visualstudio.com/docs/agent-customization/language-models",
+        "mcp": "https://code.visualstudio.com/docs/copilot/chat/mcp-servers",
+        "skills": "https://code.visualstudio.com/docs/agent-customization/agent-skills"
+      }
+    },
+    "vt-code": {
+      "website": "https://vinhnx.github.io/VTCode/",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/vinhnx/VTCode/releases"
+      },
+      "docs": "https://github.com/vinhnx/VTCode",
+      "github": "https://github.com/vinhnx/VTCode",
+      "guides": {
+        "mcp": "https://github.com/vinhnx/VTCode/blob/main/docs/guides/mcp-integration.md",
+        "skills": "https://github.com/vinhnx/VTCode/blob/main/docs/skills/SKILL_AUTHORING_GUIDE.md"
+      }
+    },
+    "warp": {
+      "website": "https://www.warp.dev/",
+      "access": {
+        "kind": "download",
+        "url": "https://www.warp.dev/download"
+      },
+      "docs": "https://docs.warp.dev/",
+      "github": null,
+      "guides": {
+        "models": "https://docs.warp.dev/agents/inference/custom-inference-endpoint/",
+        "mcp": "https://docs.warp.dev/knowledge-and-collaboration/mcp",
+        "skills": "https://docs.warp.dev/agent-platform/capabilities/skills"
+      }
+    },
+    "wave-code": {
+      "website": "https://thewavecode.com/",
+      "access": {
+        "kind": "product",
+        "url": "https://thewavecode.com/"
+      },
+      "docs": "https://thewavecode.com/",
+      "github": null,
+      "guides": {}
+    },
+    "whatsmcp": {
+      "website": "https://whatsmcp.com/",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/whatsmcp/mcp#readme"
+      },
+      "docs": "https://whatsmcp.com/docs/mcp",
+      "github": "https://github.com/whatsmcp/mcp",
+      "guides": {}
+    },
+    "windsurf": {
+      "website": "https://devin.ai/",
+      "access": {
+        "kind": "download",
+        "url": "https://devin.ai/download"
+      },
+      "docs": "https://docs.devin.ai/desktop/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.devin.ai/desktop/cascade/mcp",
+        "skills": "https://docs.devin.ai/desktop/cascade/skills"
+      }
+    },
+    "witsy": {
+      "website": "https://github.com/nbonamy/witsy",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/nbonamy/witsy#readme"
+      },
+      "docs": "https://github.com/nbonamy/witsy#readme",
+      "github": "https://github.com/nbonamy/witsy",
+      "guides": {}
+    },
+    "workbuddy": {
+      "website": "https://www.workbuddy.ai/",
+      "access": {
+        "kind": "install",
+        "url": "https://www.workbuddy.ai/docs/workbuddy/Quickstart"
+      },
+      "docs": "https://www.workbuddy.ai/docs/workbuddy/Overview",
+      "github": null,
+      "guides": {
+        "mcp": "https://www.workbuddy.ai/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Connector",
+        "models": "https://www.workbuddy.ai/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Model",
+        "skills": "https://www.workbuddy.ai/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market"
+      }
+    },
+    "workbuddy-cn": {
+      "website": "https://www.workbuddy.cn/",
+      "access": {
+        "kind": "install",
+        "url": "https://www.workbuddy.cn/docs/workbuddy/Quickstart"
+      },
+      "docs": "https://www.workbuddy.cn/docs/workbuddy/Overview",
+      "github": null,
+      "guides": {
+        "mcp": "https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Connector",
+        "models": "https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Model",
+        "skills": "https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market"
+      }
+    },
+    "xgoose": {
+      "website": "https://xgoose.org/",
+      "access": {
+        "kind": "product",
+        "url": "https://xgoose.org/chrome/"
+      },
+      "docs": "https://xgoose.org/chrome/",
+      "github": null,
+      "guides": {}
+    },
+    "xiaohuanxiong": {
+      "website": "https://xiaohuanxiong.com/",
+      "access": {
+        "kind": "product",
+        "url": "https://xiaohuanxiong.com/"
+      },
+      "docs": "https://xiaohuanxiong.com/",
+      "github": null,
+      "guides": {}
+    },
+    "y-cli": {
+      "website": "https://github.com/luohy15/y-cli",
+      "access": {
+        "kind": "readme",
+        "url": "https://github.com/luohy15/y-agent#readme"
+      },
+      "docs": "https://github.com/luohy15/y-cli",
+      "github": "https://github.com/luohy15/y-agent",
+      "guides": {}
+    },
+    "zcode": {
+      "website": "https://zcode.z.ai/",
+      "access": {
+        "kind": "download",
+        "url": "https://zcode.z.ai/cn/docs/install"
+      },
+      "docs": "https://zcode.z.ai/cn/docs/",
+      "github": null,
+      "guides": {
+        "mcp": "https://zcode.z.ai/cn/docs/mcp-services",
+        "skills": "https://zcode.z.ai/cn/docs/skill"
+      }
+    },
+    "zed": {
+      "website": "https://zed.dev/",
+      "access": {
+        "kind": "download",
+        "url": "https://zed.dev/download"
+      },
+      "docs": "https://zed.dev/docs/",
+      "github": "https://github.com/zed-industries/zed",
+      "guides": {
+        "mcp": "https://zed.dev/docs/ai/mcp",
+        "skills": "https://zed.dev/docs/ai/skills"
+      }
+    },
+    "zencoder": {
+      "website": "https://zencoder.ai/",
+      "access": {
+        "kind": "install",
+        "url": "https://docs.zencoder.ai/"
+      },
+      "docs": "https://docs.zencoder.ai/",
+      "github": null,
+      "guides": {
+        "mcp": "https://docs.zencoder.ai/features/skills",
+        "skills": "https://docs.zencoder.ai/features/skills"
+      }
+    },
+    "zin-mcp-client": {
+      "website": "https://github.com/zinja-coder/zin-mcp-client",
+      "access": {
+        "kind": "download",
+        "url": "https://github.com/zinja-coder/zin-mcp-client/releases"
+      },
+      "docs": "https://github.com/zinja-coder/zin-mcp-client#readme",
+      "github": "https://github.com/zinja-coder/zin-mcp-client",
+      "guides": {}
+    }
+  }
 }
