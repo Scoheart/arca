@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.3.0](https://github.com/Scoheart/agent-gateway/compare/v6.2.0...v6.3.0) (2027-01-01)
+
+### Changes
+
+* feat(remote): choose the execution environment for each macOS agent ([d28a049](https://github.com/Scoheart/agent-gateway/commit/d28a04928a7837b81abfe65d3435e1296bec4080))
+
 ## [6.2.0](https://github.com/Scoheart/agent-gateway/compare/v6.1.0...v6.2.0) (2026-12-31)
 
 ### Changes
