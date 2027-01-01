@@ -8,7 +8,7 @@ import time
 import uuid
 from dataclasses import replace
 
-from . import mobile_approval
+from . import execution_environment, mobile_approval
 from . import (
     assets,
     compat,
@@ -292,9 +292,11 @@ class Host:
     async def engine(self, meta, native, profile):
         key = meta["id"]
         model, level = profile.route(meta)
+        setting = execution_environment.read(HOME, profile.key)
         backend = self.engines.get(key)
         if backend is not None and (
-            backend.ctx.model != model
+            backend.ctx.options.get("_execution_environment") != setting
+            or backend.ctx.model != model
             or (
                 ADAPTERS[profile.kind].effort_at_launch
                 and backend.ctx.options.get("_effort") != level
@@ -318,8 +320,9 @@ class Host:
                     raise ValueError("Invalid worker generation")
                 state = state / "sessions" / generation
             state = mkdir(state)
+            profile = replace(profile, environment=setting)
             ctx = self.workspace.context(profile, meta, state, native)
-            ctx.options = dict(ctx.options, label=self.profile.label)
+            ctx.options = dict(ctx.options, label=self.profile.label, _execution_environment=setting)
             if self.parent:
                 ctx.options["_temporary"] = True
             self.engines[key] = self.factory(ctx)

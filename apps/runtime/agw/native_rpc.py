@@ -2,7 +2,7 @@
 
 Codex and DeepSeek Harness use their supported stdio JSON-RPC contracts. Cline
 uses its supported non-interactive JSON CLI in plan mode, with per-worker state.
-No adapter reads an installed user's HOME or login state.
+The host selects the execution environment. Adapter state stays private.
 """
 
 from __future__ import annotations
@@ -717,7 +717,6 @@ class DeepSeek(Backend):
         home = self._state()
         env = dict(
             self.ctx.env,
-            HOME=str(home),
             DSH_HOME=str(home),
             DSH_PERMISSION_MODE="read-only",
             DSH_TELEMETRY_MODE="DISABLED",
@@ -726,6 +725,8 @@ class DeepSeek(Backend):
             XDG_DATA_HOME=str(home / ".local/share"),
             XDG_CACHE_HOME=str(home / ".cache"),
         )
+        if getattr(self.ctx.options.get("_execution_environment"), "mode", None) != "native":
+            env["HOME"] = str(home)
         patch = self._patch(home)
         self.rpc = _JsonRpcProcess(
             self.ctx,

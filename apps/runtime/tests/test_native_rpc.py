@@ -170,6 +170,16 @@ class NativeRpcAdapters(unittest.IsolatedAsyncioTestCase):
             await self.collect(mismatch)
         await mismatch.close()
 
+    async def test_deepseek_native_home_keeps_private_dsh_state(self):
+        from agw.execution_environment import Environment
+        native_home = str(self.root / "user")
+        backend = DeepSeek(self.context("dsh", env={"HOME": native_home},
+            options={"_execution_environment": Environment("native")}))
+        self.addAsyncCleanup(backend.close)
+        await backend._ensure()
+        self.assertEqual(backend.rpc.env["HOME"], native_home)
+        self.assertEqual(backend.rpc.env["DSH_HOME"], str(self.state.resolve() / "dsh"))
+
     async def test_deepseek_query_and_resume_use_sdk_jsonrpc(self):
         backend = DeepSeek(self.context("dsh", options={"provider": "fixture"}))
         events = await self.collect(backend)

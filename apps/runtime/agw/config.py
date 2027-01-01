@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from functools import cached_property
 
 from .api_paths import MODEL_BASE
-from . import mobile_approval
+from . import execution_environment, mobile_approval
 from .backend import Context
 from .catalog import ADAPTERS
 from .models import Model, build_catalog, select, LUNA_PROVIDER, LUNA_ROUTE
@@ -237,6 +237,7 @@ class Profile:
     preferred: str | None = None
     discover_models: bool = False
     mobile_approval: str | None = None
+    environment: execution_environment.Environment = execution_environment.Environment()
 
     def __post_init__(self):
         mobile_approval.validate_host(self.kind, self.mobile_approval)
@@ -343,7 +344,11 @@ class Profile:
                 ) or not isinstance(v, str):
                     raise ValueError("Unsupported provider variable")
                 env[k] = v
-        prefix = () if self.kind == "echo" else sandbox(self, state, home, node)
+        grants = execution_environment.configure(self.environment, HOME, env, mkdir)
+        if self.kind == "pi" and self.environment.mode == "native":
+            # Preserve the profile's model routes, MCP bindings and session identity.
+            env["PI_CODING_AGENT_DIR"] = str(home / ".pi/agent")
+        prefix = () if self.kind == "echo" else sandbox(self, state, home, node, grants)
         model, effort = self.route(thread)
         if self.kind == "pi":
             # Keep model-specific credentials out of other providers' worker environments.
@@ -382,7 +387,7 @@ def project_read_only(profile):
     )
 
 
-def sandbox(profile, state, home, node):
+def sandbox(profile, state, home, node, grants=((), ())):
     """Never lift isolation on launch failure."""
     if sys.platform == "linux":
         from .linux_worker import sandbox as linux_sandbox
@@ -437,6 +442,7 @@ def sandbox(profile, state, home, node):
         home,
         state,
         *code,
+        *grants[0],
     ]
     rules = [
         "(version 1)",
@@ -469,6 +475,8 @@ def sandbox(profile, state, home, node):
         + q(HOME / "sessions")
         + "))",
     ]
+    for path in grants[1]:
+        rules.append("(allow file-write* (subpath " + q(path) + "))")
     deny_parts = "|".join(sorted(re.escape(p) for p in PROTECTED))
     rules.append(
         "(deny network-outbound (remote unix-socket (subpath " + q(HOME) + ")))"

@@ -7,6 +7,7 @@ import json
 import os
 import re
 import signal
+import sys
 import time
 
 from .api_paths import MODEL_BASE
@@ -440,6 +441,7 @@ class Service:
                 name=profile.label,
                 backend=profile.kind,
                 available=bool(profile.command or profile.kind == "echo"),
+                environmentModes=sys.platform == "darwin",
                 enabled=key in self.cfg.enabled,
                 status=self.hosts[key].status["status"]
                 if key in self.hosts

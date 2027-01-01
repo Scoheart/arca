@@ -11,6 +11,20 @@ The macOS package lives in [apps/macos](../apps/macos/Package.swift). GatewayMac
 
 The web client, iOS client, playground and documentation site have separate build targets. They are not bundled into the macOS app. The signed desktop update archive, update manifest, installer and CLI archive are verified together for each release.
 
+### Remote execution environments on macOS
+
+In Remote, select an agent profile and choose its execution environment. A profile without a preference uses Native, including profiles created before this feature. This changes which local sign-ins a remote agent can read. Choose Isolated before upgrading Runtime for any profile that should retain the previous behavior.
+
+| Mode | Worker and tool access |
+| --- | --- |
+| Native | Uses the Mac user’s home, adds `~/.local/bin` and `~/bin` to the system tool path and allows access to local Grok Build, Claude Code and Gemini CLI profiles. |
+| Selective sharing | Keeps the worker’s private home. The selected tools use the Mac user’s home through launchers on the worker’s path. The agent can read the selected tool profiles, including their login data. |
+| Isolated | Keeps the private home and system tool path without sharing local sign-ins. |
+
+These modes retain project permissions, private Gateway model settings and the macOS sandbox. They do not load shell startup files or import arbitrary environment variables. Shared tools use their existing installations. Only selected runtime data such as sessions, logs and caches is writable in their profiles. A login refresh may require opening the tool on the Mac.
+
+The desktop stores only the mode and tool IDs in `~/.agent-gateway/environments/<profile>.json`. The updated Runtime checks the preference on the next turn and reopens a worker when the selection changes. Running turns keep their existing access. Invalid preferences block launch. Older runtimes continue using isolation until upgraded. Linux workers retain their existing behavior.
+
 ### Shared AI Registry snapshot
 
 [AI Registry](https://github.com/Scoheart/ai-registry/tree/main/data/agents) owns the portable client profiles. Each profile groups its model paths, MCP layout, skills, subagents, hooks, startup agents, plugin host and launcher. Shared instruction sources and plugin roots live in the configuration index. Discovery-only identities in `agent-catalog.json` carry no native write authority.

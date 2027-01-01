@@ -140,6 +140,10 @@ struct RemoteView: View {
                         Label(error, systemImage: "exclamationmark.triangle.fill")
                             .font(.system(size: 12)).foregroundStyle(.secondary)
                     }
+                    if let id = host["id"]?.stringValue {
+                        ExecutionEnvironmentCard(profileID: id, supported: host["environmentModes"]?.boolValue == true)
+                            .id(id)
+                    }
                     modelCard
                     modelBindingCard(host)
                     sessionsCard
